@@ -7,9 +7,19 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Prepares one actual output-time matrix channel while preserving its independent analytic source result.</summary>
+/// <remarks>
+///     The source window is lowered by <see cref="SceneGranny1SrtComponentConversion.LowerForExport" />: certified when
+///     the certificate completes within its small export allowance, otherwise by measured deviation. A certified window
+///     keeps its qualified input; a sampled one becomes a candidate input whose factors carry no source bound, and the
+///     saved file is measured instead.
+/// </remarks>
 internal static class ModelGltfGrannySrtInput
 {
     /// <summary>Certifies reached source time, explicit selector adaptation and existing clock conversion before factoring.</summary>
+    /// <param name="clip">The original clip.</param>
+    /// <param name="track">The Granny 1 matrix track of that clip.</param>
+    /// <param name="token">Cancels lowering, retiming and publication.</param>
+    /// <returns>A qualified input for a certified window, or a <see cref="ModelGltfAnimatedAffineOrigin.Granny1Sampled" /> one.</returns>
     internal static ModelGltfAnimatedAffineInput Prepare(SceneAnimation clip, SceneMatrixTrack track,
         CancellationToken token)
     {
@@ -18,11 +28,13 @@ internal static class ModelGltfGrannySrtInput
                      throw new ArgumentException("A typed Granny SRT source is required.", nameof(track));
         var clocked = clip.Clock is not null || track.Clock is not null;
         var window = Window(clip, token);
-        var range = clocked
-            ? SceneClockSampling.ReachedRange(clip.Clock, track.Clock, (float)window.Seconds,
-                ModelGltfAnimatedAffineConversion.MaximumKeys, token)
-            : (Minimum: 0f, Maximum: (float)window.Seconds);
-        var local = SceneGranny1SrtComponentConversion.LowerWindow(source, range.Minimum, range.Maximum, token);
+        var range = Range(clip, track, window, clocked, token);
+        var local = SceneGranny1SrtComponentConversion.LowerForExport(source, range.Minimum, range.Maximum, token);
+        if (!local.IsCertified)
+        {
+            return Sampled(clip, track, local, window, clocked, token);
+        }
+
         if (local.MaximumBoundaryShiftSeconds > SceneClockPrecision.ImperceptibleTimeSeconds)
         {
             throw new NotSupportedException("A Granny SRT source selector bridge exceeds the admitted time allowance.");
@@ -77,6 +89,32 @@ internal static class ModelGltfGrannySrtInput
             Array.AsReadOnly(segments), clockError, output.ErrorUlp, output.TimeTier);
     }
 
+    /// <summary>
+    ///     Lowers a track by measured deviation: after its certified factors or destination could not be completed, at
+    ///     its knots alone for a track its exact spans will replace, or at its knots alone as the bounded fallback.
+    /// </summary>
+    /// <param name="clip">The original clip.</param>
+    /// <param name="track">The Granny 1 matrix track of that clip.</param>
+    /// <param name="reason">Why the certified path was left, quoted in the conversion's evidence.</param>
+    /// <param name="latticeSteps">
+    ///     <see cref="SceneGranny1SrtSampledLowering.LatticeSteps" /> to cut intervals, or zero for the knots alone.
+    /// </param>
+    /// <param name="token">Cancels lowering and retiming.</param>
+    /// <returns>A <see cref="ModelGltfAnimatedAffineOrigin.Granny1Sampled" /> input.</returns>
+    internal static ModelGltfAnimatedAffineInput PrepareSampled(SceneAnimation clip, SceneMatrixTrack track,
+        string reason, int latticeSteps, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var source = track.GrannySrt ??
+                     throw new ArgumentException("A typed Granny SRT source is required.", nameof(track));
+        var clocked = clip.Clock is not null || track.Clock is not null;
+        var window = Window(clip, token);
+        var range = Range(clip, track, window, clocked, token);
+        var local = SceneGranny1SrtSampledLowering.Lower(source, range.Minimum, range.Maximum, reason, latticeSteps,
+            token);
+        return Sampled(clip, track, local, window, clocked, token);
+    }
+
     /// <summary>Uses authored duration for ordinary clips and the existing common clock policy for clocked clips.</summary>
     internal static (double Seconds, bool Repeats, bool Commensurate) Window(SceneAnimation clip,
         CancellationToken token)
@@ -101,6 +139,45 @@ internal static class ModelGltfGrannySrtInput
         }
 
         return result;
+    }
+
+    /// <summary>The source window an output window reaches, through the clocks when there are any.</summary>
+    private static (float Minimum, float Maximum) Range(SceneAnimation clip, SceneMatrixTrack track,
+        (double Seconds, bool Repeats, bool Commensurate) window, bool clocked, CancellationToken token)
+    {
+        return clocked
+            ? SceneClockSampling.ReachedRange(clip.Clock, track.Clock, (float)window.Seconds,
+                ModelGltfAnimatedAffineConversion.MaximumKeys, token)
+            : (0f, (float)window.Seconds);
+    }
+
+    /// <summary>
+    ///     Wraps sampled keys as a candidate input: unclocked keys are already output times; clocked keys are retimed
+    ///     by the existing clock conversion with no prior source bound, since the sampled keys have none.
+    /// </summary>
+    private static ModelGltfAnimatedAffineInput Sampled(SceneAnimation clip, SceneMatrixTrack track,
+        SceneGranny1SrtComponentConversionResult local, (double Seconds, bool Repeats, bool Commensurate) window,
+        bool clocked, CancellationToken token)
+    {
+        if (!clocked)
+        {
+            return new ModelGltfAnimatedAffineInput(track, local, local.Times, local.Values, token);
+        }
+
+        var factor = Math.BitIncrement(1 / local.Magnitude);
+        var precision = new SceneClockPrecision(SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError,
+                "Granny local matrix components / sampled key magnitude", "ratio", factor, false, false, 0)
+            .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
+        var output = SceneClockConversion.RetimeKeysWithEvidence(local.Times, local.Values, 16,
+            SceneInterpolation.Linear, false, false, false, clip.Clock, track.Clock, window, precision, token,
+            ModelGltfAnimatedAffineConversion.MaximumKeys, ModelGltfAnimatedAffineConversion.MaximumWorkingBytes / 2);
+        if (output.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step))
+        {
+            throw new NotSupportedException("Granny matrix clock lowering did not produce an ordinary matrix chord.");
+        }
+
+        return new ModelGltfAnimatedAffineInput(track, local, Array.AsReadOnly(output.Times),
+            Array.AsReadOnly(output.Values), token);
     }
 
     /// <summary>Retains exact interval association while replacing only explicit source selector holds with matrix bridges.</summary>

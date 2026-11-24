@@ -78,7 +78,7 @@ internal static class BlendNodeFidelity
                     rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
                         BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));
                 }
-                else if (ordinaryWorld.Proof is { } proof)
+                else if (ordinaryWorld.Proof is { SampledClipCount: 0 } proof)
                 {
                     rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
                         BlendReasonCodes.NodeWorldCompositionBounded,
@@ -88,6 +88,18 @@ internal static class BlendNodeFidelity
                             "maximum absolute output-space world matrix-component error over rest and every clip",
                             "matrix-component", proof.MaximumAbsoluteComponentErrors[index],
                             proof.MaximumAbsoluteComponentErrors[index])));
+                }
+                else if (ordinaryWorld.Proof is { } partial)
+                {
+                    var clips = partial.PhaseCount - 1;
+                    rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
+                        BlendReasonCodes.NodeWorldCompositionPartlyBounded,
+                        F(
+                            $"The complete rest phase and {clips - partial.SampledClipCount} of {clips} original clips have an analytic output-space matrix bound. The other {partial.SampledClipCount} clip(s) have Granny SRT channels sampled by measured deviation, which carry no local bound, so no world bound is stated for them and they are not refused; their channel rows state the sampled deviation. True rest is restored for absent tracks. Qualified source parent arithmetic is completed before ideal output conversion; Blender executes identity basis times parent-inverse times its actual parent world. The bound includes every local source/clock/native-curve loss of the covered phases, hierarchy amplification and Float32 products, and the output root's component allowance verified before save. It covers independent clip playback, not action blending, skins, vertices or pixels. Raw source policies and controls remain retained."),
+                        new ModelFidelityBounds(
+                            "maximum absolute output-space world matrix-component error over rest and the certified clips",
+                            "matrix-component", partial.MaximumAbsoluteComponentErrors[index],
+                            partial.MaximumAbsoluteComponentErrors[index])));
                 }
             }
 

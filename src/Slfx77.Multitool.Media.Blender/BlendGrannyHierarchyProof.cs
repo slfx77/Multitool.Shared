@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>
 ///     Only one phase and one channel's derived buffers are retained at a time. Source controls and clip identities
 ///     remain unchanged. This is output-space matrix evidence, not skinning, action blending, vertex or pixel fidelity.
+///     A clip with a Granny SRT channel that was lowered by measured deviation has no local bound; it is left out of
+///     the proof, counted, and named by the node rows, rather than refusing the export.
 /// </remarks>
 internal sealed class BlendGrannyHierarchyProof
 {
@@ -20,10 +22,12 @@ internal sealed class BlendGrannyHierarchyProof
     /// <summary>Publishes private per-node maxima after every required phase has a finite certificate.</summary>
     /// <param name="errors">Complete output-space absolute matrix-component bounds in original-node order.</param>
     /// <param name="phaseCount">The included rest phase plus every original clip.</param>
-    private BlendGrannyHierarchyProof(double[] errors, int phaseCount)
+    /// <param name="sampledClipCount">The clips left out because a channel was sampled.</param>
+    private BlendGrannyHierarchyProof(double[] errors, int phaseCount, int sampledClipCount)
     {
         MaximumAbsoluteComponentErrors = Array.AsReadOnly(errors);
         PhaseCount = phaseCount;
+        SampledClipCount = sampledClipCount;
     }
 
     /// <summary>Maximum complete source-versus-destination matrix-component error for each original node over every phase.</summary>
@@ -31,6 +35,9 @@ internal sealed class BlendGrannyHierarchyProof
 
     /// <summary>The original clip count plus one independent true-rest phase.</summary>
     internal int PhaseCount { get; }
+
+    /// <summary>The clips left out of the bound because a Granny SRT channel was sampled, not certified.</summary>
+    internal int SampledClipCount { get; }
 
     /// <summary>Certifies eligible complete scenes without carrying an animated local value into an absent-track clip.</summary>
     /// <param name="document">The structurally validated source with at least one native hierarchy policy.</param>
@@ -91,14 +98,19 @@ internal sealed class BlendGrannyHierarchyProof
 
         var output = BlendRootPrecision.Context(document, optionScale);
         var errors = new double[document.Nodes.Count];
-        Accumulate(document, parents, rest, null, output, errors, token);
+        // Rest has no channel, so it is always bounded.
+        _ = Accumulate(document, parents, rest, null, output, errors, token);
+        var sampled = 0;
         foreach (var clip in document.Animations)
         {
             token.ThrowIfCancellationRequested();
-            Accumulate(document, parents, rest, clip, output, errors, token);
+            if (!Accumulate(document, parents, rest, clip, output, errors, token))
+            {
+                sampled++;
+            }
         }
 
-        return new BlendGrannyHierarchyProof(errors, (int)phaseCount);
+        return new BlendGrannyHierarchyProof(errors, (int)phaseCount, sampled);
     }
 
     /// <summary>Constructs one independent rest-or-clip hierarchy and merges its bounds before releasing the phase buffers.</summary>
@@ -109,7 +121,8 @@ internal sealed class BlendGrannyHierarchyProof
     /// <param name="output">The conditional evaluated-root proof enforced by the importer.</param>
     /// <param name="maximumErrors">The private per-original-node aggregate.</param>
     /// <param name="token">Cancels bounded work.</param>
-    private static void Accumulate(ModelDocument document, IReadOnlyList<int?> parents,
+    /// <returns>False, with nothing merged, when a channel of the clip was sampled and has no local bound.</returns>
+    private static bool Accumulate(ModelDocument document, IReadOnlyList<int?> parents,
         SceneAffineMatrixEnvelope[] rest, SceneAnimation? clip, SceneHierarchyOutputTransform output,
         double[] maximumErrors, CancellationToken token)
     {
@@ -133,6 +146,11 @@ internal sealed class BlendGrannyHierarchyProof
                     track.Times, [], SceneInterpolation.Linear, SceneAnimationChannelState.Keyed, null,
                     null, null, track.SourcePolicy, track, duration, ClipClock: clip.Clock, TrackClock: track.Clock);
                 var local = BlendGrannySrtDestinationCertificate.Analyze(view, token);
+                if (!local.Source.IsCertified)
+                {
+                    return false;
+                }
+
                 nodes[track.NodeIndex] = new SceneHierarchyConversionNode(parents[track.NodeIndex],
                     local.SourceRuntimeLocalEnvelope, local.CompleteAbsoluteLocalError,
                     [identity, local.RuntimeLocalEnvelope], SceneWorldComposition.Granny1Pc53);
@@ -145,6 +163,8 @@ internal sealed class BlendGrannyHierarchyProof
             token.ThrowIfCancellationRequested();
             maximumErrors[index] = Math.Max(maximumErrors[index], proof[index].MaximumAbsoluteComponentError);
         }
+
+        return true;
     }
 
     /// <summary>Preserves the exact unsupported node identity without suggesting that a missing local proof is a dropped clip.</summary>

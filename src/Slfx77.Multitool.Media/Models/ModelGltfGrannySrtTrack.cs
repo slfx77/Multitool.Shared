@@ -36,21 +36,24 @@ internal sealed record ModelGltfGrannySrtTrack
         _destination = destination;
     }
 
-    /// <summary>Retains raw Granny 2 candidate factors without inventing a local source or destination certificate.</summary>
+    /// <summary>
+    ///     Retains raw Granny 2 or sampled Granny 1 candidate factors without inventing a local source or destination
+    ///     certificate.
+    /// </summary>
     /// <param name="animationIndex">Original source clip ordinal.</param>
     /// <param name="trackIndex">Original matrix track ordinal within that clip.</param>
-    /// <param name="source">The exact unchanged raw candidate source channel.</param>
-    /// <param name="factors">Candidate helper keys with the same raw source owner.</param>
-    /// <exception cref="ArgumentException">The factor origin or retained source differs from the raw candidate.</exception>
+    /// <param name="source">The exact unchanged candidate source channel.</param>
+    /// <param name="factors">Candidate helper keys with the same source owner.</param>
+    /// <exception cref="ArgumentException">The factor origin or retained source differs from the candidate.</exception>
     internal ModelGltfGrannySrtTrack(int animationIndex, int trackIndex, SceneMatrixTrack source,
         ModelGltfAnimatedAffineResult factors)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(factors);
-        if (factors.Input.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate ||
-            factors.Input.HasSourceEvidence || !ReferenceEquals(factors.Input.CandidateSource, source))
+        if (!factors.Input.IsCandidate || factors.Input.HasSourceEvidence ||
+            !ReferenceEquals(factors.Input.CandidateSource, source))
         {
-            throw new ArgumentException("Raw candidate factors must retain their exact Granny 2 source channel.",
+            throw new ArgumentException("Candidate factors must retain their exact source channel.",
                 nameof(factors));
         }
 
@@ -60,13 +63,13 @@ internal sealed record ModelGltfGrannySrtTrack
         Factors = factors;
     }
 
-    /// <summary>Retains raw Granny 2 candidate factors beside the exact knot-span channels written for them.</summary>
+    /// <summary>Retains candidate factors beside the exact knot-span channels written for them.</summary>
     /// <param name="animationIndex">Original source clip ordinal.</param>
     /// <param name="trackIndex">Original matrix track ordinal within that clip.</param>
-    /// <param name="source">The exact unchanged raw candidate source channel.</param>
-    /// <param name="factors">Candidate helper keys with the same raw source owner, kept for the plan.</param>
+    /// <param name="source">The exact unchanged candidate source channel.</param>
+    /// <param name="factors">Candidate helper keys with the same source owner, kept for the plan.</param>
     /// <param name="spans">The exact helper channels that are written instead of the factor keys.</param>
-    /// <exception cref="ArgumentException">The factor origin or source differs from the raw candidate.</exception>
+    /// <exception cref="ArgumentException">The factor origin or source differs from the candidate.</exception>
     internal ModelGltfGrannySrtTrack(int animationIndex, int trackIndex, SceneMatrixTrack source,
         ModelGltfAnimatedAffineResult factors, ModelGltfGranny2SpanChannels spans)
         : this(animationIndex, trackIndex, source, factors)
@@ -89,7 +92,7 @@ internal sealed record ModelGltfGrannySrtTrack
 
     /// <summary>
     ///     The exact knot-span channels written for this track, or null when its factor keys are written: a constant
-    ///     track, a track the span conversion cannot take, and every source other than Granny 2.
+    ///     track, a track the span conversion cannot take, and every source other than raw Granny 2 or sampled Granny 1.
     /// </summary>
     internal ModelGltfGranny2SpanChannels? Spans { get; }
 

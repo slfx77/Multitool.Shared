@@ -12,5 +12,11 @@ internal enum ModelGltfAnimatedAffineOrigin
     SingletonMatrix,
 
     /// <summary>Native Granny 2 samples; no source-to-chord error or complete source-domain certificate is implied.</summary>
-    Granny2Candidate
+    Granny2Candidate,
+
+    /// <summary>
+    ///     Granny 1 local matrices placed by measured deviation because the analytic certificate was not affordable; the
+    ///     measurement is evidence for the clip's row, not a source bound, and the saved file is measured.
+    /// </summary>
+    Granny1Sampled
 }

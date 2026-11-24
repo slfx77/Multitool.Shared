@@ -57,6 +57,15 @@ internal static class BlendReasonCodes
     /// <summary>The complete local runtime error combines source, clock, chord, evaluation and key-selection charges.</summary>
     public const string AnimationGrannySrtCompleteLocal = "animation-granny-srt-complete-local";
 
+    /// <summary>Granny SRT matrix keys were placed by measured deviation and every probe met the 1e-6 target.</summary>
+    public const string AnimationGrannySrtSampled = "animation-granny-srt-sampled";
+
+    /// <summary>Sampled Granny SRT keys stayed above the target at lattice resolution: a stated measurement.</summary>
+    public const string AnimationGrannySrtSampledMeasured = "animation-granny-srt-sampled-measured";
+
+    /// <summary>The key bound stopped the sampled Granny SRT lowering, so the channel holds fewer keys than it asked.</summary>
+    public const string AnimationGrannySrtSampledBudget = "animation-granny-srt-sampled-budget";
+
     /// <summary>An adjacent source interval has a time bound separate from polynomial component-storage error.</summary>
     internal const string AnimationGrannyIntervalTime = "animation-granny-interval-time";
 
@@ -520,6 +529,12 @@ internal static class BlendReasonCodes
     ///     arithmetic.
     /// </summary>
     public const string NodeWorldCompositionBounded = "node-world-composition-bounded";
+
+    /// <summary>
+    ///     Rest and the clips whose Granny SRT channels certified have the complete bound; the other clips' channels were
+    ///     sampled and carry no local bound.
+    /// </summary>
+    public const string NodeWorldCompositionPartlyBounded = "node-world-composition-partly-bounded";
 
     /// <summary>A reflection is carried as negative scale.</summary>
     public const string NodeReflection = "node-reflection";

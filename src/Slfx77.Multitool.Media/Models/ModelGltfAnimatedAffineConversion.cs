@@ -99,19 +99,19 @@ internal static class ModelGltfAnimatedAffineConversion
 
     /// <summary>Prefers native endpoint factors without fitting an unqualified matrix chord's artificial interior shear.</summary>
     /// <param name="source">
-    ///     Raw native samples; qualified sources must use
+    ///     Raw native samples, or sampled Granny 1 keys; qualified sources must use
     ///     <see cref="Lower(ModelGltfAnimatedAffineInput, CancellationToken)" />.
     /// </param>
     /// <param name="retainedBytes">Other live plan buffers reserved throughout preparation.</param>
     /// <param name="chargeWork">Persistent work accounting, including unsuccessful candidate work.</param>
     /// <param name="token">Cancels before allocation, each endpoint and publication.</param>
     /// <returns>Candidate-only factors, falling back to the existing chord fitter when a native endpoint needs shear.</returns>
-    /// <exception cref="ArgumentException">The input is not an unqualified Granny 2 candidate.</exception>
+    /// <exception cref="ArgumentException">The input is not an unqualified candidate.</exception>
     /// <exception cref="NotSupportedException">The unchanged memory/work domain or fallback factorization cannot be admitted.</exception>
     /// <remarks>
     ///     Each native sample still satisfies the existing endpoint reconstruction allowance. Intermediate
     ///     chord deviations are retained in full, even above that allowance: the chord is not the native source.
-    ///     Only the separate complete original-native geometry comparison can authorize export. Failed attempts
+    ///     Only the saved file's measurement states the written geometry. Failed attempts
     ///     release their buffers and retain both the shared work charges and local attempt counter before fallback.
     /// </remarks>
     internal static ModelGltfAnimatedAffineResult LowerNativeCandidate(ModelGltfAnimatedAffineInput source,
@@ -119,9 +119,9 @@ internal static class ModelGltfAnimatedAffineConversion
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
-        if (source.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate || source.HasSourceEvidence)
+        if (!source.IsCandidate || source.HasSourceEvidence)
         {
-            throw new ArgumentException("Native candidate factors require an unqualified Granny 2 source.",
+            throw new ArgumentException("Native candidate factors require an unqualified candidate source.",
                 nameof(source));
         }
 
@@ -169,7 +169,7 @@ internal static class ModelGltfAnimatedAffineConversion
         // parent TRS with an exact identity child, but retain that mode for the whole attempt.
         // Every interval is still certified. A rejected attempt retains all work charges and
         // releases its provisional buffers before the unchanged SVD fallback allocates others.
-        if (source.Origin == ModelGltfAnimatedAffineOrigin.Granny2Candidate &&
+        if (source.IsCandidate &&
             LowerCore(source, inputBytes, chargeWork, true, ref attempts, token) is { } single)
         {
             return single;
@@ -537,6 +537,20 @@ internal static class ModelGltfAnimatedAffineConversion
             foreach (var row in candidate.ScaleRows)
             {
                 bytes = checked(bytes + CurveBytes(row));
+            }
+        }
+        else if (source.CandidateSource?.GrannySrt is { } sampled)
+        {
+            // The sampled conversion's own keys stay owned beside the input when retiming copied them.
+            bytes = checked(bytes + CurveBytes(sampled.Translation) + CurveBytes(sampled.Rotation));
+            foreach (var row in sampled.ScaleRows)
+            {
+                bytes = checked(bytes + CurveBytes(row));
+            }
+
+            if (source.Granny1Samples is { } keys && !ReferenceEquals(source.Times, keys.Times))
+            {
+                bytes = checked(bytes + keys.Times.Count * (sizeof(float) * 17L + 256));
             }
         }
         else

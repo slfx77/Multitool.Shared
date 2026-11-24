@@ -19,11 +19,18 @@ internal sealed class ModelGltfAnimatedAffineInput
     /// <param name="clockError">Additional certified matrix-component retiming error.</param>
     /// <param name="clockTimeErrorUlp">Certified output-key time displacement in Float32 ULP.</param>
     /// <param name="timeTier">Optional independently admitted visual-time evidence.</param>
+    /// <exception cref="ArgumentException">The conversion is sampled and has no source evidence.</exception>
     internal ModelGltfAnimatedAffineInput(SceneGranny1SrtComponentConversionResult source,
         IReadOnlyList<float> times, IReadOnlyList<float> values,
         IReadOnlyList<ModelGltfAnimatedAffineInputSegment> segments,
         double clockError = 0, double clockTimeErrorUlp = 0, SceneClockTimeTier? timeTier = null)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        if (!source.IsCertified)
+        {
+            throw new ArgumentException("A qualified input needs a certified Granny 1 conversion.", nameof(source));
+        }
+
         Origin = ModelGltfAnimatedAffineOrigin.Granny1Certified;
         GrannySource = source;
         Times = times;
@@ -78,26 +85,53 @@ internal sealed class ModelGltfAnimatedAffineInput
     /// <exception cref="NotSupportedException">Input allocation would exceed existing key or working-memory limits.</exception>
     internal ModelGltfAnimatedAffineInput(SceneMatrixTrack source, IReadOnlyList<float> times,
         IReadOnlyList<float> values, CancellationToken token)
-        : this(source, times, values, null, token)
+        : this(ModelGltfAnimatedAffineOrigin.Granny2Candidate, source, times, values, null, null, token)
     {
     }
 
     /// <summary>Shares Core's completed, immutable native sample buffers for this original clip and track.</summary>
     internal ModelGltfAnimatedAffineInput(SceneGranny2AnimationSamples samples, CancellationToken token)
-        : this(samples.Track, samples.Times, samples.Values, samples, token)
+        : this(ModelGltfAnimatedAffineOrigin.Granny2Candidate, samples.Track, samples.Times, samples.Values, samples,
+            null, token)
     {
     }
 
-    private ModelGltfAnimatedAffineInput(SceneMatrixTrack source, IReadOnlyList<float> times,
-        IReadOnlyList<float> values, SceneGranny2AnimationSamples? samples, CancellationToken token)
+    /// <summary>
+    ///     Owns Granny 1 local matrices that a sampled lowering placed, at their source times or retimed to output
+    ///     times, without claiming a source bound; the conversion's measured deviation stays with it.
+    /// </summary>
+    /// <param name="source">The original Granny 1 matrix track whose expression the conversion lowered.</param>
+    /// <param name="sampled">The uncertified conversion of that expression.</param>
+    /// <param name="times">Strictly increasing finite nonnegative output seconds.</param>
+    /// <param name="values">Sixteen finite row-major components per output key.</param>
+    /// <param name="token">Cancels validation and copying.</param>
+    /// <exception cref="ArgumentException">The track, conversion or numeric shape does not match.</exception>
+    /// <exception cref="NotSupportedException">Input allocation would exceed existing key or working-memory limits.</exception>
+    internal ModelGltfAnimatedAffineInput(SceneMatrixTrack source, SceneGranny1SrtComponentConversionResult sampled,
+        IReadOnlyList<float> times, IReadOnlyList<float> values, CancellationToken token)
+        : this(ModelGltfAnimatedAffineOrigin.Granny1Sampled, source, times, values, null, sampled, token)
+    {
+    }
+
+    private ModelGltfAnimatedAffineInput(ModelGltfAnimatedAffineOrigin origin, SceneMatrixTrack source,
+        IReadOnlyList<float> times, IReadOnlyList<float> values, SceneGranny2AnimationSamples? samples,
+        SceneGranny1SrtComponentConversionResult? granny1, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
-        if (source.Granny2Srt is null)
+        if (origin == ModelGltfAnimatedAffineOrigin.Granny2Candidate && source.Granny2Srt is null)
         {
             throw new ArgumentException("A candidate requires its original raw Granny 2 track.", nameof(source));
+        }
+
+        if (origin == ModelGltfAnimatedAffineOrigin.Granny1Sampled &&
+            (granny1 is null || granny1.IsCertified || source.GrannySrt is null ||
+             !ReferenceEquals(granny1.Source, source.GrannySrt)))
+        {
+            throw new ArgumentException("A sampled input requires the uncertified conversion of its own Granny 1 track.",
+                nameof(source));
         }
 
         if (times.Count is < 1 or > ModelGltfAnimatedAffineConversion.MaximumKeys ||
@@ -152,9 +186,10 @@ internal sealed class ModelGltfAnimatedAffineInput
         }
 
         token.ThrowIfCancellationRequested();
-        Origin = ModelGltfAnimatedAffineOrigin.Granny2Candidate;
+        Origin = origin;
         CandidateSource = source;
         NativeSamples = samples;
+        Granny1Samples = granny1;
         Times = samples?.Times ?? Array.AsReadOnly(ownedTimes!);
         Values = samples?.Values ?? Array.AsReadOnly(ownedValues!);
         Segments = Array.AsReadOnly(segments);
@@ -165,7 +200,12 @@ internal sealed class ModelGltfAnimatedAffineInput
     internal ModelGltfAnimatedAffineOrigin Origin { get; }
 
     /// <summary>Whether source-local conversion and clock bounds exist before helper factorization.</summary>
-    internal bool HasSourceEvidence => Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate;
+    internal bool HasSourceEvidence =>
+        Origin is ModelGltfAnimatedAffineOrigin.Granny1Certified or ModelGltfAnimatedAffineOrigin.SingletonMatrix;
+
+    /// <summary>Whether the input is a candidate, raw Granny 2 or sampled Granny 1, with no source bound.</summary>
+    internal bool IsCandidate =>
+        Origin is ModelGltfAnimatedAffineOrigin.Granny2Candidate or ModelGltfAnimatedAffineOrigin.Granny1Sampled;
 
     /// <summary>The exact original local converter result and complete raw source owner.</summary>
     internal SceneGranny1SrtComponentConversionResult Source => GrannySource ??
@@ -175,10 +215,13 @@ internal sealed class ModelGltfAnimatedAffineInput
     /// <summary>The qualified Granny 1 result, absent for an ordinary singleton or raw sampled candidate.</summary>
     internal SceneGranny1SrtComponentConversionResult? GrannySource { get; }
 
+    /// <summary>The uncertified Granny 1 conversion that placed a sampled input's keys, or null.</summary>
+    internal SceneGranny1SrtComponentConversionResult? Granny1Samples { get; }
+
     /// <summary>The original ordinary matrix, present only for an authored singleton input.</summary>
     internal SceneMatrixTrack? OrdinaryMatrix { get; }
 
-    /// <summary>The unchanged original raw Granny 2 track, present only for sampled candidates.</summary>
+    /// <summary>The unchanged original track, raw Granny 2 or sampled Granny 1, present only for candidates.</summary>
     internal SceneMatrixTrack? CandidateSource { get; }
 
     /// <summary>The sampler-owned original clip, track and key values available for incremental refinement.</summary>

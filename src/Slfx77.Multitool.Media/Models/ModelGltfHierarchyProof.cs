@@ -13,7 +13,9 @@ namespace Slfx77.Multitool.Media.Models;
 ///     matrix evidence is retained at a time. Subdivision never adds animation keys or changes the playback clock.
 ///     Adjacent Float32 times are proved as two synchronized complete poses, not a hull of independently selected
 ///     endpoints.
-///     Morph deformation, surface-derived directions and uncertified local animation remain explicit refusals.
+///     Morph deformation and surface-derived directions remain explicit refusals. A clip with a Granny 1 track that
+///     was lowered by measured deviation has no local certificate; it is not proved here and not refused: the rows
+///     say which clips they cover, and the saved-pose row measures that clip in the written file.
 /// </remarks>
 internal sealed class ModelGltfHierarchyProof
 {
@@ -26,7 +28,8 @@ internal sealed class ModelGltfHierarchyProof
 
     /// <summary>Retains only completed per-source-node maxima across every required phase.</summary>
     private ModelGltfHierarchyProof(int[] sourceIndices, ModelGltfHierarchyErrors errors,
-        ModelGltfHierarchyGeometry geometry, int phaseCount, int windowCount, int proofAttemptCount)
+        ModelGltfHierarchyGeometry geometry, int phaseCount, int windowCount, int proofAttemptCount,
+        int measuredClipCount)
     {
         _sourceIndices = sourceIndices;
         _errors = errors;
@@ -35,10 +38,14 @@ internal sealed class ModelGltfHierarchyProof
         PhaseCount = phaseCount;
         WindowCount = windowCount;
         ProofAttemptCount = proofAttemptCount;
+        MeasuredClipCount = measuredClipCount;
     }
 
     /// <summary>True rest plus every original clip, including clips without a transform on a particular node.</summary>
     internal int PhaseCount { get; }
+
+    /// <summary>The clips left to the saved-pose measurement because a track has no local certificate.</summary>
+    internal int MeasuredClipCount { get; }
 
     /// <summary>Completed rest/clip windows whose maxima contribute to the published proof.</summary>
     internal int WindowCount { get; }
@@ -130,6 +137,7 @@ internal sealed class ModelGltfHierarchyProof
                 index => errors.RequireNodeWithinLimit(index, indices[index], options, token), token);
             errors.RequireWithinLimit(indices, options, token);
             var windows = 1;
+            var measured = 0;
             progress.Accepted();
             for (var clip = 0; clip < source.Animations.Count; clip++)
             {
@@ -137,6 +145,14 @@ internal sealed class ModelGltfHierarchyProof
                 progress.Begin(clip, null, 0);
                 progress.SetStage("preparation");
                 var tracks = tracksByClip[clip].Where(track => compact.ContainsKey(track.Source.NodeIndex)).ToArray();
+                if (tracks.Any(static track => !track.HasSourceEvidence))
+                {
+                    // A sampled Granny 1 track has keys but no local bound, so no world bound can be built for this
+                    // clip. It is left to the saved-pose measurement instead of refusing the file.
+                    measured++;
+                    continue;
+                }
+
                 var ordinary =
                     ModelGltfHierarchyTrsClip.Prepare(source, source.Animations[clip], selected, granny, token);
                 work.Charge();
@@ -205,7 +221,8 @@ internal sealed class ModelGltfHierarchyProof
                 progress.Accepted();
             }
 
-            return new ModelGltfHierarchyProof(indices, errors, geometry, (int)phaseCount, windows, work.Attempts);
+            return new ModelGltfHierarchyProof(indices, errors, geometry, (int)phaseCount, windows, work.Attempts,
+                measured);
         }
         catch (OperationCanceledException failure)
         {
@@ -220,27 +237,40 @@ internal sealed class ModelGltfHierarchyProof
     /// <returns>Original node identities and independently bounded feature rows.</returns>
     internal IEnumerable<ModelFidelityRow> Rows(ModelConvertOptions options, CancellationToken token)
     {
+        // A partly proved hierarchy keeps the feature identities and changes the reason code, so no reader takes a
+        // rest-and-certified-clips bound for one that covers every clip.
+        var partly = MeasuredClipCount != 0;
+        var suffix = partly ? "-partly-bounded" : "-bounded";
+        var clips = PhaseCount - 1;
+        var proved = clips - MeasuredClipCount;
+        var scope = partly
+            ? $"Rest and {proved} of {clips} clips are covered here; the other {MeasuredClipCount} clip(s) have Granny 1 tracks lowered by measured deviation, which carry no local bound, so their positions are measured in the saved file and stated in the saved-pose row. "
+            : string.Empty;
         for (var index = 0; index < _sourceIndices.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             var target = new SceneElementRef(SceneElementKind.Node, _sourceIndices[index]);
             yield return new ModelFidelityRow(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
-                "node.world-composition-bounded",
-                $"Rest and all {PhaseCount - 1} clips use {ModelGltfTrsDestinationCertificate.RuntimeProfile}, covering {WindowCount} completed windows in {ProofAttemptCount} bounded attempts. Complete source/local errors, actual helper multiplication, parent propagation and the output root are included. Matrix-only nodes without transform channels retain their stored matrices. Skin positions have a separate row; this matrix bound does not claim arbitrary-viewer, normal or pixel equivalence.",
+                "node.world-composition" + suffix,
+                scope + (partly ? $"Rest and the {proved} covered clips use" : $"Rest and all {clips} clips use") +
+                $" {ModelGltfTrsDestinationCertificate.RuntimeProfile}, covering {WindowCount} completed windows in {ProofAttemptCount} bounded attempts. Complete source/local errors, actual helper multiplication, parent propagation and the output root are included. Matrix-only nodes without transform channels retain their stored matrices. Skin positions have a separate row; this matrix bound does not claim arbitrary-viewer, normal or pixel equivalence.",
                 new ModelFidelityBounds("complete output-space world matrix component error", "component units",
                     _errors.Matrices[index], _errors.Matrices[index]));
             yield return new ModelFidelityRow(target, "transform/rigid-world-positions",
                 ModelFidelityOutcome.Approximated,
-                "node.rigid-world-positions-bounded",
-                "Selected rigid vertices and node origins include complete hierarchy error and source/destination binary32 point arithmetic, with arbitrary association, fused subsets and optional FTZ/DAZ. Source points are transformed in document space before ideal output conversion. All phases are covered; skinning, morphs, normals and arbitrary engine vertex kernels are excluded from this position row.",
+                "node.rigid-world-positions" + suffix,
+                scope + "Selected rigid vertices and node origins include complete hierarchy error and source/destination binary32 point arithmetic, with arbitrary association, fused subsets and optional FTZ/DAZ. Source points are transformed in document space before ideal output conversion. " +
+                (partly ? "The covered phases are bounded" : "All phases are covered") +
+                "; skinning, morphs, normals and arbitrary engine vertex kernels are excluded from this position row.",
                 new ModelFidelityBounds("complete rigid output-position displacement", "output-coordinate units",
                     .0005 * options.Scale, _errors.Rigid[index]));
             if (_skinned[index])
             {
                 yield return new ModelFidelityRow(target, "transform/skinned-world-positions",
                     ModelFidelityOutcome.Approximated,
-                    "node.skinned-world-positions-bounded",
-                    "All selected skinned vertices, original clips and influence slots include inverse-bind palette rounding, complete joint hierarchy errors and the actual written weight changes. Source uses ordered binary64 point/weight accumulation then Float32 storage before ideal output conversion. Destination binary32 arithmetic covers weighted-point and weighted-matrix grouping, arbitrary association, fused subsets and FTZ/DAZ. No extra mesh-world transform is applied. Morphs, direction transport and arbitrary engine kernels remain outside this position bound.",
+                    "node.skinned-world-positions" + suffix,
+                    scope + (partly ? "All selected skinned vertices, the covered phases" : "All selected skinned vertices, original clips") +
+                    " and influence slots include inverse-bind palette rounding, complete joint hierarchy errors and the actual written weight changes. Source uses ordered binary64 point/weight accumulation then Float32 storage before ideal output conversion. Destination binary32 arithmetic covers weighted-point and weighted-matrix grouping, arbitrary association, fused subsets and FTZ/DAZ. No extra mesh-world transform is applied. Morphs, direction transport and arbitrary engine kernels remain outside this position bound.",
                     new ModelFidelityBounds("complete skinned output-position displacement", "output-coordinate units",
                         .0005 * options.Scale, _errors.Skin[index]));
             }
@@ -249,8 +279,10 @@ internal sealed class ModelGltfHierarchyProof
             {
                 yield return new ModelFidelityRow(target, "transform/world-directions",
                     ModelFidelityOutcome.Approximated,
-                    "node.world-directions-bounded",
-                    "Every authored lit normal and available tangent/bitangent includes complete map errors, actual rounded output direction storage and every original phase. Skin maps blend all lanes before inverse transpose. Source scaled binary64 cofactors and direction evaluation store Float32 before ideal output conversion. The named destination uses binary32 scaled cofactors, exact determinant sign and safe normalization with round-to-nearest gradual underflow. Arbitrary shader inverse/rsqrt approximations, normal-map sampling and pixel equivalence are not qualified.",
+                    "node.world-directions" + suffix,
+                    scope + "Every authored lit normal and available tangent/bitangent includes complete map errors, actual rounded output direction storage and " +
+                    (partly ? "every covered phase" : "every original phase") +
+                    ". Skin maps blend all lanes before inverse transpose. Source scaled binary64 cofactors and direction evaluation store Float32 before ideal output conversion. The named destination uses binary32 scaled cofactors, exact determinant sign and safe normalization with round-to-nearest gradual underflow. Arbitrary shader inverse/rsqrt approximations, normal-map sampling and pixel equivalence are not qualified.",
                     new ModelFidelityBounds("complete normal/tangent/bitangent direction error", "degrees",
                         ModelGltfHierarchyDirections.MaximumDegrees, _errors.Directions[index]));
             }

@@ -17,8 +17,12 @@ namespace Slfx77.Multitool.Core.Models.Export;
 ///     unrounded time between those endpoints can store only to either endpoint. This is not a smooth reference claim.
 ///     No destination interpolation/clock arithmetic, parent composition, layer blending, vertex motion or factorization
 ///     error is included. The certificate already includes the source caller's Float32 time store against its unrounded
-///     reference seconds; that error is not charged a second time. An unprovable interval, undefined source or exhausted
-///     budget refuses the entire window.
+///     reference seconds; that error is not charged a second time. <see cref="LowerWindow" /> refuses a window it
+///     cannot prove; writers call <see cref="LowerForExport" />, which uses this certificate when it completes within a
+///     small bounded effort and otherwise lowers the window by measured deviation
+///     (<see cref="SceneGranny1SrtSampledLowering" />), so a file is never refused for an interval the certificate
+///     cannot meet. The caller's own Float32 time store alone can exceed the 1e-6 budget on a fast lane: at 6.67 s a
+///     lane moving 3.4 per second is charged 8e-7 for half a Float32 step, before any arithmetic or storage.
 /// </remarks>
 public static class SceneGranny1SrtComponentConversion
 {
@@ -31,6 +35,12 @@ public static class SceneGranny1SrtComponentConversion
     /// <summary>The unchanged normalized runtime plus storage plus smooth-approximation limit.</summary>
     public const double MaximumNormalizedComponentError =
         SceneMatrixComponentConversion.MaximumNormalizedComponentError;
+
+    /// <summary>The most interval certificates an export lowering spends before it lowers the window by sampling.</summary>
+    public const int MaximumCertifiedAttempts = 4_096;
+
+    /// <summary>The most certified keys an export lowering keeps before it lowers the window by sampling.</summary>
+    public const int MaximumCertifiedKeys = 1_024;
 
     /// <summary>Lowers the complete finite playback interval from zero without mapping clocks.</summary>
     /// <param name="source">The immutable source and prepared mapping.</param>
@@ -73,6 +83,67 @@ public static class SceneGranny1SrtComponentConversion
     public static SceneGranny1SrtComponentConversionResult LowerWindow(SceneGranny1SrtCurve source,
         float startSeconds, float stopSeconds, CancellationToken cancellationToken = default)
     {
+        var boundaries = Prepare(source, startSeconds, stopSeconds, cancellationToken);
+        return Certify(source, startSeconds, boundaries, MaximumKeys, 2 * MaximumKeys, false, cancellationToken);
+    }
+
+    /// <summary>
+    ///     Lowers a window for a writer: the certificate when it completes within <see cref="MaximumCertifiedKeys" />
+    ///     keys and <see cref="MaximumCertifiedAttempts" /> interval attempts, otherwise measured LINEAR keys.
+    /// </summary>
+    /// <param name="source">The retained full local SRT expression and source policies.</param>
+    /// <param name="startSeconds">Finite inclusive Float32 source start.</param>
+    /// <param name="stopSeconds">Finite inclusive Float32 source stop, at least the start.</param>
+    /// <param name="cancellationToken">Cancels both attempts before any result is published.</param>
+    /// <returns>
+    ///     A certified result, or a sampled one (<see cref="SceneGranny1SrtComponentConversionResult.IsCertified" />
+    ///     false) that quotes the certificate's refusal; never a refusal for an interval the certificate cannot meet.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">Source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The source window is nonfinite or reversed.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     The input is outside the bounded domain (more than 65,536 controls or boundaries, or the 128 MiB reservation),
+    ///     or the qualified runtime cannot sample it (a zero knot divisor or a nonfinite result).
+    /// </exception>
+    /// <exception cref="OperationCanceledException">Conversion was canceled.</exception>
+    /// <remarks>
+    ///     The measured lowering runs first; it is cheap (a few runtime samples per key). Its key count is a lower
+    ///     estimate of the certificate's: a certified interval must fit its chord bound in what the runtime and storage
+    ///     charges leave of the same 1e-6, a measured one only its sampled chord. When the measured keys already exceed
+    ///     <see cref="MaximumCertifiedKeys" />, the certificate is not attempted. Otherwise it is attempted and also stops
+    ///     at the first rejected interval whose runtime and storage charges alone reach the budget, since no narrower
+    ///     interval can then meet it. A certificate interval costs about two milliseconds, so on the Jimmy and Cindy
+    ///     idles only the 20 and 25 tracks with at most 1,024 measured keys pay for an attempt, and only 3 of each are
+    ///     not near-constant.
+    /// </remarks>
+    public static SceneGranny1SrtComponentConversionResult LowerForExport(SceneGranny1SrtCurve source,
+        float startSeconds, float stopSeconds, CancellationToken cancellationToken = default)
+    {
+        var boundaries = Prepare(source, startSeconds, stopSeconds, cancellationToken);
+        var measured = SceneGranny1SrtSampledLowering.Lower(source, startSeconds, stopSeconds,
+            "The certificate has not been attempted yet.", cancellationToken);
+        if (measured.Times.Count > MaximumCertifiedKeys)
+        {
+            return SceneGranny1SrtSampledLowering.Relabel(measured, string.Create(CultureInfo.InvariantCulture,
+                $"The measured lowering needs {measured.Times.Count:N0} keys, more than the certificate's export allowance of {MaximumCertifiedKeys:N0} keys, so the certificate was not attempted."));
+        }
+
+        try
+        {
+            return Certify(source, startSeconds, boundaries, MaximumCertifiedKeys, MaximumCertifiedAttempts, true,
+                cancellationToken);
+        }
+        catch (NotSupportedException refusal)
+        {
+            return SceneGranny1SrtSampledLowering.Relabel(measured, refusal.Message);
+        }
+    }
+
+    /// <summary>Validates the window and refuses out-of-domain input before either lowering starts.</summary>
+    /// <returns>The certificate's sorted boundaries.</returns>
+    private static float[] Prepare(SceneGranny1SrtCurve source, float startSeconds, float stopSeconds,
+        CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
         if (!float.IsFinite(startSeconds))
@@ -86,7 +157,23 @@ public static class SceneGranny1SrtComponentConversion
         }
 
         Reserve(source);
-        var boundaries = SceneGranny1SrtCertificate.Boundaries(source, startSeconds, stopSeconds, cancellationToken);
+        return SceneGranny1SrtCertificate.Boundaries(source, startSeconds, stopSeconds, cancellationToken);
+    }
+
+    /// <summary>Runs the adaptive certificate under the given key and attempt allowances.</summary>
+    /// <param name="source">The retained source.</param>
+    /// <param name="startSeconds">The window start, the first boundary.</param>
+    /// <param name="boundaries">The certificate's sorted boundaries.</param>
+    /// <param name="maximumKeys">The most keys admitted.</param>
+    /// <param name="maximumAttempts">The most interval attempts.</param>
+    /// <param name="stopWhenHopeless">Whether to stop at an interval no narrower interval can make admissible.</param>
+    /// <param name="cancellationToken">Cancels the certificate; counters are attached to the exception.</param>
+    /// <returns>The certified result.</returns>
+    /// <exception cref="NotSupportedException">The certificate cannot be completed within its allowances.</exception>
+    private static SceneGranny1SrtComponentConversionResult Certify(SceneGranny1SrtCurve source, float startSeconds,
+        float[] boundaries, int maximumKeys, int maximumAttempts, bool stopWhenHopeless,
+        CancellationToken cancellationToken)
+    {
         var first = Point(source, startSeconds, cancellationToken);
         var keys = new List<Endpoint> { first };
         var segments = new List<SceneGranny1SrtComponentSegment>();
@@ -103,7 +190,7 @@ public static class SceneGranny1SrtComponentConversion
             {
                 activeStart = keys[^1].Time;
                 activeStop = boundaries[boundary];
-                AdmitKey(ref createdKeys);
+                AdmitKey(ref createdKeys, maximumKeys);
                 var end = Point(source, boundaries[boundary], cancellationToken);
                 work.Push((keys[^1], end));
                 while (work.TryPop(out var interval))
@@ -111,7 +198,7 @@ public static class SceneGranny1SrtComponentConversion
                     activeStart = interval.Start.Time;
                     activeStop = interval.Stop.Time;
                     cancellationToken.ThrowIfCancellationRequested();
-                    if (++attempts > 2 * MaximumKeys)
+                    if (++attempts > maximumAttempts)
                     {
                         throw new NotSupportedException(
                             "Granny SRT conversion exceeded its bounded certificate work allowance.");
@@ -153,7 +240,13 @@ public static class SceneGranny1SrtComponentConversion
                             $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}] has no finite complete interval certificate."));
                     }
 
-                    AdmitKey(ref createdKeys);
+                    if (stopWhenHopeless && rejected is { } hopeless && IsHopeless(hopeless))
+                    {
+                        throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                            $"A Granny SRT interval's runtime and storage charges alone reach the component budget, so no narrower interval can meet it. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}]; runtime normalized={hopeless.MaximumNormalizedRuntimeError:R}, storage normalized={hopeless.MaximumNormalizedStorageError:R}, limit={MaximumNormalizedComponentError:R}."));
+                    }
+
+                    AdmitKey(ref createdKeys, maximumKeys);
                     var middle = Point(source, middleTime, cancellationToken);
                     work.Push((middle, interval.Stop));
                     work.Push((interval.Start, middle));
@@ -211,6 +304,18 @@ public static class SceneGranny1SrtComponentConversion
         }
     }
 
+    /// <summary>
+    ///     Whether a rejected interval's width-independent charges already reach the budget, so that cutting it cannot
+    ///     help: the runtime bound includes the caller's Float32 time cell, which does not shrink with the interval.
+    /// </summary>
+    /// <param name="rejected">The rejected interval's evidence.</param>
+    /// <returns>True when runtime plus storage, each normalized, is at least the limit.</returns>
+    private static bool IsHopeless(SceneGranny1SrtComponentSegment rejected)
+    {
+        return (Bound.Exact(rejected.MaximumNormalizedRuntimeError) +
+                Bound.Exact(rejected.MaximumNormalizedStorageError)).Low >= MaximumNormalizedComponentError;
+    }
+
     /// <summary>Charges all untrimmed source domains and worst-case buffers before output-sized allocation.</summary>
     /// <param name="source">Immutable inputs whose controls remain owned alongside the result.</param>
     private static void Reserve(SceneGranny1SrtCurve source)
@@ -251,12 +356,14 @@ public static class SceneGranny1SrtComponentConversion
 
     /// <summary>Admits a new original boundary or adaptive key before allocating its point certificate.</summary>
     /// <param name="count">The total endpoints already created, including deferred subdivision endpoints.</param>
-    /// <exception cref="NotSupportedException">The next endpoint exceeds the fixed key allowance.</exception>
-    private static void AdmitKey(ref int count)
+    /// <param name="maximum">The key allowance of this attempt.</param>
+    /// <exception cref="NotSupportedException">The next endpoint exceeds the key allowance.</exception>
+    private static void AdmitKey(ref int count, int maximum)
     {
-        if (count >= MaximumKeys)
+        if (count >= maximum)
         {
-            throw new NotSupportedException("Granny SRT conversion exceeds 65,536 derived keys.");
+            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                $"Granny SRT conversion exceeds {maximum:N0} derived keys."));
         }
 
         count++;

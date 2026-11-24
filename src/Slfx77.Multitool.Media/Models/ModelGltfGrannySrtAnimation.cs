@@ -27,7 +27,10 @@ internal static class ModelGltfGrannySrtAnimation
     ///     charged to the same working allowance, and they are written instead of the factor keys. A constant track
     ///     keeps its factor keys unchanged. The tracks of one clip that the conversion cannot take keep LINEAR factor
     ///     keys refined together by sampled error (<see cref="ModelGltfGranny2SampledRefinement" />), with one row
-    ///     per clip.
+    ///     per clip. A Granny 1 track keeps its certified factors when its window, factors and destination certify
+    ///     within their allowances; otherwise it is lowered by measured deviation and, where its knot spans allow,
+    ///     written exactly as spans (<see cref="ModelGltfGranny1TrackLowering" />), with one row per clip. No Granny 1
+    ///     track is refused because an interval cannot be certified.
     /// </remarks>
     internal static ModelGltfGrannySrtPlan Plan(ModelDocument source,
         IReadOnlyDictionary<int, ModelGltfAffineNode> staticRecipes, ModelGltfGranny2SampledLimit sampling,
@@ -105,6 +108,7 @@ internal static class ModelGltfGrannySrtAnimation
         {
             var clip = source.Animations[clipIndex];
             var sampled = new List<(int Position, string Reason)>();
+            var granny1 = new List<ModelGltfGranny1TrackLowering.Outcome>();
             for (var trackIndex = 0; trackIndex < clip.MatrixTracks.Count; trackIndex++)
             {
                 token.ThrowIfCancellationRequested();
@@ -136,6 +140,21 @@ internal static class ModelGltfGrannySrtAnimation
                         input = singleton
                             ? ModelGltfSingletonMatrix.Prepare(clip, track, token)
                             : ModelGltfGrannySrtInput.Prepare(clip, track, token);
+                    }
+
+                    if (!singleton && track.GrannySrt is not null)
+                    {
+                        var lowered = ModelGltfGranny1TrackLowering.Lower(clipIndex, trackIndex, clip, track, input,
+                            feature, retainedBytes, charge, () => workRejected, token);
+                        tracks.Add(lowered.Track);
+                        rows.AddRange(lowered.Rows);
+                        if (lowered.Outcome is { } outcome)
+                        {
+                            granny1.Add(outcome);
+                        }
+
+                        retainedBytes = lowered.RetainedBytes;
+                        continue;
                     }
 
                     var factors = nativeCandidate
@@ -192,6 +211,11 @@ internal static class ModelGltfGrannySrtAnimation
             {
                 retainedBytes = ModelGltfGranny2SampledRefinement.Apply(source, clipIndex, sampled, tracks, rows,
                     sampling, retainedBytes, charge, token);
+            }
+
+            if (granny1.Count != 0)
+            {
+                rows.Add(ModelGltfGranny1SampledRow.Create(clipIndex, granny1));
             }
         }
 
@@ -431,7 +455,7 @@ internal static class ModelGltfGrannySrtAnimation
         }
     }
 
-    /// <summary>Recognizes a complete native candidate whose stored child is exactly the single-TRS identity factor.</summary>
+    /// <summary>Recognizes a complete candidate whose stored child is exactly the single-TRS identity factor.</summary>
     /// <param name="factors">Complete candidate keys; qualified and nonidentity factors keep their original emission.</param>
     /// <param name="token">Cancels every retained child comparison.</param>
     /// <returns>Whether redundant identity keys can become one explicit reset without changing the helper timeline.</returns>
@@ -442,7 +466,7 @@ internal static class ModelGltfGrannySrtAnimation
     /// </remarks>
     private static bool HasIdentityChild(ModelGltfAnimatedAffineResult factors, CancellationToken token)
     {
-        if (factors.Input.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate || factors.Times.Count <= 1)
+        if (!factors.Input.IsCandidate || factors.Times.Count <= 1)
         {
             return false;
         }

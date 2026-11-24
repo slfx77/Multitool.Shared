@@ -22,6 +22,16 @@ internal static class BlendAnimationGrannySrtFidelity
         var source = destination.Source;
         var feature = string.Create(CultureInfo.InvariantCulture,
             $"animation/{curve.SourceDomain}/{curve.SourceTrack}/granny-srt");
+        if (source.Sampled is { } sampled)
+        {
+            foreach (var row in SampledRows(target, curve, feature, destination, sampled, token))
+            {
+                yield return row;
+            }
+
+            yield break;
+        }
+
         const string scope =
             " These source bounds cover local row-vector matrix components. Destination arithmetic and key-search snapping have separate rows and join the complete-local bound; parent composition, action blending, affine factorization and vertex displacement remain excluded. Raw source scalar bits, independent domains and the target bind remain in action metadata.";
         yield return Bound(target, feature + "/components", BlendReasonCodes.AnimationGrannySrtComponents,
@@ -92,6 +102,75 @@ internal static class BlendAnimationGrannySrtFidelity
             "This complete absolute local-matrix component bound covers either side of a selector bridge, including source arithmetic, stored endpoints and any clock/time-tier conversion error. It is separate from and may exceed the ordinary 1e-6 component allowance. It excludes destination interpolation arithmetic, native key-search snapping and world or vertex amplification.",
             new ModelFidelityBounds("Granny SRT selector bridge local matrix components", "component units",
                 bridgeError, bridgeError));
+    }
+
+    /// <summary>
+    ///     Reports a track lowered by measured deviation: one sampled source row and the unchanged destination rows. No
+    ///     source runtime, storage, approximation, complete-local or bridge bound is claimed, because none exists.
+    /// </summary>
+    /// <remarks>
+    ///     The 1e-6 normalized chord deviation places keys; it is not an acceptance, which the sampled saved-pose
+    ///     position rows alone decide. The source row is Approximated when every probe met that target, Metadata without
+    ///     bounds (the measured value stated) when an interval stayed above it at lattice resolution, and Degraded only
+    ///     when the 65,536-key bound stopped the lowering, so the channel holds fewer keys than the sampling asked for.
+    /// </remarks>
+    private static IEnumerable<ModelFidelityRow> SampledRows(SceneElementRef target, BlendAnimationCurve curve,
+        string feature, BlendGrannySrtDestinationResult destination, SceneGranny1SrtSampledEvidence sampled,
+        CancellationToken token)
+    {
+        yield return SampledComponents(target, feature, sampled);
+        yield return new ModelFidelityRow(target, feature + "/destination-chord", ModelFidelityOutcome.Approximated,
+            BlendReasonCodes.AnimationGrannySrtDestinationChord,
+            "Actual retimed cubic spans use an analytic Bernstein control-minus-chord bound before conversion to LINEAR. This separate destination 1e-6 allowance bounds the destination only; the sampled source has no bound to add it to.",
+            new ModelFidelityBounds("destination chord / max(1, sampled key and cubic-control magnitude)", "ratio",
+                BlendGrannySrtDestinationCertificate.MaximumNormalizedChordError,
+                BlendGrannySrtDestinationArithmetic.Divide(destination.ChordAbsoluteError, destination.Magnitude)));
+        yield return Absolute(target, feature + "/destination-evaluation",
+            BlendReasonCodes.AnimationGrannySrtDestinationEvaluation,
+            "Blender 5.1.1 Float32 LINEAR arithmetic is bounded for product-first and quotient-first schedules, fused operations and subnormal flushing. STEP and constant endpoint loads retain their own storage/flush bound.",
+            destination.EvaluationAbsoluteError);
+        yield return new ModelFidelityRow(target, feature + "/destination-time", ModelFidelityOutcome.Approximated,
+            BlendReasonCodes.AnimationGrannySrtDestinationTime,
+            "This playback-time displacement includes Float32 evaluation-frame rounding at 32 fps and the native 1e-4-frame fuzzy key search, including its comparison rounding. Search may choose any nearby key; nearest-key behavior is not assumed.",
+            new ModelFidelityBounds("native F-curve evaluation time", "seconds",
+                destination.MaximumPlaybackTimeErrorSeconds,
+                destination.MaximumPlaybackTimeErrorSeconds));
+        yield return Absolute(target, feature + "/destination-snap", BlendReasonCodes.AnimationGrannySrtDestinationSnap,
+            "Maximum LINEAR slope times the full native time displacement plus all STEP jumps in an overlapping two-radius key window bounds value loss. The result is capped by the complete emitted component range. A sampled jump of two keys one Float32 step apart is inside that window and is charged in full.",
+            destination.SnapAbsoluteError);
+        if (BlendAnimationClockCurves.HasClock(curve))
+        {
+            token.ThrowIfCancellationRequested();
+            yield return Absolute(target, feature + "/clock-preparation",
+                BlendReasonCodes.AnimationGrannySrtClockPreparation,
+                "The clock converter receives the sampled LINEAR keys; no STEP selector bridge exists to make LINEAR, so this charge is zero unless a source key policy changes.",
+                BlendAnimationGrannySrtCurves.ClockBridgeError(destination.Source, token));
+        }
+    }
+
+    /// <summary>Creates the sampled source row: within the key-placing target, a stated measurement, or a stopped budget.</summary>
+    private static ModelFidelityRow SampledComponents(SceneElementRef target, string feature,
+        SceneGranny1SrtSampledEvidence sampled)
+    {
+        var refusal = sampled.CertificateRefusal.Length <= 512
+            ? sampled.CertificateRefusal
+            : sampled.CertificateRefusal[..512] + "...";
+        var description = string.Create(CultureInfo.InvariantCulture,
+            $"The analytic certificate was not used for this channel (\"{refusal}\"), so no source bound is claimed and the export is not refused. All sixteen lanes are LINEAR keys sampled from the qualified Granny 1.2b runtime at Float32 times: the source knots, a jump as two keys one Float32 step apart, and cuts on a lattice of {SceneGranny1SrtSampledLowering.LatticeSteps:N0} equal steps of the window wherever the chord differed from the runtime by more than the target of {sampled.Allowance:R} of max(1, |component|) at a quarter, a half or three quarters of an interval. The target places keys; it is not an acceptance, which the sampled saved-pose position rows alone decide. {sampled.ProbeCount} probes; the largest measured deviation is {sampled.MaximumDeviation:R} at {sampled.WorstSeconds:R} s; {sampled.ResolutionIntervals} interval(s) stayed above the target at lattice resolution and {sampled.BudgetIntervals} where the 65,536-key bound was full. This is measured at the probes, not bounded between them; parent composition, action blending and vertex displacement are not covered here.");
+        var bounds = new ModelFidelityBounds(
+            "sampled LINEAR chord deviation of local matrix components / max(1, |component|)", "ratio",
+            sampled.Allowance, sampled.MaximumDeviation);
+        if (sampled.IsBudgetLimited)
+        {
+            return new ModelFidelityRow(target, feature + "/components", ModelFidelityOutcome.Degraded,
+                BlendReasonCodes.AnimationGrannySrtSampledBudget, description, bounds);
+        }
+
+        return sampled.IsWithinAllowance
+            ? new ModelFidelityRow(target, feature + "/components", ModelFidelityOutcome.Approximated,
+                BlendReasonCodes.AnimationGrannySrtSampled, description, bounds)
+            : new ModelFidelityRow(target, feature + "/components", ModelFidelityOutcome.Metadata,
+                BlendReasonCodes.AnimationGrannySrtSampledMeasured, description);
     }
 
     /// <summary>Reports a finite complete absolute loss without mislabeling it as an ordinary normalized allowance.</summary>

@@ -8,11 +8,16 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Converts qualified Granny SRT expressions into sixteen native matrix lanes without decomposition.</summary>
 internal static class BlendAnimationGrannySrtCurves
 {
-    /// <summary>Certifies the complete source window reached by this clip and its optional clocks.</summary>
+    /// <summary>Lowers the complete source window reached by this clip and its optional clocks.</summary>
     /// <param name="curve">The exact source track, clip identity and playback context.</param>
-    /// <param name="token">Cancels reached-range discovery and bounded analytic conversion.</param>
-    /// <returns>Owned keys with separate runtime, storage, approximation and selector-bridge bounds.</returns>
-    /// <exception cref="NotSupportedException">The source expression or bounded conversion cannot be certified.</exception>
+    /// <param name="token">Cancels reached-range discovery and bounded conversion.</param>
+    /// <returns>
+    ///     Owned keys with separate runtime, storage, approximation and selector-bridge bounds when the window certified
+    ///     within its export allowance, otherwise sampled LINEAR keys with their measured deviation
+    ///     (<see cref="SceneGranny1SrtComponentConversion.LowerForExport" />); a window is never refused because an
+    ///     interval cannot be certified.
+    /// </returns>
+    /// <exception cref="NotSupportedException">The source is out of domain or the runtime cannot sample it.</exception>
     internal static SceneGranny1SrtComponentConversionResult Source(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -23,7 +28,7 @@ internal static class BlendAnimationGrannySrtCurves
             ? SceneClockSampling.ReachedRange(curve.ClipClock, curve.TrackClock,
                 curve.PlaybackDurationSeconds, SceneGranny1SrtComponentConversion.MaximumKeys, token)
             : (Minimum: 0f, Maximum: curve.PlaybackDurationSeconds);
-        var result = SceneGranny1SrtComponentConversion.LowerWindow(source, range.Minimum, range.Maximum, token);
+        var result = SceneGranny1SrtComponentConversion.LowerForExport(source, range.Minimum, range.Maximum, token);
         if (result.MaximumBoundaryShiftSeconds > SceneClockPrecision.ImperceptibleTimeSeconds)
         {
             throw new NotSupportedException(
@@ -74,7 +79,8 @@ internal static class BlendAnimationGrannySrtCurves
             SceneGranny1SrtComponentConversionResult source, CancellationToken token)
     {
         var factor = Math.BitIncrement(1 / source.Magnitude);
-        var prior = source.MaximumAbsoluteComponentError > 0
+        // A sampled source has no prior bound to charge: its measured deviation is reported separately.
+        var prior = source.IsCertified && source.MaximumAbsoluteComponentError > 0
             ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor)
             : 0;
         var precision = new SceneClockPrecision(SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError,

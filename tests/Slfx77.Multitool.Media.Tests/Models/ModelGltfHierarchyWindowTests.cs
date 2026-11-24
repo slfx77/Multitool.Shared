@@ -34,9 +34,20 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         Directory.Delete(path, true);
     }
 
-    /// <summary>A moving invertible map whose broad interval hull is singular publishes through complete synchronized leaves.</summary>
+    /// <summary>
+    ///     A moving rotation under a native parent is written exactly as CUBICSPLINE spans at every original knot and
+    ///     measured in the saved file within 0.5 mm; rest and the timing-only clip keep their complete node bounds.
+    /// </summary>
+    /// <remarks>
+    ///     Until s13 this clip was proved by synchronized proof windows over certified factor keys. Its certificate
+    ///     needs more than the export allowance of 1,024 keys, so the writer now lowers it by measured deviation; the
+    ///     owner's decision of November 23 accepts animated exports by sampling the saved file at 0.5 mm, so the clip is
+    ///     stated by the saved-pose row and the node rows cover rest and the timing-only clip. The clip's own poses are
+    ///     not compared here through SharpGLTF, whose sampler does not scale CUBICSPLINE tangents by the key interval
+    ///     (1/16 s here); the writer's measurement rereads the file with Shared's channels.
+    /// </remarks>
     [Fact]
-    public async Task SavedRotatingLitHierarchyRetainsEveryKeyAndClipWithinCompleteBounds()
+    public async Task SavedRotatingLitHierarchyRetainsEveryKeyAndIsMeasuredWithinTheLimit()
     {
         var token = TestContext.Current.CancellationToken;
         var source = Fixture(true, token);
@@ -50,10 +61,15 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         Assert.True(plan.IsSupported, string.Join("\n", plan.Limitations));
         var proof = Assert.IsType<ModelGltfHierarchyProof>(plan.HierarchyProof);
         Assert.Equal(3, proof.PhaseCount);
-        Assert.True(proof.WindowCount > proof.PhaseCount);
-        Assert.True(proof.ProofAttemptCount > proof.WindowCount);
+        Assert.Equal(1, proof.MeasuredClipCount);
         var prepared = Assert.Single(plan.GrannySrt.Tracks);
-        RejectBroadDirectionEnvelope(source, plan, prepared, token);
+        Assert.Equal(ModelGltfAnimatedAffineOrigin.Granny1Sampled, prepared.Factors.Input.Origin);
+        var spans = Assert.IsType<ModelGltfGranny2SpanChannels>(prepared.Spans);
+        Assert.Equal(SceneInterpolation.CubicSpline, spans.Rotation.Interpolation);
+        Assert.Equal(originalTimes, spans.Rotation.Times);
+        var exact = Assert.Single(plan.Fidelity.Rows,
+            static row => row.FeatureId == ModelGltfGranny1SampledRow.FeatureId);
+        Assert.Equal(ModelGltfGranny1SampledRow.ExactReason, exact.ReasonCode);
 
         var path = Path.Combine(_directory, "rotating-lit.glb");
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
@@ -61,36 +77,33 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         var graph = ModelRoot.Load(path);
         var animation = Assert.Single(graph.LogicalAnimations);
         Assert.Equal(clips[0].Name, animation.Name);
-        Assert.Equal(prepared.Factors.Times,
-            animation.FindRotationChannel(graph.LogicalNodes[0]).GetRotationSampler()
-                .GetLinearKeys().Select(static key => key.Key));
         var helper = graph.LogicalNodes[plan.GrannySrt.Recipes[0].HelperNodeIndex];
-        Assert.Equal(prepared.Factors.Times,
-            animation.FindRotationChannel(helper).GetRotationSampler().GetLinearKeys().Select(static key => key.Key));
-        Assert.Equal(prepared.Factors.Children.Select(static value => value.Rotation),
-            animation.FindRotationChannel(graph.LogicalNodes[0]).GetRotationSampler()
-                .GetLinearKeys().Select(static key => key.Value));
+        var sampler = animation.FindRotationChannel(helper).GetRotationSampler();
+        Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, sampler.InterpolationMode);
+        Assert.Equal(originalTimes, sampler.GetCubicKeys().Select(static key => key.Key));
         CheckSourceMetadata(graph, originalTimes, originalControls);
 
-        var position = Bounds(result.Fidelity, "node.rigid-world-positions-bounded");
-        var direction = Bounds(result.Fidelity, "node.world-directions-bounded");
+        var saved = Assert.Single(result.Fidelity.Rows,
+            static row => row.FeatureId == "animation/saved-pose-position");
+        Assert.Equal(ModelFidelityOutcome.Approximated, saved.Outcome);
+        Assert.Equal("animation.saved-pose-measured", saved.ReasonCode);
+        Assert.NotNull(saved.Bounds);
+        Assert.True(saved.Bounds.IsWithinLimit);
+        Assert.Equal(.0005, saved.Bounds.MaximumError);
+
+        var position = Bounds(result.Fidelity, "node.rigid-world-positions-partly-bounded");
+        var direction = Bounds(result.Fidelity, "node.world-directions-partly-bounded");
         Assert.Equal(.0005, position.MaximumError);
         Assert.Equal(.1, direction.MaximumError);
         var evaluator = new ScenePoseEvaluator(PoseOnly(source), token);
         var workspace = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(workspace, token);
         CheckPose(source, workspace, graph.LogicalNodes[0], null, 0, (position, direction));
-        foreach (var seconds in BoundaryAndInteriorTimes(prepared.Factors.Times))
-        {
-            evaluator.EvaluateClip(workspace, 0, seconds, token);
-            CheckPose(source, workspace, graph.LogicalNodes[0], animation, seconds, (position, direction));
-        }
 
-        // A timing-only clip reverts to true rest, then the first clip still produces its original motion.
+        // A timing-only clip reverts to true rest, which the node rows still bound.
         evaluator.EvaluateClip(workspace, 1, .5f, token);
         CheckPose(source, workspace, graph.LogicalNodes[0], null, .5f, (position, direction));
-        evaluator.EvaluateClip(workspace, 0, .5f, token);
-        CheckPose(source, workspace, graph.LogicalNodes[0], animation, .5f, (position, direction));
+        // At its keys a cubic sampler returns the stored values whatever its tangents: the clip moves.
         Assert.NotEqual(graph.LogicalNodes[0].GetWorldMatrix(animation, 0),
             graph.LogicalNodes[0].GetWorldMatrix(animation, 1));
         Assert.Equal(originalTimes, rotation.Times);
@@ -227,49 +240,12 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
             ModelGltfTrsDestinationCertificate.Analyze(factors, token));
     }
 
-    /// <summary>Proves the fixture needs tighter domains by rejecting its original whole-clip direction envelope.</summary>
-    private static void RejectBroadDirectionEnvelope(ModelDocument source, ModelGlbPlan plan,
-        ModelGltfGrannySrtTrack track, CancellationToken token)
-    {
-        var local = track.Destination;
-        var output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
-        var nodes = new[]
-        {
-            new(1, local.SourceRuntimeLocalEnvelope, local.CompleteAbsoluteLocalError,
-                [local.ChildRuntimeEnvelope, local.ParentRuntimeEnvelope], SceneWorldComposition.Granny1Pc53),
-            ModelGltfHierarchyLocals.Rest(source.Nodes[1], null, null, token)
-        };
-        var hierarchy = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, token);
-        var authored = source.Meshes[0].Primitives[0].Vertices[0].Normal;
-        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.Enclose(hierarchy[0], authored,
-            output: output, cancellationToken: token));
-    }
-
     /// <summary>Retains transform semantics in a geometry-free pose view without changing the source passed to the writer.</summary>
     private static ModelDocument PoseOnly(ModelDocument source)
     {
         return new ModelDocument(source.SourceFormat, source.Name, source.Scenes,
             source.Nodes.Select(static node => new SceneNode(node.Name, node.LocalTransform, node.Children)
                 { WorldComposition = node.WorldComposition }), [], [], animations: source.Animations);
-    }
-
-    /// <summary>Visits every emitted boundary and every representable interval midpoint without reducing the test sample set.</summary>
-    private static IEnumerable<float> BoundaryAndInteriorTimes(IReadOnlyList<float> keys)
-    {
-        for (var key = 0; key < keys.Count; key++)
-        {
-            yield return keys[key];
-            if (key + 1 == keys.Count)
-            {
-                continue;
-            }
-
-            var midpoint = (float)(keys[key] + ((double)keys[key + 1] - keys[key]) / 2);
-            if (midpoint > keys[key] && midpoint < keys[key + 1])
-            {
-                yield return midpoint;
-            }
-        }
     }
 
     /// <summary>Reads one complete successful bound for the original mesh node.</summary>

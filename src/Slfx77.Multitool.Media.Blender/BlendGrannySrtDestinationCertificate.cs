@@ -56,7 +56,10 @@ internal static class BlendGrannySrtDestinationCertificate
     }
 
     /// <summary>Certifies the actual post-clock buffers; also provides a focused seam for arithmetic regression tests.</summary>
-    /// <param name="source">The independently bounded source approximation.</param>
+    /// <param name="source">
+    ///     The independently bounded source approximation, or a sampled one: its measured deviation is no bound, so the
+    ///     source charge is zero and the complete local error states the destination losses only.
+    /// </param>
     /// <param name="times">Playback seconds.</param>
     /// <param name="values">Sixteen values per key, or incoming/value/outgoing cubic tuples.</param>
     /// <param name="interpolation">The input buffer layout and default outgoing policy.</param>
@@ -87,7 +90,9 @@ internal static class BlendGrannySrtDestinationCertificate
                 "A retimed Granny SRT cubic exceeds the separate 1e-6 destination chord allowance.");
         }
 
-        var sourceError = Math.Max(source.MaximumAbsoluteComponentError, source.MaximumAbsoluteBridgeError);
+        var sourceError = source.IsCertified
+            ? Math.Max(source.MaximumAbsoluteComponentError, source.MaximumAbsoluteBridgeError)
+            : 0;
         var complete = Add(Add(sourceError, clockError), Add(destination.ChordAbsoluteError,
             Add(destination.EvaluationAbsoluteError, destination.SnapAbsoluteError)));
         if (!double.IsFinite(complete))

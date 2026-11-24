@@ -41,8 +41,12 @@ internal static class BlenderPackageManifestBuilder
             BlendNativeFidelity.RequireComplete(geometry, request.Fidelity, request.Options.Scale, cancellationToken);
         }
 
-        // Test seam only: the request's marker admits the explicit layout's native preparation without completed evidence.
-        var unverifiedLayout = request.UnverifiedRefusal is not null ? request.NativeHierarchyLayout : null;
+        // A sampled matrix-controller write, or the diagnostic test seam, admits the explicit layout's preparation
+        // without completed evidence. A sampled write's rows must be its preparation's own rows pending the sample.
+        request.SampledNative?.Require(request.Fidelity, cancellationToken);
+        var unverifiedLayout = request.UnverifiedRefusal is not null || request.SampledNative is not null
+            ? request.NativeHierarchyLayout
+            : null;
         var nativeAnimation = direct is not null || (unverifiedLayout is not null
             ? BlendAnimationAdmission.ValidateForNativePreparation(document, unverifiedLayout,
                 request.GrannySrtPreparation,

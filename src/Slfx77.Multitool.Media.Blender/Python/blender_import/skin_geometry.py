@@ -141,8 +141,52 @@ def _animation_skin_points(package, primitive, count, lanes):
     _animation_point_correspondence(package, influences.get("weights"), "Float32", lanes, storage, "skin weight lanes")
 
 
+# Matrix-controller rows the writer packages before it samples the saved file: feature -> {target kind: (reason,
+# outcome)}, with the fixed limit each keeps (no observed error), or None for a row without bounds.
+ANIMATION_SAMPLED_PHASES = {
+    "geometry/native-position": ({"Document": ("native-geometry-rest-position-unmeasured", "Degraded"),
+                                  "Animation": ("native-geometry-position-sample-pending", "Degraded")},
+                                 ("position", "m")),
+    "geometry/native-normal": ({"Document": ("native-geometry-normal-unmeasured", "Degraded"),
+                                "Animation": ("native-geometry-normal-unmeasured", "Degraded")}, ("angle", "deg")),
+    "geometry/native-normal-amplitude": (
+        {"Document": ("native-geometry-normal-amplitude-unmeasured", "Degraded"),
+         "Animation": ("native-geometry-normal-amplitude-unmeasured", "Degraded")}, None),
+    "geometry/native-zero-normals": ({"Document": ("native-geometry-zero-normals-unmeasured", "Metadata"),
+                                      "Animation": ("native-geometry-zero-normals-unmeasured", "Metadata")}, None),
+}
+
+
+def _animation_sampled_phase(fields, feature, rest_phase, position_maximum):
+    """Accept one phase row in the form the writer packages before sampling the saved file, never a relaxed limit.
+
+    Without a geometry proof the writer states each clip's position row as pending a sample of the saved file,
+    which replaces it in the writer's own report after Blender saves, and the rest, normal, amplitude and
+    zero-normal rows as unmeasured. Such a row claims no observed error, and a row with bounds keeps the fixed
+    position or angle limit exactly.
+    """
+    reason_code, outcome, observed, description, bounds_domain, bounds_unit, maximum = fields
+    forms, bounds = ANIMATION_SAMPLED_PHASES[feature]
+    if (reason_code, outcome) != forms["Document" if rest_phase else "Animation"]:
+        raise PackageError("Native geometry phase evidence is unqualified.")
+    if observed is not None or not isinstance(description, str) or not description:
+        raise PackageError("A native geometry row pending its saved-file sample cannot claim a measurement.")
+    if bounds is None:
+        if bounds_domain is not None or maximum is not None:
+            raise PackageError("An unmeasured native geometry row cannot declare bounds.")
+        return
+    domain, unit = bounds
+    if (bounds_domain != domain or bounds_unit != unit
+            or maximum != (position_maximum if domain == "position" else .1)):
+        raise PackageError("Native geometry cannot relax its position or angle limit.")
+
+
 def _animation_native_geometry(manifest):
-    """Validate complete original-phase evidence before changing any ordinary skin or empty-clip admission rule."""
+    """Validate complete original-phase evidence before changing any ordinary skin or empty-clip admission rule.
+
+    The evidence is either the writer's former proof (every phase bounded and measured) or, for every phase at once,
+    the rows the writer packages before it samples the saved file (_animation_sampled_phase); the two never mix.
+    """
     fidelity = manifest.get("fidelity") or []
     if (not isinstance(fidelity, list) and not getattr(fidelity, "_package_rows", False)) or any(not isinstance(row, dict) for row in fidelity):
         raise PackageError("Native geometry evidence requires bounded fidelity row objects.")
@@ -168,7 +212,7 @@ def _animation_native_geometry(manifest):
     position_maximum = .0005 * scale
     if not math.isfinite(position_maximum) or position_maximum <= 0:
         raise PackageError("Native geometry position allowance is outside its finite domain.")
-    phases, raw_primitives, binds = set(), set(), set()
+    phases, raw_primitives, binds, forms = set(), set(), set(), set()
     meshes, skins = manifest.get("meshes") or [], manifest.get("skins") or []
     for row in fidelity:
         feature = row.get("featureId")
@@ -185,8 +229,18 @@ def _animation_native_geometry(manifest):
                 raise PackageError("Native geometry phases require exact original rest and animation identities.")
             key = (index, feature)
             reason, domain, unit = specifications[feature]
-            if key in phases or row.get("pending") is not False or row.get("reasonCode") != reason:
-                raise PackageError("Native geometry phase evidence is duplicated, pending or unqualified.")
+            if key in phases or row.get("pending") is not False:
+                raise PackageError("Native geometry phase evidence is duplicated or pending.")
+            if row.get("reasonCode") != reason:
+                rest_phase = target.get("kind") == "Document"
+                # Scalar fields only: passing the row itself would end the target alias the kind checks below rely on.
+                fields = (row.get("reasonCode"), row.get("outcome"), row.get("observedError"), row.get("description"),
+                          row.get("boundsDomain"), row.get("boundsUnit"), row.get("maximumError"))
+                _animation_sampled_phase(fields, feature, rest_phase, position_maximum)
+                forms.add("sampled")
+                phases.add(key)
+                continue
+            forms.add("bounded")
             maximum, observed = row.get("maximumError"), row.get("observedError")
             if (row.get("boundsDomain") != domain or row.get("boundsUnit") != unit
                     or type(maximum) not in (int, float) or not math.isfinite(maximum)
@@ -221,6 +275,8 @@ def _animation_native_geometry(manifest):
             binds.add(index)
     if len(phases) != (count + 1) * len(specifications) or len(binds) != len(skins):
         raise PackageError("Native geometry evidence must cover rest, every original clip and every skin.")
+    if len(forms) != 1:
+        raise PackageError("Native geometry evidence cannot mix proof bounds with rows pending a saved-file sample.")
     if skins:
         _armature_static_manifest(manifest)
     for node in manifest.get("nodes") or []:

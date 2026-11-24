@@ -6,117 +6,91 @@ using Slfx77.Multitool.Media.Processes;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Owns complete direct surface and actual-node observations for one unchanged public writer plan.</summary>
+/// <summary>Owns the editable direct-rig construction for one unchanged public writer plan.</summary>
+/// <remarks>
+///     <para>
+///         The direct route measures the armature rests in Blender and builds one editable action per rig and clip
+///         from the original source keys (<see cref="BlendDirectRigSet.TryPrepareAsync" />). No geometry or world
+///         proof runs before the file is written: the writer samples the saved file instead
+///         (<see cref="BlendSavedPoseAcceptance" />), and the geometry and world rows of this preparation are the
+///         pre-sampling rows of <see cref="BlendSavedPoseRows" />.
+///     </para>
+///     <para>
+///         The route was chosen when the document was planned (<see cref="BlendWritePlan.Route" />). A construction
+///         that refuses the source fails the write with a message naming the planned route; the matrix-controller
+///         route is never substituted.
+///     </para>
+/// </remarks>
 internal sealed class BlendDirectRigPreparation
 {
     private readonly BlendWritePlan _plan;
 
-    private BlendDirectRigPreparation(BlendWritePlan plan, BlendDirectRigSet set,
-        IReadOnlyList<BlendNativeSceneGeometryPhase> phases, IReadOnlyList<double> worldErrors,
-        BlendInverseProfile profile)
+    private BlendDirectRigPreparation(BlendWritePlan plan, BlendDirectRigSet set)
     {
         _plan = plan;
         Set = set;
-        Phases = phases;
-        WorldErrors = worldErrors;
-        InverseProfile = profile;
     }
 
+    /// <summary>The measured rests and the editable actions built from the original source keys.</summary>
     internal BlendDirectRigSet Set { get; }
-    internal IReadOnlyList<BlendNativeSceneGeometryPhase> Phases { get; }
-    internal IReadOnlyList<double> WorldErrors { get; }
-    internal BlendInverseProfile InverseProfile { get; }
 
-    internal ModelFidelityReport ResolveFidelity(CancellationToken token) => BlendDirectRigFidelity.Resolve(_plan, this, token);
+    /// <summary>Resolves the plan's pending rows for this construction, in their pre-sampling form.</summary>
+    /// <param name="token">Cancels row traversal.</param>
+    /// <returns>The plan's identities with no pending row.</returns>
+    internal ModelFidelityReport ResolveFidelity(CancellationToken token) =>
+        BlendDirectRigFidelity.Resolve(_plan, this, token);
 
-    /// <summary>Attempts the editable route before legacy preparation under the same caller's aggregate deadline.</summary>
-    /// <remarks>Ordinary representation/geometric refusal retains the existing writer fallback. Resource failures,
-    /// cancellation, invalid native output and outstanding process retirement always propagate unchanged.</remarks>
-    internal static async Task<BlendDirectRigPreparation?> TryPrepareAsync(BlendWritePlan plan,
-        BlendExecutableLease? executable, CancellationToken token)
+    /// <summary>Measures the rests and builds the editable actions of a plan on the direct route.</summary>
+    /// <param name="plan">A plan whose route is <see cref="BlendExportRoute.DirectActions" />.</param>
+    /// <param name="token">The writer's deadline and caller cancellation.</param>
+    /// <returns>The construction the writer packages.</returns>
+    /// <exception cref="ArgumentException">The plan is not on the direct route.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     The construction refused the source; the message names the planned route and states that no other route is
+    ///     used. Resource failures and outstanding process retirement propagate unchanged.
+    /// </exception>
+    internal static async Task<BlendDirectRigPreparation> PrepareAsync(BlendWritePlan plan, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(plan);
         token.ThrowIfCancellationRequested();
-        if (plan.NativeLayout is null || !BlendDirectRigSet.SupportsSource(plan.Document, token))
+        if (plan.Route != BlendExportRoute.DirectActions)
         {
-            return null;
+            throw new ArgumentException("The plan was not planned on the direct editable-action route.",
+                nameof(plan));
         }
+
+        BlendDirectRigSet? set;
         try
         {
-            var set = await BlendDirectRigSet.TryPrepareAsync(plan.Document, plan.Options.Scale,
-                plan.BlendEnvironment, token).ConfigureAwait(false);
-            if (set is null)
-            {
-                return null;
-            }
-            var remainingQueries = BlendDirectRigCoverage.MaximumQueries;
-            void ChargeQuery(int count)
-            {
-                if (count > remainingQueries)
-                {
-                    throw SceneBoundResourceFailure.Create("Direct candidate proofs exceed the aggregate query allowance.");
-                }
-                remainingQueries -= count;
-            }
-            return await PrepareCandidatesAsync(set, executable?.Runtime.Version == BlendRuntimeQualification.MeasuredVersion,
-                (candidate, cancellation) => CompleteAsync(plan, candidate, executable, ChargeQuery, cancellation), token)
-                .ConfigureAwait(false);
+            set = await BlendDirectRigSet.TryPrepareAsync(plan.Document, plan.Options.Scale, plan.BlendEnvironment,
+                token).ConfigureAwait(false);
         }
-        catch (NotSupportedException error) when (CanFallback(error))
+        catch (NotSupportedException error) when (IsOrdinaryRefusal(error))
         {
             token.ThrowIfCancellationRequested();
-            return null;
+            throw Refused(error.Message, error);
         }
+
+        token.ThrowIfCancellationRequested();
+        return set is null
+            ? throw Refused("its editable channels cannot be built from the measured armature rests within the " +
+                            "direct-route limits.", null)
+            : new BlendDirectRigPreparation(plan, set);
     }
 
-    /// <summary>Classifies only ordinary unsupported representation; no failed proof becomes successful evidence.</summary>
-    internal static bool CanFallback(NotSupportedException error) =>
+    /// <summary>
+    ///     Whether a refusal is an ordinary unsupported representation that the planned-route message may wrap,
+    ///     rather than a resource failure or a refusal whose native process still awaits retirement.
+    /// </summary>
+    /// <param name="error">The refusal.</param>
+    /// <returns>True for an ordinary refusal.</returns>
+    internal static bool IsOrdinaryRefusal(NotSupportedException error) =>
         !SceneBoundResourceFailure.IsResourceFailure(error) &&
         error.Data[StreamingMediaProcess.RetirementDataKey] is not IAsyncDisposable;
 
-    /// <summary>Tries an affordable representation before proof, preserving the existing route on ordinary refusal.</summary>
-    internal static async Task<TResult> PrepareCandidatesAsync<TResult>(BlendDirectRigSet original,
-        bool affineRuntime, Func<BlendDirectRigSet, CancellationToken, Task<TResult>> complete, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (!affineRuntime || BlendDirectRigClockBounds.HasAffordableClocks(original, token))
-        {
-            return await complete(original, token).ConfigureAwait(false);
-        }
-
-        // Preserve the source key count whenever the native affine clock can retain it.
-        // Subdivision can add thousands of keys, so construct that candidate only if needed.
-        var compact = original.WithAffordableClocks(token);
-        var hasCompact = !ReferenceEquals(compact, original);
-        var first = hasCompact ? compact : original.WithLinearChords(token);
-        try
-        {
-            return await complete(first, token).ConfigureAwait(false);
-        }
-        catch (NotSupportedException error) when (!ReferenceEquals(first, original) && CanFallback(error))
-        {
-            token.ThrowIfCancellationRequested();
-            var next = hasCompact ? original.WithLinearChords(token) : original;
-            if (hasCompact && ReferenceEquals(next, original))
-            {
-                throw;
-            }
-            return await complete(next, token).ConfigureAwait(false);
-        }
-    }
-
-    private static async Task<BlendDirectRigPreparation> CompleteAsync(BlendWritePlan plan, BlendDirectRigSet set,
-        BlendExecutableLease? executable, Action<int> chargeQueries, CancellationToken token)
-    {
-        var worlds = new BlendDirectRigWorldBounds(set, token);
-        var phases = await BlendDirectRigSurface.AnalyzeAsync(set, executable, worlds, chargeQueries, token).ConfigureAwait(false);
-        token.ThrowIfCancellationRequested();
-        var result = new BlendDirectRigPreparation(plan, set, phases, worlds.Complete(token),
-            executable?.Profile ?? BlendInverseProfile.Admitted);
-        result.Require(plan, token);
-        return result;
-    }
-
+    /// <summary>Builds the write-local recipe carrying the direct rigs and this preparation.</summary>
+    /// <param name="token">Cancels the ownership check.</param>
+    /// <returns>A recipe with the plan's presentation decisions and no matrix-route evidence.</returns>
     internal BlendRecipe Recipe(CancellationToken token)
     {
         Require(_plan, token);
@@ -126,7 +100,10 @@ internal sealed class BlendDirectRigPreparation
             original.GrannySrtPreparation, directRigs: Set, directPreparation: this);
     }
 
-    /// <summary>Retains the exact source, option scale, all original phases and fixed geometry allowances.</summary>
+    /// <summary>Requires the exact plan this preparation was built for.</summary>
+    /// <param name="plan">The plan a package or report claims.</param>
+    /// <param name="token">Cancels the check.</param>
+    /// <exception cref="ArgumentException">The preparation belongs to another plan, source or scale.</exception>
     internal void Require(BlendWritePlan plan, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -134,35 +111,30 @@ internal sealed class BlendDirectRigPreparation
         {
             throw new ArgumentException("Direct preparation belongs to another writer plan.", nameof(plan));
         }
+
         RequireSource(plan.Document, plan.Options.Scale, Set, token);
     }
 
+    /// <summary>Requires the exact source, option scale and direct rigs of this preparation.</summary>
+    /// <param name="document">The source a package or recipe claims.</param>
+    /// <param name="scale">The option scale it claims.</param>
+    /// <param name="set">The direct rigs it carries.</param>
+    /// <param name="token">Cancels the check.</param>
+    /// <exception cref="ArgumentException">Any of them differs from this preparation's.</exception>
     internal void RequireSource(ModelDocument document, double scale, BlendDirectRigSet? set, CancellationToken token)
     {
         Set.RequireSource(document, scale, token);
-        if (!ReferenceEquals(set, Set) || Phases.Count != document.Animations.Count + 1 ||
-            WorldErrors.Count != document.Nodes.Count)
+        if (!ReferenceEquals(set, Set))
         {
-            throw new ArgumentException("Direct preparation requires its exact complete candidate.", nameof(set));
+            throw new ArgumentException("Direct preparation requires its exact direct rigs.", nameof(set));
         }
-        for (var index = 0; index < Phases.Count; index++)
-        {
-            token.ThrowIfCancellationRequested();
-            var phase = Phases[index];
-            if (phase.AnimationIndex != (index == 0 ? null : (int?)(index - 1)) || phase.VertexCount <= 0 ||
-                phase.VertexCount != Phases[0].VertexCount || phase.UndefinedZeroNormalCount != 0 ||
-                !double.IsFinite(phase.MaximumPositionError) || phase.MaximumPositionError < 0 ||
-                phase.MaximumPositionError > scale * BlendFidelityBounds.PositionMaximumMeters ||
-                !double.IsFinite(phase.MaximumNormalErrorDegrees) || phase.MaximumNormalErrorDegrees < 0 ||
-                phase.MaximumNormalErrorDegrees > BlendFidelityBounds.AngleMaximumDegrees ||
-                !double.IsFinite(phase.MaximumRawNormalLengthChange) || phase.MaximumRawNormalLengthChange < 0)
-            {
-                throw new InvalidOperationException("Direct preparation has incomplete or out-of-policy geometry.");
-            }
-        }
-        if (WorldErrors.Any(static value => !double.IsFinite(value) || value < 0))
-        {
-            throw new InvalidOperationException("Direct preparation has incomplete native world observations.");
-        }
+    }
+
+    /// <summary>States a construction refusal on the planned route.</summary>
+    private static NotSupportedException Refused(string reason, Exception? inner)
+    {
+        return new NotSupportedException(
+            "The planned direct editable-action route cannot be written for this source: " + reason + " The " +
+            "matrix-controller route is not used instead, because the plan reports the direct route.", inner);
     }
 }

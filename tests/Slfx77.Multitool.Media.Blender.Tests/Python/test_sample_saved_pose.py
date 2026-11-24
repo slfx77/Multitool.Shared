@@ -88,9 +88,9 @@ class MeshObject:
 class Rig:
     type = "ARMATURE"
 
-    def __init__(self, name, skin):
+    def __init__(self, name, skin, bind=SAMPLER.DIRECT_BIND):
         self.name = name
-        self.props = {"mt_bind": SAMPLER.DIRECT_BIND, "mt_skin_index": skin}
+        self.props = {"mt_bind": bind, "mt_skin_index": skin}
         self.animation_data = None
 
     def get(self, key):
@@ -110,6 +110,32 @@ class Action:
         self.is_empty, self.is_action_layered = not paths, True
         bag = NS(fcurves=[NS(data_path=path) for path in paths])
         self.layers = [NS(strips=[NS(type="KEYFRAME", channelbags=[bag])])]
+
+    def get(self, key):
+        return self.props.get(key)
+
+
+class NodeAction:
+    """One matrix-controller object action for one node and clip, as actions._animation_action names it."""
+
+    def __init__(self, node, clip, speed=0.):
+        self.name, self.speed = "mt_clip_%04d_node_%04d" % (clip, node), speed
+        self.props = {"mt_animation_index": clip, "mt_node_index": node}
+        self.slots = [NS(name="OB" + self.name)]
+
+    def get(self, key):
+        return self.props.get(key)
+
+
+class Controller:
+    """A node controller holding one muted stashed track per clip action, the first clip active."""
+    type = "EMPTY"
+
+    def __init__(self, name, node, actions, muted=True):
+        self.name = name
+        self.props = {"mt_node_index": node}
+        tracks = [NS(mute=muted, strips=[NS(action=action, action_slot=action.slots[0])]) for action in actions]
+        self.animation_data = NS(action=actions[0], action_slot=actions[0].slots[0], nla_tracks=tracks)
 
     def get(self, key):
         return self.props.get(key)
@@ -148,8 +174,9 @@ class Recorder(io.BytesIO):
         return super().write(data)
 
 
-def request(times=(0., .5), clips=(0,), maximum=1 << 30):
-    payload = {"version": 1, "framesPerSecond": 32, "maximumReceiptBytes": maximum, "maximumVertices": 1 << 22,
+def request(times=(0., .5), clips=(0,), maximum=1 << 30, route=SAMPLER.DIRECT_ROUTE):
+    payload = {"version": 2, "route": route, "framesPerSecond": 32, "maximumReceiptBytes": maximum,
+               "maximumVertices": 1 << 22,
                "clips": [{"clipIndex": clip, "timeBits": [bits(time) for time in times]} for clip in clips]}
     raw = json.dumps(payload).encode("utf-8")
     return payload, raw
@@ -163,6 +190,20 @@ def scene_with(actions, objects=1, points=None):
         scene.objects.append(MeshObject(scene, "Body.%03d" % index, rest, rig, points if index == 0 else None,
                                         (2, 0, index)))
     return scene, rig, Native(scene, actions)
+
+
+def matrix_scene(actions, skinned=True, muted=True):
+    """A matrix-controller scene: one animated controller and one mesh deformed through an inverse-bind rig."""
+    scene, controller = Scene(), Controller("root", 0, actions, muted)
+    scene.objects.append(controller)
+    body = MeshObject(scene, "triangle.000", [(0., 0., 0.), (1., 0., 0.)], controller, identity=(1, 0, 0))
+    del body.props["mt_source_rig"]
+    if skinned:
+        rig = Rig("skin", 0, "inverseBind")
+        scene.objects.append(rig)
+        body.modifiers.append(NS(name="Armature", type="ARMATURE", object=rig, show_viewport=True, strength=0.))
+    scene.objects.append(body)
+    return scene, controller, Native(scene, [])
 
 
 class TimeToFrameTests(unittest.TestCase):
@@ -212,6 +253,63 @@ class StructureTests(unittest.TestCase):
         structure = SAMPLER.sample(payload, raw, native, Recorder())["structure"]
         self.assertEqual(([[0, 1]], [[0, 0]]), (structure["missing"], structure["duplicated"]))
         self.assertFalse(structure["valid"])
+
+    def test_a_matrix_route_rig_is_not_a_direct_rig(self):
+        scene, _controller, native = matrix_scene([NodeAction(0, 0)])
+        payload, raw = request()
+        structure = SAMPLER.sample(payload, raw, native, Recorder())["structure"]
+        self.assertFalse(structure["valid"])
+        self.assertEqual([], structure["rigs"])
+        self.assertEqual([], scene.calls)
+
+
+class MatrixRouteTests(unittest.TestCase):
+    def test_each_clip_activates_its_stashed_controller_action_and_samples_the_deformed_mesh(self):
+        first, second = NodeAction(0, 0, speed=.125), NodeAction(0, 1, speed=.25)
+        scene, controller, native = matrix_scene([first, second])
+        positions = Recorder()
+        payload, raw = request(clips=(0, 1), route=SAMPLER.MATRIX_ROUTE)
+        index = SAMPLER.sample(payload, raw, native, positions)
+        structure = index["structure"]
+        self.assertTrue(structure["valid"])
+        self.assertEqual((1, 2), (structure["ownerCount"], structure["actionCount"]))
+        self.assertEqual([{"name": "skin", "skinIndex": 0}], structure["rigs"])
+        self.assertIs(second, controller.animation_data.action)
+        self.assertIs(second.slots[0], controller.animation_data.action_slot)
+        self.assertEqual([(0, 0.), (16, 0.)] * 2, scene.calls)
+        data = positions.getvalue()
+        blocks = [np.frombuffer(data[start:start + 24], dtype="<f4").tolist() for start in range(24, 120, 24)]
+        self.assertEqual([[10, 0, 0, 11, 0, 0], [12, 0, 0, 13, 0, 0],
+                          [10, 0, 0, 11, 0, 0], [14, 0, 0, 15, 0, 0]], blocks)
+        row, = index["objects"]
+        self.assertEqual((1, 0, 0, 0, False), (row["nodeIndex"], row["meshIndex"], row["primitiveIndex"],
+                                               row["rigSkinIndex"], row["welded"]))
+        self.assertEqual(SAMPLER.MATRIX_ROUTE, index["route"])
+
+    def test_an_unskinned_matrix_scene_needs_no_rig(self):
+        _scene, _controller, native = matrix_scene([NodeAction(0, 0)], skinned=False)
+        payload, raw = request(route=SAMPLER.MATRIX_ROUTE)
+        index = SAMPLER.sample(payload, raw, native, Recorder())
+        self.assertTrue(index["structure"]["valid"])
+        self.assertIsNone(index["objects"][0]["rigSkinIndex"])
+
+    def test_a_missing_clip_action_and_an_unmuted_track_are_reported(self):
+        _scene, _controller, native = matrix_scene([NodeAction(0, 0)], muted=False)
+        positions = Recorder()
+        payload, raw = request(clips=(0, 1), route=SAMPLER.MATRIX_ROUTE)
+        index = SAMPLER.sample(payload, raw, native, positions)
+        structure = index["structure"]
+        self.assertFalse(structure["valid"])
+        self.assertEqual([[0, 1]], structure["missing"])
+        self.assertEqual(["root"], structure["unmutedTracks"])
+        self.assertEqual([], positions.sizes)
+
+    def test_an_action_of_another_node_is_reported_as_extra(self):
+        _scene, _controller, native = matrix_scene([NodeAction(0, 0), NodeAction(5, 0)])
+        payload, raw = request(route=SAMPLER.MATRIX_ROUTE)
+        structure = SAMPLER.sample(payload, raw, native, Recorder())["structure"]
+        self.assertFalse(structure["valid"])
+        self.assertEqual(["mt_clip_0000_node_0005"], structure["extraActions"])
 
 
 class LayoutTests(unittest.TestCase):
@@ -283,7 +381,8 @@ class LayoutTests(unittest.TestCase):
 
     def test_malformed_requests_are_refused(self):
         payload, _raw = request()
-        for change in ({"version": 2}, {"framesPerSecond": 30}, {"clips": []},
+        for change in ({"version": 1}, {"route": "other"}, {"route": None}, {"framesPerSecond": 30},
+                       {"clips": []},
                        {"clips": [{"clipIndex": 0, "timeBits": [bits(.5), bits(.25)]}]},
                        {"clips": [{"clipIndex": 1, "timeBits": [0]}, {"clipIndex": 0, "timeBits": [0]}]}):
             with self.subTest(change=change), self.assertRaises(ValueError):

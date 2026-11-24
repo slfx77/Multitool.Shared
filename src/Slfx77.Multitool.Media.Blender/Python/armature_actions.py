@@ -20,6 +20,18 @@ PACKAGE_VERSION = 20
 WIDTHS = {"location": 3, "rotation_quaternion": 4, "scale": 3}
 REST_PROPERTIES = {"location": "location", "rotation_quaternion": "rotationQuaternion", "scale": "scale"}
 MAXIMUM_ITEMS = 65536
+# (feature, target kind or None for every phase) -> (reason, outcome) of each pre-sampling geometry row.
+DIRECT_GEOMETRY = {
+    ("geometry/native-position", "Document"): ("direct-geometry-rest-position-unmeasured", "Degraded"),
+    ("geometry/native-position", "Animation"): ("direct-geometry-position-sample-pending", "Degraded"),
+    ("geometry/native-normal", None): ("direct-geometry-normal-unmeasured", "Degraded"),
+    ("geometry/native-normal-amplitude", None): ("direct-geometry-normal-amplitude-unmeasured", "Degraded"),
+    ("geometry/native-zero-normals", None): ("direct-geometry-zero-normals-unmeasured", "Metadata"),
+}
+# reason -> outcome of each pre-sampling node world row.
+DIRECT_WORLD = {"direct-world-composition-sample-pending": "Degraded",
+                "direct-world-composition-unmeasured": "Converted"}
+LEGACY_REASONS = ("bind-native-measured", "node-world-composition-bounded", "native-geometry-raw-weights")
 
 
 def matches(manifest):
@@ -59,6 +71,34 @@ def _parents(model, values, count):
         complete.update(visiting)
 
 
+def _check_fidelity(model, rows):
+    """Accept geometry and world rows only in the form the writer packages before it samples the saved file.
+
+    The writer no longer proves geometry before Blender runs. It packages each clip's position row as
+    pending its saved-file sample, and the rest, normal, amplitude and zero-normal rows as unmeasured;
+    after the save it opens the file, compares every vertex with its source and replaces the clip
+    position rows in its own report. Matrix-route proof evidence never describes a direct rig.
+    """
+    for row in rows:
+        _require(model, isinstance(row, dict), "fidelity rows must be objects.")
+        _require(model, row.get("reasonCode") not in LEGACY_REASONS,
+                 "legacy hierarchy, constraint-bind or native-geometry evidence cannot describe direct actions.")
+        feature = str(row.get("featureId", ""))
+        target = row.get("target")
+        kind = target.get("kind") if isinstance(target, dict) else None
+        if feature == "transform/world-composition":
+            _require(model, row.get("pending") is False and row.get("reasonCode") in DIRECT_WORLD
+                     and row.get("outcome") == DIRECT_WORLD[row.get("reasonCode")],
+                     "direct world rows must carry their pre-sampling form.")
+            continue
+        if not feature.startswith("geometry/native-"):
+            continue
+        expected = DIRECT_GEOMETRY.get((feature, kind)) or DIRECT_GEOMETRY.get((feature, None))
+        _require(model, expected is not None and kind in ("Document", "Animation") and row.get("pending") is False
+                 and (row.get("reasonCode"), row.get("outcome")) == expected and row.get("observedError") is None,
+                 "direct geometry rows must carry their pre-sampling form; the saved file is measured after saving.")
+
+
 def check_manifest(model, manifest):
     """Reject an unsupported representation before any scene or source stream is changed."""
     _require(model, matches(manifest) and manifest.get("evaluationVersion") == 4
@@ -67,15 +107,7 @@ def check_manifest(model, manifest):
     _require(model, not manifest.get("animations") and not manifest.get("cameras")
              and not manifest.get("layerSets") and manifest.get("reflectedFaces") is None,
              "object animations, cameras, layer sets and reflected-face rules need another representation.")
-    for row in manifest.get("fidelity") or []:
-        _require(model, isinstance(row, dict), "fidelity rows must be objects.")
-        direct_geometry = row.get("reasonCode") in (
-            "direct-geometry-position-bounded", "direct-geometry-normal-bounded",
-            "direct-geometry-normal-amplitude", "direct-geometry-zero-normals")
-        _require(model, (not str(row.get("featureId", "")).startswith("geometry/native-") or direct_geometry)
-                 and row.get("reasonCode") not in ("bind-native-measured", "node-world-composition-bounded",
-                                                   "native-geometry-raw-weights"),
-                 "legacy hierarchy, constraint-bind or native-geometry evidence cannot certify direct actions.")
+    _check_fidelity(model, manifest.get("fidelity") or [])
     nodes, skins, rigs = (manifest.get(key) for key in ("nodes", "skins", "directRigs"))
     _require(model, isinstance(nodes, list) and 0 < len(nodes) <= MAXIMUM_ITEMS
              and isinstance(skins, list) and isinstance(rigs, list) and 0 < len(skins) == len(rigs) <= MAXIMUM_ITEMS,

@@ -159,7 +159,12 @@ public sealed class BlendDirectRigIntegrationTests
         Assert.Contains("DIRECT_RIG_EDIT_VERIFIED", log, StringComparison.Ordinal);
     }
 
-    /// <summary>The normal writer selects editable actions only after complete geometry and node observations.</summary>
+    /// <summary>
+    ///     The normal writer takes the planned editable-action route without a proof, samples its saved file and
+    ///     publishes the measured clip and world rows: the weighted joint and its ancestors carry the sampled worst
+    ///     distance, while the unweighted joint and the skinned mesh carrier place no compared vertex and stay
+    ///     unmeasured.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task PublicWriterPublishesQualifiedEditableActions()
     {
@@ -185,13 +190,28 @@ public sealed class BlendDirectRigIntegrationTests
         Assert.Equal(0, result.Fidelity.PendingCount);
         Assert.Equal(plan.Fidelity.Rows.Select(static row => (row.Target, row.FeatureId)),
             result.Fidelity.Rows.Select(static row => (row.Target, row.FeatureId)));
+        Assert.Equal(BlendExportRoute.DirectActions, Assert.IsType<BlendWritePlan>(plan).Route);
+        Assert.Contains(result.Fidelity.Rows, static row => row.ReasonCode == BlendExportRouteSelection.DirectReason);
         Assert.Contains(result.Fidelity.Rows, static row => row.ReasonCode == "direct-bind-measured");
         var worlds = result.Fidelity.Rows.Where(static row => row.FeatureId == "transform/world-composition").ToArray();
         Assert.Equal(source.Nodes.Count, worlds.Length);
-        Assert.All(worlds, static row => Assert.Equal("direct-world-composition-bounded", row.ReasonCode));
-        var unweighted = Assert.Single(worlds, static row => row.Target.Index == 1);
-        Assert.True(unweighted.Bounds!.ObservedError > 0);
-        Assert.Equal(2, result.Fidelity.Rows.Count(static row => row.ReasonCode == "direct-geometry-position-bounded"));
+        foreach (var world in worlds)
+        {
+            var placing = world.Target.Index is 0 or 3 or 4;
+            Assert.Equal(placing ? "direct-world-composition-sampled" : "direct-world-composition-unmeasured",
+                world.ReasonCode);
+            Assert.Equal(placing ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted, world.Outcome);
+        }
+
+        var clip = Assert.Single(result.Fidelity.Rows,
+            static row => row.ReasonCode == "direct-geometry-position-sampled");
+        Assert.Equal(SceneElementKind.Animation, clip.Target.Kind);
+        Assert.True(clip.Bounds!.IsWithinLimit);
+        Assert.Contains(result.Fidelity.Rows, static row => row.ReasonCode == "direct-geometry-rest-position-unmeasured");
+        Assert.DoesNotContain(result.Fidelity.Rows, static row =>
+            (row.FeatureId.StartsWith("geometry/native-", StringComparison.Ordinal) &&
+             row.ReasonCode.EndsWith("-bounded", StringComparison.Ordinal)) ||
+            row.ReasonCode.EndsWith("-sample-pending", StringComparison.Ordinal));
         var script = Path.Combine(tree.Root, "check-public-action.py");
         await File.WriteAllTextAsync(script, """
             import bpy, sys

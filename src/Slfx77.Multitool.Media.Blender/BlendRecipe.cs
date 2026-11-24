@@ -32,7 +32,7 @@ internal sealed class BlendRecipe
     /// <param name="nativeHierarchyResult">Optional completed transform evidence tied to the same preparation owner.</param>
     /// <param name="nativeGeometryResult">Optional completed geometry retaining that exact hierarchy and measured skin lanes.</param>
     /// <param name="directRigs">Editable pose actions associated with their own measured rest bones.</param>
-    /// <param name="directPreparation">Optional complete direct geometry and native-world observations for a writer plan.</param>
+    /// <param name="directPreparation">Optional direct construction of a writer plan, whose rows await the saved-file sample.</param>
     /// <exception cref="ArgumentNullException">A list is null.</exception>
     public BlendRecipe(Matrix4x4 rootMatrix, double rootScale, Vector3 rootRotationAxis, double rootRotationRadians,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendMaterialRecipe?> materials,
@@ -78,7 +78,7 @@ internal sealed class BlendRecipe
     /// <summary>The source-knot actions and measured native bone rests for a direct editable armature.</summary>
     internal BlendDirectRigSet? DirectRigs { get; }
 
-    /// <summary>Complete original geometry and native world observations for the exact editable candidate.</summary>
+    /// <summary>The writer plan's direct construction for the exact editable candidate; it carries no proof.</summary>
     internal BlendDirectRigPreparation? DirectPreparation { get; }
 
     /// <summary>Bounded successful SRT preparation reused by admission, fidelity and package construction.</summary>

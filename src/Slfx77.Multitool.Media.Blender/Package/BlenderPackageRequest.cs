@@ -79,7 +79,7 @@ public sealed class BlenderPackageRequest
     ///     owner.
     /// </param>
     /// <param name="directRigs">Optional separately prepared direct-action candidate; never a legacy hierarchy certificate.</param>
-    /// <param name="directPreparation">Optional complete direct geometry and native-world observations from the normal writer.</param>
+    /// <param name="directPreparation">Optional direct construction from the normal writer; it carries no proof.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     Packing, projection or display counts, values or fidelity decisions do not match
@@ -178,8 +178,22 @@ public sealed class BlenderPackageRequest
     /// <summary>The paired worker consumes original document fields directly from the retained source snapshot.</summary>
     internal bool UseWorkerDocument { get; private init; }
 
-    /// <summary>Complete direct surface and actual-node observations supplied by the normal writer.</summary>
+    /// <summary>
+    ///     The normal writer's direct construction, whose rows pending the saved-file sample the package must carry
+    ///     unchanged.
+    /// </summary>
     internal BlendDirectRigPreparation? DirectPreparation { get; }
+
+    /// <summary>
+    ///     The normal writer's matrix-controller preparation without a proof, whose rows pending the saved-file sample
+    ///     the package must carry unchanged; null for every other request.
+    /// </summary>
+    /// <remarks>
+    ///     Set only by <see cref="FromSampledNative" />. The manifest builder then admits the explicit layout's native
+    ///     preparation without completed hierarchy or geometry evidence, as for the diagnostic marker, and requires the
+    ///     report to equal this preparation's own (<see cref="BlendNativeSampledPreparation.Require" />).
+    /// </remarks>
+    internal BlendNativeSampledPreparation? SampledNative { get; private init; }
 
     /// <summary>
     ///     Optional completed transform evidence; geometry, raw-source admission and static armature checks remain
@@ -263,6 +277,11 @@ public sealed class BlenderPackageRequest
         DirectPreparation?.RequireSource(Document, Options.Scale, DirectRigs, token);
         NativeHierarchyResult?.RequireCurrentPreparation(GrannySrtPreparation);
         NativeGeometryResult?.RequireSource(Document, NativeHierarchyResult, GrannySrtPreparation);
+        if (SampledNative is { } sampled)
+        {
+            sampled.RequireSource(Document, Options.Scale);
+            sampled.RequireCurrentRevision();
+        }
     }
 
     /// <summary>Requires exact source, layout, scale, complete phase coverage and reported observed transform maxima.</summary>
@@ -374,17 +393,62 @@ public sealed class BlenderPackageRequest
         }
 
         recipe.RequireNativeSource(plan.Document, plan.Options.Scale, token);
+        // The direct preparation carries no proof; its rows are pending the saved-file sample, and the package
+        // mapper requires the report to equal them (BlenderPackageDirectRigMapper.Require).
         recipe.DirectPreparation?.Require(plan, token);
         if (recipe.DirectRigs is not null && recipe.DirectPreparation is null)
         {
-            throw new ArgumentException("A normal writer requires complete direct preparation.", nameof(recipe));
+            throw new ArgumentException("A normal writer requires the direct preparation of its own plan.",
+                nameof(recipe));
         }
+
         return new BlenderPackageRequest(plan.Document, plan.Options, fidelity, recipe.ImagePacking,
             recipe.BindProjections, recipe.Materials.Select(static material => material?.Display),
             recipe.GrannySrtPreparation, recipe.NativeHierarchyLayout, recipe.StaticArmatureBounds,
             recipe.NativeHierarchyResult, recipe.NativeGeometryResult, recipe.DirectRigs, recipe.DirectPreparation)
         {
             UseWorkerDocument = useWorkerDocument
+        };
+    }
+
+    /// <summary>Packages a matrix-controller write that is sampled after saving instead of proved before it.</summary>
+    /// <param name="plan">The exact plan the preparation was built for.</param>
+    /// <param name="preparation">The layout, static receipts and candidate revision of the write.</param>
+    /// <param name="fidelity">The preparation's own pre-sampling report.</param>
+    /// <param name="useWorkerDocument">Whether the worker reads the source snapshot directly.</param>
+    /// <param name="token">Cancels validation.</param>
+    /// <returns>
+    ///     A request with the plan's layout, receipts and candidate owner and no completed hierarchy or geometry
+    ///     evidence.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    ///     The preparation belongs to another plan, or the report is not the preparation's own.
+    /// </exception>
+    /// <exception cref="InvalidDataException">The report changes a planned identity or leaves a row pending.</exception>
+    internal static BlenderPackageRequest FromSampledNative(BlendWritePlan plan,
+        BlendNativeSampledPreparation preparation, ModelFidelityReport fidelity, bool useWorkerDocument,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(preparation);
+        ArgumentNullException.ThrowIfNull(fidelity);
+        token.ThrowIfCancellationRequested();
+        BlendBindProjectionReceipt.RequireResolvedIdentities(plan.Fidelity, fidelity, token);
+        preparation.RequireSource(plan.Document, plan.Options.Scale);
+        if (!ReferenceEquals(preparation.Layout, plan.NativeLayout))
+        {
+            throw new ArgumentException("A sampled matrix-controller preparation belongs to another plan.",
+                nameof(preparation));
+        }
+
+        preparation.Require(fidelity, token);
+        var recipe = plan.Recipe;
+        return new BlenderPackageRequest(plan.Document, plan.Options, fidelity, recipe.ImagePacking,
+            recipe.BindProjections, recipe.Materials.Select(static material => material?.Display),
+            recipe.GrannySrtPreparation, preparation.Layout, preparation.Bindings)
+        {
+            UseWorkerDocument = useWorkerDocument,
+            SampledNative = preparation
         };
     }
 

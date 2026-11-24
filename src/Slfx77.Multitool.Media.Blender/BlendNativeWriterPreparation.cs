@@ -5,6 +5,14 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Completes the planned native representation with actual bindings and every original geometry phase.</summary>
+/// <remarks>
+///     The writer's matrix-controller route uses <see cref="PrepareSampledAsync" />, which keeps the static armature
+///     measurement and drops the geometry proof; its saved file is sampled instead. The proof-completing methods
+///     (<see cref="PrepareAsync(BlendWritePlan, BlendInverseProfile, CancellationToken)" /> for a native layout,
+///     <see cref="PrepareWithoutNativeProcess" /> for a native layout and <see cref="PrepareForDiagnosticAsync" />)
+///     are no longer reached by the product writer; they remain until the proof types are removed. For an ordinary
+///     plan they still return the plan's own recipe.
+/// </remarks>
 internal static class BlendNativeWriterPreparation
 {
     /// <summary>Prepares a write-local immutable recipe, retaining the plan's original source and candidate owner.</summary>
@@ -40,6 +48,75 @@ internal static class BlendNativeWriterPreparation
             var bindings = PrepareBindings(plan, layout, owner, batches.Token);
             return Complete(plan, owner, bindings, batches.Token);
         }, token).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    ///     Prepares a matrix-controller write that is sampled after saving: measures the static armature receipts and
+    ///     keeps the plan's candidate keys, without the hierarchy or geometry interval analysis.
+    /// </summary>
+    /// <param name="plan">A plan on the matrix-controller route.</param>
+    /// <param name="inverseProfile">The admitted profile, or a qualified profile whose lease is held.</param>
+    /// <param name="token">Cancels native measurement and preparation.</param>
+    /// <returns>The layout and receipts the writer packages, with their candidate revision.</returns>
+    /// <exception cref="ArgumentException">The plan is not on the matrix-controller route.</exception>
+    /// <exception cref="InvalidDataException">Native static preparation returns invalid bindings.</exception>
+    /// <remarks>
+    ///     The owner is created exactly as for the former proof, so the static measurement, its work ledger and its
+    ///     binding checks are unchanged; only <c>AnalyzeGeometry</c> is no longer called.
+    /// </remarks>
+    internal static async Task<BlendNativeSampledPreparation> PrepareSampledAsync(BlendWritePlan plan,
+        BlendInverseProfile inverseProfile, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(inverseProfile);
+        token.ThrowIfCancellationRequested();
+        var layout = RequireMatrixRoute(plan);
+        return await BlendNativePreparationBatches.RunAsync(batches =>
+        {
+            var owner = CreateOwner(plan, layout, inverseProfile, batches.Token, batches);
+            var bindings = PrepareBindings(plan, layout, owner, batches.Token);
+            batches.Token.ThrowIfCancellationRequested();
+            return new BlendNativeSampledPreparation(plan, layout, bindings);
+        }, token).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    ///     Prepares an unskinned matrix-controller package for inspection without launching a process, in the same
+    ///     pre-sampling form the writer packages.
+    /// </summary>
+    /// <param name="plan">A plan on the matrix-controller route.</param>
+    /// <param name="token">Cancels preparation.</param>
+    /// <returns>The layout without receipts.</returns>
+    /// <exception cref="ArgumentException">The plan is not on the matrix-controller route.</exception>
+    /// <exception cref="NotSupportedException">A skin requires actual Blender static measurement.</exception>
+    internal static BlendNativeSampledPreparation PrepareSampledWithoutNativeProcess(BlendWritePlan plan,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        token.ThrowIfCancellationRequested();
+        var layout = RequireMatrixRoute(plan);
+        if (plan.Document.Skins.Count != 0)
+        {
+            throw new NotSupportedException(
+                "This native skin requires measured Blender armature preparation. Package-only inspection cannot " +
+                "launch Blender or substitute unmeasured bindings.");
+        }
+
+        _ = CreateOwner(plan, layout, BlendInverseProfile.Admitted, token);
+        token.ThrowIfCancellationRequested();
+        return new BlendNativeSampledPreparation(plan, layout, null);
+    }
+
+    /// <summary>Returns the layout of a plan on the matrix-controller route.</summary>
+    /// <exception cref="ArgumentException">The plan is on another route.</exception>
+    private static BlendNativeHierarchyLayout RequireMatrixRoute(BlendWritePlan plan)
+    {
+        if (plan.Route != BlendExportRoute.MatrixControllers || plan.NativeLayout is not { } layout)
+        {
+            throw new ArgumentException("The plan was not planned on the matrix-controller route.", nameof(plan));
+        }
+
+        return layout;
     }
 
     /// <summary>Completes package-only geometry without launching a process or manufacturing static bone receipts.</summary>

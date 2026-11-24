@@ -44,6 +44,7 @@ internal sealed class BlendWritePlan : ModelWritePlan
         Recipe = recipe;
         BlendEnvironment = environment;
         NativeLayout = nativeLayout;
+        Route = BlendExportRouteSelection.Select(document, nativeLayout, cancellationToken);
     }
 
     /// <summary>The typed admission decisions the package and the script consume.</summary>
@@ -51,6 +52,9 @@ internal sealed class BlendWritePlan : ModelWritePlan
 
     /// <summary>The proposed source-associated representation; completion lives in the write's local recipe.</summary>
     internal BlendNativeHierarchyLayout? NativeLayout { get; }
+
+    /// <summary>The route chosen at planning; the write follows it and never substitutes another.</summary>
+    internal BlendExportRoute Route { get; }
 
     /// <summary>The exact preflight environment with its job limits.</summary>
     public BlendWriterEnvironment BlendEnvironment { get; }

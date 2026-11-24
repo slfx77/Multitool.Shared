@@ -23,7 +23,7 @@ public sealed class BlendSavedPoseAcceptanceTests
 
     /// <summary>
     ///     Saved positions equal to the converted source are within the limit; every vertex is compared at every time,
-    ///     and the report is returned unchanged with no reason.
+    ///     the clip's pending position row becomes Approximated with the measured distance, and there is no reason.
     /// </summary>
     [Fact]
     public void MatchingSavedPositionsPass()
@@ -33,12 +33,19 @@ public sealed class BlendSavedPoseAcceptanceTests
         var rest = Quad().Vertices.Select(static vertex => vertex.Position).ToArray();
         var measured = Measure(check, new SavedMesh(Body, 0, rest, null), null, token);
         Assert.Equal(33L, check.Request.TimeCount);
+        Assert.Equal(BlendExportRoute.DirectActions, check.Route);
         Assert.False(measured.ExceedsLimit);
         Assert.Equal(4 * 33L, measured.PairCount);
         var scan = Assert.Single(measured.Clips).Scan;
         Assert.True(scan.WorstDistance < 1e-6, "Worst distance " + scan.WorstDistance);
         var report = Report();
-        Assert.Same(report, measured.Degrade(report, token));
+        var resolved = measured.Resolve(report, token);
+        Assert.Equal(report.Rows[0], resolved.Rows[0]);
+        var row = resolved.Rows[1];
+        Assert.Equal((ModelFidelityOutcome.Approximated, "direct-geometry-position-sampled"),
+            (row.Outcome!.Value, row.ReasonCode));
+        Assert.True(row.Bounds!.IsWithinLimit);
+        Assert.Contains("Within 0.5 mm: the worst vertex is instance 0", row.Description, StringComparison.Ordinal);
         Assert.Null(measured.Degradation);
     }
 
@@ -59,7 +66,7 @@ public sealed class BlendSavedPoseAcceptanceTests
 
         var measured = Measure(check, new SavedMesh(Body, 0, rest, null), Move, token);
         var report = Report();
-        var degraded = measured.Degrade(report, token);
+        var degraded = measured.Resolve(report, token);
 
         Assert.True(measured.ExceedsLimit);
         Assert.Equal(4 * 33L, measured.PairCount);
@@ -76,13 +83,27 @@ public sealed class BlendSavedPoseAcceptanceTests
         Assert.Contains(place, row.Description, StringComparison.Ordinal);
         Assert.Contains("(Blender mesh object '" + Body + "'; source node 0, mesh 0, primitive 0)",
             row.Description, StringComparison.Ordinal);
-        Assert.Contains(" mm, so the saved file disagrees with its preparation.", row.Description,
-            StringComparison.Ordinal);
         Assert.Contains("published as degraded, not refused", row.Description, StringComparison.Ordinal);
-        Assert.Equal(1, degraded.Count(ModelFidelityOutcome.Degraded));
+        // The rest-phase row is unmeasured (Degraded without an observation) before and after sampling.
+        Assert.Equal(2, degraded.Count(ModelFidelityOutcome.Degraded));
         Assert.NotNull(measured.Degradation);
         Assert.StartsWith(place, measured.Degradation, StringComparison.Ordinal);
         Assert.Contains("1 of 1 clip(s) exceed the limit", measured.Degradation, StringComparison.Ordinal);
+    }
+
+    /// <summary>A pending position row of a clip that was not sampled is a defect, not a skip.</summary>
+    [Fact]
+    public void PendingRowOfAnUnsampledClipIsRefused()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var check = BlendSavedPoseAcceptance.Create(Source(), OptionScale, null, token);
+        var rest = Quad().Vertices.Select(static vertex => vertex.Position).ToArray();
+        var measured = Measure(check, new SavedMesh(Body, 0, rest, null), null, token);
+        var rows = Report().Rows.Append(BlendSavedPoseRows.Phase(
+            BlendNativeFidelity.Pending(new SceneElementRef(SceneElementKind.Animation, 1),
+                BlendSavedPoseRows.PositionFeature, "Pending fixture."), BlendExportRoute.DirectActions,
+            OptionScale));
+        Assert.Throws<InvalidDataException>(() => measured.Resolve(new ModelFidelityReport(rows, token), token));
     }
 
     /// <summary>
@@ -233,15 +254,14 @@ public sealed class BlendSavedPoseAcceptanceTests
     }
 
     /// <summary>
-    ///     Builds a resolved report like the direct route's for this source: the rest-phase position row on the
-    ///     document and the position row of clip 0, both prepared within the limit at option scale 2.
+    ///     Builds the pre-sampling report the direct route packages for this source: the unmeasured rest-phase position
+    ///     row on the document and the position row of clip 0 pending its sample, at option scale 2.
     /// </summary>
     private static ModelFidelityReport Report()
     {
         ModelFidelityRow Prepared(SceneElementRef target) =>
-            new(target, BlendSavedPoseMeasurement.PositionFeature, ModelFidelityOutcome.Approximated,
-                "direct-geometry-position-bounded", "Prepared position bound.",
-                BlendFidelityBounds.Position(OptionScale, .0001));
+            BlendSavedPoseRows.Phase(BlendNativeFidelity.Pending(target, BlendSavedPoseMeasurement.PositionFeature,
+                "Pending fixture."), BlendExportRoute.DirectActions, OptionScale);
         return new ModelFidelityReport(
         [
             Prepared(new SceneElementRef(SceneElementKind.Document)),

@@ -183,8 +183,8 @@ public sealed class BlendNativeWriterIntegrationTests
     }
 
     /// <summary>
-    ///     Pure planning stays pending; the public package path establishes complete original-phase evidence and writes
-    ///     retained native keys.
+    ///     Pure planning stays pending; the public package path writes the matrix-controller route's rows in the form
+    ///     the writer packages before it samples a saved file, and writes the retained native keys unrefined.
     /// </summary>
     [Fact]
     public async Task PublicPackagePreparesRawRestAndEveryOriginalClipWithoutBlender()
@@ -270,8 +270,9 @@ public sealed class BlendNativeWriterIntegrationTests
     }
 
     /// <summary>
-    ///     The public blend path packages actual completed evidence before its final process and commits the same
-    ///     resolved report.
+    ///     The public blend path packages the rows pending its saved-file sample before its final process, samples the
+    ///     staged file (stubbed here) and commits the same identities with each pending row replaced by its
+    ///     measurement and every other row unchanged.
     /// </summary>
     [Fact]
     public async Task PublicBlendWriteUsesCompletedPackageAndResolvedReport()
@@ -282,6 +283,7 @@ public sealed class BlendNativeWriterIntegrationTests
         string? packagePath = null;
         string? stagedPath = null;
         JsonElement? packagedRows = null;
+        var sampled = 0;
         var writer = new ModelBlendWriter(tree.Settings)
         {
             RunOverride = (_, package, staged, cancellation) =>
@@ -293,6 +295,13 @@ public sealed class BlendNativeWriterIntegrationTests
                 packagedRows = mapped.Root.GetProperty("fidelity").Clone();
                 File.WriteAllBytes(staged, BlendBytes);
                 return Task.FromResult(new BlenderRunResult("", "", null));
+            },
+            SampleOverride = (check, staged, cancellation) =>
+            {
+                sampled++;
+                Assert.Equal(BlendExportRoute.MatrixControllers, check.Route);
+                Assert.Equal(2, check.Request.Clips.Count);
+                return BlendSavedPoseStub.Matching(check, staged, cancellation);
             }
         };
         plan = Assert.IsType<BlendWritePlan>(writer.Plan(Source(), LocatedEnvironment(tree), BlendTestWriter.Options(),
@@ -309,11 +318,26 @@ public sealed class BlendNativeWriterIntegrationTests
         var rows = Assert.IsType<JsonElement>(packagedRows);
         Assert.Equal(result.Fidelity.Rows.Select(static row => row.FeatureId),
             rows.EnumerateArray().Select(static row => row.GetProperty("featureId").GetString()));
+        Assert.Equal(1, sampled);
+        var replaced = 0;
         foreach (var row in result.Fidelity.Rows)
         {
             var packaged = Assert.Single(rows.EnumerateArray(),
                 value => Matches(value, row.FeatureId, row.Target.Kind, row.Target.Index));
-            Assert.Equal(row.ReasonCode, packaged.GetProperty("reasonCode").GetString());
+            var reason = packaged.GetProperty("reasonCode").GetString()!;
+            if (reason.EndsWith("-sample-pending", StringComparison.Ordinal))
+            {
+                // Each clip position row and each placing node's world row is measured after the save.
+                Assert.Equal(nameof(ModelFidelityOutcome.Degraded), packaged.GetProperty("outcome").GetString());
+                Assert.False(packaged.TryGetProperty("observedError", out _));
+                Assert.Equal(reason.Replace("-sample-pending", "-sampled", StringComparison.Ordinal), row.ReasonCode);
+                Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+                Assert.True(row.Bounds!.IsWithinLimit);
+                replaced++;
+                continue;
+            }
+
+            Assert.Equal(row.ReasonCode, reason);
             Assert.Equal(row.Outcome!.Value.ToString(), packaged.GetProperty("outcome").GetString());
             if (row.Bounds is { ObservedError: { } observed })
             {
@@ -322,6 +346,9 @@ public sealed class BlendNativeWriterIntegrationTests
             }
         }
 
+        // Two clip position rows and the world row of the one node that carries the triangle.
+        Assert.Equal(3, replaced);
+        Assert.Contains(result.Fidelity.Rows, static row => row.ReasonCode == BlendExportRouteSelection.MatrixReason);
         AssertRetired(packagePath, stagedPath);
     }
 
@@ -471,20 +498,31 @@ public sealed class BlendNativeWriterIntegrationTests
                 Assert.Single(rows.EnumerateArray(), row => Matches(row, feature, kind, index));
             }
 
-            AssertBound("geometry/native-position", BlendFidelityBounds.PositionMaximumMeters * plan.Options.Scale);
-            AssertBound("geometry/native-normal", BlendFidelityBounds.AngleMaximumDegrees);
+            AssertBound("geometry/native-position", BlendFidelityBounds.PositionMaximumMeters * plan.Options.Scale,
+                phase < 0 ? "native-geometry-rest-position-unmeasured" : "native-geometry-position-sample-pending");
+            AssertBound("geometry/native-normal", BlendFidelityBounds.AngleMaximumDegrees,
+                "native-geometry-normal-unmeasured");
 
-            // <summary>Checks that the selected manifest row retains the exact Double threshold bits and an observed error within that threshold.</summary>
+            // <summary>
+            // Checks that the selected manifest row is in its pre-sampling form: the exact Double threshold bits, the
+            // expected reason, a Degraded outcome and no observed error, because nothing is measured before saving.
+            // </summary>
             // <param name="feature">Feature on the captured element identity.</param>
-            // <param name="maximum">Exact expected maximum and inclusive observed-error limit.</param>
-            void AssertBound(string feature, double maximum)
+            // <param name="maximum">Exact expected maximum.</param>
+            // <param name="reason">The expected pre-sampling reason code.</param>
+            void AssertBound(string feature, double maximum, string reason)
             {
                 var row = Assert.Single(rows.EnumerateArray(), value => Matches(value, feature, kind, index));
                 Assert.Equal(BitConverter.DoubleToInt64Bits(maximum),
                     BitConverter.DoubleToInt64Bits(row.GetProperty("maximumError").GetDouble()));
-                Assert.InRange(row.GetProperty("observedError").GetDouble(), 0, maximum);
+                Assert.Equal(reason, row.GetProperty("reasonCode").GetString());
+                Assert.Equal(nameof(ModelFidelityOutcome.Degraded), row.GetProperty("outcome").GetString());
+                Assert.False(row.TryGetProperty("observedError", out _));
             }
         }
+
+        Assert.Single(rows.EnumerateArray(), static row =>
+            row.GetProperty("reasonCode").GetString() == BlendExportRouteSelection.MatrixReason);
     }
 
     /// <summary>Matches report rows by original target identity, never their duplicate display names.</summary>
@@ -518,14 +556,18 @@ public sealed class BlendNativeWriterIntegrationTests
             metadata.GetProperty("frameBits").EnumerateArray().Select(static value => value.GetInt32()));
     }
 
-    /// <summary>Uses the producer's observed conditional error, not a larger test-created tolerance.</summary>
+    /// <summary>
+    ///     Uses the producer's sampled clip position error where the write measured one; the rest phase and normals are
+    ///     not sampled, so their rows' fixed limits apply, never a larger test-created tolerance.
+    /// </summary>
     private static double PhaseBound(ModelFidelityReport report, int clip, string feature)
     {
         var kind = clip < 0 ? SceneElementKind.Document : SceneElementKind.Animation;
         int? index = clip < 0 ? null : clip;
         var row = Assert.Single(report.Rows,
             row => row.FeatureId == feature && row.Target.Kind == kind && row.Target.Index == index);
-        return Assert.IsType<double>(row.Bounds?.ObservedError);
+        var bounds = Assert.IsType<ModelFidelityBounds>(row.Bounds);
+        return bounds.ObservedError ?? bounds.MaximumError;
     }
 
     /// <summary>Reopens the actual saved output in a separate bounded process and loads only its small geometry receipt.</summary>

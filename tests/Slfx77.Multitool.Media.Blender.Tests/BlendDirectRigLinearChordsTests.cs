@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Checks source-knot chord construction and the same fallback selector used by the public writer.</summary>
+/// <summary>Checks source-knot chord construction; the writer no longer selects chord candidates.</summary>
 public sealed class BlendDirectRigLinearChordsTests
 {
     private static readonly float[] Times = [0, .0016666668234393f, .06414063274860382f, 4];
@@ -96,21 +96,6 @@ public sealed class BlendDirectRigLinearChordsTests
         Assert.True(BlendDirectRigClockBounds.HasAffordableClocks(result, token));
     }
 
-    /// <summary>An already affordable editable candidate is never replaced by approximation.</summary>
-    [Fact]
-    public async Task AffordableCandidateUsesExistingRouteOnce()
-    {
-        var original = BlendDirectRigDestinationFixture.Prepare();
-        var calls = 0;
-        var selected = await BlendDirectRigPreparation.PrepareCandidatesAsync(original, true, (candidate, _) =>
-        {
-            calls++;
-            return Task.FromResult(candidate);
-        }, TestContext.Current.CancellationToken);
-        Assert.Same(original, selected);
-        Assert.Equal(1, calls);
-    }
-
     /// <summary>The constructed channels pass the ordinary complete source/runtime surface check on a real skinned quad.</summary>
     [Fact]
     public async Task ChordsUseTheExistingCompleteGeometryComparison()
@@ -147,55 +132,6 @@ public sealed class BlendDirectRigLinearChordsTests
             BlendDirectRigSurface.AnalyzeAsync(candidate, null, null, Charge, token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Equal(0, remaining);
-    }
-
-    /// <summary>Tries the original key count first; an ordinary refusal can still use subdivided curves.</summary>
-    [Fact]
-    public async Task OriginalKeyCountPrecedesSubdividedFallback()
-    {
-        var original = Prepare();
-        var token = TestContext.Current.CancellationToken;
-        var calls = 0;
-        var selected = await BlendDirectRigPreparation.PrepareCandidatesAsync(original, true, (candidate, received) =>
-        {
-            Assert.Equal(token, received);
-            if (++calls == 1)
-            {
-                Assert.True(candidate.Rigs[0].Actions[0].FrameLatticeStep > 0);
-                Assert.Equal(original.Rigs[0].Actions[0].Channels[0].Times.Count,
-                    candidate.Rigs[0].Actions[0].Channels[0].Times.Count);
-                throw new NotSupportedException("ordinary geometry refusal");
-            }
-            return Task.FromResult(candidate);
-        }, token);
-        Assert.Equal(2, calls);
-        Assert.True(selected.Rigs[0].Actions[0].Channels[0].UsesLinearChords);
-        Assert.Same(original.Source, selected.Source);
-    }
-
-    /// <summary>Resource failure, invalid output and caller cancellation never restart proof on a second candidate.</summary>
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    public async Task TerminalFailuresAreNotRetried(int failure)
-    {
-        var calls = 0;
-        using var cancellation = new CancellationTokenSource();
-        Exception expected = failure switch
-        {
-            0 => SceneBoundResourceFailure.Create("aggregate work"),
-            1 => new InvalidDataException("native output"),
-            _ => new OperationCanceledException(cancellation.Token)
-        };
-        var actual = await Record.ExceptionAsync(() => BlendDirectRigPreparation.PrepareCandidatesAsync<int>(
-            Prepare(), true, (_, _) =>
-            {
-                calls++;
-                throw expected;
-            }, cancellation.Token));
-        Assert.Same(expected, actual);
-        Assert.Equal(1, calls);
     }
 
     private static BlendDirectRigSet Prepare()

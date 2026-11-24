@@ -9,14 +9,25 @@ from .contract import ANIMATION_MAXIMUM_KEYS, F32, PackageError, _construction_v
 from .scene_nodes import _camera_facing
 
 
-def _animation_hierarchy_bounds(manifest):
-    """Require uniquely indexed complete node bounds without selecting a local execution layout."""
+# Node world rows an explicit matrix-controller layout carries before the writer samples its saved file: reason ->
+# outcome. Each states no observed error; the writer's own report receives the sampled measurement after the save.
+def _animation_hierarchy_bounds(manifest, sampled_allowed=False):
+    """Require uniquely indexed complete node bounds without selecting a local execution layout.
+
+    An explicit layout (sampled_allowed) may instead carry, for every node at once, the rows the writer packages
+    before it samples the saved file; proof bounds and those rows never mix.
+    """
     declared = [row for row in manifest.get("fidelity") or []
                 if row.get("featureId") == "transform/world-composition"]
     if not declared:
         return False
+    # The world rows the writer packages before it samples the saved file; kept local so the function is
+    # self-contained for the importer's source harness.
+    sampled_world_rows = {"native-world-composition-sample-pending": "Degraded",
+                          "native-world-composition-unmeasured": "Converted"}
+    sampled = sampled_allowed and all(row.get("reasonCode") in sampled_world_rows for row in declared)
     # Unsupported plan rows are inspectable metadata, never authority for the new layout.
-    if not any(row.get("reasonCode") == "node-world-composition-bounded" for row in declared):
+    if not sampled and not any(row.get("reasonCode") == "node-world-composition-bounded" for row in declared):
         return False
     nodes = manifest.get("nodes") or []
     if not nodes or any(node.get("worldComposition") not in (None, "Standard", "Granny1Pc53") for node in nodes):
@@ -27,6 +38,12 @@ def _animation_hierarchy_bounds(manifest):
         index = target.get("index")
         if target.get("kind") != "Node" or type(index) is not int or not 0 <= index < len(nodes) or index in rows:
             raise PackageError("A bounded native hierarchy requires unique original node identities.")
+        if sampled:
+            if (row.get("pending") is not False or row.get("outcome") != sampled_world_rows[row["reasonCode"]]
+                    or row.get("observedError") is not None):
+                raise PackageError("A node world row pending its saved-file sample cannot claim a measurement.")
+            rows[index] = row
+            continue
         maximum, observed = row.get("maximumError"), row.get("observedError")
         if (row.get("pending") or row.get("outcome") != "Approximated"
                 or row.get("reasonCode") != "node-world-composition-bounded"
@@ -129,7 +146,7 @@ def _animation_native_layout(manifest):
         if (node.get("trs") is None or node.get("worldComposition") not in (None, "Standard")
                 or "granny2Transform" in node) and index not in selected:
             raise PackageError("Every matrix-only or native-policy node requires an explicit directMatrix declaration.")
-    if not selected or not _animation_hierarchy_bounds(manifest):
+    if not selected or not _animation_hierarchy_bounds(manifest, sampled_allowed=True):
         raise PackageError("An explicit native layout requires selected nodes and complete hierarchy bounds.")
     visits = len(nodes)
     entries = manifest.get("animations") or []

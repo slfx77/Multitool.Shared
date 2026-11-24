@@ -9,47 +9,51 @@ using Slfx77.Multitool.Media.Blender.Package;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>
-///     Measures a staged direct-rig .blend by sampling the saved file densely in Blender and comparing every saved
+///     Measures a staged animated .blend by sampling the saved file densely in Blender and comparing every saved
 ///     vertex with its source vertex, before the writer commits the file.
 /// </summary>
 /// <remarks>
 ///     <para>
-///         A clip whose worst vertex is farther than the limit does not refuse the file: the measurement
-///         (<see cref="BlendSavedPoseMeasurement" />) degrades that clip's position row and the writer publishes the
-///         file. The check refuses only what it cannot measure: a saved structure that is not one action per rig and
-///         clip with pose-bone curves only (refused by <see cref="BlendSavedPoseReceipt" />), a failed or malformed
-///         sampling run, a rig or mesh object that does not correspond to the source, a clip that compared no vertex,
-///         and a position that is not finite in the source or in the saved file. A non-finite saved position is
-///         refused rather than reported, because it is not a distance that a row could state, and a file whose skin
-///         reaches NaN or infinity is unusable rather than imprecise.
+///         Both native routes are sampled: the direct editable-action route and the matrix-controller route. Neither
+///         runs a geometry proof before the file is written; this measurement is what the write reports.
 ///     </para>
 ///     <para>
-///         Only the direct editable-action route uses this check. The older matrix-controller route keeps its own
-///         certification and is not sampled here.
+///         A clip whose worst vertex is farther than the limit does not refuse the file: the measurement
+///         (<see cref="BlendSavedPoseMeasurement" />) reports that clip's position row as Degraded and the writer
+///         publishes the file. The check refuses only what it cannot measure: a saved structure the route does not
+///         write (refused by <see cref="BlendSavedPoseReceipt" />), a failed or malformed sampling run, a rig or mesh
+///         object that does not correspond to the source, a clip that compared no vertex, and a position that is not
+///         finite in the source or in the saved file. A non-finite saved position is refused rather than reported,
+///         because it is not a distance that a row could state, and a file whose skin reaches NaN or infinity is
+///         unusable rather than imprecise.
 ///     </para>
 ///     <para>
 ///         Times: every clip is sampled at the <see cref="BlendSavedPoseRequest" /> schedule (every source and Blender
 ///         key time exactly, 32 equal steps between adjacent key times, and the clip end).
 ///     </para>
 ///     <para>
-///         Correspondence: each saved mesh object carries mt_node_index, mt_mesh_index and mt_primitive_index (object
-///         and mesh datablock), and is paired with the source draw of that node and primitive in the default scene. An
+///         Correspondence: on both routes each saved mesh object carries mt_node_index, mt_mesh_index and
+///         mt_primitive_index (object and mesh datablock; mesh_geometry._build_primitive_mesh and the route's object
+///         construction), and is paired with the source draw of that node and primitive in the default scene. An
 ///         unwelded primitive keeps its vertex order, so Blender vertex k is source vertex k. A welded primitive (one
-///         with source point identities) has one Blender vertex per distinct source point, carrying that point's
-///         identity in the mt_point_index attribute; every source vertex of the point is compared with that one
-///         Blender vertex. The stored rest co of every Blender vertex must equal the position of every source vertex
-///         mapped to it, which confirms the pairing. A mesh object whose correspondence cannot be established is
-///         refused by name; nothing is skipped.
+///         with source point identities, which only the direct route admits) has one Blender vertex per distinct source
+///         point, carrying that point's identity in the mt_point_index attribute; every source vertex of the point is
+///         compared with that one Blender vertex. The stored rest co of every Blender vertex must equal the position of
+///         every source vertex mapped to it, which confirms the pairing. The deforming rig must be the rig of the
+///         node's skin: mt_source_rig on the direct route, the Armature modifier's object on the matrix-controller
+///         route. A mesh object whose correspondence cannot be established is refused by name; nothing is skipped.
 ///     </para>
 ///     <para>
-///         Coordinates: source positions come from <see cref="ScenePoseEvaluator.CreateRetainingSourceGeometry" />
-///         with source coordinates kept, so primitives with point identities, faces or attributes are evaluated
-///         rather than refused as needing lowering. The direct route admits only inverse-bind skins
-///         (BlendDirectRigSet), so the joint-local identity admission of the source-space factory is not needed. The
-///         positions, in source coordinates, are moved into the saved file's world by the package root matrix
-///         (<see cref="BlenderPackageRootManifest.FromDocument" />: the document's metres per unit times the option
-///         scale, with the rotation of the source up axis onto +Z), the matrix the importer gives mt_root, the common
-///         parent of every rig and mesh object. The product is computed in binary64 and rounded once to Float32.
+///         Coordinates: on the direct route source positions come from
+///         <see cref="ScenePoseEvaluator.CreateRetainingSourceGeometry" /> with source coordinates kept, so primitives
+///         with point identities, faces or attributes are evaluated rather than refused as needing lowering; the direct
+///         route admits only inverse-bind skins. On the matrix-controller route they come from
+///         <see cref="ScenePoseEvaluator.CreateSourceSpace" />, the evaluator its former proof used, which also
+///         evaluates joint-local identity skins, native Granny frames and clocks; that route admits no point
+///         identities. The positions, in source coordinates, are moved into the saved file's world by the package root
+///         matrix (<see cref="BlenderPackageRootManifest.FromDocument" />: the document's metres per unit times the
+///         option scale, with the rotation of the source up axis onto +Z), the matrix the importer gives mt_root, the
+///         common root of every rig and mesh object. The product is computed in binary64 and rounded once to Float32.
 ///     </para>
 ///     <para>
 ///         Depth bias: the importer's mt_depth_bias DISPLACE modifier moves a depth-biased primitive exactly 0.5 mm
@@ -85,8 +89,14 @@ internal sealed class BlendSavedPoseAcceptance
         Request = request;
     }
 
-    /// <summary>The clips and times Blender samples.</summary>
+    /// <summary>The route, clips and times Blender samples.</summary>
     internal BlendSavedPoseRequest Request { get; }
+
+    /// <summary>The route that built the saved file.</summary>
+    internal BlendExportRoute Route => Request.Route;
+
+    /// <summary>The output scale the distances and the limit are stated in.</summary>
+    internal double OptionScale => _optionScale;
 
     /// <summary>Prepares the check for the direct rigs the writer is about to save.</summary>
     /// <param name="set">The prepared direct rigs, holding the exact source and option scale.</param>
@@ -101,7 +111,7 @@ internal sealed class BlendSavedPoseAcceptance
         return Create(set.Source, set.OptionScale, set.Rigs, token);
     }
 
-    /// <summary>Prepares the check for a source, an option scale and optional written channels.</summary>
+    /// <summary>Prepares the direct-route check for a source, an option scale and optional written channels.</summary>
     /// <param name="source">The exact document being exported.</param>
     /// <param name="optionScale">The finite positive output scale.</param>
     /// <param name="rigs">The written editable actions whose key times join the schedule, or null.</param>
@@ -114,26 +124,24 @@ internal sealed class BlendSavedPoseAcceptance
         IReadOnlyList<BlendDirectRigActions>? rigs, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var matrix = BlenderPackageRootManifest.FromDocument(source, optionScale).Matrix;
-        var root = new double[16];
-        for (var index = 0; index < root.Length; index++)
-        {
-            root[index] = matrix[index];
-        }
+        return ForRequest(source, optionScale, BlendSavedPoseRequest.FromSource(source, rigs, token), token);
+    }
 
-        var request = BlendSavedPoseRequest.FromSource(source, rigs, token);
-        // Refuse an oversized check before Blender runs, from the vertex count the importer will create.
-        var vertices = SavedVertexCount(source, token);
-        var bytes = BlendSavedPoseReceipt.ReceiptBytes(request.TimeCount, vertices, vertices * 16);
-        if (vertices > BlendSavedPoseReceipt.MaximumVertices || bytes > BlendSavedPoseReceipt.MaximumReceiptBytes)
-        {
-            throw new NotSupportedException(string.Format(CultureInfo.InvariantCulture,
-                "Sampling the saved file needs {0} times x {1} vertices x 12 bytes, beyond the saved-pose bound of " +
-                "{2} bytes and {3} vertices.", request.TimeCount, vertices, BlendSavedPoseReceipt.MaximumReceiptBytes,
-                BlendSavedPoseReceipt.MaximumVertices));
-        }
-
-        return new BlendSavedPoseAcceptance(source, optionScale, root, request);
+    /// <summary>Prepares the check for a matrix-controller write.</summary>
+    /// <param name="source">The exact document being exported.</param>
+    /// <param name="optionScale">The finite positive output scale.</param>
+    /// <param name="preparation">The plan's candidate owner, whose native keys the package writes.</param>
+    /// <param name="token">Cancels scheduling.</param>
+    /// <returns>The check to run on the staged file.</returns>
+    /// <exception cref="NotSupportedException">
+    ///     A clip cannot be scheduled or the receipt would exceed its bound.
+    /// </exception>
+    internal static BlendSavedPoseAcceptance CreateForMatrixControllers(ModelDocument source, double optionScale,
+        BlendGrannySrtPreparation preparation, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return ForRequest(source, optionScale,
+            BlendSavedPoseRequest.FromMatrixControllers(source, preparation, token), token);
     }
 
     /// <summary>Samples the staged file in Blender and measures it.</summary>
@@ -174,7 +182,9 @@ internal sealed class BlendSavedPoseAcceptance
         }
 
         RequireRigs(receipt);
-        var evaluator = ScenePoseEvaluator.CreateRetainingSourceGeometry(_source, useSourceCoordinates: true, token);
+        var evaluator = Route == BlendExportRoute.DirectActions
+            ? ScenePoseEvaluator.CreateRetainingSourceGeometry(_source, useSourceCoordinates: true, token)
+            : ScenePoseEvaluator.CreateSourceSpace(_source, token);
         var pose = evaluator.CreateWorkspace(_source.DefaultSceneIndex, token);
         var pairs = Pair(receipt, pose, token);
         var largest = pairs.Length == 0 ? 0 : pairs.Max(static pair => pair.Map.Length);
@@ -228,7 +238,32 @@ internal sealed class BlendSavedPoseAcceptance
                 "No clip of the saved file was sampled, so no vertex was compared and the file is not accepted.");
         }
 
-        return new BlendSavedPoseMeasurement(measured, _optionScale);
+        return new BlendSavedPoseMeasurement(measured, _optionScale, BlendSavedPoseRows.Prefix(Route));
+    }
+
+    /// <summary>Builds the check for a request and refuses an oversized one before Blender runs.</summary>
+    private static BlendSavedPoseAcceptance ForRequest(ModelDocument source, double optionScale,
+        BlendSavedPoseRequest request, CancellationToken token)
+    {
+        var matrix = BlenderPackageRootManifest.FromDocument(source, optionScale).Matrix;
+        var root = new double[16];
+        for (var index = 0; index < root.Length; index++)
+        {
+            root[index] = matrix[index];
+        }
+
+        // Refuse an oversized check before Blender runs, from the vertex count the importer will create.
+        var vertices = SavedVertexCount(source, token);
+        var bytes = BlendSavedPoseReceipt.ReceiptBytes(request.TimeCount, vertices, vertices * 16);
+        if (vertices > BlendSavedPoseReceipt.MaximumVertices || bytes > BlendSavedPoseReceipt.MaximumReceiptBytes)
+        {
+            throw new NotSupportedException(string.Format(CultureInfo.InvariantCulture,
+                "Sampling the saved file needs {0} times x {1} vertices x 12 bytes, beyond the saved-pose bound of " +
+                "{2} bytes and {3} vertices.", request.TimeCount, vertices, BlendSavedPoseReceipt.MaximumReceiptBytes,
+                BlendSavedPoseReceipt.MaximumVertices));
+        }
+
+        return new BlendSavedPoseAcceptance(source, optionScale, root, request);
     }
 
     /// <summary>Counts the vertices the importer creates: one per distinct point when welded, else one each.</summary>
@@ -254,7 +289,7 @@ internal sealed class BlendSavedPoseAcceptance
         return total;
     }
 
-    /// <summary>Requires exactly one direct rig per source skin.</summary>
+    /// <summary>Requires exactly one rig of the route per source skin.</summary>
     /// <exception cref="InvalidDataException">A skin has no rig or the file has a rig of no skin.</exception>
     private void RequireRigs(BlendSavedPoseReceipt receipt)
     {
@@ -262,7 +297,7 @@ internal sealed class BlendSavedPoseAcceptance
         if (found.Count != _source.Skins.Count || found.Where((skin, index) => skin != index).Any())
         {
             throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture,
-                "The saved file has direct rigs for skins [{0}], not one for each of the source's {1} skins.",
+                "The saved file has rigs for skins [{0}], not one for each of the source's {1} skins.",
                 string.Join(", ", found), _source.Skins.Count));
         }
     }

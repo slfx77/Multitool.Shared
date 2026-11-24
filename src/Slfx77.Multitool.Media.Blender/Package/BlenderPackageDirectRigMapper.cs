@@ -11,7 +11,17 @@ internal static class BlenderPackageDirectRigMapper
     /// <summary>Requires the separate direct representation and refuses any legacy hierarchy certificate beside it.</summary>
     /// <param name="request">The exact document, options, direct candidate and feature report.</param>
     /// <param name="token">Cancellation before retained-source checks.</param>
-    /// <exception cref="NotSupportedException">A legacy bind, hierarchy, geometry or diagnostic route is mixed in.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The report is not the direct preparation's own pre-sampling report (<see cref="BlendSavedPoseRows" />).
+    /// </exception>
+    /// <exception cref="NotSupportedException">
+    ///     A legacy bind, hierarchy, geometry, sampled matrix-controller or diagnostic route is mixed in.
+    /// </exception>
+    /// <remarks>
+    ///     A writer package carries its direct preparation, and its geometry and world rows must be exactly the rows
+    ///     pending the saved-file sample that the preparation resolves; no proof evidence is expected or accepted. A
+    ///     bare candidate without a preparation (an inspection or test package) may carry no geometry row at all.
+    /// </remarks>
     internal static void Require(BlenderPackageRequest request, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -19,19 +29,26 @@ internal static class BlenderPackageDirectRigMapper
         {
             return;
         }
+
         direct.RequireSource(request.Document, request.Options.Scale, token);
         if (request.DirectPreparation is { } preparation)
         {
             preparation.RequireSource(request.Document, request.Options.Scale, direct, token);
             BlendDirectRigFidelity.Require(preparation, request.Fidelity, token);
         }
+
         if (request.NativeHierarchyLayout is not null || request.NativeHierarchyResult is not null ||
             request.NativeGeometryResult is not null || request.StaticArmatureBounds is not null ||
-            request.UnverifiedRefusal is not null || request.BindProjections.Any(static item => item is not null) ||
-            request.Fidelity.Rows.Any(row => (request.DirectPreparation is null && row.FeatureId.StartsWith("geometry/native-", StringComparison.Ordinal)) ||
-                row.ReasonCode is "bind-native-measured" or "node-world-composition-bounded" or "native-geometry-raw-weights"))
+            request.UnverifiedRefusal is not null || request.SampledNative is not null ||
+            request.BindProjections.Any(static item => item is not null) ||
+            request.Fidelity.Rows.Any(row =>
+                (request.DirectPreparation is null &&
+                 row.FeatureId.StartsWith("geometry/native-", StringComparison.Ordinal)) ||
+                row.ReasonCode is "bind-native-measured" or "node-world-composition-bounded"
+                    or "native-geometry-raw-weights"))
         {
-            throw new NotSupportedException("Direct armature actions cannot use legacy bind, hierarchy or native geometry evidence.");
+            throw new NotSupportedException(
+                "Direct armature actions cannot use legacy bind, hierarchy or native geometry evidence.");
         }
     }
 

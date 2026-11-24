@@ -9,20 +9,29 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Holds the clips and the exact clip-local times at which Blender samples a saved direct-rig file.</summary>
+/// <summary>Holds the route, the clips and the exact clip-local times at which Blender samples a saved file.</summary>
 /// <remarks>
 ///     <para>
-///         The times of each clip are a <see cref="SceneDenseSampleSchedule" /> built from the union of the source
-///         clip's key times and the key times of the editable Blender channels written for that clip. The source knots
-///         are where a convention fault between Granny and Blender shows; the Blender knots bound the cubic spans of
-///         the saved curves when construction moved or added keys. Both are already clip-local seconds, because the
-///         direct route admits no clip or track clock.
+///         Direct editable-action route: the times of each clip are a <see cref="SceneDenseSampleSchedule" /> built
+///         from the union of the source clip's key times and the key times of the editable Blender channels written
+///         for that clip. Both are already clip-local seconds, because the direct route admits no clip or track clock.
+///     </para>
+///     <para>
+///         Matrix-controller route: the times are built from the union of the native key times the package writes for
+///         every driven channel of the clip (<see cref="BlendAnimationCurves.Lower" /> with the plan's candidate
+///         owner, already retimed through any clip or track clock into clip-local playback seconds) and the source key
+///         times of every unclocked transform or matrix track, ending at the clip's playback duration
+///         (<see cref="BlendAnimationAdmission.Duration" />).
+///     </para>
+///     <para>
+///         The source knots are where a convention fault between the source and Blender shows; the Blender knots
+///         bound the cubic spans of the saved curves when construction moved or added keys.
 ///     </para>
 ///     <para>
 ///         The request carries every time as its Float32 bit pattern, so the script evaluates exactly these instants
-///         and never builds a schedule of its own. It also carries the frame rate the importer keyed the actions at
-///         (<see cref="BlendAnimationAdmission.FramesPerSecond" />, the same 32 as ANIMATION_FPS in the Python
-///         contract) and the receipt bounds, which the script enforces before writing a byte.
+///         and never builds a schedule of its own. It also carries the route, the frame rate the importer keyed the
+///         actions at (<see cref="BlendAnimationAdmission.FramesPerSecond" />, the same 32 as ANIMATION_FPS in the
+///         Python contract) and the receipt bounds, which the script enforces before writing a byte.
 ///     </para>
 ///     <para>
 ///         The serialized bytes are built once; <see cref="Hash" /> is their SHA-256, which the receipt must echo so
@@ -32,24 +41,49 @@ namespace Slfx77.Multitool.Media.Blender;
 internal sealed class BlendSavedPoseRequest
 {
     /// <summary>The request protocol version the script accepts.</summary>
-    internal const int Version = 1;
+    internal const int Version = 2;
 
     /// <summary>The largest serialized request, the same allowance as the other native requests.</summary>
     internal const int MaximumRequestBytes = 64 * 1024 * 1024;
+
+    /// <summary>The script's name for the direct editable-action route.</summary>
+    internal const string DirectRouteName = "directActions";
+
+    /// <summary>The script's name for the matrix-controller route.</summary>
+    internal const string MatrixRouteName = "matrixControllers";
 
     /// <summary>The largest frame Blender's scene accepts, as ANIMATION_MAXIMUM_FRAME in the Python contract.</summary>
     private const double MaximumFrame = 1_048_574;
 
     private readonly byte[] _bytes;
 
-    /// <summary>Validates and copies the clips, then serializes and hashes the request.</summary>
+    /// <summary>Validates and copies the clips of a direct-route request, then serializes and hashes it.</summary>
     /// <param name="clips">The clips to sample, in ascending distinct clip order, each with ascending times.</param>
     /// <param name="token">Cancels validation and serialization.</param>
     /// <exception cref="ArgumentException">A clip is out of order or a time is not a valid ascending time.</exception>
     /// <exception cref="NotSupportedException">The serialized request exceeds its byte allowance.</exception>
     internal BlendSavedPoseRequest(IReadOnlyList<Clip> clips, CancellationToken token)
+        : this(BlendExportRoute.DirectActions, clips, token)
+    {
+    }
+
+    /// <summary>Validates and copies the clips, then serializes and hashes the request.</summary>
+    /// <param name="route">The route that built the saved file.</param>
+    /// <param name="clips">The clips to sample, in ascending distinct clip order, each with ascending times.</param>
+    /// <param name="token">Cancels validation and serialization.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The route is the ordinary route.</exception>
+    /// <exception cref="ArgumentException">A clip is out of order or a time is not a valid ascending time.</exception>
+    /// <exception cref="NotSupportedException">The serialized request exceeds its byte allowance.</exception>
+    internal BlendSavedPoseRequest(BlendExportRoute route, IReadOnlyList<Clip> clips, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(clips);
+        RouteName = route switch
+        {
+            BlendExportRoute.DirectActions => DirectRouteName,
+            BlendExportRoute.MatrixControllers => MatrixRouteName,
+            _ => throw new ArgumentOutOfRangeException(nameof(route), route, "The ordinary route is not sampled.")
+        };
+        Route = route;
         var copy = new Clip[clips.Count];
         long times = 0;
         var previous = -1;
@@ -83,9 +117,15 @@ internal sealed class BlendSavedPoseRequest
 
         Clips = Array.AsReadOnly(copy);
         TimeCount = times;
-        _bytes = Serialize(copy, token);
+        _bytes = Serialize(RouteName, copy, token);
         Hash = Convert.ToHexStringLower(SHA256.HashData(_bytes));
     }
+
+    /// <summary>The route that built the saved file.</summary>
+    internal BlendExportRoute Route { get; }
+
+    /// <summary>The script's name for <see cref="Route" />.</summary>
+    internal string RouteName { get; }
 
     /// <summary>The clips in request order.</summary>
     internal IReadOnlyList<Clip> Clips { get; }
@@ -93,7 +133,7 @@ internal sealed class BlendSavedPoseRequest
     /// <summary>The number of sampled times over all clips.</summary>
     internal long TimeCount { get; }
 
-    /// <summary>The frame rate the direct-rig importer keyed every action at.</summary>
+    /// <summary>The frame rate both importer routes key every action at.</summary>
     internal int FramesPerSecond => BlendAnimationAdmission.FramesPerSecond;
 
     /// <summary>The lowercase hexadecimal SHA-256 of <see cref="Bytes" />.</summary>
@@ -102,7 +142,7 @@ internal sealed class BlendSavedPoseRequest
     /// <summary>The exact UTF-8 JSON request the sampler writes for the script.</summary>
     internal ReadOnlyMemory<byte> Bytes => _bytes;
 
-    /// <summary>Builds the request for every clip of a direct-rig source.</summary>
+    /// <summary>Builds the direct-route request for every clip of a source.</summary>
     /// <param name="source">The exact document the writer exports.</param>
     /// <param name="rigs">The editable actions per rig, whose key times join the schedule; null adds none.</param>
     /// <param name="token">Cancels the traversal.</param>
@@ -129,7 +169,40 @@ internal sealed class BlendSavedPoseRequest
             clips[clip] = new Clip(clip, schedule.Times.ToArray());
         }
 
-        return new BlendSavedPoseRequest(clips, token);
+        return new BlendSavedPoseRequest(BlendExportRoute.DirectActions, clips, token);
+    }
+
+    /// <summary>Builds the matrix-controller request for every clip of a source.</summary>
+    /// <param name="source">The exact document the writer exports.</param>
+    /// <param name="preparation">The plan's candidate owner, whose native keys the package writes.</param>
+    /// <param name="token">Cancels the traversal and key lowering.</param>
+    /// <returns>A request sampling every clip of the source.</returns>
+    /// <exception cref="NotSupportedException">A channel cannot be lowered or a schedule exceeds its bound.</exception>
+    internal static BlendSavedPoseRequest FromMatrixControllers(ModelDocument source,
+        BlendGrannySrtPreparation preparation, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(preparation);
+        var clips = new Clip[source.Animations.Count];
+        for (var clip = 0; clip < clips.Length; clip++)
+        {
+            token.ThrowIfCancellationRequested();
+            var animation = source.Animations[clip];
+            var keys = UnclockedKeyTimes(animation);
+            foreach (var curve in BlendAnimationCurves.Enumerate(animation))
+            {
+                token.ThrowIfCancellationRequested();
+                if (curve.State != SceneAnimationChannelState.NotDriven)
+                {
+                    keys.Add(BlendAnimationCurves.Lower(curve, token, preparation).Times);
+                }
+            }
+
+            var schedule = new SceneDenseSampleSchedule(keys, BlendAnimationAdmission.Duration(animation, token));
+            clips[clip] = new Clip(clip, schedule.Times.ToArray());
+        }
+
+        return new BlendSavedPoseRequest(BlendExportRoute.MatrixControllers, clips, token);
     }
 
     /// <summary>Lists the source key times of one unclocked clip, one list per curve.</summary>
@@ -154,9 +227,27 @@ internal sealed class BlendSavedPoseRequest
                 "schedule it.", clip));
         }
 
+        return UnclockedKeyTimes(animation);
+    }
+
+    /// <summary>Lists the source key times of every unclocked transform and matrix track of a clip.</summary>
+    /// <param name="animation">The source clip.</param>
+    /// <returns>Key-time lists; a clip with its own clock adds none, because its knots are not clip time.</returns>
+    private static List<IReadOnlyList<float>> UnclockedKeyTimes(SceneAnimation animation)
+    {
         var keys = new List<IReadOnlyList<float>>();
+        if (animation.Clock is not null)
+        {
+            return keys;
+        }
+
         foreach (var track in animation.TransformTracks)
         {
+            if (track.Clock is not null)
+            {
+                continue;
+            }
+
             if (track.Spline is { } spline)
             {
                 keys.Add([spline.StartSeconds, spline.StopSeconds]);
@@ -169,6 +260,11 @@ internal sealed class BlendSavedPoseRequest
 
         foreach (var track in animation.MatrixTracks)
         {
+            if (track.Clock is not null)
+            {
+                continue;
+            }
+
             if (track.Granny2Srt is { } granny2)
             {
                 AddCurves(keys, granny2.Translation, granny2.Rotation, granny2.ScaleRows);
@@ -228,14 +324,15 @@ internal sealed class BlendSavedPoseRequest
         }
     }
 
-    /// <summary>Writes the request JSON with every time as its Float32 bit pattern.</summary>
-    private static byte[] Serialize(Clip[] clips, CancellationToken token)
+    /// <summary>Writes the request JSON with the route and every time as its Float32 bit pattern.</summary>
+    private static byte[] Serialize(string route, Clip[] clips, CancellationToken token)
     {
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
             writer.WriteNumber("version", Version);
+            writer.WriteString("route", route);
             writer.WriteNumber("framesPerSecond", BlendAnimationAdmission.FramesPerSecond);
             writer.WriteNumber("maximumReceiptBytes", BlendSavedPoseReceipt.MaximumReceiptBytes);
             writer.WriteNumber("maximumVertices", BlendSavedPoseReceipt.MaximumVertices);

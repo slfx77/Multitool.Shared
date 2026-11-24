@@ -178,8 +178,9 @@ public sealed class BlendUnverifiedDiagnosticTests
     }
 
     /// <summary>
-    ///     With the seam set, a native write whose proof passes publishes the product output: no reason, no unverified row,
-    ///     the same resolved report and a byte-identical package to a write without the seam.
+    ///     With the seam set, a native write publishes the product output: the writer no longer runs the native
+    ///     proof, so it never consults the seam. No reason, no unverified row, the same sampled report and a
+    ///     byte-identical package to a write without the seam.
     /// </summary>
     [Fact]
     public async Task UnverifiedSeamIsInertWhenTheNativeProofPasses()
@@ -419,7 +420,10 @@ public sealed class BlendUnverifiedDiagnosticTests
         }
     }
 
-    /// <summary>Writes the passing fixture through the public writer with an optional seam, capturing the exact package bytes.</summary>
+    /// <summary>
+    ///     Writes the fixture through the public writer with an optional seam, capturing the exact package bytes; the
+    ///     saved-file sampling is stubbed with a measurement in which every clip matches its source.
+    /// </summary>
     private static async Task<(ModelWriteResult Result, byte[] Package)> WriteAsync(BlendTestTree tree,
         BlendUnverifiedDiagnostic? diagnostic, string name, CancellationToken token)
     {
@@ -432,7 +436,8 @@ public sealed class BlendUnverifiedDiagnosticTests
                 package = File.ReadAllBytes(packagePath);
                 File.WriteAllBytes(staged, BlendBytes);
                 return Task.FromResult(new BlenderRunResult("", "", null));
-            }
+            },
+            SampleOverride = BlendSavedPoseStub.Matching
         };
         var plan = writer.Plan(Source(), LocatedEnvironment(tree), BlendTestWriter.Options(), token);
         var result =

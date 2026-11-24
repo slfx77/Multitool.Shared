@@ -5,7 +5,7 @@ using Slfx77.Multitool.Media.Processes;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Runs one background Blender process to sample a staged direct-rig file and reads its receipt.</summary>
+/// <summary>Runs one background Blender process to sample a staged animated file and reads its receipt.</summary>
 /// <remarks>
 ///     <para>
 ///         The process is launched like the other native Blender steps: the located executable (and, when the writer

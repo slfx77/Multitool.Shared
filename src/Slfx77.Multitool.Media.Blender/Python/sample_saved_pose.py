@@ -1,12 +1,19 @@
 # SPDX-License-Identifier: 0BSD
-"""Sample a saved direct-rig .blend at writer-chosen times, without changing or saving the file.
+"""Sample a saved animated .blend at writer-chosen times, without changing or saving the file.
 
 The writer chooses every sample time and passes it as Float32 bits; this script never builds a
-schedule. For each requested clip it assigns that clip's action to every direct rig, sets each
-time with frame_set(frame, subframe=...), and writes the evaluated world-space vertex positions
-of every mesh object to a binary receipt, one object block after another. A small JSON receipt
-carries the structure report (one action per rig and clip, F-curves only on pose-bone channels)
-and the index the writer needs to read the binary receipt one time block at a time.
+schedule. The request names the route the writer used to build the file:
+
+  directActions      one editable pose action per (direct rig, clip). For each requested clip the
+                     script assigns that clip's action to every direct rig.
+  matrixControllers  per-node object actions driving matrix controllers, one stashed action per
+                     (animated object, clip) on muted NLA tracks. For each requested clip the script
+                     makes that clip's stashed action the active action of every animated object.
+
+It then sets each time with frame_set(frame, subframe=...) and writes the evaluated world-space
+vertex positions of every mesh object to a binary receipt, one object block after another. A
+small JSON receipt carries the structure report and the index the writer needs to read the
+binary receipt one time block at a time.
 
 Binary receipt (little-endian, no header, no padding):
   identity section, objects in index order:
@@ -33,7 +40,7 @@ import sys
 
 import numpy as np
 
-REQUEST_VERSION = 1
+REQUEST_VERSION = 2
 RECEIPT_VERSION = 1
 MAXIMUM_REQUEST_BYTES = 64 * 1024 * 1024
 MAXIMUM_INDEX_BYTES = 16 * 1024 * 1024
@@ -44,11 +51,16 @@ MAXIMUM_FRAME = 1_048_574
 POINT_ATTRIBUTE = "mt_point_index"
 DEPTH_BIAS_MODIFIER = "mt_depth_bias"
 DIRECT_BIND = "directPoseChannels"
+MATRIX_BINDS = ("inverseBind", "jointLocalIdentity")
+DIRECT_ROUTE = "directActions"
+MATRIX_ROUTE = "matrixControllers"
 POSE_PATH = re.compile(r'pose\.bones\["(?:[^"\\]|\\.)+"\]\.(?:location|rotation_quaternion|scale)')
 _BITS = struct.Struct("<I")
 _FLOAT = struct.Struct("<f")
 _F32 = np.dtype("<f4")
 _I32 = np.dtype("<i4")
+_COUNTS = ("missingCount", "duplicatedCount", "extraActionCount", "foreignCurveCount",
+           "slotProblemCount", "unmutedTrackCount")
 
 
 def _object(pairs):
@@ -76,9 +88,8 @@ def _single(bits):
 def frame_of(bits, fps):
     """Convert one requested time to Blender's (integer frame, subframe); the only such conversion.
 
-    ``bits`` is the Float32 bit pattern of a clip-local time in seconds. The direct-rig importer
-    keys every action at frame = time x fps in Float32 (armature_actions.prepare multiplies the
-    times by float32(ANIMATION_FPS), and the writer states the same rate as
+    ``bits`` is the Float32 bit pattern of a clip-local time in seconds. Both importer routes key
+    every action at frame = time x fps in Float32 (the writer states the same rate as
     BlendAnimationAdmission.FramesPerSecond). The rate is a power of two, so time x fps is exact
     in binary64 and equals the keyed Float32 frame bit for bit. The integer part and the
     fraction of an exact Float32 frame are both exact Float32 values, and frame_set stores the
@@ -98,10 +109,13 @@ def frame_of(bits, fps):
 
 
 def _validate(request):
-    """Return (fps, receipt bound, vertex bound, [(clip index, bits, frames)]) before any scene work."""
+    """Return (route, fps, receipt bound, vertex bound, [(clip index, bits, frames)]) before any scene work."""
     if (not isinstance(request, dict) or type(request.get("version")) is not int
             or request["version"] != REQUEST_VERSION):
         raise ValueError("Unknown saved-pose request version.")
+    route = request.get("route")
+    if route not in (DIRECT_ROUTE, MATRIX_ROUTE):
+        raise ValueError("Unknown saved-pose route.")
     fps = request.get("framesPerSecond")
     frame_of(0, fps)
     maximum_bytes = _integer(request.get("maximumReceiptBytes"), 1, 1 << 40, "receipt bound")
@@ -125,7 +139,7 @@ def _validate(request):
         if any(later <= earlier for earlier, later in zip(bits, bits[1:])):
             raise ValueError("Saved-pose times must be distinct and ascending.")
         plans.append((index, bits, frames))
-    return fps, maximum_bytes, maximum_vertices, plans
+    return route, fps, maximum_bytes, maximum_vertices, plans
 
 
 def _int_property(owner, name):
@@ -151,11 +165,11 @@ def _require_timeline(scene, fps):
         raise ValueError("The saved scene does not play its actions at %d frames per second without remapping." % fps)
 
 
-def _rigs(scene):
-    """Direct rigs by original skin index, and the names of rigs whose skin index is absent or repeated."""
+def _rigs(scene, binds):
+    """Rigs of the route's bind kinds by skin index, and the names of rigs whose skin index is absent or repeated."""
     rigs, repeated = {}, []
     for obj in scene.objects:
-        if obj.type != "ARMATURE" or obj.get("mt_bind") != DIRECT_BIND:
+        if obj.type != "ARMATURE" or obj.get("mt_bind") not in binds:
             continue
         skin = _int_property(obj, "mt_skin_index")
         if skin is None or skin in rigs:
@@ -163,6 +177,27 @@ def _rigs(scene):
             continue
         rigs[skin] = obj
     return rigs, repeated
+
+
+def _report(rigs, repeated):
+    """The empty structure report both routes fill; every list is bounded and every count is complete."""
+    return {"rigs": [{"name": rig.name, "skinIndex": skin} for skin, rig in sorted(rigs.items())],
+            "repeatedRigs": repeated, "actionCount": 0, "curveCount": 0, "ownerCount": 0,
+            "missing": [], "missingCount": 0, "duplicated": [], "duplicatedCount": 0,
+            "extraActions": [], "extraActionCount": 0, "foreignCurves": [], "foreignCurveCount": 0,
+            "slotProblems": [], "slotProblemCount": 0, "unmutedTracks": [], "unmutedTrackCount": 0}
+
+
+def _count(report, wanted, owner, found):
+    """Report each requested clip that an owner holds no action for, or more than one."""
+    for clip in wanted:
+        count = len(found.get(clip, ()))
+        if count == 0:
+            report["missingCount"] += 1
+            _listed(report["missing"], [owner, clip])
+        elif count > 1:
+            report["duplicatedCount"] += 1
+            _listed(report["duplicated"], [owner, clip])
 
 
 def _curve_paths(action):
@@ -182,16 +217,12 @@ def _curve_paths(action):
                     yield curve.data_path
 
 
-def _structure(bpy, scene, clip_indices):
-    """Report one action per (rig, clip) and pose-bone-only F-curves; return (report, rigs, actions)."""
-    rigs, repeated = _rigs(scene)
+def _direct_structure(bpy, scene, clip_indices):
+    """Report one action per (rig, clip) and pose-bone-only F-curves; return (report, assign)."""
+    rigs, repeated = _rigs(scene, (DIRECT_BIND,))
     wanted = set(clip_indices)
     found = {}
-    report = {"rigs": [{"name": rig.name, "skinIndex": skin} for skin, rig in sorted(rigs.items())],
-              "repeatedRigs": repeated, "actionCount": 0, "curveCount": 0,
-              "missing": [], "missingCount": 0, "duplicated": [], "duplicatedCount": 0,
-              "extraActions": [], "extraActionCount": 0, "foreignCurves": [], "foreignCurveCount": 0,
-              "slotProblems": [], "slotProblemCount": 0, "unmutedTracks": [], "unmutedTrackCount": 0}
+    report = _report(rigs, repeated)
     for action in bpy.data.actions:
         report["actionCount"] += 1
         key = (_int_property(action, "mt_skin_index"), _int_property(action, "mt_animation_index"))
@@ -209,31 +240,97 @@ def _structure(bpy, scene, clip_indices):
                 report["foreignCurveCount"] += 1
                 _listed(report["foreignCurves"], {"action": action.name, "dataPath": path})
     for skin in sorted(rigs):
-        for clip in clip_indices:
-            count = len(found.get((skin, clip), ()))
-            if count == 0:
-                report["missingCount"] += 1
-                _listed(report["missing"], [skin, clip])
-            elif count > 1:
-                report["duplicatedCount"] += 1
-                _listed(report["duplicated"], [skin, clip])
+        _count(report, clip_indices, skin, {clip: values for (owner, clip), values in found.items() if owner == skin})
         data = rigs[skin].animation_data
         for track in (data.nla_tracks if data is not None else ()):
             if not track.mute:
                 report["unmutedTrackCount"] += 1
                 _listed(report["unmutedTracks"], rigs[skin].name)
-    counts = ("missingCount", "duplicatedCount", "extraActionCount", "foreignCurveCount",
-              "slotProblemCount", "unmutedTrackCount")
-    report["valid"] = bool(rigs) and not repeated and not any(report[name] for name in counts)
+    report["ownerCount"] = len(rigs)
+    report["valid"] = bool(rigs) and not repeated and not any(report[name] for name in _COUNTS)
     actions = {key: values[0] for key, values in found.items() if len(values) == 1}
-    return report, rigs, actions
+
+    def assign(clip_index):
+        """Make each rig's action for this clip the active action with its only slot."""
+        for skin, rig in rigs.items():
+            action = actions[(skin, clip_index)]
+            data = rig.animation_data_create()
+            data.action = action
+            data.action_slot = action.slots[0]
+            if data.action != action or data.action_slot != action.slots[0]:
+                raise ValueError("Blender did not assign clip %d's action to rig %r." % (clip_index, rig.name))
+
+    return report, assign
 
 
-def _objects(scene):
+def _matrix_structure(scene, clip_indices):
+    """Report one stashed action per (animated object, clip), every track muted; return (report, assign).
+
+    The matrix-controller importer keys each animated node's controller with one object action per
+    clip (mt_animation_index, mt_node_index), stashes every one on a muted NLA track and makes the
+    first clip active. An object whose tracks hold no such action is not animated and is left as
+    saved. A rig carries no action on this route: its pose bones follow the controllers through
+    constraints, so the rigs are only listed for the writer's skin correspondence.
+    """
+    rigs, repeated = _rigs(scene, MATRIX_BINDS)
+    wanted = set(clip_indices)
+    report = _report(rigs, repeated)
+    owners = []
+    for obj in scene.objects:
+        data = getattr(obj, "animation_data", None)
+        tracks = data.nla_tracks if data is not None else ()
+        node = _int_property(obj, "mt_node_index")
+        found = {}
+        for track in tracks:
+            if not track.mute:
+                report["unmutedTrackCount"] += 1
+                _listed(report["unmutedTracks"], obj.name)
+            for strip in track.strips:
+                action = strip.action
+                report["actionCount"] += 1
+                clip = None if action is None else _int_property(action, "mt_animation_index")
+                if (action is None or clip not in wanted or node is None
+                        or _int_property(action, "mt_node_index") != node):
+                    report["extraActionCount"] += 1
+                    _listed(report["extraActions"], obj.name if action is None else action.name)
+                    continue
+                if len(action.slots) != 1:
+                    report["slotProblemCount"] += 1
+                    _listed(report["slotProblems"], action.name)
+                found.setdefault(clip, []).append((action, strip.action_slot))
+        if not found:
+            continue
+        _count(report, clip_indices, node, found)
+        owners.append((obj, {clip: values[0] for clip, values in found.items() if len(values) == 1}))
+    report["ownerCount"] = len(owners)
+    report["valid"] = not repeated and not any(report[name] for name in _COUNTS)
+
+    def assign(clip_index):
+        """Make each animated object's stashed action for this clip its active action and slot."""
+        for obj, actions in owners:
+            action, slot = actions[clip_index]
+            data = obj.animation_data
+            data.action = action
+            data.action_slot = slot
+            if data.action != action or data.action_slot != slot:
+                raise ValueError("Blender did not assign clip %d's action to object %r." % (clip_index, obj.name))
+
+    return report, assign
+
+
+def _deforming_rig(obj, route):
+    """The skin index of the rig that deforms a mesh object, or None when no rig does."""
+    if route == DIRECT_ROUTE:
+        rig = obj.get("mt_source_rig")
+    else:
+        rig = next((modifier.object for modifier in obj.modifiers if modifier.type == "ARMATURE"), None)
+    return None if rig is None else _int_property(rig, "mt_skin_index")
+
+
+def _objects(scene, route):
     """Every mesh object, ordered by name, with the identities the writer pairs to source draws."""
     result = []
     for obj in sorted((item for item in scene.objects if item.type == "MESH"), key=lambda item: item.name):
-        rig = obj.get("mt_source_rig")
         data = obj.data
         result.append((obj, {
             "name": obj.name,
@@ -242,7 +339,7 @@ def _objects(scene):
             "primitiveIndex": _int_property(obj, "mt_primitive_index"),
             "dataMeshIndex": _int_property(data, "mt_mesh_index"),
             "dataPrimitiveIndex": _int_property(data, "mt_primitive_index"),
-            "rigSkinIndex": None if rig is None else _int_property(rig, "mt_skin_index"),
+            "rigSkinIndex": _deforming_rig(obj, route),
             "vertexCount": len(data.vertices),
             "welded": data.attributes.get(POINT_ATTRIBUTE) is not None,
             "pointsRead": False}))
@@ -315,31 +412,23 @@ def _write_positions(obj, row, graph, buffer, stream):
     stream.write(np.ascontiguousarray(placed, dtype=_F32).tobytes())
 
 
-def _assign(rigs, actions, clip_index):
-    """Make each rig's action for this clip the active action with its only slot."""
-    for skin, rig in rigs.items():
-        action = actions[(skin, clip_index)]
-        data = rig.animation_data_create()
-        data.action = action
-        data.action_slot = action.slots[0]
-        if data.action != action or data.action_slot != action.slots[0]:
-            raise ValueError("Blender did not assign clip %d's action to rig %r." % (clip_index, rig.name))
-
-
 def sample(request, raw, bpy, positions):
     """Check structure, then stream the identity section and every time block to ``positions``; return the index."""
-    fps, maximum_bytes, maximum_vertices, plans = _validate(request)
+    route, fps, maximum_bytes, maximum_vertices, plans = _validate(request)
     scene = bpy.context.scene
     _require_timeline(scene, fps)
     clip_indices = [plan[0] for plan in plans]
-    structure, rigs, actions = _structure(bpy, scene, clip_indices)
+    if route == DIRECT_ROUTE:
+        structure, assign = _direct_structure(bpy, scene, clip_indices)
+    else:
+        structure, assign = _matrix_structure(scene, clip_indices)
     index = {"version": RECEIPT_VERSION, "requestHash": hashlib.sha256(raw).hexdigest(),
-             "blenderVersion": list(bpy.app.version), "framesPerSecond": fps, "structure": structure,
-             "sampled": False, "objects": [], "clips": [], "depthBiasHidden": 0, "identityBytes": 0,
-             "blockBytes": 0, "length": 0}
+             "blenderVersion": list(bpy.app.version), "framesPerSecond": fps, "route": route,
+             "structure": structure, "sampled": False, "objects": [], "clips": [], "depthBiasHidden": 0,
+             "identityBytes": 0, "blockBytes": 0, "length": 0}
     if not structure["valid"]:
         return index
-    objects = _objects(scene)
+    objects = _objects(scene, route)
     vertices = sum(row["vertexCount"] for _, row in objects)
     times = sum(len(plan[1]) for plan in plans)
     # The identity section is at most 16 bytes per vertex; the bound is checked before any byte is written.
@@ -352,7 +441,7 @@ def sample(request, raw, bpy, positions):
     identity = _write_identity(objects, graph, positions)
     buffers = [np.empty(row["vertexCount"] * 3, dtype=_F32) for _, row in objects]
     for clip_index, bits, frames in plans:
-        _assign(rigs, actions, clip_index)
+        assign(clip_index)
         for frame, subframe in frames:
             scene.frame_set(frame, subframe=subframe)
             graph = bpy.context.evaluated_depsgraph_get()

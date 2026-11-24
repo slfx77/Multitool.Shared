@@ -18,13 +18,15 @@ internal static class BlenderPackageAnimationMapper
     ///     clip admission.
     /// </param>
     /// <param name="unverifiedLayout">
-    ///     Test seam only: the explicit layout of an UNVERIFIED diagnostic package, used in place of completed geometry's
-    ///     layout; null for every product package.
+    ///     The explicit layout of a package without completed evidence, used in place of completed geometry's layout:
+    ///     a matrix-controller write that is sampled after saving, or the UNVERIFIED diagnostic test seam; null
+    ///     otherwise.
     /// </param>
     /// <returns>Independent clip manifests retaining their original identities and metadata.</returns>
     /// <remarks>
-    ///     Completed native geometry uses its exact layout and measured emitted lanes and refuses every unsupported clip; an
-    ///     unverified diagnostic layout classifies and refuses clips the same way without claiming completed evidence.
+    ///     Completed native geometry uses its exact layout and measured emitted lanes and refuses every unsupported
+    ///     clip; a layout without completed evidence classifies and refuses clips the same way without claiming any
+    ///     evidence.
     ///     Otherwise the skin and camera-facing presentation qualifications are built once here and passed to
     ///     <see cref="BlendAnimationAdmission.Unsupported" />, exactly as <see cref="BlendAnimationAdmission.Validate" /> and
     ///     the

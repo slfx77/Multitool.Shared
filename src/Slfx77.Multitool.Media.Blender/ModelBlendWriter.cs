@@ -20,14 +20,20 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         managed preparation, packaging and native work together. Caller cancellation retains the caller's token.
 ///     </para>
 ///     <para>
-///         A write on the direct editable-action route samples its own staged .blend in a further Blender process
-///         (<see cref="BlendSavedPoseAcceptance" />) before committing it, comparing every vertex with its source at
-///         every key time and at 32 equal steps between adjacent key times. A clip with a vertex farther than 0.5 mm
-///         times the option scale is published as degraded: its position row becomes Degraded with the worst vertex,
-///         time and distance, and the result's reason states the miss. A failure to measure (a refused structure, a
-///         failed sampling run, no correspondence, nothing compared or a non-finite position) commits nothing,
-///         removes the staged file and leaves any previous output untouched. The older matrix-controller route keeps
-///         its own certification and is not sampled.
+///         Planning chooses the route (<see cref="BlendWritePlan.Route" />) and states a native route in the planned
+///         export/blender-route row; the write follows that route and never substitutes another. A direct
+///         editable-action construction that refuses the source fails the write; it does not fall back to the
+///         matrix-controller route.
+///     </para>
+///     <para>
+///         Neither native route proves its geometry before the file is written. Each samples its own staged .blend in
+///         a further Blender process (<see cref="BlendSavedPoseAcceptance" />) before committing it, comparing every
+///         vertex with its source at every key time and at 32 equal steps between adjacent key times. Each clip's
+///         position row then states the measured worst distance: Approximated within 0.5 mm times the option scale,
+///         Degraded beyond it with the worst vertex, time and distance, in which case the result's reason states the
+///         miss and the file is still published. A failure to measure (a refused structure, a failed sampling run, no
+///         correspondence, nothing compared or a non-finite position) commits nothing, removes the staged file and
+///         leaves any previous output untouched.
 ///     </para>
 /// </remarks>
 public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
@@ -71,13 +77,20 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     }
 
     /// <summary>
-    ///     Test seam: diagnostic only, never set by product code. When the native geometry proof refuses, writes a
-    ///     labelled UNVERIFIED package and runs the given importer wrapper.
+    ///     Test seam: replaces the saved-pose sampling process with a stub taking the prepared check and the staged
+    ///     path and returning its measurement. Product code never sets it.
+    /// </summary>
+    internal Func<BlendSavedPoseAcceptance, string, CancellationToken, Task<BlendSavedPoseMeasurement>>?
+        SampleOverride { get; init; }
+
+    /// <summary>
+    ///     Test seam: diagnostic only, never set by product code. It used to publish a labelled UNVERIFIED package when
+    ///     the native geometry proof refused.
     /// </summary>
     /// <remarks>
-    ///     Unset, every write takes the product path unchanged. Set, a native plan whose proof passes still publishes the
-    ///     product output; only a refused complete geometry analysis is published through
-    ///     <see cref="BlendUnverifiedDiagnosticWriter" />, with every row and the result reason stating the refusal.
+    ///     The writer no longer runs that proof, so it never consults this seam: every write takes the product path and
+    ///     is sampled after saving. The seam and <see cref="BlendUnverifiedDiagnosticWriter" /> remain only until the
+    ///     proof types are removed.
     /// </remarks>
     internal BlendUnverifiedDiagnostic? UnverifiedDiagnostic { get; init; }
 
@@ -146,7 +159,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <param name="environment">The Blender preflight environment; a missing executable still permits planning.</param>
     /// <param name="options">The common conversion options retained by the plan.</param>
     /// <param name="cancellationToken">Cancels structural validation and feature admission.</param>
-    /// <returns>A document-bound Blender plan whose pending fidelity rows require later resolution.</returns>
+    /// <returns>
+    ///     A document-bound Blender plan whose pending fidelity rows require later resolution; a native plan also
+    ///     carries the export/blender-route row naming the route its write takes.
+    /// </returns>
     public ModelWritePlan Plan(ModelDocument document, ModelWriterEnvironment environment, ModelConvertOptions options,
         CancellationToken cancellationToken = default)
     {
@@ -167,16 +183,18 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The request's plan was not produced by this writer.</exception>
     /// <exception cref="InvalidOperationException">
-    ///     Blender was not located, and nothing is staged; or a direct-route saved file could not be measured by its
-    ///     dense sampling (a refused structure, nothing compared or a non-finite position), and nothing is committed.
+    ///     Blender was not located, and nothing is staged; or a saved file could not be measured by its dense sampling
+    ///     (a refused structure, nothing compared or a non-finite position), or the matrix-controller candidates
+    ///     changed after packaging, and nothing is committed.
     /// </exception>
     /// <exception cref="InvalidDataException">
     ///     Blender exited with a nonzero code or produced no usable .blend file, or a saved mesh object could not be
     ///     paired with its source.
     /// </exception>
     /// <exception cref="NotSupportedException">
-    ///     A material requires reader preparation or combines ordinary transmission with
-    ///     an unsupported closure, or a node declares native parent arithmetic without a bounded conversion.
+    ///     A material requires reader preparation or combines ordinary transmission with an unsupported closure, a node
+    ///     declares native parent arithmetic without a bounded conversion, or the planned direct editable-action route
+    ///     cannot be constructed for the source.
     /// </exception>
     /// <remarks>
     ///     Unresolved source-material requirements are rejected first. For prepared documents, an existing
@@ -184,8 +202,8 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     ///     invoked after publication, so its failure cannot change a committed output's outcome.
     /// </remarks>
     /// <summary>
-    ///     Prepares the admitted Blender recipe, writes its package, runs the importer and commits the validated staged
-    ///     output.
+    ///     Prepares the planned route, writes its package, runs the importer, samples the saved file of a native route
+    ///     and commits the staged output.
     /// </summary>
     /// <param name="request">The Blender plan, destination and optional progress observer; the caller retains source leases.</param>
     /// <param name="cancellationToken">
@@ -256,53 +274,48 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         BlendClearcoat.RequireSupported(plan.Document, cancellationToken);
         // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
         using var lease = await AcquireInverseLeaseAsync(plan, executable, cancellationToken).ConfigureAwait(false);
-        BlendRecipe recipe;
-        var direct = UnverifiedDiagnostic is null
-            ? await BlendDirectRigPreparation.TryPrepareAsync(plan, lease, cancellationToken).ConfigureAwait(false)
-            : null;
-        if (direct is not null)
+
+        // The route was chosen at planning and stated in the plan's route row; the write follows it exactly. Both
+        // native routes prepare without a geometry proof, and their checks are scheduled, with the receipt bound
+        // checked, here, before Blender builds the scene.
+        BlendRecipe? recipe = null;
+        BlendNativeSampledPreparation? matrix = null;
+        BlendSavedPoseAcceptance? savedPoseCheck = null;
+        ModelFidelityReport resolved;
+        switch (plan.Route)
         {
-            recipe = direct.Recipe(cancellationToken);
-        }
-        else if (UnverifiedDiagnostic is { } diagnostic && plan.NativeLayout is not null)
-        {
-            // Diagnostic seam only: the lease stays held because the diagnostic write returns inside its scope.
-            var attempt = await BlendNativeWriterPreparation.PrepareForDiagnosticAsync(plan,
-                lease?.Profile ?? BlendInverseProfile.Admitted, cancellationToken).ConfigureAwait(false);
-            if (attempt.Refusal is not null)
+            case BlendExportRoute.DirectActions:
             {
-                return await BlendUnverifiedDiagnosticWriter.WriteAsync(plan, request, attempt, diagnostic, RunOverride,
-                    cancellationToken).ConfigureAwait(false);
+                var direct = await BlendDirectRigPreparation.PrepareAsync(plan, cancellationToken)
+                    .ConfigureAwait(false);
+                recipe = direct.Recipe(cancellationToken);
+                resolved = direct.ResolveFidelity(cancellationToken);
+                savedPoseCheck = BlendSavedPoseAcceptance.Create(direct.Set, cancellationToken);
+                break;
             }
 
-            recipe = attempt.Recipe!;
-        }
-        else
-        {
-            recipe = await BlendNativeWriterPreparation.PrepareAsync(plan,
-                lease?.Profile ?? BlendInverseProfile.Admitted,
-                cancellationToken).ConfigureAwait(false);
-        }
+            case BlendExportRoute.MatrixControllers:
+            {
+                matrix = await BlendNativeWriterPreparation.PrepareSampledAsync(plan,
+                    lease?.Profile ?? BlendInverseProfile.Admitted, cancellationToken).ConfigureAwait(false);
+                resolved = matrix.ResolveFidelity(cancellationToken);
+                // A native document without clips has nothing to play, so nothing is sampled; its rows are final.
+                savedPoseCheck = plan.Document.Animations.Count == 0
+                    ? null
+                    : BlendSavedPoseAcceptance.CreateForMatrixControllers(plan.Document, plan.Options.Scale,
+                        plan.Recipe.GrannySrtPreparation, cancellationToken);
+                break;
+            }
 
-        ModelFidelityReport resolved;
-        if (direct is not null)
-        {
-            resolved = direct.ResolveFidelity(cancellationToken);
+            default:
+            {
+                recipe = await BlendNativeWriterPreparation.PrepareAsync(plan,
+                    lease?.Profile ?? BlendInverseProfile.Admitted, cancellationToken).ConfigureAwait(false);
+                resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
+                BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
+                break;
+            }
         }
-        else
-        {
-            resolved = plan.NativeLayout is null
-                ? BlendAdmission.Resolve(plan, environment, cancellationToken)
-                : BlendAdmission.Resolve(plan, recipe, cancellationToken);
-        }
-        if (plan.NativeLayout is null)
-        {
-            BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
-        }
-
-        // The direct route accepts its saved file by dense sampling; scheduling and the receipt bound are checked
-        // here, before Blender builds the scene. The matrix route keeps its own certification and is not sampled.
-        var savedPoseCheck = direct is null ? null : BlendSavedPoseAcceptance.Create(direct.Set, cancellationToken);
 
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
                               ?? throw new ArgumentException("The output path has no directory.", nameof(request));
@@ -313,8 +326,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         {
             temporaryDirectory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
             var packagePath = Path.Combine(temporaryDirectory, PackageFileName);
-            var packageRequest = BlenderPackageRequest.FromPreparedPlan(plan, recipe, resolved,
-                useWorkerDocument: true, cancellationToken);
+            var packageRequest = matrix is not null
+                ? matrix.PackageRequest(resolved, useWorkerDocument: true, cancellationToken)
+                : BlenderPackageRequest.FromPreparedPlan(plan, recipe!, resolved, useWorkerDocument: true,
+                    cancellationToken);
             var package = await BlenderPackageWriter.WriteAsync(packageRequest, packagePath,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
             var packageLength = package.BytesWritten;
@@ -328,16 +343,20 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken)
                     .ConfigureAwait(false);
             resolved = BlendBindProjectionReceipt.Resolve(plan, run, resolved, cancellationToken);
+            // A candidate changed after packaging means the saved file is not the packaged one: refuse before sampling.
+            matrix?.RequireCurrentRevision();
             // The staged file is sampled before anything is published; a failure to measure propagates, the finally
-            // below removes the staged file, and the previous output is never touched. A miss is published: each clip
-            // beyond the limit has its planned position row replaced by a Degraded row with the same identity, so the
-            // registry's feature census holds, and the reason states the worst miss.
+            // below removes the staged file, and the previous output is never touched. Every row left pending the
+            // sample is replaced with its measurement, keeping its identity, so the registry's feature census holds;
+            // a miss is published as Degraded and the reason states the worst miss.
             string? degradation = null;
             if (savedPoseCheck is not null)
             {
-                var savedPose = await savedPoseCheck.MeasureAsync(environment, lease, stagedPath, temporaryDirectory,
-                    cancellationToken).ConfigureAwait(false);
-                resolved = savedPose.Degrade(resolved, cancellationToken);
+                var savedPose = SampleOverride is { } sample
+                    ? await sample(savedPoseCheck, stagedPath, cancellationToken).ConfigureAwait(false)
+                    : await savedPoseCheck.MeasureAsync(environment, lease, stagedPath, temporaryDirectory,
+                        cancellationToken).ConfigureAwait(false);
+                resolved = savedPose.Resolve(resolved, cancellationToken);
                 degradation = savedPose.Degradation;
             }
 
@@ -354,10 +373,20 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : null;
 
             // Publication is the last observable action; observers cannot turn a committed file into a failure.
-            if (recipe.NativeHierarchyResult is { } hierarchy)
+            if (recipe?.NativeHierarchyResult is { } hierarchy)
             {
                 ModelWriteResult? committed = null;
-                hierarchy.ExecuteWithCurrentPreparation(recipe.GrannySrtPreparation, () =>
+                hierarchy.ExecuteWithCurrentPreparation(recipe!.GrannySrtPreparation, () =>
+                    committed = BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite,
+                        resolved, run.StandardError, memory, cancellationToken, degradation));
+                return committed!;
+            }
+
+            if (matrix is not null)
+            {
+                // The matrix-controller package was built at one candidate revision; publish only at that revision.
+                ModelWriteResult? committed = null;
+                matrix.ExecuteAtRevision(() =>
                     committed = BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite,
                         resolved, run.StandardError, memory, cancellationToken, degradation));
                 return committed!;
@@ -474,12 +503,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
 
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
-        var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(blendPlan, cancellationToken);
-        var report = blendPlan.NativeLayout is null
-            ? blendPlan.Fidelity
-            : BlendAdmission.Resolve(blendPlan, recipe, cancellationToken);
-        var packageRequest = BlenderPackageRequest.FromPreparedPlan(blendPlan, recipe, report, cancellationToken);
-        return BlenderPackageWriter.MeasureAsync(packageRequest, cancellationToken);
+        return BlenderPackageWriter.MeasureAsync(InspectionRequest(blendPlan, cancellationToken), cancellationToken);
     }
 
     /// <summary>Writes only the package for a plan, for inspection commands, without locating or running Blender.</summary>
@@ -489,9 +513,14 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <returns>Completion of the package write.</returns>
     /// <exception cref="ArgumentException">The plan was not produced by this writer or the path is not fully qualified.</exception>
     /// <exception cref="NotSupportedException">
-    ///     A source material still requires preparation, or a node declares native parent arithmetic without a bounded
-    ///     conversion. No independently runnable package is written for that unsupported hierarchy.
+    ///     A source material still requires preparation, a node declares native parent arithmetic without a bounded
+    ///     conversion, or a native skin needs Blender's static measurement. No independently runnable package is
+    ///     written for such a source.
     /// </exception>
+    /// <remarks>
+    ///     A matrix-controller package carries the same rows the writer packages before sampling: its saved file is
+    ///     not measured, because no file is saved here.
+    /// </remarks>
     public static Task WritePackageAsync(ModelWritePlan plan, string packagePath,
         CancellationToken cancellationToken = default)
     {
@@ -509,13 +538,29 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
 
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
-        var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(blendPlan, cancellationToken);
-        var report = blendPlan.NativeLayout is null
-            ? blendPlan.Fidelity
-            : BlendAdmission.Resolve(blendPlan, recipe, cancellationToken);
-        var packageRequest = BlenderPackageRequest.FromPreparedPlan(blendPlan, recipe, report, cancellationToken);
-        return BlenderPackageWriter.WriteAsync(packageRequest, Path.GetFullPath(packagePath),
-            cancellationToken: cancellationToken);
+        return BlenderPackageWriter.WriteAsync(InspectionRequest(blendPlan, cancellationToken),
+            Path.GetFullPath(packagePath), cancellationToken: cancellationToken);
+    }
+
+    /// <summary>Builds the package request inspection commands write or measure, following the plan's route.</summary>
+    /// <param name="plan">The plan.</param>
+    /// <param name="cancellationToken">Cancels preparation.</param>
+    /// <returns>The request the writer would package before running Blender.</returns>
+    /// <exception cref="NotSupportedException">A native skin needs Blender's static measurement.</exception>
+    private static BlenderPackageRequest InspectionRequest(BlendWritePlan plan, CancellationToken cancellationToken)
+    {
+        if (plan.Route == BlendExportRoute.MatrixControllers)
+        {
+            var sampled = BlendNativeWriterPreparation.PrepareSampledWithoutNativeProcess(plan, cancellationToken);
+            return sampled.PackageRequest(sampled.ResolveFidelity(cancellationToken), false, cancellationToken);
+        }
+
+        // The ordinary route returns the plan's own recipe; a direct-route source has skins, which need Blender.
+        var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(plan, cancellationToken);
+        var report = plan.NativeLayout is null
+            ? plan.Fidelity
+            : BlendAdmission.Resolve(plan, recipe, cancellationToken);
+        return BlenderPackageRequest.FromPreparedPlan(plan, recipe, report, cancellationToken);
     }
 
     /// <summary>Reports the runner's available peak through progress before publication.</summary>

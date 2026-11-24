@@ -74,6 +74,9 @@ internal static class BlendAdmission
         if (nativeLayout is not null)
         {
             BlendNativeFidelity.AddPhases(document, rows, cancellationToken);
+            // The planned route is stated once, so a plan and its write report the same construction.
+            rows.Add(BlendExportRouteSelection.Row(
+                BlendExportRouteSelection.Select(document, nativeLayout, cancellationToken)));
         }
 
         BlendDocumentFidelity.AddPaletteRows(document, rows, cancellationToken);

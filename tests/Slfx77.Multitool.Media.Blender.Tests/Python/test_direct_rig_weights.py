@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: 0BSD
-"""Exercise direct prepare's actual selection of the existing raw-slot validator."""
+"""Exercise direct prepare's selection of the raw-slot validator and the pre-sampling fidelity row check."""
 
 import ast
 import copy
@@ -13,11 +13,16 @@ class DirectWeightPreparationTests(unittest.TestCase):
     def setUpClass(cls):
         path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/armature_actions.py"
         source = ast.parse(path.read_text(encoding="utf-8"))
-        names = {"_require", "_qualified_raw_primitives", "prepare"}
+        names = {"_require", "_qualified_raw_primitives", "prepare", "_check_fidelity"}
+        constants = {"DIRECT_GEOMETRY", "DIRECT_WORLD", "LEGACY_REASONS"}
         scope = {"check_manifest": lambda model, manifest: []}
-        exec(compile(ast.Module([node for node in source.body if isinstance(node, ast.FunctionDef)
-                                 and node.name in names], type_ignores=[]), str(path), "exec"), scope)
+        body = [node for node in source.body
+                if isinstance(node, ast.FunctionDef) and node.name in names
+                or isinstance(node, ast.Assign) and any(getattr(target, "id", None) in constants
+                                                        for target in node.targets)]
+        exec(compile(ast.Module(body, type_ignores=[]), str(path), "exec"), scope)
         cls.prepare = staticmethod(scope["prepare"])
+        cls.check_fidelity = staticmethod(scope["_check_fidelity"])
 
     def payload(self, reason=None):
         row = {"reasonCode": reason, "featureId": "skin/vertexGroups",
@@ -49,6 +54,70 @@ class DirectWeightPreparationTests(unittest.TestCase):
         original["fidelity"][0]["featureId"] = "clip"
         with self.assertRaises(ValueError):
             self.run_prepare(original)
+
+
+class DirectFidelityRowTests(unittest.TestCase):
+    """The package carries geometry and world rows in the form the writer gives them before sampling the file."""
+
+    check_fidelity = None
+
+    @classmethod
+    def setUpClass(cls):
+        DirectWeightPreparationTests.setUpClass()
+        cls.check_fidelity = staticmethod(DirectWeightPreparationTests.check_fidelity)
+
+    @staticmethod
+    def row(feature, kind, reason, outcome, index=None, **extra):
+        target = {"kind": kind} if index is None else {"kind": kind, "index": index}
+        return dict({"featureId": feature, "target": target, "pending": False, "reasonCode": reason,
+                     "outcome": outcome, "description": "fixture"}, **extra)
+
+    def rows(self):
+        return [
+            self.row("geometry/native-position", "Document", "direct-geometry-rest-position-unmeasured", "Degraded",
+                     boundsDomain="position", boundsUnit="m", maximumError=.0005),
+            self.row("geometry/native-position", "Animation", "direct-geometry-position-sample-pending", "Degraded",
+                     0, boundsDomain="position", boundsUnit="m", maximumError=.0005),
+            self.row("geometry/native-normal", "Animation", "direct-geometry-normal-unmeasured", "Degraded", 0),
+            self.row("geometry/native-normal-amplitude", "Animation",
+                     "direct-geometry-normal-amplitude-unmeasured", "Degraded", 0),
+            self.row("geometry/native-zero-normals", "Animation", "direct-geometry-zero-normals-unmeasured",
+                     "Metadata", 0),
+            self.row("transform/world-composition", "Node", "direct-world-composition-sample-pending", "Degraded",
+                     0),
+            self.row("transform/world-composition", "Node", "direct-world-composition-unmeasured", "Converted", 1),
+            self.row("export/blender-route", "Document", "blend-route-direct-actions", "Metadata"),
+        ]
+
+    def check(self, rows):
+        self.check_fidelity(SimpleNamespace(PackageError=ValueError), rows)
+
+    def test_pre_sampling_rows_are_accepted(self):
+        self.check(self.rows())
+
+    def test_proof_evidence_and_a_premature_measurement_are_refused(self):
+        changes = [
+            (1, {"reasonCode": "direct-geometry-position-bounded", "outcome": "Approximated"}),
+            (1, {"observedError": .0001}),
+            (1, {"pending": True}),
+            (0, {"reasonCode": "direct-geometry-position-sample-pending"}),
+            (2, {"outcome": "Approximated"}),
+            (5, {"reasonCode": "direct-world-composition-bounded", "outcome": "Approximated"}),
+            (5, {"reasonCode": "node-world-composition-bounded"}),
+            (7, {"reasonCode": "bind-native-measured"}),
+        ]
+        for index, change in changes:
+            rows = self.rows()
+            rows[index] = dict(rows[index], **change)
+            with self.subTest(index=index, change=change), self.assertRaises(ValueError):
+                self.check(rows)
+
+    def test_an_unknown_geometry_feature_is_refused(self):
+        rows = self.rows()
+        rows.append(self.row("geometry/native-tangent", "Animation", "direct-geometry-normal-unmeasured",
+                             "Degraded", 0))
+        with self.assertRaises(ValueError):
+            self.check(rows)
 
 
 if __name__ == "__main__":

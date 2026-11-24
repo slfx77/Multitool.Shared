@@ -64,7 +64,7 @@ internal sealed class BlendSavedPoseReceipt
     /// <summary>The sampled mesh objects in block order.</summary>
     internal IReadOnlyList<SavedObject> Objects { get; }
 
-    /// <summary>The original skin index of every direct rig the script found, in ascending order.</summary>
+    /// <summary>The original skin index of every rig of the route the script found, in ascending order.</summary>
     internal IReadOnlyList<int> RigSkinIndices { get; }
 
     /// <summary>The number of vertices in one time block.</summary>
@@ -127,7 +127,7 @@ internal sealed class BlendSavedPoseReceipt
                 throw new InvalidDataException("The saved-pose receipt answers a different request or frame rate.");
             }
 
-            (rigs, problems) = ReadStructure(root.GetProperty("structure"), token);
+            (rigs, problems) = ReadStructure(root.GetProperty("structure"), request.Route, token);
             if (problems is null)
             {
                 (objects, vertices) = ReadLayout(root, positions, request, token);
@@ -141,8 +141,10 @@ internal sealed class BlendSavedPoseReceipt
 
         if (problems is not null)
         {
-            throw new InvalidOperationException(
-                "The saved file does not hold exactly one editable pose action per rig and clip:" + problems);
+            throw new InvalidOperationException(request.Route == BlendExportRoute.DirectActions
+                ? "The saved file does not hold exactly one editable pose action per rig and clip:" + problems
+                : "The saved file does not hold exactly one stashed controller action per animated object and " +
+                  "clip:" + problems);
         }
 
         var receipt = new BlendSavedPoseReceipt(request, positions, objects, rigs, vertices);
@@ -214,7 +216,13 @@ internal sealed class BlendSavedPoseReceipt
     }
 
     /// <summary>Reads the structure report: the found rig skin indices and a problem text, null when valid.</summary>
-    private static (int[] Rigs, string? Problems) ReadStructure(JsonElement structure, CancellationToken token)
+    /// <remarks>
+    ///     A direct-route file must hold a direct rig. A matrix-controller file may hold none (an unskinned native
+    ///     document); its rigs are then checked against the source's skins by <see cref="BlendSavedPoseAcceptance" />.
+    ///     On the matrix-controller route an action's owner is the animated node, not a skin.
+    /// </remarks>
+    private static (int[] Rigs, string? Problems) ReadStructure(JsonElement structure, BlendExportRoute route,
+        CancellationToken token)
     {
         var problems = new StringBuilder();
         var rigs = new List<int>();
@@ -224,18 +232,22 @@ internal sealed class BlendSavedPoseReceipt
             rigs.Add(rig.GetProperty("skinIndex").GetInt32());
         }
 
-        if (rigs.Count == 0)
+        var direct = route == BlendExportRoute.DirectActions;
+        if (direct && rigs.Count == 0)
         {
             problems.Append(" No direct rig was found.");
         }
 
+        var owner = direct ? "skin" : "node";
         Problem(problems, structure, "repeatedRigs", null, "rigs without a distinct skin index");
-        Problem(problems, structure, "missing", "missingCount", "missing actions (skin, clip)");
-        Problem(problems, structure, "duplicated", "duplicatedCount", "repeated actions (skin, clip)");
-        Problem(problems, structure, "extraActions", "extraActionCount", "actions of no requested rig and clip");
+        Problem(problems, structure, "missing", "missingCount", "missing actions (" + owner + ", clip)");
+        Problem(problems, structure, "duplicated", "duplicatedCount", "repeated actions (" + owner + ", clip)");
+        Problem(problems, structure, "extraActions", "extraActionCount",
+            direct ? "actions of no requested rig and clip" : "actions of no requested node and clip");
         Problem(problems, structure, "foreignCurves", "foreignCurveCount", "F-curves not on a pose-bone channel");
         Problem(problems, structure, "slotProblems", "slotProblemCount", "actions without exactly one slot");
-        Problem(problems, structure, "unmutedTracks", "unmutedTrackCount", "unmuted NLA tracks on rigs");
+        Problem(problems, structure, "unmutedTracks", "unmutedTrackCount",
+            direct ? "unmuted NLA tracks on rigs" : "unmuted NLA tracks on animated objects");
         rigs.Sort();
         return (rigs.ToArray(), problems.Length == 0 ? null : problems.ToString());
     }

@@ -14,13 +14,8 @@ public sealed class BlendArmatureChannelPointBoundsTests
 {
     private const float Center = 262144;
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-
-    private static readonly SceneAffineMatrixEnvelope AffineIdentity =
-        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-
     private static readonly int[] Slots = [0, 0, 0, 0];
     private static readonly byte[] Bytes = [255, 0, 0, 0];
-    private static readonly byte[] ZeroBytes = [0, 0, 0, 0];
     private static readonly BlendNativeSkinGroup[] Active = [new(0, 1)];
     private static readonly BlendNativeSkinGroup[] Zero = [new(0, 0)];
     private static readonly BlendNativeSkinGroup[] Negative = [new(0, -1)];
@@ -46,24 +41,13 @@ public sealed class BlendArmatureChannelPointBoundsTests
         Assert.Equal(1, charged);
         Assert.True(Width(completed) < Width(original),
             $"Completed width {Width(completed):R} must be below original width {Width(original):R}.");
-        var raw = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes);
-        var weights = BlendNativeSkinWeights.Prepare(raw, raw, 1, 1, token);
-        var sourceMatrix = Matrix4x4.CreateTranslation(-Center + sourceShift, 0, 0);
-        SceneAffineMatrixEnvelope[] sourcePalette = [SceneAffineMatrixEnvelope.FromMatrix(sourceMatrix)];
-        var differences = new B[3];
-        var bound = BlendNativeSkinPositionBounds.Enclose(weights, 0, point, point, sourcePalette, refined,
-            AffineIdentity, Identity, differences, token);
-        var source = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes, [sourceMatrix], token);
+        var source = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes,
+            [Matrix4x4.CreateTranslation(-Center + sourceShift, 0, 0)], token);
         Assert.Equal(.5f + sourceShift, source.X);
         for (var sample = 0; sample <= 32; sample++)
         {
-            var destination = StoredDestination(fixture, point, sample);
-            Contains(completed, destination);
-            Assert.InRange(Vector3.Distance(source, destination), 0, bound);
+            Contains(completed, StoredDestination(fixture, point, sample));
         }
-
-        Assert.Same(raw, weights.Source);
-        Assert.Equal(Bytes, raw.Granny2FourWeightBytes);
     }
 
     /// <summary>A nonaffine inverse's fourth coordinate scales later translation and must survive every factored dot.</summary>
@@ -146,12 +130,6 @@ public sealed class BlendArmatureChannelPointBoundsTests
             BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, Negative, refined, output, token));
         Assert.Throws<ArgumentException>(() =>
             BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, InvalidZero, refined, output, token));
-        var raw = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, ZeroBytes);
-        var weights = BlendNativeSkinWeights.Prepare(raw, raw, 1, 1, token);
-        SceneAffineMatrixEnvelope[] huge =
-            [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(float.MaxValue))];
-        Assert.Throws<ArithmeticException>(() => BlendNativeSkinPositionBounds.Enclose(weights, 0, new Vector3(2),
-            Vector3.One, huge, refined, AffineIdentity, Identity, output, token));
     }
 
     /// <summary>Builds the original stored graph first and prepares optional evidence against its exact channel.</summary>

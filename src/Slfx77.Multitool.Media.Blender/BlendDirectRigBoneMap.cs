@@ -19,11 +19,6 @@ internal sealed class BlendDirectRigBoneMap
         Matrix4x4 firstLocal, IReadOnlyList<double> rawRotation, IReadOnlyList<double> rawPosition, double sign)
     {
         _sign = sign;
-        ConversionLeft = Array.AsReadOnly(leftRow.ToArray());
-        ConversionHelper = Array.AsReadOnly(helperRow.ToArray());
-        ConversionScaleShear = Array.AsReadOnly(BlendDirectRigMath.Row(first.ScaleShear));
-        SourceRotation = Array.AsReadOnly(rawRotation.ToArray());
-        SourcePosition = Array.AsReadOnly(rawPosition.ToArray());
         var basis = BlendDirectRigMath.Multiply(BlendDirectRigMath.Multiply(helperRow,
             BlendDirectRigMath.Row(firstLocal)), leftRow);
         _positionMap = BlendDirectRigMath.ColumnLinear(leftRow);
@@ -62,28 +57,6 @@ internal sealed class BlendDirectRigBoneMap
 
     /// <summary>The magnitude of the bind helper translation anchored at the first pose.</summary>
     internal double AnchoredHelperTranslation { get; }
-
-    /// <summary>The exact retained binary64 basis operands; their native-rest execution remains separately unqualified.</summary>
-    internal IReadOnlyList<double> ConversionLeft { get; }
-
-    /// <summary>The exact retained bind helper, including its rotating translation.</summary>
-    internal IReadOnlyList<double> ConversionHelper { get; }
-
-    /// <summary>The constant admitted source scale/shear operand.</summary>
-    internal IReadOnlyList<double> ConversionScaleShear { get; }
-
-    /// <summary>The original first raw XYZW input, retaining contribution sign and amplitude.</summary>
-    internal IReadOnlyList<double> SourceRotation { get; }
-
-    /// <summary>The original first translation used by the affine mapping.</summary>
-    internal IReadOnlyList<double> SourcePosition { get; }
-
-    /// <summary>Copies the actual affine offset without reconstructing it from an approximate pose.</summary>
-    internal IReadOnlyList<double> PositionOffset => Array.AsReadOnly(_positionOffset);
-
-    /// <summary>Encloses the exact linear quaternion mapping rather than sampling mapped quaternions.</summary>
-    internal Slfx77.Multitool.Core.Models.Export.SceneClockInterval[] QuaternionMap() =>
-        BlendDirectRigConversionMath.QuaternionMap(_rotationMap, _rotationConstant, _sign);
 
     /// <summary>Applies a constant affine position map; rotating helper offsets are deliberately a separate qualification concern.</summary>
     internal double[] MapPosition(IReadOnlyList<double> source)

@@ -34,30 +34,22 @@ internal static class BlenderPackageManifestBuilder
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
         BlenderPackageDirectRigMapper.Require(request, cancellationToken);
         var direct = request.DirectRigs;
-        var geometry = request.NativeGeometryResult;
-        geometry?.RequireSource(document, request.NativeHierarchyResult, request.GrannySrtPreparation);
-        if (geometry is not null)
-        {
-            BlendNativeFidelity.RequireComplete(geometry, request.Fidelity, request.Options.Scale, cancellationToken);
-        }
 
-        // A sampled matrix-controller write, or the diagnostic test seam, admits the explicit layout's preparation
-        // without completed evidence. A sampled write's rows must be its preparation's own rows pending the sample.
+        // A sampled matrix-controller write admits the explicit layout's preparation; its rows must be its
+        // preparation's own rows pending the sample.
         request.SampledNative?.Require(request.Fidelity, cancellationToken);
-        var unverifiedLayout = request.UnverifiedRefusal is not null || request.SampledNative is not null
-            ? request.NativeHierarchyLayout
-            : null;
-        var nativeAnimation = direct is not null || (unverifiedLayout is not null
-            ? BlendAnimationAdmission.ValidateForNativePreparation(document, unverifiedLayout,
+        var sampledLayout = request.SampledNative is not null ? request.NativeHierarchyLayout : null;
+        var nativeAnimation = direct is not null || (sampledLayout is not null
+            ? BlendAnimationAdmission.ValidateForNativePreparation(document, sampledLayout,
                 request.GrannySrtPreparation,
                 cancellationToken)
-            : BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation, geometry));
-        var nativeHierarchy = direct is null && (geometry is not null || unverifiedLayout is not null ||
+            : BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation));
+        var nativeHierarchy = direct is null && (sampledLayout is not null ||
                               BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken)
                                   is not null);
         var explicitLayout = request.NativeHierarchyLayout;
         explicitLayout?.RequireSource(document);
-        if (unverifiedLayout is null)
+        if (sampledLayout is null)
         {
             explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
         }
@@ -106,7 +98,7 @@ internal static class BlenderPackageManifestBuilder
 
         var nodes = MapNodes(document, explicitLayout, cancellationToken);
         var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken,
-            request.StaticArmatureBounds, request.NativeGeometryResult?.SkinLanes, directNormalTransport: direct is not null,
+            request.StaticArmatureBounds, directNormalTransport: direct is not null,
             readDocumentGeometry: request.UseWorkerDocument);
         var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
@@ -174,7 +166,7 @@ internal static class BlenderPackageManifestBuilder
 
         IReadOnlyList<BlenderPackageAnimationManifest> animations = direct is null
             ? BlenderPackageAnimationMapper.Map(document, streams, cancellationToken,
-                request.GrannySrtPreparation, geometry, unverifiedLayout)
+                request.GrannySrtPreparation, sampledLayout)
             : [];
         var animationSources =
             BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);

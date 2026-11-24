@@ -20,10 +20,9 @@ internal static class BlendDirectRigChannels
     /// <param name="refusal">The structural reason for retaining the existing native matrix route.</param>
     /// <param name="token">Cancellation throughout source traversal and conversion.</param>
     /// <param name="staticDifferenceThreshold">Optional candidate-only scalar pruning threshold; actual omissions are recorded.</param>
-    /// <param name="linearChords">Constructs bounded quadratic chords without changing original source declarations.</param>
     internal static bool TryCreate(ModelDocument source, int skinIndex, IReadOnlyList<Matrix4x4> requestedRest,
         IReadOnlyList<Matrix4x4> actualRest, out BlendDirectRigActions? result, out string? refusal,
-        double staticDifferenceThreshold = 0, bool linearChords = false, CancellationToken token = default)
+        double staticDifferenceThreshold = 0, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(requestedRest);
@@ -41,7 +40,7 @@ internal static class BlendDirectRigChannels
         refusal = null;
         try
         {
-            result = Create(source, skinIndex, requestedRest, actualRest, staticDifferenceThreshold, linearChords, token);
+            result = Create(source, skinIndex, requestedRest, actualRest, staticDifferenceThreshold, token);
             return true;
         }
         catch (BlendDirectRigRefusalException exception)
@@ -54,7 +53,7 @@ internal static class BlendDirectRigChannels
     /// <summary>Owns complete source-associated output only after every original clip has converted successfully.</summary>
     private static BlendDirectRigActions Create(ModelDocument source, int skinIndex,
         IReadOnlyList<Matrix4x4> requestedRest, IReadOnlyList<Matrix4x4> actualRest, double staticThreshold,
-        bool linearChords, CancellationToken token)
+        CancellationToken token)
     {
         var skin = source.Skins[skinIndex];
         var count = skin.JointNodeIndices.Count;
@@ -133,7 +132,6 @@ internal static class BlendDirectRigChannels
             anchored = Math.Max(anchored, map.AnchoredHelperTranslation);
         }
         var actions = new List<BlendDirectRigAction>();
-        var conversionTracks = new List<BlendDirectRigConversionTrack>();
         long keys = 0, bytes = 0;
         for (var clipIndex = 0; clipIndex < source.Animations.Count; clipIndex++)
         {
@@ -175,16 +173,10 @@ internal static class BlendDirectRigChannels
                     raw, rawPosition, sign);
                 projection = Math.Max(projection, map.ProjectionResidual);
                 var seed = restLocal[joint];
-                var channelStart = channels.Count;
                 Add(native.Translation, "location", map.Pose.Location, seed.Location, map.MapPosition, false);
                 Add(native.Rotation, "rotation_quaternion", map.Pose.RotationQuaternion, seed.RotationQuaternion, map.MapRotation, true);
                 Add(null, "scale", map.Pose.Scale, seed.Scale, null, false);
                 consumed.Add(trackIndex);
-                if (!linearChords)
-                {
-                    conversionTracks.Add(new BlendDirectRigConversionTrack(clipIndex, joint, native, map, seed,
-                        channels.GetRange(channelStart, channels.Count - channelStart), duration));
-                }
 
                 void Add(SceneGrannyCurve? curve, string property, IReadOnlyList<float> value, IReadOnlyList<float> baseline,
                     Func<IReadOnlyList<double>, double[]>? transform, bool quaternion)
@@ -193,7 +185,7 @@ internal static class BlendDirectRigChannels
                     if (curve is { ControlPointCount: > 1 })
                     {
                         channel = BlendDirectRigChannelCurves.Create(joint, property, curve, duration,
-                            native.SamplingPrecision, quaternion, transform!, linearChords, token);
+                            native.SamplingPrecision, quaternion, transform!, token);
                     }
                     else
                     {
@@ -222,10 +214,8 @@ internal static class BlendDirectRigChannels
         }
         token.ThrowIfCancellationRequested();
         return new BlendDirectRigActions(source, skinIndex, Array.AsReadOnly(requested), Array.AsReadOnly(actual),
-            Array.AsReadOnly(parentJoints), Array.AsReadOnly(restLocal), actions.AsReadOnly(), projection, anchored, omitted)
-        {
-            ConversionTracks = conversionTracks.AsReadOnly()
-        };
+            Array.AsReadOnly(parentJoints), Array.AsReadOnly(restLocal), actions.AsReadOnly(), projection, anchored,
+            omitted);
     }
 
     /// <summary>Rejects clocks and competing local transforms rather than silently dropping their source semantics.</summary>

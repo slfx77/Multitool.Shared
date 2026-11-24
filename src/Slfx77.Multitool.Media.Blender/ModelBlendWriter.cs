@@ -83,17 +83,6 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     internal Func<BlendSavedPoseAcceptance, string, CancellationToken, Task<BlendSavedPoseMeasurement>>?
         SampleOverride { get; init; }
 
-    /// <summary>
-    ///     Test seam: diagnostic only, never set by product code. It used to publish a labelled UNVERIFIED package when
-    ///     the native geometry proof refused.
-    /// </summary>
-    /// <remarks>
-    ///     The writer no longer runs that proof, so it never consults this seam: every write takes the product path and
-    ///     is sampled after saving. The seam and <see cref="BlendUnverifiedDiagnosticWriter" /> remain only until the
-    ///     proof types are removed.
-    /// </remarks>
-    internal BlendUnverifiedDiagnostic? UnverifiedDiagnostic { get; init; }
-
     /// <inheritdoc />
     /// <summary>Returns blend, the invariant Blender output format and extension.</summary>
     public string Format => BlendWriterEnvironment.BlendFormat;
@@ -269,7 +258,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         }
 
         BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion,
-            plan.NativeLayout ?? plan.Recipe.NativeHierarchyLayout, cancellationToken);
+            plan.NativeLayout, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
         BlendClearcoat.RequireSupported(plan.Document, cancellationToken);
         // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
@@ -309,8 +298,9 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
 
             default:
             {
-                recipe = await BlendNativeWriterPreparation.PrepareAsync(plan,
-                    lease?.Profile ?? BlendInverseProfile.Admitted, cancellationToken).ConfigureAwait(false);
+                // The ordinary route has no native layout and writes the plan's own recipe.
+                plan.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
+                recipe = plan.Recipe;
                 resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
                 BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
                 break;
@@ -373,15 +363,6 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : null;
 
             // Publication is the last observable action; observers cannot turn a committed file into a failure.
-            if (recipe?.NativeHierarchyResult is { } hierarchy)
-            {
-                ModelWriteResult? committed = null;
-                hierarchy.ExecuteWithCurrentPreparation(recipe!.GrannySrtPreparation, () =>
-                    committed = BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite,
-                        resolved, run.StandardError, memory, cancellationToken, degradation));
-                return committed!;
-            }
-
             if (matrix is not null)
             {
                 // The matrix-controller package was built at one candidate revision; publish only at that revision.
@@ -555,12 +536,16 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             return sampled.PackageRequest(sampled.ResolveFidelity(cancellationToken), false, cancellationToken);
         }
 
-        // The ordinary route returns the plan's own recipe; a direct-route source has skins, which need Blender.
-        var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(plan, cancellationToken);
-        var report = plan.NativeLayout is null
-            ? plan.Fidelity
-            : BlendAdmission.Resolve(plan, recipe, cancellationToken);
-        return BlenderPackageRequest.FromPreparedPlan(plan, recipe, report, cancellationToken);
+        // A direct-route source has skins, which need Blender; the ordinary route packages the plan's own recipe.
+        if (plan.NativeLayout is not null)
+        {
+            throw new NotSupportedException(
+                "This native skin requires measured Blender armature preparation. Package-only inspection cannot " +
+                "launch Blender or substitute unmeasured bindings.");
+        }
+
+        plan.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
+        return BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, plan.Fidelity, cancellationToken);
     }
 
     /// <summary>Reports the runner's available peak through progress before publication.</summary>

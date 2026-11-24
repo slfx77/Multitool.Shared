@@ -9,15 +9,15 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Exercises actual factor-channel emission, immutable partition reuse and unchanged ordinary GLB values.</summary>
+/// <summary>Exercises actual factor-channel emission and unchanged ordinary GLB values.</summary>
 public sealed class ModelGltfGrannySrtChannelSharingTests
 {
-    /// <summary>Four emitted factor channels share one owned key sequence, so partition preparation visits it once.</summary>
+    /// <summary>Four emitted factor channels share one owned key sequence while each keeps its own values.</summary>
     [Fact]
-    public void FactorChannelsShareOnlyTimesAndAvoidRepeatedPartitionScans()
+    public void FactorChannelsShareOnlyTimes()
     {
         var token = TestContext.Current.CancellationToken;
-        var (document, factors, tracks) = Prepare(token, true);
+        var (_, factors, tracks) = Prepare(token, true);
         Assert.Contains(factors.Children, static child => child.Rotation != Quaternion.Identity);
         Assert.Equal(4, tracks.Length);
         Assert.NotSame(factors.Times, tracks[0].Times);
@@ -33,19 +33,6 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
             tracks.Select(static track => track.Values).Distinct(ReferenceEqualityComparer.Instance).Count());
         Assert.Equal(factors.Parents[0].Translation.X, tracks[3].Values[0]);
         Assert.Equal(factors.Parents[^1].Translation.Z, tracks[3].Values[^1]);
-
-        var independent = tracks.Select(static track => new SceneTransformTrack(track.NodeIndex, track.Property,
-            track.Times, track.Values, track.Interpolation)).ToArray();
-        var sharedVisits = 0;
-        var copiedVisits = 0;
-        var sharedPartition = ModelGltfGranny2AnimationPartition.Prepare(document.Animations[0], 1,
-            count => sharedVisits += count, token);
-        var copiedPartition = ModelGltfGranny2AnimationPartition.Prepare(
-            new SceneAnimation("copied", [], transformTracks: independent, durationSeconds: 1), 1,
-            count => copiedVisits += count, token);
-        Assert.Equal(factors.Times.Count, sharedVisits);
-        Assert.Equal(4 * factors.Times.Count, copiedVisits);
-        Assert.Equal(copiedPartition.Windows(token), sharedPartition.Windows(token));
     }
 
     /// <summary>A single-TRS child retains an explicit reset while only its changing parent owns the complete key timeline.</summary>
@@ -63,18 +50,6 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
         Assert.NotSame(factors.Times, tracks[1].Times);
         Assert.Equal(factors.Times, tracks[1].Times);
         Assert.All(tracks.Skip(1), track => Assert.Same(tracks[1].Times, track.Times));
-
-        var visits = 0;
-        var partition = ModelGltfGranny2AnimationPartition.Prepare(document.Animations[0], 1,
-            count => visits += count, token);
-        var expanded = new SceneTransformTrack(0, SceneTransformProperty.Rotation, factors.Times,
-            factors.Children.SelectMany(static child => new[]
-                { child.Rotation.X, child.Rotation.Y, child.Rotation.Z, child.Rotation.W }).ToArray(),
-            tracks[0].Interpolation);
-        var priorPartition = ModelGltfGranny2AnimationPartition.Prepare(new SceneAnimation("expanded", [],
-            transformTracks: new[] { expanded }.Concat(tracks.Skip(1)), durationSeconds: 1), 1, _ => { }, token);
-        Assert.Equal(1 + factors.Times.Count, visits);
-        Assert.Equal(priorPartition.Windows(token), partition.Windows(token));
 
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -204,8 +179,14 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
         Assert.Empty(limitations);
         if (keyCount > 2)
         {
-            plan = ModelGltfGrannySrtAnimation.Refine(plan, source, 0,
-                Enumerable.Range(1, keyCount - 2).Select(index => (float)index / (keyCount - 1)).ToArray(), token);
+            // The longer fixture samples its native track at the additional interior instants directly.
+            var clip = source.Animations[0];
+            var native = clip.MatrixTracks[0];
+            var times = Enumerable.Range(1, keyCount - 2).Select(index => (float)index / (keyCount - 1)).ToArray();
+            var resampled = ModelGltfAnimatedAffineConversion.LowerNativeCandidate(
+                ModelGltfGranny2AnimationInput.Prepare(clip, native, times, token), token);
+            plan = new ModelGltfGrannySrtPlan(new Dictionary<int, ModelGltfAffineNode>(plan.Recipes),
+                [new ModelGltfGrannySrtTrack(0, 0, native, resampled)], [], new HashSet<int>(plan.Targets));
         }
 
         var factors = Assert.Single(plan.Tracks).Factors;

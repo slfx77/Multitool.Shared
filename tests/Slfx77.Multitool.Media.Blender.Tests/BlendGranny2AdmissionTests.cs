@@ -31,7 +31,6 @@ public sealed class BlendGranny2AdmissionTests
             BlendTestDocuments.UnlocatedEnvironment(), options, token));
         Assert.NotNull(plan.NativeLayout);
         Assert.True(plan.Fidelity.PendingCount > 0);
-        Assert.Null(plan.Recipe.NativeGeometryResult);
         Assert.Throws<InvalidOperationException>(() => writer.ResolveFidelity(plan, token));
         Assert.True(plan.Fidelity.PendingCount > 0);
         Assert.Same(source, plan.Document);

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
-using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using A = Slfx77.Multitool.Media.Blender.BlendArmatureDestinationArithmetic;
 
@@ -11,32 +10,19 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>
 ///     The importer must verify the supplied static bounds before saving. Skinned primitive objects and
 ///     armatures both have identity local transforms under mt_root; their world inverses and modifier products are
-///     still executed and never algebraically canceled. Animated joint worlds come from the same hierarchy window;
-///     measured rest channels and the input witness apply to true rest only, while unmeasured rest and every
-///     animated window attach channel point witnesses built from that window's own joint worlds. Every palette without
-///     the input witness carries the shared-coefficient modifier contraction, which uses no measured data.
-///     Every inverse site uses the binding's reciprocal schedule; a qualified schedule holds only for the executable
-///     whose measurement selected it, and the complete-scene owner records that premise in its fidelity rows.
-///     One query's temporary matrices and the retained static recipe are included in the memory charge. Callers must
-///     add this charge to complete-scene preparation and retain at most one query per owner. EncloseNormal compares
-///     raw source and saved graph normals for that exact query; complete vertex/phase coverage, morph positions,
-///     primitive modifiers, source-weight fidelity and final writer admission remain caller obligations.
+///     still executed and never algebraically canceled. Preparation encloses every inverse site of that graph (the
+///     object world inverse, the modifier target-to-armature inverse and every edit-bone rest inverse) under the
+///     binding's reciprocal schedule, and builds the measured input witness for true rest, so a graph that cannot be
+///     enclosed still refuses the write. No palette is queried from these enclosures: the writer samples the saved file
+///     instead. A qualified schedule holds only for the executable whose measurement selected it.
+///     The retained static recipe and one query's temporary matrices are included in the memory charge.
 /// </remarks>
 internal sealed class BlendArmatureSceneBinding
 {
     private const long MaximumBytes = 256L * 1024 * 1024;
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-    private readonly BlendMatrixEnvelope _armatureToTarget;
-    private readonly BlendMatrixEnvelope _armatureWorldInverse;
-    private readonly Action<int>? _chargeWork;
-    private readonly BlendMatrixEnvelope[] _helpers;
-    private readonly BlendArmatureInputPointBounds? _inputPointBounds;
-    private readonly BlendMatrixEnvelope[] _inverseBoneRests;
-    private readonly BlendMatrixInverseWitness?[] _inverseBoneWitnesses;
-    private readonly SceneAffineMatrixEnvelope _normalOutput;
-    private readonly BlendMatrixEnvelope _targetToArmature;
 
-    /// <summary>Builds complete static factors only after source, storage and work admission.</summary>
+    /// <summary>Encloses every static inverse site only after source, storage and work admission.</summary>
     private BlendArmatureSceneBinding(BlendNativeHierarchyLayout layout, BlendArmatureStaticBounds bounds,
         long retainedBytes, Action<int>? chargeWork, BlendInverseReciprocalSchedule schedule, CancellationToken token)
     {
@@ -44,57 +30,51 @@ internal sealed class BlendArmatureSceneBinding
         StaticBounds = bounds;
         RetainedBytes = retainedBytes;
         InverseSchedule = schedule;
-        _chargeWork = chargeWork;
         var root = BlendMatrixEnvelope.FromAffine(BlendRootPrecision.Context(bounds.Source, bounds.OptionScale,
             bounds.EvaluatedRootEnvelope).ActualDestinationRoot);
         MeshWorld = ChildWorld(root, Identity, token);
-        _normalOutput = BlendSkinNormalComparison.DirectionMap(MeshWorld);
         // Separate actual inversion/product steps remain even though both objects have the same input transform.
         BlendMatrixInverseWitness? worldInverse = null;
+        BlendMatrixEnvelope armatureWorldInverse;
         if (bounds.RestChannelOwner is not null)
         {
-            _chargeWork?.Invoke(1);
+            chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
-            _armatureWorldInverse =
+            armatureWorldInverse =
                 BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, schedule, out worldInverse, token);
         }
         else
         {
-            _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, schedule, token);
+            armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, schedule, token);
         }
 
-        _armatureToTarget = A.Product(MeshWorld, _armatureWorldInverse, token);
+        var armatureToTarget = A.Product(MeshWorld, armatureWorldInverse, token);
         if (bounds.RestChannelOwner is { } measured)
         {
-            _targetToArmature =
-                BlendMatrixInverseBounds.Enclose(_armatureToTarget, schedule, out var inputWitness, token);
+            _ = BlendMatrixInverseBounds.Enclose(armatureToTarget, schedule, out var inputWitness, token);
             if (inputWitness is not null)
             {
-                var inputPointBounds = new BlendArmatureInputPointBounds(measured, inputWitness, _armatureToTarget);
-                _inputPointBounds = worldInverse is null
-                    ? inputPointBounds
-                    : inputPointBounds.WithObjectInverse(MeshWorld, worldInverse, schedule, _chargeWork, token);
+                var inputPointBounds = new BlendArmatureInputPointBounds(measured, inputWitness, armatureToTarget);
+                if (worldInverse is not null)
+                {
+                    _ = inputPointBounds.WithObjectInverse(MeshWorld, worldInverse, schedule, chargeWork, token);
+                }
             }
         }
         else
         {
-            _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, schedule, token);
+            _ = BlendMatrixInverseBounds.Enclose(armatureToTarget, schedule, token);
         }
 
-        _inverseBoneRests = new BlendMatrixEnvelope[bounds.JointNodeIndices.Count];
-        _inverseBoneWitnesses = new BlendMatrixInverseWitness?[_inverseBoneRests.Length];
-        _helpers = new BlendMatrixEnvelope[_inverseBoneRests.Length];
-        for (var joint = 0; joint < _helpers.Length; joint++)
+        for (var joint = 0; joint < bounds.JointNodeIndices.Count; joint++)
         {
             token.ThrowIfCancellationRequested();
-            _inverseBoneRests[joint] = BlendMatrixInverseBounds.Enclose(
-                BlendMatrixEnvelope.FromAffine(bounds.RestMatrices[joint]),
-                schedule, out _inverseBoneWitnesses[joint], token);
-            _helpers[joint] = BlendMatrixEnvelope.FromAffine(bounds.HelperParentInverses[joint]);
+            _ = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromAffine(bounds.RestMatrices[joint]),
+                schedule, out _, token);
         }
     }
 
-    /// <summary>The exact original-node layout used by every supplied animation window.</summary>
+    /// <summary>The exact original-node layout of the bound armature.</summary>
     internal BlendNativeHierarchyLayout Layout { get; }
 
     /// <summary>The immutable static recipe that must be carried to, and enforced by, the package importer.</summary>
@@ -113,7 +93,7 @@ internal sealed class BlendArmatureSceneBinding
     /// <param name="layout">Exact bounded destination hierarchy layout.</param>
     /// <param name="bounds">Source-associated static rest and helper domains that the importer must check.</param>
     /// <param name="token">Cancels bounded construction before publication.</param>
-    /// <param name="chargeWork">Optional persistent complete-export accounting for preparation and every query.</param>
+    /// <param name="chargeWork">Optional persistent complete-export accounting for preparation.</param>
     /// <param name="schedule">The reciprocal schedule of the executable that will evaluate this binding.</param>
     /// <returns>An immutable binding owner conditional on the recipe's actual storage checks.</returns>
     /// <exception cref="ArgumentException">The static recipe belongs to a different source.</exception>
@@ -166,217 +146,6 @@ internal sealed class BlendArmatureSceneBinding
         }
 
         return retained;
-    }
-
-    /// <summary>Evaluates every helper and pose-channel product for the same original hierarchy window.</summary>
-    /// <param name="window">The unchanged layout, source and output scale; stored joint worlds are already enclosed.</param>
-    /// <param name="token">Cancels work admission, matrix traversal and result publication.</param>
-    /// <returns>
-    ///     Full sixteen-lane runtime palette and modifier-space matrices for weighted-position comparison,
-    ///     with measured channels and input contraction for true rest or channel point witnesses otherwise.
-    /// </returns>
-    /// <exception cref="ArgumentException">The window belongs to a different layout, source, scale or node domain.</exception>
-    internal BlendArmatureDestinationPalette Enclose(BlendNativeHierarchyWindow window, CancellationToken token)
-    {
-        ArgumentNullException.ThrowIfNull(window);
-        token.ThrowIfCancellationRequested();
-        if (!ReferenceEquals(Layout, window.Layout) || window.Hierarchy.Count != Layout.NodeCount ||
-            !ReferenceEquals(StaticBounds.Source, window.SourcePose.Document))
-        {
-            throw new ArgumentException("The Blender armature window must retain its exact prepared hierarchy layout.",
-                nameof(window));
-        }
-
-        StaticBounds.RequireSource(window.Layout.Source, StaticBounds.SkinIndex, window.OptionScale);
-        if (StaticBounds.EvaluatedRootEnvelope is { } measuredRoot)
-        {
-            BlendRootPrecision.RequireSame(measuredRoot, window.Output.ActualDestinationRoot);
-        }
-
-        _chargeWork?.Invoke(_helpers.Length);
-        token.ThrowIfCancellationRequested();
-        var worlds = new BlendMatrixEnvelope[_helpers.Length];
-        for (var joint = 0; joint < worlds.Length; joint++)
-        {
-            token.ThrowIfCancellationRequested();
-            var parent = window.Hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
-            worlds[joint] = ChildWorld(BlendMatrixEnvelope.FromAffine(parent), _helpers[joint], token);
-        }
-
-        var palette = BlendArmatureDestinationPalette.FromConstraintTargets(worlds, _inverseBoneRests,
-            _armatureWorldInverse, _targetToArmature, _armatureToTarget, token).ForWindow(this, window);
-        if (window.SourcePose.AnimationIndex is null && StaticBounds.RestChannelOwner is { } measured)
-        {
-            _chargeWork?.Invoke(checked(_helpers.Length * 3));
-            token.ThrowIfCancellationRequested();
-            measured.RequireContained(palette.Channels, token);
-            var completed = BlendArmatureDestinationPalette.FromRuntimeMatrices(measured.Matrices,
-                palette.TargetToArmature, palette.ArmatureToTarget, token).ForWindow(this, window);
-            return _inputPointBounds is null
-                ? completed.WithModifierContraction(_chargeWork, token)
-                : completed.WithInputPointBounds(_inputPointBounds, _chargeWork, token);
-        }
-
-        // The original complete graph remains authoritative for unmeasured rest and every animated window.
-        // Reserve optional point-witness work before allocation; numerical fallback inside a witness must
-        // never catch this persistent budget callback's failure.
-        _chargeWork?.Invoke(checked(_helpers.Length * 4));
-        token.ThrowIfCancellationRequested();
-        var points = new BlendArmatureChannelPointBounds?[_helpers.Length];
-        for (var joint = 0; joint < points.Length; joint++)
-        {
-            token.ThrowIfCancellationRequested();
-            var node = window.Hierarchy[StaticBounds.JointNodeIndices[joint]];
-            points[joint] = BlendArmatureChannelPointBounds.TryCreate(_inverseBoneRests[joint], _helpers[joint],
-                BlendMatrixEnvelope.FromAffine(node.DestinationRuntimeWorld), _armatureWorldInverse,
-                palette.Channels[joint],
-                _inverseBoneWitnesses[joint], node, window.Output, token);
-        }
-
-        return palette.WithPointBounds(points, _chargeWork, token).WithModifierContraction(_chargeWork, token);
-    }
-
-    /// <summary>Evaluates only the actual emitted groups, using their original static factors and selected runtime ancestors.</summary>
-    internal BlendArmatureDestinationPalette EncloseSelected(BlendNativeHierarchyWindow window,
-        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, ReadOnlySpan<BlendNativeSkinGroup> groups,
-        Action<int> charge, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (!ReferenceEquals(window.Layout, Layout) ||
-            !ReferenceEquals(window.SourcePose.Document, StaticBounds.Source))
-        {
-            throw new ArgumentException("Selected armature channels require the exact original binding/window.",
-                nameof(window));
-        }
-
-        StaticBounds.RequireSource(Layout.Source, StaticBounds.SkinIndex, window.OptionScale);
-        charge(checked(groups.Length * 5));
-        var worlds = new BlendMatrixEnvelope[groups.Length];
-        var inverses = new BlendMatrixEnvelope[groups.Length];
-        for (var index = 0; index < groups.Length; index++)
-        {
-            var joint = groups[index].Joint;
-            var parent = hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
-            worlds[index] = ChildWorld(BlendMatrixEnvelope.FromAffine(parent), _helpers[joint], token);
-            inverses[index] = _inverseBoneRests[joint];
-        }
-
-        var palette = BlendArmatureDestinationPalette.FromConstraintTargets(worlds, inverses,
-            _armatureWorldInverse, _targetToArmature, _armatureToTarget, token);
-        var points = new BlendArmatureChannelPointBounds?[groups.Length];
-        for (var index = 0; index < groups.Length; index++)
-        {
-            token.ThrowIfCancellationRequested();
-            var joint = groups[index].Joint;
-            var node = hierarchy[StaticBounds.JointNodeIndices[joint]];
-            points[index] = BlendArmatureChannelPointBounds.TryCreate(_inverseBoneRests[joint], _helpers[joint],
-                BlendMatrixEnvelope.FromAffine(node.DestinationRuntimeWorld), _armatureWorldInverse,
-                palette.Channels[index], _inverseBoneWitnesses[joint], node, window.Output, token);
-        }
-
-        return palette.WithPointBounds(points, charge, token).WithModifierContraction(charge, token);
-    }
-
-    /// <summary>Extends only this query's completed range proof with the same actual Blender skin/space factors.</summary>
-    /// <param name="window">The unchanged source, hierarchy, output and native revision.</param>
-    /// <param name="palette">Completed full-window channels produced by this binding for that exact query.</param>
-    /// <param name="token">Cancels ownership checks and charged optional preparation.</param>
-    /// <returns>Optional same-time motion; unavailable finite arithmetic retains the original range proof.</returns>
-    internal SceneGranny2SkinMotion? TryPrepareMotion(BlendNativeHierarchyWindow window,
-        BlendArmatureDestinationPalette palette, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        ArgumentNullException.ThrowIfNull(palette);
-        palette.RequireWindow(this, window);
-        if (!ReferenceEquals(window.Layout, Layout) ||
-            !ReferenceEquals(window.SourcePose.Document, StaticBounds.Source))
-        {
-            throw new ArgumentException("Blender motion requires this exact source and layout.", nameof(window));
-        }
-
-        StaticBounds.RequireSource(window.Layout.Source, StaticBounds.SkinIndex, window.OptionScale);
-        if (StaticBounds.EvaluatedRootEnvelope is { } measuredRoot)
-        {
-            BlendRootPrecision.RequireSame(measuredRoot, window.Output.ActualDestinationRoot);
-        }
-
-        var motion = window.TryPrepareMotion(token);
-        if (motion is null)
-        {
-            return null;
-        }
-
-        _chargeWork?.Invoke(checked(1 + _helpers.Length * 3));
-        token.ThrowIfCancellationRequested();
-        var helpers = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
-        var inverseRests = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
-        var channels = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
-        for (var joint = 0; joint < helpers.Length; joint++)
-        {
-            token.ThrowIfCancellationRequested();
-            helpers[joint] = _helpers[joint].Components;
-            inverseRests[joint] = _inverseBoneRests[joint].Components;
-            channels[joint] = palette.Channels[joint].Components;
-        }
-
-        return motion.TryPrepareBlenderSkin(window.SourcePose, window.Output,
-            StaticBounds.SkinIndex, StaticBounds.JointNodeIndices,
-            helpers, inverseRests, _armatureWorldInverse.Components, _targetToArmature.Components,
-            _armatureToTarget.Components, MeshWorld.Components, channels, token);
-    }
-
-    /// <summary>Compares original raw Granny normal execution with the saved native graph over one complete window.</summary>
-    /// <param name="window">The exact current original source and Blender hierarchy window.</param>
-    /// <param name="palette">The runtime palette obtained once from Enclose for this same binding and window.</param>
-    /// <param name="nodeIndex">Original mesh placement bound to this skin; names are not used for identity.</param>
-    /// <param name="primitiveIndex">Original primitive within that placement's mesh.</param>
-    /// <param name="vertexIndex">Original vertex before point welding or corner reordering.</param>
-    /// <param name="token">Cancels admission, source/native arithmetic and immutable result publication.</param>
-    /// <returns>Both stored normal ranges and amplitudes with a complete ideal comparison-space angular bound.</returns>
-    /// <exception cref="ArgumentException">A placement, palette, window or original vertex does not correspond.</exception>
-    /// <exception cref="NotSupportedException">The normal policy, complete arithmetic or nonzero direction cannot be proved.</exception>
-    /// <remarks>
-    ///     Uses the original four-byte slots for the source and their original decoded weights for the graph,
-    ///     never position groups or point representatives. Matrix ranges, clocks and static storage come from the existing
-    ///     prepared owner. Output conversion is ideal inverse transpose of each side's own map; this is not a claim about
-    ///     shader arithmetic, tangents, morph normals or pixels. A refusal can require subdivision by the existing
-    ///     coordinator.
-    /// </remarks>
-    internal SceneStoredNormalPairError EncloseNormal(BlendNativeHierarchyWindow window,
-        BlendArmatureDestinationPalette palette, int nodeIndex, int primitiveIndex, int vertexIndex,
-        CancellationToken token)
-    {
-        ArgumentNullException.ThrowIfNull(window);
-        ArgumentNullException.ThrowIfNull(palette);
-        token.ThrowIfCancellationRequested();
-        palette.RequireWindow(this, window);
-        var source = Layout.Source;
-        if ((uint)nodeIndex >= (uint)source.Nodes.Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
-        }
-
-        var node = source.Nodes[nodeIndex];
-        if (node.SkinIndex != StaticBounds.SkinIndex || node.MeshIndex is not { } meshIndex)
-        {
-            throw new ArgumentException("The original mesh placement must use this prepared skin.", nameof(nodeIndex));
-        }
-
-        var primitives = source.Meshes[meshIndex].Primitives;
-        if ((uint)primitiveIndex >= (uint)primitives.Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
-        }
-
-        var primitive = primitives[primitiveIndex];
-        if ((uint)vertexIndex >= (uint)primitive.Vertices.Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(vertexIndex));
-        }
-
-        _chargeWork?.Invoke(1);
-        return BlendSkinNormalComparison.Enclose(primitive, vertexIndex, window.SourcePose.SkinMatrices[StaticBounds.SkinIndex],
-            palette, window.Output.IdealSourceTransform, _normalOutput, token);
     }
 
     /// <summary>Matches solve_parenting: row-vector identity-basis times the stored parent-inverse/parent-world product.</summary>

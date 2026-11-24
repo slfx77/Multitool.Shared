@@ -22,38 +22,6 @@ internal sealed class BlendDirectRigSet
     internal double OptionScale { get; }
     internal IReadOnlyList<BlendDirectRigRest> Rests { get; }
     internal IReadOnlyList<BlendDirectRigActions> Rigs { get; }
-    internal BlendWriterEnvironment? NativeEnvironment { get; private init; }
-
-    /// <summary>Builds a clock-budget fallback against the same measured rests, retaining exact original knot times.</summary>
-    /// <remarks>Affordable candidates are unchanged. Construction or later geometric refusal can still use
-    /// the original candidate and its existing time-lattice route under the same writer deadline.</remarks>
-    internal BlendDirectRigSet WithLinearChords(CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (BlendDirectRigClockBounds.HasAffordableClocks(this, token))
-        {
-            return this;
-        }
-        return Create(Source, OptionScale, Rests, NativeEnvironment, true, token) ?? this;
-    }
-
-    /// <summary>Replaces only an unaffordable complete clock request with a separately qualified editable candidate.</summary>
-    /// <remarks>The source and its playback duration remain unchanged. This is construction, never acceptance;
-    /// surface and world comparisons must still enclose this candidate at the original source times.</remarks>
-    internal BlendDirectRigSet WithAffordableClocks(CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (BlendDirectRigClockBounds.HasAffordableClocks(this, token) ||
-            Source.Animations.Any(static clip => clip.Events.Count != 0) ||
-            !BlendDirectRigTimeLattice.TryCreate(Rigs, token, out var rigs))
-        {
-            return this;
-        }
-        return new BlendDirectRigSet(Source, OptionScale, Rests.ToArray(), rigs)
-        {
-            NativeEnvironment = NativeEnvironment
-        };
-    }
 
     /// <summary>Measures the intended edit bones once and converts each clip against those actual rests.
     /// A source that needs object animation stays on its existing writer path.</summary>
@@ -67,7 +35,7 @@ internal sealed class BlendDirectRigSet
         }
         var rests = await BlendArmatureNativePreparation.PrepareDirectAsync(source, optionScale, environment, token)
             .ConfigureAwait(false);
-        return Create(source, optionScale, rests, environment, token);
+        return Create(source, optionScale, rests, token);
     }
 
     /// <summary>Checks the source against the direct importer before starting the native rest measurement.</summary>
@@ -162,16 +130,11 @@ internal sealed class BlendDirectRigSet
         {
             return null;
         }
-        return Create(source, optionScale, rests, null, token);
+        return Create(source, optionScale, rests, token);
     }
 
     private static BlendDirectRigSet? Create(ModelDocument source, double optionScale,
-        IReadOnlyList<BlendDirectRigRest> rests, BlendWriterEnvironment? environment, CancellationToken token) =>
-        Create(source, optionScale, rests, environment, false, token);
-
-    private static BlendDirectRigSet? Create(ModelDocument source, double optionScale,
-        IReadOnlyList<BlendDirectRigRest> rests, BlendWriterEnvironment? environment, bool linearChords,
-        CancellationToken token)
+        IReadOnlyList<BlendDirectRigRest> rests, CancellationToken token)
     {
         if (rests.Count != source.Skins.Count)
         {
@@ -186,7 +149,7 @@ internal sealed class BlendDirectRigSet
             token.ThrowIfCancellationRequested();
             var rest = measured[skin];
             if (!BlendDirectRigChannels.TryCreate(source, skin, rest.Requested, rest.Stored,
-                out var candidate, out _, linearChords: linearChords, token: token))
+                out var candidate, out _, token: token))
             {
                 return null;
             }
@@ -238,7 +201,7 @@ internal sealed class BlendDirectRigSet
                 return null;
             }
         }
-        return new BlendDirectRigSet(source, optionScale, measured, rigs) { NativeEnvironment = environment };
+        return new BlendDirectRigSet(source, optionScale, measured, rigs);
     }
 
     /// <summary>Checks the exact immutable source and option scale before using prepared control data.</summary>

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
@@ -233,101 +232,5 @@ public sealed class BlendNativePreparationBatchesTests
         Assert.Contains(driverFailure, originals);
         Assert.Contains(workerFailure, originals);
         Assert.True(retired);
-    }
-
-    /// <summary>One retained phase can outlive the old lifetime cap while each Core query stays bounded and unchanged.</summary>
-    [Fact]
-    public async Task BatchedOwnerAndPhaseKeepLongTotalsWithoutExhaustingNewQueries()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var source = Document();
-        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
-        var layout = BlendNativeHierarchyLayout.Create(source, [0], token);
-        var legacy = BlendNativeHierarchyPhase.Prepare(evaluator, layout, null,
-            new BlendGrannySrtPreparation(), 1, token);
-        var expected = legacy.Enclose(0, 0, token);
-        Assert.Throws<NotSupportedException>(() =>
-            legacy.ChargeSelectedWork(SceneSourcePoseBounds.MaximumWorkItems, token));
-
-        var grants = 0;
-        var totals = await BlendNativePreparationBatches.RunAsync(batches =>
-        {
-            var owner = BlendNativeHierarchyPreparation.Create(evaluator, layout, new BlendGrannySrtPreparation(),
-                1, batches.Token, batches: batches);
-            var phase = owner.PreparePhase(null, batches.Token);
-            phase.ChargeSelectedWork(SceneSourcePoseBounds.MaximumWorkItems, batches.Token);
-            var actual = phase.Enclose(0, 0, batches.Token);
-            Assert.Equal(expected.SourcePose.WorldMatrices[0].Components,
-                actual.SourcePose.WorldMatrices[0].Components);
-            Assert.Equal(expected.Hierarchy[0].MaximumAbsoluteComponentError,
-                actual.Hierarchy[0].MaximumAbsoluteComponentError);
-            return (Owner: owner.WorkItems, Phase: phase.WorkItems);
-        }, token, 8, (_, _) =>
-        {
-            grants++;
-            return ValueTask.CompletedTask;
-        });
-        Assert.True(grants > 1);
-        Assert.True(totals.Owner > SceneSourcePoseBounds.MaximumWorkItems);
-        Assert.True(totals.Phase > SceneSourcePoseBounds.MaximumWorkItems);
-    }
-
-    /// <summary>A caller changing native candidates during a yield cannot publish an old phase's evidence.</summary>
-    [Fact]
-    public async Task RevisionChangesDuringSuspensionStillRefuseStalePublication()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 0, 0]), null, null,
-            SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token);
-        var animation =
-            new SceneAnimation("clip", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1);
-        var source = Document([animation]);
-        var preparation = new BlendGrannySrtPreparation();
-        var original = BlendAnimationCurves.Enumerate(animation).Single();
-        var inCallback = false;
-        var replaced = false;
-        BlendNativeHierarchyResult? published = null;
-        await Assert.ThrowsAsync<InvalidOperationException>(() => BlendNativePreparationBatches.RunAsync(batches =>
-        {
-            var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, batches.Token);
-            var layout = BlendNativeHierarchyLayout.Create(source, [0], batches.Token);
-            var owner = BlendNativeHierarchyPreparation.Create(evaluator, layout, preparation, 1, batches.Token,
-                batches: batches);
-            published = owner.Analyze((index, _, _, _) =>
-            {
-                if (index is null)
-                {
-                    return true;
-                }
-
-                inCallback = true;
-                owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems);
-                inCallback = false;
-                return true;
-            }, batches.Token);
-            return published;
-        }, token, 8, (_, _) =>
-        {
-            if (inCallback && !replaced)
-            {
-                preparation.RefineGranny2(original, [.5f], token);
-                replaced = true;
-            }
-
-            return ValueTask.CompletedTask;
-        }));
-        Assert.True(replaced);
-        Assert.Null(published);
-    }
-
-    /// <summary>Provides one native identity root without renderer or corpus dependencies.</summary>
-    private static ModelDocument Document(IReadOnlyList<SceneAnimation>? animations = null)
-    {
-        return new("fixture", "bounded preparation", [new SceneDefinition("scene", [0])],
-        [
-            new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))
-        ], [], animations: animations);
     }
 }

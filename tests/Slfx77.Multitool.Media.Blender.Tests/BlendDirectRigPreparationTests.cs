@@ -95,24 +95,6 @@ public sealed class BlendDirectRigPreparationTests
             TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A node report cannot complete before every original node has a destination observation.</summary>
-    /// <remarks>The world bound is no longer reached by the writer; this test leaves with the type.</remarks>
-    [Fact]
-    public void WorldObservationRequiresACompleteWindow()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var set = BlendDirectRigDestinationFixture.Prepare();
-        var worlds = new BlendDirectRigWorldBounds(set, token);
-        Assert.Throws<InvalidOperationException>(() => worlds.Complete(token));
-        var source = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(set.Source, token),
-            null, 0, 0, null, SceneSourcePoseBounds.MaximumWorkItems, static _ => { }, token);
-        var binding = new BlendDirectRigDestinationBinding(set, 0, token);
-        var evaluator = new BlendDirectRigEvaluator(set.Rigs[0], token);
-        worlds.Include(source, [binding.EncloseRest(evaluator, token)], token);
-        Assert.Equal(set.Source.Nodes.Count, worlds.Complete(token).Count);
-        Assert.Throws<ArgumentException>(() => worlds.Include(source, [], token));
-    }
-
     /// <summary>
     ///     An unskinned raw native triangle with one Granny 2 clip: native, but not a direct-rig source, having no
     ///     skin.

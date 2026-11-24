@@ -13,9 +13,4 @@ internal sealed record BlendDirectRigActions(ModelDocument Source, int SkinIndex
     IReadOnlyList<int> ParentJoints, IReadOnlyList<BlendDirectRigPose> RestLocal,
     IReadOnlyList<BlendDirectRigAction> Actions,
     double MaximumBasisProjectionResidual, double MaximumAnchoredHelperTranslation,
-    double MaximumOmittedStaticDifference)
-{
-    /// <summary>Actual converter-owned source/map/channel correspondences for optional ideal conversion bounds.</summary>
-    /// <remarks>An empty collection supplies no such proof. These owners never replace runtime qualification.</remarks>
-    internal IReadOnlyList<BlendDirectRigConversionTrack> ConversionTracks { get; init; } = [];
-}
+    double MaximumOmittedStaticDifference);

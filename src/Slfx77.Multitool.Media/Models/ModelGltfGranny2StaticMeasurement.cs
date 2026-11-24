@@ -30,7 +30,6 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     private readonly bool _stopAfterExceededAllowance;
     private bool _otherPositionExceeded;
     private bool _rawPositionExceeded;
-    internal ModelGltfGranny2DiscoveryProbe? Discovery { get; set; }
 
     /// <summary>Retains the original static entry point and its per-vertex acceptance limits.</summary>
     /// <param name="plan">The original raw source, output options and retained draw identities.</param>
@@ -227,10 +226,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         var mesh = _plan.Document.Nodes[node].MeshIndex!.Value;
         var prepared = _derived.Meshes[_derived.Nodes[node].MeshIndex!.Value];
         var kept = _plan.Draw.KeptPrimitiveIndices[mesh];
-        var preferred = Discovery?.PrimitiveOrdinal(node, kept) ?? -1;
-        for (var index = 0; index < prepared.Primitives.Count; index++)
+        for (var ordinal = 0; ordinal < prepared.Primitives.Count; ordinal++)
         {
-            var ordinal = ModelGltfGranny2DiscoveryProbe.VisitIndex(index, preferred);
             var primitive = kept[ordinal];
             _progress?.LocatePrimitive(primitive);
             token.ThrowIfCancellationRequested();
@@ -285,10 +282,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             : null;
         var storedVector = sourcePalettes is null ? null : new Bound[3];
         var positive = new HashSet<int>();
-        var preferred = Discovery?.VertexIndex(identity, source.Vertices.Count) ?? -1;
-        for (var index = 0; index < source.Vertices.Count; index++)
+        for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
-            var vertex = ModelGltfGranny2DiscoveryProbe.VisitIndex(index, preferred);
             _progress?.VisitVertex(vertex);
             token.ThrowIfCancellationRequested();
             var original = source.Vertices[vertex];
@@ -462,7 +457,6 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             {
                 token.ThrowIfCancellationRequested();
                 Declined = true;
-                Discovery?.Remember(identity, vertex);
                 _progress?.Declined(MaximumPositionError, MaximumNormalErrorDegrees, MaximumRawNormalLengthChange);
                 return;
             }

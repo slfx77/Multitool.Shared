@@ -303,7 +303,6 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
     /// <param name="preparation">Optional bounded reuse of completed SRT conversions; admission still validates every clip.</param>
-    /// <param name="nativeGeometryResult">Optional complete native evidence tied to that exact source and candidate owner.</param>
     /// <returns>Whether any complete native clip will be emitted, selecting animated rather than static bind preparation.</returns>
     /// <exception cref="NotSupportedException">
     ///     A typed clip or emitted numeric payload cannot be represented, or a clip that is
@@ -312,25 +311,10 @@ internal static class BlendAnimationAdmission
     ///     refuses (whatever the clip's track kinds: that refusal never drops a clip).
     /// </exception>
     internal static bool Validate(ModelDocument document, CancellationToken token,
-        BlendGrannySrtPreparation? preparation = null,
-        BlendNativeSceneGeometryResult? nativeGeometryResult = null)
+        BlendGrannySrtPreparation? preparation = null)
     {
-        if (nativeGeometryResult is null)
-        {
-            RequireSupportedGranny2Source(document, token);
-            return ValidateCore(document, preparation, null, token);
-        }
-
-        if (preparation is null)
-        {
-            throw new ArgumentException("Completed native animation requires its exact candidate owner.",
-                nameof(preparation));
-        }
-
-        nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
-        var result = ValidateCore(document, preparation, nativeGeometryResult.Hierarchy.Layout, token);
-        nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
-        return result;
+        RequireSupportedGranny2Source(document, token);
+        return ValidateCore(document, preparation, null, token);
     }
 
     /// <summary>Admits bounded numeric preparation for an explicitly pending plan without granting package execution.</summary>

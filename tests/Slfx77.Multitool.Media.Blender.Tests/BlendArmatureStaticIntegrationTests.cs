@@ -60,16 +60,12 @@ public sealed class BlendArmatureStaticIntegrationTests
             await BlendArmatureNativePreparation.PrepareAsync(layout, 1, environment, token, preparation.ChargeWork);
         var binding = Assert.Single(preparation.PrepareArmatures(measured, token));
         Assert.Same(binding, Assert.Single(preparation.PrepareArmatures(measured, token)));
-        var hierarchy = preparation.Analyze((_, _, _, window) =>
-        {
-            _ = binding.Enclose(window, token);
-            return true;
-        }, token);
-        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, index) =>
+        // The explicit layout requires one hierarchy row per original node; this test checks only the static bounds.
+        var report = new ModelFidelityReport(Enumerable.Range(0, source.Nodes.Count).Select(static index =>
             new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
                 ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded,
-                "Complete static hierarchy bound.",
-                new ModelFidelityBounds("output world", "matrix-component", error, error))));
+                "Test-only hierarchy row.",
+                new ModelFidelityBounds("output world", "matrix-component", 1, 0))));
         var path = Path.Combine(tree.OutputDirectory, "guarded.blend");
         var request = new BlenderPackageRequest(source, BlendTestWriter.Options(), report, [], null, null,
             nativeHierarchyLayout: layout, staticArmatureBounds: new[] { binding.StaticBounds });

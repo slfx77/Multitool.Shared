@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
-using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -25,7 +24,6 @@ internal sealed class ModelGltfGranny2NormalCorrection
     private readonly Dictionary<(int Clip, int Node), ModelGltfNormalCorrectionTrack> _tracks = [];
     private readonly Dictionary<int, IReadOnlyList<SceneClockInterval>> _windowWeights = [];
     private ModelDocument? _document;
-    private long _factorExtra;
     private ScenePoseEvaluator? _source;
     private ScenePoseWorkspace? _sourcePose;
     private (int? Clip, float First, float Last)? _window;
@@ -53,28 +51,6 @@ internal sealed class ModelGltfGranny2NormalCorrection
 
     /// <summary>Conservative additional storage, including construction copies and abandoned candidate buffers.</summary>
     internal long RetainedBytes { get; private set; }
-
-    /// <summary>
-    ///     Includes replacement factor owners beside the original admission plan before allocating new correction
-    ///     samples.
-    /// </summary>
-    internal void UpdateFactors(ModelGltfGrannySrtPlan factors, CancellationToken token)
-    {
-        var original = _plan.GrannySrt.Tracks.Select(static track => track.Factors)
-            .ToHashSet(ReferenceEqualityComparer.Instance);
-        var extra = 0L;
-        foreach (var factor in factors.Tracks.Select(static track => track.Factors))
-        {
-            token.ThrowIfCancellationRequested();
-            if (original.Add(factor))
-            {
-                extra = checked(extra + ModelGltfGrannySrtAnimation.FactorBytes(factor));
-            }
-        }
-
-        _factorExtra = extra;
-        ChargeBytes(0);
-    }
 
     /// <summary>Attaches fixed nine-target geometry and independent rest/clip weights to eligible exact placements.</summary>
     /// <param name="derived">Final helper and coordinate topology before normal correction.</param>
@@ -202,7 +178,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
         return derived;
     }
 
-    /// <summary>Regenerates one clip after factor refinement, retaining all earlier correction knots and other clips.</summary>
+    /// <summary>Samples one clip's correction weights at its key times and clip ends; other clips are kept.</summary>
     internal ModelDocument WithClip(ModelDocument derived, ModelGltfAnimationMap map, int clip,
         IReadOnlyList<float> additional, CancellationToken token)
     {
@@ -317,44 +293,6 @@ internal sealed class ModelGltfGranny2NormalCorrection
         return count;
     }
 
-    /// <summary>Whether an unrepresented failed singleton can request a new normal sample independently of transform keys.</summary>
-    [SuppressMessage("Sonar", "S1244",
-        Justification =
-            "Only the identical stored output key proves that a native normal sample is already represented.")]
-    internal bool CanRefine(int preparedClip, float seconds, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (_joints.Count == 0)
-        {
-            return false;
-        }
-
-        var track = _tracks[(preparedClip, _joints.First().Key)].Track;
-        var first = 0;
-        var last = track.Times.Count - 1;
-        while (first <= last)
-        {
-            token.ThrowIfCancellationRequested();
-            _chargeWork(1);
-            var middle = first + (last - first) / 2;
-            if (track.Times[middle].Equals(seconds))
-            {
-                return false;
-            }
-
-            if (track.Times[middle] < seconds)
-            {
-                first = middle + 1;
-            }
-            else
-            {
-                last = middle - 1;
-            }
-        }
-
-        return true;
-    }
-
     /// <summary>Checks exact owner/primitive correspondence before admitting generated morphs to geometry evidence.</summary>
     internal bool Owns(ModelDocument document, int node, ScenePrimitive primitive)
     {
@@ -454,7 +392,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
     {
         _token.ThrowIfCancellationRequested();
         RetainedBytes = checked(RetainedBytes + bytes);
-        var total = checked(RetainedBytes + _baseBytes + _factorExtra);
+        var total = checked(RetainedBytes + _baseBytes);
         if (total > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
         {
             throw new NotSupportedException(
@@ -467,7 +405,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
     {
         var pose = evaluator.CreateWorkspace(evaluator.Document.Scenes.Count - 1,
             Math.Max(0,
-                ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - _baseBytes - RetainedBytes - _factorExtra),
+                ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - _baseBytes - RetainedBytes),
             token, 1);
         ChargeBytes(pose.BufferByteCount);
         return pose;

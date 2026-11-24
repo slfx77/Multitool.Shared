@@ -502,29 +502,4 @@ internal static class ModelGltfLowering
                 [scale.X, scale.Y, scale.Z], SceneInterpolation.Step);
         }
     }
-
-    /// <summary>Replaces only a refined clip, reusing prepared geometry, images and the already written helper hierarchy.</summary>
-    /// <param name="plan">Original source and unchanged output options.</param>
-    /// <param name="derived">Current actual destination.</param>
-    /// <param name="factors">Refined factors with unchanged helper identities.</param>
-    /// <param name="map">Original-to-prepared mapping.</param>
-    /// <param name="clip">Original clip to regenerate.</param>
-    /// <param name="token">Cancels copying and channel emission.</param>
-    /// <returns>A document sharing resource payloads and all unaffected animation objects.</returns>
-    internal static ModelDocument WithAnimation(ModelGlbPlan plan, ModelDocument derived,
-        ModelGltfGrannySrtPlan factors, ModelGltfAnimationMap map, int clip, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        map.RequireCounts(plan.Document.Animations.Count, derived.Animations.Count);
-        var index = map.PreparedIndex(clip) ??
-                    throw new NotSupportedException("A refined native clip has no prepared identity.");
-        var animations = derived.Animations.ToArray();
-        animations[index] = Animation(plan, clip, factors, token);
-        token.ThrowIfCancellationRequested();
-        return new ModelDocument(derived.SourceFormat, derived.Name, derived.Scenes, derived.Nodes, derived.Meshes,
-                derived.Materials, derived.Images, derived.Samplers, animations, derived.DefaultSceneIndex,
-                derived.SourceIdentity, derived.ExtrasJson, derived.Skins, derived.Diagnostics, derived.Units,
-                derived.SourceBasis, derived.NativeStates, derived.LayerSets, derived.Palettes, derived.Cameras)
-            { SourceProvenance = derived.SourceProvenance, ReflectedFaces = derived.ReflectedFaces };
-    }
 }

@@ -17,12 +17,6 @@ internal static class BlendDirectRigChannelCurves
     internal static BlendDirectRigChannel Create(int joint, string property, SceneGrannyCurve curve, float duration,
         SceneGranny2Precision precision, bool quaternion, Func<IReadOnlyList<double>, double[]> transform,
         CancellationToken token)
-        => Create(joint, property, curve, duration, precision, quaternion, transform, false, token);
-
-    /// <summary>Optionally replaces quadratic spans with bounded source-knot chords before native evaluation.</summary>
-    internal static BlendDirectRigChannel Create(int joint, string property, SceneGrannyCurve curve, float duration,
-        SceneGranny2Precision precision, bool quaternion, Func<IReadOnlyList<double>, double[]> transform,
-        bool linearChords, CancellationToken token)
     {
         if (curve.ControlPointCount > 1 && (curve.Times[0] > 0 || curve.Times[^1] < duration))
         {
@@ -35,11 +29,6 @@ internal static class BlendDirectRigChannelCurves
             {
                 throw new BlendDirectRigRefusalException("Repeated source knots require the existing native matrix route.");
             }
-        }
-        if (linearChords && curve.Degree == 2)
-        {
-            return BlendDirectRigLinearChords.Create(joint, property, curve, duration, precision, quaternion, transform,
-                MaximumKeys / curve.ComponentCount, token);
         }
         var times = new List<float>();
         var values = new List<float>();

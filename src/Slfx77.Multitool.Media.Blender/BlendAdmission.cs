@@ -143,29 +143,6 @@ internal static class BlendAdmission
         return plan.Fidelity;
     }
 
-    /// <summary>Resolves a native write from its complete owned recipe without modifying the pending plan.</summary>
-    /// <param name="plan">The exact source, environment and fixed feature identities selected during planning.</param>
-    /// <param name="completedRecipe">Measured static owners and complete geometry under the unchanged plan cache.</param>
-    /// <param name="cancellationToken">Cancels validation before returning the complete report.</param>
-    /// <returns>The same report identities with only native pending rows replaced.</returns>
-    internal static ModelFidelityReport Resolve(BlendWritePlan plan, BlendRecipe completedRecipe,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        ArgumentNullException.ThrowIfNull(completedRecipe);
-        if (plan.NativeLayout is null)
-        {
-            return Resolve(plan, plan.BlendEnvironment, cancellationToken);
-        }
-
-        SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
-        completedRecipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
-        BlendAnimationAdmission.Validate(plan.Document, cancellationToken, completedRecipe.GrannySrtPreparation,
-            completedRecipe.NativeGeometryResult ??
-            throw new InvalidOperationException("Native resolution requires complete geometry evidence."));
-        return BlendNativeFidelity.Resolve(plan, completedRecipe, cancellationToken);
-    }
-
     /// <summary>Admits complete native numeric clips and refuses unsupported typed collections before publication.</summary>
     /// <param name="document">The immutable source; unsupported legacy clips retain explicit dropped rows.</param>
     /// <param name="cancellationToken">Cancels numeric and metadata admission.</param>

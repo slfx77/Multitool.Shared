@@ -45,31 +45,6 @@ public sealed class ModelGltfGranny2AnimationInputTests
         AssertSamples(input, clip, track);
     }
 
-    /// <summary>Refining native candidates preserves old key bits and matches a fresh pass over repeated selectors.</summary>
-    [Theory]
-    [InlineData(SceneGranny2Precision.Pc24)]
-    [InlineData(SceneGranny2Precision.Pc53)]
-    public void IncrementalNativeChordsMatchFreshSampling(SceneGranny2Precision precision)
-    {
-        var token = TestContext.Current.CancellationToken;
-        var translation = new SceneGrannyCurve(0, 3, [0, 1, 1, 2],
-            [0, 0, 0, 1, 0, 0, 3, 0, 0, 4, 0, 0]);
-        var track = new SceneMatrixTrack(0, Source(translation, null, precision));
-        var clip = new SceneAnimation("idle", [], matrixTracks: [track], durationSeconds: 2);
-        var initial = ModelGltfGranny2AnimationInput.Prepare(clip, track, null, token);
-        var owner = Assert.IsType<Slfx77.Multitool.Core.Models.Export.SceneGranny2AnimationSamples>(initial.NativeSamples);
-        Assert.Same(owner.Times, initial.Times);
-        Assert.Same(owner.Values, initial.Values);
-        var union = initial.Times.Append(.25f).Append(1.5f).Distinct().Order().ToArray();
-        var fresh = ModelGltfGranny2AnimationInput.Prepare(clip, track, union, token);
-        var refined = ModelGltfGranny2AnimationInput.Refine(clip, track, initial, union, owner.RetainedBytes, null, token);
-
-        Assert.Equal(fresh.Times, refined.Times);
-        Assert.Equal(fresh.Values.Select(BitConverter.SingleToInt32Bits), refined.Values.Select(BitConverter.SingleToInt32Bits));
-        Assert.DoesNotContain(.25f, initial.Times);
-        Assert.Same(clip, refined.NativeSamples!.Clip);
-    }
-
     /// <summary>Missing channels supply identity defaults and retained presence bits, independent of nonidentity bind values.</summary>
     /// <param name="components">The authored native dispatch components.</param>
     [Theory]

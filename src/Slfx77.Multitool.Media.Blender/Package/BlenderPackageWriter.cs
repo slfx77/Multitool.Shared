@@ -14,9 +14,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     Entry order is fixed (<c>manifest.json</c>, original source snapshot, streams in document order, images by
 ///     SHA-256), every entry is
 ///     stored uncompressed with the MS-DOS epoch timestamp, and identical documents produce identical bytes. The plan
-///     is built completely before the file is created; any failure after that deletes the partial file. Requests carrying
-///     completed hierarchy evidence stage beside their destination and atomically publish under its candidate revision
-///     guard. No image is decoded or re-encoded, and no process is started.
+///     is built completely before the file is created; any failure after that deletes the partial file. No image is
+///     decoded or re-encoded, and no process is started.
 /// </remarks>
 public static class BlenderPackageWriter
 {
@@ -125,17 +124,10 @@ public static class BlenderPackageWriter
             : transport.Entries.Select(static entry => entry.Path), cancellationToken);
         var fullPath = Path.GetFullPath(zipPath);
         var entryCount = transport?.Entries.Count ?? 1 + layout.Streams.Count + layout.Images.Count;
-        var hierarchy = request.NativeHierarchyResult;
-        if (hierarchy is not null && File.Exists(fullPath))
-        {
-            throw new IOException("The package destination already exists.");
-        }
-
-        var writePath = hierarchy is null ? fullPath : BlendOutputCommit.CreateStagedPath(fullPath);
+        var writePath = fullPath;
 
         // CreateNew throws when the path already exists; that file is not ours, so it is never deleted. Only once this
-        // call has created the file does a later failure remove the partial package. Completed hierarchy requests stage
-        // beside the destination so the candidate owner's revision check and final publication are one guarded action.
+        // call has created the file does a later failure remove the partial package.
         var file = new FileStream(writePath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 16, true);
         ZipArchive? archive = null;
         try
@@ -210,15 +202,6 @@ public static class BlenderPackageWriter
             cancellationToken.ThrowIfCancellationRequested();
             await file.DisposeAsync().ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            if (hierarchy is not null)
-            {
-                hierarchy.ExecuteWithCurrentPreparation(request.GrannySrtPreparation, () =>
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    File.Move(writePath, fullPath);
-                });
-            }
-
             return result;
         }
         catch

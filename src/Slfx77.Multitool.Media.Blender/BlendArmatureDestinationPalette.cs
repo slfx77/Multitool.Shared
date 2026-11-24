@@ -16,28 +16,19 @@ namespace Slfx77.Multitool.Media.Blender;
 internal sealed class BlendArmatureDestinationPalette
 {
     internal const int MaximumJoints = 65_536;
-    private readonly BlendArmatureSceneBinding? _binding;
     private readonly BlendMatrixEnvelope[] _channels;
     private readonly Action<int>? _chargeWork;
     private readonly BlendArmatureInputPointBounds? _inputPointBounds;
     private readonly bool _modifierContraction;
     private readonly BlendArmatureChannelPointBounds?[]? _pointBounds;
-    private readonly BlendNativeHierarchyWindow? _window;
-    private SceneGranny2SkinMotion? _motion;
-    private bool _motionAttempted;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
-    [SuppressMessage("Sonar", "S107",
-        Justification = "Retains exact phase owners and the independent optional point and modifier contractions.")]
     private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
         BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
-        BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null,
         BlendArmatureChannelPointBounds?[]? pointBounds = null, Action<int>? chargeWork = null,
         BlendArmatureInputPointBounds? inputPointBounds = null, bool modifierContraction = false)
     {
         _channels = channels;
-        _binding = binding;
-        _window = window;
         _pointBounds = pointBounds;
         _chargeWork = chargeWork;
         _inputPointBounds = inputPointBounds;
@@ -71,17 +62,6 @@ internal sealed class BlendArmatureDestinationPalette
                                          _inputPointBounds.AdditionalRetainedBytes +
                                          BlendMatrixInverseWitness.RetainedBytes);
 
-    /// <summary>Associates this immutable palette with its exact prepared binding and inclusive hierarchy window.</summary>
-    /// <param name="binding">The owner that evaluated the channel ranges.</param>
-    /// <param name="window">The unchanged source/destination window used for that evaluation.</param>
-    /// <returns>A constant-size owner sharing the private immutable channel array.</returns>
-    /// <remarks>The association retains no copied scene payload. Callers must not accumulate completed windows.</remarks>
-    internal BlendArmatureDestinationPalette ForWindow(BlendArmatureSceneBinding binding,
-        BlendNativeHierarchyWindow window)
-    {
-        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget, binding, window);
-    }
-
     /// <summary>Retains optional point witnesses only for the exact privately owned runtime channels.</summary>
     internal BlendArmatureDestinationPalette WithPointBounds(BlendArmatureChannelPointBounds?[] pointBounds,
         Action<int>? chargeWork, CancellationToken token)
@@ -105,7 +85,7 @@ internal sealed class BlendArmatureDestinationPalette
         }
 
         return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
-            _binding, _window, (BlendArmatureChannelPointBounds?[])pointBounds.Clone(), chargeWork);
+            (BlendArmatureChannelPointBounds?[])pointBounds.Clone(), chargeWork);
     }
 
     /// <summary>Attaches an input witness only after its measured channels and modifier factors match this exact palette.</summary>
@@ -115,7 +95,7 @@ internal sealed class BlendArmatureDestinationPalette
         ArgumentNullException.ThrowIfNull(proof);
         proof.RequirePalette(this, token);
         return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
-            _binding, _window, _pointBounds, chargeWork, proof);
+            _pointBounds, chargeWork, proof);
     }
 
     /// <summary>Attaches the shared-coefficient modifier contraction to a palette without the measured input proof.</summary>
@@ -123,7 +103,7 @@ internal sealed class BlendArmatureDestinationPalette
     /// <param name="token">Cancels before publication.</param>
     /// <returns>The same channels, factors, owners and point witnesses with the contraction attached.</returns>
     /// <exception cref="InvalidOperationException">The palette already carries an input or modifier contraction.</exception>
-    /// <remarks>Later ForWindow, WithPointBounds and WithInputPointBounds results drop it, as they drop the input proof.</remarks>
+    /// <remarks>Later WithPointBounds and WithInputPointBounds results drop it, as they drop the input proof.</remarks>
     internal BlendArmatureDestinationPalette WithModifierContraction(Action<int>? chargeWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -133,7 +113,7 @@ internal sealed class BlendArmatureDestinationPalette
         }
 
         return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
-            _binding, _window, _pointBounds, chargeWork, null, true);
+            _pointBounds, chargeWork, null, true);
     }
 
     /// <summary>Rebinds completed immutable channels and point factors to this query's work owner.</summary>
@@ -146,7 +126,7 @@ internal sealed class BlendArmatureDestinationPalette
         ArgumentNullException.ThrowIfNull(chargeWork);
         token.ThrowIfCancellationRequested();
         return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
-            _binding, _window, _pointBounds, chargeWork, _inputPointBounds, _modifierContraction);
+            _pointBounds, chargeWork, _inputPointBounds, _modifierContraction);
     }
 
     /// <summary>Charges before an optional input contraction; refusal and cancellation never become numerical fallback.</summary>
@@ -215,138 +195,6 @@ internal sealed class BlendArmatureDestinationPalette
         _chargeWork?.Invoke(proof.QueryWorkItems);
         token.ThrowIfCancellationRequested();
         proof.Refine(point, destination, out diagnostic, token);
-    }
-
-    /// <summary>Rejects synthetic, foreign or stale palettes before a source/destination normal comparison.</summary>
-    /// <param name="binding">The exact binding required by the comparison.</param>
-    /// <param name="window">The exact source/destination window required by the comparison.</param>
-    /// <exception cref="ArgumentException">The palette was not produced by this owner for this window.</exception>
-    internal void RequireWindow(BlendArmatureSceneBinding binding, BlendNativeHierarchyWindow window)
-    {
-        if (!ReferenceEquals(_binding, binding) || !ReferenceEquals(_window, window))
-        {
-            throw new ArgumentException(
-                "A normal comparison requires the palette from its exact binding and hierarchy window.");
-        }
-    }
-
-    /// <summary>Attempts same-output-time residual motion only after the complete original position proof exceeds admission.</summary>
-    /// <remarks>
-    ///     The optional owner lives inside this one palette/window. No result crosses a native revision.
-    ///     Accounting precedes optional arithmetic, so cancellation and persistent work refusal cannot become fallback.
-    /// </remarks>
-    internal double RefineSameTime(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,
-        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, Vector3 originalPosition,
-        Vector3 writtenPosition, double bound, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (_binding is null || _window is null)
-        {
-            return bound;
-        }
-
-        if (!ReferenceEquals(source, _window.SourcePose) || skin != _binding.StaticBounds.SkinIndex)
-        {
-            throw new ArgumentException("Same-time motion requires the exact original palette window.");
-        }
-
-        _window.MotionOwner?.RequireMotionWindow(_window);
-        if (!_motionAttempted)
-        {
-            var result = _binding.TryPrepareMotion(_window, this, token);
-            token.ThrowIfCancellationRequested();
-            _motion = result;
-            _motionAttempted = true;
-        }
-
-        if (_motion is null)
-        {
-            return bound;
-        }
-
-        _chargeWork?.Invoke(checked(3 * (4 + groups.Length)));
-        token.ThrowIfCancellationRequested();
-        Span<int> joints = stackalloc int[4];
-        Span<float> weights = stackalloc float[4];
-        for (var group = 0; group < groups.Length; group++)
-        {
-            joints[group] = groups[group].Joint;
-            weights[group] = groups[group].Weight;
-        }
-
-        return _motion.RefineBlender(source, skin, indices, bytes, joints[..groups.Length], weights[..groups.Length],
-            originalPosition, writtenPosition, bound, token);
-    }
-
-    /// <summary>Tries already complete clock covers without constructing or evicting the phase's evidence.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107",
-        Justification =
-            "Retains exact source authority and independent current point, weights and output-space inputs.")]
-    internal bool TryAdmitClockCells(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,
-        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, System.Numerics.Vector3 originalPosition,
-        System.Numerics.Vector3 writtenPosition, SceneAffineMatrixEnvelope sourceOutput,
-        BlendMatrixEnvelope destinationOutput,
-        int vertex, double allowance, Span<SceneClockInterval> differences, out double bound,
-        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
-    {
-        bound = 0;
-        diagnostic = default;
-        token.ThrowIfCancellationRequested();
-        if (_binding is null || _window?.MotionOwner is not { } phase || source.StartSeconds >= source.StopSeconds ||
-            groups.IsEmpty)
-        {
-            return false;
-        }
-
-        if (!ReferenceEquals(source, _window.SourcePose) || skin != _binding.StaticBounds.SkinIndex)
-        {
-            throw new ArgumentException("Clock-cell admission requires the exact original palette window.");
-        }
-
-        var cache = phase.BeginClockCellQuery(_window, token);
-        try
-        {
-            return BlendNativeSkinClockCells.TryAdmit(_binding, phase, _window, cache, indices, bytes, groups,
-                originalPosition, writtenPosition, sourceOutput, destinationOutput, vertex, allowance, differences,
-                out bound, out diagnostic, token);
-        }
-        finally
-        {
-            phase.EndClockCellQuery();
-        }
-    }
-
-    /// <summary>Attempts joint clock-cell error refinement using this exact palette's retained binding and phase.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107",
-        Justification =
-            "Preserves the actual vertex, four source slots and existing proof outputs for optional whole-window refinement.")]
-    internal double RefineClockCells(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,
-        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, System.Numerics.Vector3 originalPosition,
-        System.Numerics.Vector3 writtenPosition, int vertex, double allowance, double bound,
-        Span<SceneClockInterval> differences, ref BlendNativePositionDiagnostic diagnostic, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (_binding is null || _window?.MotionOwner is not { } phase || source.StartSeconds >= source.StopSeconds ||
-            groups.IsEmpty)
-        {
-            return bound;
-        }
-
-        if (!ReferenceEquals(source, _window.SourcePose) || skin != _binding.StaticBounds.SkinIndex)
-        {
-            throw new ArgumentException("Clock-cell refinement requires the exact original palette window.");
-        }
-
-        var cache = phase.BeginClockCellQuery(_window, token);
-        try
-        {
-            return BlendNativeSkinClockCells.Refine(_binding, phase, _window, cache, indices, bytes, groups,
-                originalPosition, writtenPosition, vertex, allowance, bound, differences, ref diagnostic, token);
-        }
-        finally
-        {
-            phase.EndClockCellQuery();
-        }
     }
 
     /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>

@@ -13,8 +13,6 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// </remarks>
 public sealed class BlenderPackageRequest
 {
-    private readonly string? _unverifiedRefusal;
-
     /// <summary>Retains the analyzed objects and snapshots the packing decisions without consulting the images.</summary>
     /// <param name="document">The exact read-once source document.</param>
     /// <param name="options">The immutable common options supplying the output scale and layer selection.</param>
@@ -66,18 +64,10 @@ public sealed class BlenderPackageRequest
     /// </param>
     /// <param name="grannySrtPreparation">Optional bounded preparation owner retained from the writer plan.</param>
     /// <param name="nativeHierarchyLayout">
-    ///     Optional exact-source per-node layout; complete hierarchy evidence is required at
-    ///     packaging.
+    ///     Optional exact-source per-node layout; outside a sampled matrix-controller preparation the report must
+    ///     carry a complete hierarchy row for every original node.
     /// </param>
     /// <param name="staticArmatureBounds">Optional complete static armature recipes checked by the version-fourteen importer.</param>
-    /// <param name="nativeHierarchyResult">
-    ///     Optional completed transform-only evidence retaining the exact layout and candidate
-    ///     revision.
-    /// </param>
-    /// <param name="nativeGeometryResult">
-    ///     Optional complete geometry evidence retaining that exact hierarchy and emitted lane
-    ///     owner.
-    /// </param>
     /// <param name="directRigs">Optional separately prepared direct-action candidate; never a legacy hierarchy certificate.</param>
     /// <param name="directPreparation">Optional direct construction from the normal writer; it carries no proof.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
@@ -90,8 +80,6 @@ public sealed class BlenderPackageRequest
         IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null,
         BlendNativeHierarchyLayout? nativeHierarchyLayout = null,
         IReadOnlyList<BlendArmatureStaticBounds>? staticArmatureBounds = null,
-        BlendNativeHierarchyResult? nativeHierarchyResult = null,
-        BlendNativeSceneGeometryResult? nativeGeometryResult = null,
         BlendDirectRigSet? directRigs = null, BlendDirectRigPreparation? directPreparation = null)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -162,10 +150,6 @@ public sealed class BlenderPackageRequest
         NativeHierarchyLayout = nativeHierarchyLayout;
         StaticArmatureBounds = ValidateStaticArmatureBounds(document, options, nativeHierarchyLayout,
             BindProjections, staticArmatureBounds);
-        NativeHierarchyResult = nativeHierarchyResult;
-        ValidateNativeHierarchyResult(nativeHierarchyResult);
-        nativeGeometryResult?.RequireSource(document, nativeHierarchyResult, GrannySrtPreparation);
-        NativeGeometryResult = nativeGeometryResult;
         directRigs?.RequireSource(document, options.Scale, CancellationToken.None);
         DirectRigs = directRigs;
         directPreparation?.RequireSource(document, options.Scale, directRigs, CancellationToken.None);
@@ -190,58 +174,21 @@ public sealed class BlenderPackageRequest
     /// </summary>
     /// <remarks>
     ///     Set only by <see cref="FromSampledNative" />. The manifest builder then admits the explicit layout's native
-    ///     preparation without completed hierarchy or geometry evidence, as for the diagnostic marker, and requires the
-    ///     report to equal this preparation's own (<see cref="BlendNativeSampledPreparation.Require" />).
+    ///     preparation and requires the report to equal this preparation's own
+    ///     (<see cref="BlendNativeSampledPreparation.Require" />).
     /// </remarks>
     internal BlendNativeSampledPreparation? SampledNative { get; private init; }
-
-    /// <summary>
-    ///     Optional completed transform evidence; geometry, raw-source admission and static armature checks remain
-    ///     separate.
-    /// </summary>
-    internal BlendNativeHierarchyResult? NativeHierarchyResult { get; }
-
-    /// <summary>Completed conditional geometry whose exact measured emitted lanes are retained through mapping.</summary>
-    internal BlendNativeSceneGeometryResult? NativeGeometryResult { get; }
 
     /// <summary>Complete immutable static recipes in original skin order; null retains the historical package protocol.</summary>
     internal IReadOnlyList<BlendArmatureStaticBounds>? StaticArmatureBounds { get; }
 
-    /// <summary>The exact-source explicit local layout, independently gated by complete hierarchy fidelity rows.</summary>
+    /// <summary>
+    ///     The exact-source explicit local layout, gated by the sampled preparation or by complete hierarchy rows.
+    /// </summary>
     internal BlendNativeHierarchyLayout? NativeHierarchyLayout { get; }
 
     /// <summary>Bounded completed source conversions; requests from a plan retain the same owner.</summary>
     internal BlendGrannySrtPreparation GrannySrtPreparation { get; }
-
-    /// <summary>
-    ///     Test seam marker, diagnostic only: the exact refusal text of a native proof whose package is published as
-    ///     UNVERIFIED diagnostic output; null for every product request.
-    /// </summary>
-    /// <remarks>
-    ///     Only the unverified diagnostic writer sets it. It is accepted only beside an explicit native layout and without
-    ///     completed hierarchy or geometry evidence; the manifest builder then admits the layout's native preparation
-    ///     without proof-backed rows, and the report rows themselves must say that no bound was established.
-    /// </remarks>
-    /// <exception cref="ArgumentException">
-    ///     The text is blank, the request has no explicit native layout, or it carries completed hierarchy or geometry
-    ///     evidence.
-    /// </exception>
-    internal string? UnverifiedRefusal
-    {
-        get => _unverifiedRefusal;
-        init
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(value);
-            if (NativeHierarchyLayout is null || NativeHierarchyResult is not null || NativeGeometryResult is not null)
-            {
-                throw new ArgumentException(
-                    "An unverified diagnostic package requires an explicit native layout without completed hierarchy or geometry evidence.",
-                    nameof(value));
-            }
-
-            _unverifiedRefusal = value;
-        }
-    }
 
     /// <summary>The exact source document, never modified by packaging.</summary>
     public ModelDocument Document { get; }
@@ -268,70 +215,17 @@ public sealed class BlenderPackageRequest
     internal IReadOnlyList<BlendDisplayRecipe?> DisplayBlends { get; }
 
     /// <summary>Rejects candidate mutation before mapping and before using the completed package.</summary>
-    /// <param name="token">Cancels before checking the retained hierarchy owner.</param>
-    /// <exception cref="InvalidOperationException">The hierarchy's native candidate keys have changed or are being refined.</exception>
+    /// <param name="token">Cancels before checking the retained owners.</param>
+    /// <exception cref="InvalidOperationException">The native candidate keys changed or are being refined.</exception>
     internal void RequireCurrentHierarchy(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         DirectRigs?.RequireSource(Document, Options.Scale, token);
         DirectPreparation?.RequireSource(Document, Options.Scale, DirectRigs, token);
-        NativeHierarchyResult?.RequireCurrentPreparation(GrannySrtPreparation);
-        NativeGeometryResult?.RequireSource(Document, NativeHierarchyResult, GrannySrtPreparation);
         if (SampledNative is { } sampled)
         {
             sampled.RequireSource(Document, Options.Scale);
             sampled.RequireCurrentRevision();
-        }
-    }
-
-    /// <summary>Requires exact source, layout, scale, complete phase coverage and reported observed transform maxima.</summary>
-    /// <param name="nativeHierarchyResult">Optional immutable completed result supplied by the internal caller.</param>
-    /// <remarks>
-    ///     The immutable report is checked once here. Freshness remains a separate repeated check because the
-    ///     preparation owner can refine later. Neither check establishes complete geometry or permits raw source admission.
-    /// </remarks>
-    private void ValidateNativeHierarchyResult(BlendNativeHierarchyResult? nativeHierarchyResult)
-    {
-        if (nativeHierarchyResult is not { } result)
-        {
-            return;
-        }
-
-        if (!ReferenceEquals(result.Source, Document) || !ReferenceEquals(result.Layout, NativeHierarchyLayout) ||
-            BitConverter.DoubleToInt64Bits(result.OptionScale) != BitConverter.DoubleToInt64Bits(Options.Scale) ||
-            result.MaximumAbsoluteComponentErrors.Count != Document.Nodes.Count ||
-            result.PhaseCount != (long)Document.Animations.Count + 1 || result.AcceptedWindowCount < result.PhaseCount)
-        {
-            throw new ArgumentException(
-                "Completed hierarchy evidence must match the package's exact source, layout, scale and complete phase domain.",
-                nameof(nativeHierarchyResult));
-        }
-
-        result.RequireCurrentPreparation(GrannySrtPreparation);
-        result.RequireRoot(StaticArmatureBounds);
-        result.Layout.RequireFidelity(Fidelity, CancellationToken.None);
-        foreach (var row in Fidelity.Rows)
-        {
-            if (row.FeatureId != "transform/world-composition")
-            {
-                continue;
-            }
-
-            if (row.Target.Kind != SceneElementKind.Node || row.Target.Index is not { } node ||
-                (uint)node >= (uint)result.MaximumAbsoluteComponentErrors.Count)
-            {
-                throw new ArgumentException("A package hierarchy row must identify an original source node.",
-                    nameof(nativeHierarchyResult));
-            }
-
-            var completed = result.MaximumAbsoluteComponentErrors[node];
-            if (row.Bounds?.ObservedError is not { } observed ||
-                BitConverter.DoubleToInt64Bits(observed) != BitConverter.DoubleToInt64Bits(completed))
-            {
-                throw new ArgumentException(
-                    "A package hierarchy row must retain its completed original-node observed maximum.",
-                    nameof(nativeHierarchyResult));
-            }
         }
     }
 
@@ -350,9 +244,7 @@ public sealed class BlenderPackageRequest
         blendPlan?.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, CancellationToken.None);
         return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking,
             blendPlan?.Recipe.BindProjections, blendPlan?.Recipe.Materials.Select(static recipe => recipe?.Display),
-            blendPlan?.Recipe.GrannySrtPreparation, blendPlan?.Recipe.NativeHierarchyLayout,
-            blendPlan?.Recipe.StaticArmatureBounds, blendPlan?.Recipe.NativeHierarchyResult,
-            blendPlan?.Recipe.NativeGeometryResult, blendPlan?.Recipe.DirectRigs);
+            blendPlan?.Recipe.GrannySrtPreparation, directRigs: blendPlan?.Recipe.DirectRigs);
     }
 
     /// <summary>Packages a completed write-local recipe without changing the plan or its pending report.</summary>
@@ -360,7 +252,7 @@ public sealed class BlenderPackageRequest
     /// <param name="recipe">The completed recipe retaining that plan's source and candidate cache.</param>
     /// <param name="fidelity">The complete report with the same planned feature identities.</param>
     /// <param name="token">Cancels ownership and freshness validation.</param>
-    /// <returns>A request retaining the measured bindings, geometry and lane buffers through publication.</returns>
+    /// <returns>A request retaining the plan's presentation decisions and any direct preparation.</returns>
     /// <exception cref="ArgumentException">The recipe changes a planned decision or preparation owner.</exception>
     /// <exception cref="InvalidDataException">The report changes a planned identity or leaves a pending feature.</exception>
     internal static BlenderPackageRequest FromPreparedPlan(BlendWritePlan plan, BlendRecipe recipe,
@@ -385,7 +277,7 @@ public sealed class BlenderPackageRequest
             !recipe.ImagePacking.SequenceEqual(original.ImagePacking) ||
             !recipe.Materials.SequenceEqual(original.Materials) ||
             !recipe.BindProjections.SequenceEqual(original.BindProjections) ||
-            (recipe.DirectPreparation is null && plan.NativeLayout is { } layout && !ReferenceEquals(recipe.NativeHierarchyLayout, layout)))
+            (recipe.DirectPreparation is null && plan.NativeLayout is not null))
         {
             throw new ArgumentException(
                 "A completed recipe must retain the plan's exact preparation and presentation decisions.",
@@ -404,8 +296,7 @@ public sealed class BlenderPackageRequest
 
         return new BlenderPackageRequest(plan.Document, plan.Options, fidelity, recipe.ImagePacking,
             recipe.BindProjections, recipe.Materials.Select(static material => material?.Display),
-            recipe.GrannySrtPreparation, recipe.NativeHierarchyLayout, recipe.StaticArmatureBounds,
-            recipe.NativeHierarchyResult, recipe.NativeGeometryResult, recipe.DirectRigs, recipe.DirectPreparation)
+            recipe.GrannySrtPreparation, directRigs: recipe.DirectRigs, directPreparation: recipe.DirectPreparation)
         {
             UseWorkerDocument = useWorkerDocument
         };

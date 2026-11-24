@@ -198,7 +198,6 @@ public sealed class BlendNativeWriterIntegrationTests
         Assert.Same(source, plan.Document);
         Assert.NotNull(plan.NativeLayout);
         Assert.Same(source, plan.NativeLayout.Source);
-        Assert.Null(plan.Recipe.NativeGeometryResult);
         Assert.Contains(plan.Fidelity.Rows, static row => row.IsPending);
         Assert.Throws<InvalidOperationException>(() => ModelBlendWriter.ResolvePlan(plan, environment, token));
         var path = Path.Combine(tree.OutputDirectory, "native.zip");
@@ -208,7 +207,6 @@ public sealed class BlendNativeWriterIntegrationTests
         using var package = new BlendTestPackage(path);
         AssertCompletedPackage(package, plan, token);
         Assert.Contains(plan.Fidelity.Rows, static row => row.IsPending);
-        Assert.Null(plan.Recipe.NativeGeometryResult);
         Assert.Equal(Positions, source.Animations[0].MatrixTracks[0].Granny2Srt!.Translation!.ControlPoints);
         Assert.Single(Directory.EnumerateFiles(tree.OutputDirectory));
     }
@@ -314,7 +312,6 @@ public sealed class BlendNativeWriterIntegrationTests
         Assert.Equal(BlendBytes, await File.ReadAllBytesAsync(path, token));
         Assert.DoesNotContain(result.Fidelity.Rows, static row => row.IsPending);
         Assert.Contains(plan.Fidelity.Rows, static row => row.IsPending);
-        Assert.Null(plan.Recipe.NativeGeometryResult);
         var rows = Assert.IsType<JsonElement>(packagedRows);
         Assert.Equal(result.Fidelity.Rows.Select(static row => row.FeatureId),
             rows.EnumerateArray().Select(static row => row.GetProperty("featureId").GetString()));

@@ -68,44 +68,4 @@ internal static class ModelGltfGranny2AnimationInput
             additionalOutputTimes, retainedBytes, chargeWork, token);
         return new ModelGltfAnimatedAffineInput(samples, token);
     }
-
-    /// <summary>Uses samples from the same original clip to rebuild chords when refinement adds output times.</summary>
-    /// <param name="clip">Original clip whose clock supplied the key times.</param>
-    /// <param name="track">Original track owning the native controls and inner clock.</param>
-    /// <param name="prior">Input of the preceding factorization.</param>
-    /// <param name="mergedKeys">Owned sorted union from the refinement key collector, compacted in place.</param>
-    /// <param name="retainedBytes">All live factor and key storage, including the preceding input.</param>
-    /// <param name="chargeWork">Charges actual key visits and source sampling for this export.</param>
-    /// <param name="token">Cancels scanning and sampling.</param>
-    internal static ModelGltfAnimatedAffineInput Refine(SceneAnimation clip, SceneMatrixTrack track,
-        ModelGltfAnimatedAffineInput prior, float[] mergedKeys, long retainedBytes, Action<int>? chargeWork,
-        CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (prior.NativeSamples is not { } samples || !ReferenceEquals(samples.Clip, clip) ||
-            !ReferenceEquals(samples.Track, track))
-        {
-            return Prepare(clip, track, mergedKeys, retainedBytes, chargeWork, token);
-        }
-
-        var added = 0;
-        var original = 0;
-        foreach (var seconds in mergedKeys)
-        {
-            token.ThrowIfCancellationRequested();
-            chargeWork?.Invoke(1);
-            if (original < samples.Times.Count && seconds.Equals(samples.Times[original]))
-            {
-                original++;
-                continue;
-            }
-
-            mergedKeys[added++] = seconds;
-        }
-
-        // FactorBytes already includes this owner's buffers. Core reserves them again during refinement.
-        var refined = SceneGranny2AnimationSampling.Refine(samples, new ArraySegment<float>(mergedKeys, 0, added),
-            checked(retainedBytes - samples.RetainedBytes), chargeWork, token);
-        return ReferenceEquals(refined, samples) ? prior : new ModelGltfAnimatedAffineInput(refined, token);
-    }
 }

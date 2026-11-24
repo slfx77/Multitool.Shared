@@ -7,11 +7,11 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Compares final geometry with original Granny 2 rest poses or synchronized animation windows.</summary>
+/// <summary>Compares final geometry with the original Granny 2 rest pose.</summary>
 /// <remarks>
-///     Retains original identities and one work budget across complete and abandoned window attempts.
-///     Window results describe only their inclusive stored-Float32 time domain; publication still requires every
-///     retained clip, complete metadata and independent output admission. No GPU or lighting equivalence is inferred.
+///     Retains original identities and one work budget for the rest comparison. Animated clips are not compared here;
+///     the GLB writer samples the saved file instead. Publication still requires complete metadata and independent
+///     output admission. No GPU or lighting equivalence is inferred.
 /// </remarks>
 internal sealed class ModelGltfGranny2StaticEvidence
 {
@@ -23,9 +23,6 @@ internal sealed class ModelGltfGranny2StaticEvidence
     private readonly int?[] _parents;
     private readonly ModelGlbPlan _plan;
     private readonly HashSet<int> _selected;
-    private Dictionary<int, ModelGltfGrannySrtTrack>? _matrixTracks;
-    private ModelGltfHierarchyTrsClip? _ordinary;
-    private int? _ordinaryAnimation;
     private ModelGltfWrittenHierarchyBounds? _writtenHierarchy;
 
     /// <summary>Checks immutable source/candidate correspondence and retains one bounded reusable measurement context.</summary>
@@ -74,16 +71,13 @@ internal sealed class ModelGltfGranny2StaticEvidence
         }
     }
 
-    /// <summary>Number of charged window/rest attempts, including attempts that subsequently failed.</summary>
-    internal int Attempts => _budget.Attempts;
-
-    /// <summary>Constant-space cancellation context shared by rest, all clips and abandoned attempts.</summary>
+    /// <summary>Constant-space cancellation context shared by the rest comparison and normal correction.</summary>
     internal ModelGltfHierarchyProgress Progress { get; }
 
     /// <summary>Optional exact destination owner for generated normal-only morphs; source morph admission is unchanged.</summary>
     internal ModelGltfGranny2NormalCorrection? NormalCorrection { get; set; }
 
-    /// <summary>Charges actual native resampling and factor work against this export's persistent source allowance.</summary>
+    /// <summary>Charges normal-correction work against this export's persistent source allowance.</summary>
     /// <param name="count">Nonnegative work about to execute, including abandoned preparation.</param>
     internal void ChargeRefinementWork(int count)
     {
@@ -112,7 +106,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
         return context.MeasureRest(derived, token);
     }
 
-    /// <summary>Certifies the original rest geometry separately from all animated playback using the same persistent budget.</summary>
+    /// <summary>Certifies the original rest geometry under the persistent budget.</summary>
     /// <param name="derived">The final destination geometry and rest helper topology.</param>
     /// <param name="token">Cancels preparation and every geometry visit.</param>
     /// <returns>The unchanged static fidelity rows, including explicit raw normal-amplitude loss.</returns>
@@ -151,232 +145,27 @@ internal sealed class ModelGltfGranny2StaticEvidence
         }
 
         _evaluator.EvaluateRest(pose, token);
-        return MeasureGeometry(derived, pose, null, null, false, token).Rows();
+        return MeasureGeometry(derived, pose, token).Rows();
     }
 
-    /// <summary>Measures actual written geometry against every defined original source value in one common time window.</summary>
-    /// <param name="derived">Current final candidate including actual helper channels and coordinate root.</param>
-    /// <param name="animationMap">Original-to-prepared clip correspondence belonging to this candidate.</param>
-    /// <param name="sourceAnimation">Original clip index, independent of names or final pointer-channel order.</param>
-    /// <param name="first">Finite nonnegative inclusive stored-Float32 output start.</param>
-    /// <param name="last">Finite inclusive output end, at least the start.</param>
-    /// <param name="token">Cancels validation, original curves, written factors and every geometry visit.</param>
-    /// <returns>Completed window maxima without accepting a whole clip or applying publication thresholds.</returns>
-    /// <exception cref="NotSupportedException">Source arithmetic, geometry correspondence or bounded work cannot be proved.</exception>
-    /// <remarks>
-    ///     Each attempt is charged before proportional evidence allocation, including failed attempts.
-    ///     Broad independent ranges may require narrower windows; a persistent conversion error instead requires
-    ///     new native samples. A caller must not combine failed-attempt maxima into accepted clip evidence.
-    /// </remarks>
-    internal ModelGltfGranny2GeometryWindow MeasureWindow(ModelDocument derived, ModelGltfAnimationMap animationMap,
-        int sourceAnimation, float first, float last, CancellationToken token)
-    {
-        return MeasureWindow(derived, animationMap, sourceAnimation, first, last, 0, token);
-    }
-
-    /// <summary>Retains the coordinator's pending sibling count without changing the synchronized window proof.</summary>
-    /// <param name="derived">Current actual written destination.</param>
-    /// <param name="animationMap">Original clip correspondence.</param>
-    /// <param name="sourceAnimation">Original animation index.</param>
-    /// <param name="first">Inclusive output start.</param>
-    /// <param name="last">Inclusive output end.</param>
-    /// <param name="pendingSiblings">Already retained traversal siblings.</param>
-    /// <param name="token">Original cancellation owner, preserved in any attached exception.</param>
-    /// <returns>Only the same complete window maxima as the ordinary entry point.</returns>
-    internal ModelGltfGranny2GeometryWindow MeasureWindow(ModelDocument derived, ModelGltfAnimationMap animationMap,
-        int sourceAnimation, float first, float last, int pendingSiblings, CancellationToken token)
-    {
-        return MeasureWindowAttempt(derived, animationMap, sourceAnimation, (first, last), pendingSiblings, false,
-            token)!;
-    }
-
-    /// <summary>Produces complete admissible evidence or declines a finite over-limit attempt without partial evidence.</summary>
-    /// <param name="derived">Current actual written destination.</param>
-    /// <param name="animationMap">Original clip correspondence.</param>
-    /// <param name="sourceAnimation">Original animation index.</param>
-    /// <param name="first">Inclusive output start.</param>
-    /// <param name="last">Inclusive output end.</param>
-    /// <param name="pendingSiblings">Already retained traversal siblings.</param>
-    /// <param name="token">Cancels preparation, all reached checks and any early decline.</param>
-    /// <param name="discovery">Optional traversal hint belonging to this clip candidate's singleton probes.</param>
-    /// <returns>Complete window maxima, or null after a complete finite vertex exceeds the fixed writer allowance.</returns>
-    /// <remarks>
-    ///     Both broad and singleton attempts may decline early. A singleton decline requests refinement;
-    ///     it never establishes accepted evidence. Every accepted window still visits every retained vertex and slot.
-    ///     Reached exceptions propagate unchanged, but errors in skipped rejected work can occur in a different order
-    ///     or only on later attempts. Full-attempt work charges are retained even when geometry traversal stops early.
-    /// </remarks>
-    internal ModelGltfGranny2GeometryWindow? MeasureWindowForAdmission(ModelDocument derived,
-        ModelGltfAnimationMap animationMap,
-        int sourceAnimation, float first, float last, int pendingSiblings, CancellationToken token,
-        ModelGltfGranny2DiscoveryProbe? discovery = null)
-    {
-        return MeasureWindowAttempt(derived, animationMap, sourceAnimation, (first, last), pendingSiblings, true,
-            token, discovery);
-    }
-
-    /// <summary>Shares original cancellation ownership between complete measurement and admission-only attempts.</summary>
-    private ModelGltfGranny2GeometryWindow? MeasureWindowAttempt(ModelDocument derived,
-        ModelGltfAnimationMap animationMap,
-        int sourceAnimation, (float First, float Last) window, int pendingSiblings, bool stopAfterExceededAllowance,
-        CancellationToken token, ModelGltfGranny2DiscoveryProbe? discovery = null)
-    {
-        Progress.Begin(sourceAnimation, window, pendingSiblings);
-        try
-        {
-            return MeasureWindowCore(derived, animationMap, sourceAnimation, window.First, window.Last,
-                stopAfterExceededAllowance, token, discovery);
-        }
-        catch (OperationCanceledException failure)
-        {
-            Progress.Attach(failure);
-            throw;
-        }
-    }
-
-    /// <summary>Runs original source/destination preparation and constructs evidence only for fully visited geometry.</summary>
-    private ModelGltfGranny2GeometryWindow? MeasureWindowCore(ModelDocument derived, ModelGltfAnimationMap animationMap,
-        int sourceAnimation, float first, float last, bool stopAfterExceededAllowance, CancellationToken token,
-        ModelGltfGranny2DiscoveryProbe? discovery)
-    {
-        ArgumentNullException.ThrowIfNull(derived);
-        ArgumentNullException.ThrowIfNull(animationMap);
-        token.ThrowIfCancellationRequested();
-        animationMap.RequireCounts(_plan.Document.Animations.Count, derived.Animations.Count);
-        var prepared = animationMap.PreparedIndex(sourceAnimation) ??
-                       throw new NotSupportedException("Original animated geometry has no prepared clip identity.");
-        _budget.Charge();
-        ModelGltfGranny2GeometrySelection.Preflight(_plan, derived, _selected, token, out _);
-        Progress.SetStage("source");
-        var clip = _plan.Document.Animations[sourceAnimation];
-        if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
-            clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
-        {
-            throw new NotSupportedException(
-                "Granny 2 geometry windows require separate Euler, basis and morph evaluation evidence.");
-        }
-
-        if (_ordinaryAnimation != sourceAnimation)
-        {
-            PrepareOrdinary(sourceAnimation, clip, token);
-        }
-
-        if (_budget.RemainingSourceWork == 0)
-        {
-            throw new NotSupportedException("Granny 2 geometry windows exhausted the aggregate source-work allowance.");
-        }
-
-        var ranges = SceneSourcePoseBounds.Enclose(_evaluator, sourceAnimation, first, last,
-            (node, start, stop) => OrdinaryLocal(node, start, stop, token),
-            _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
-        var measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token,
-            discovery: BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last) ? discovery : null);
-        if (first < last && measurement.NeedsPositionMotion &&
-            measurement.MaximumNormalErrorDegrees <= .1)
-        {
-            // A normal-only rejection does not require the optional position comparison. Avoid
-            // preparing three-phase source and written graphs until the unchanged vertex needs position
-            // tightening. A first-pass normal box refusal can also reach this one retry after original
-            // finite native position/direction admission. The charged second pass tightens only positions
-            // still rejected after its existing comparisons, using each current vertex's own native slots.
-            // A second normal refusal propagates instead of being deferred again.
-            _budget.Charge();
-            Progress.BeginGeometryPass();
-            Progress.SetStage("source");
-            measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token, true);
-        }
-
-        token.ThrowIfCancellationRequested();
-        measurement.DeferredNormalFailure?.Throw();
-        if (measurement.Declined)
-        {
-            return null;
-        }
-
-        return new ModelGltfGranny2GeometryWindow(sourceAnimation, prepared, first, last,
-            measurement.MaximumPositionError, measurement.MaximumNormalErrorDegrees,
-            measurement.MaximumRawNormalLengthChange);
-    }
-
-    /// <summary>Indexes qualified legacy matrix tracks once per clip and preserves the existing ordinary TRS admission.</summary>
-    private void PrepareOrdinary(int animation, SceneAnimation clip, CancellationToken token)
-    {
-        if (_plan.GrannySrt.Tracks.Count > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
-        {
-            throw new NotSupportedException("Granny 2 geometry windows exceed the retained matrix-track visit budget.");
-        }
-
-        var allNodes = Enumerable.Range(0, _plan.Document.Nodes.Count).ToHashSet();
-        var ordinary = ModelGltfHierarchyTrsClip.Prepare(_plan.Document, clip, allNodes, _plan.GrannySrt, token);
-        var matrices = new Dictionary<int, ModelGltfGrannySrtTrack>();
-        foreach (var track in _plan.GrannySrt.Tracks)
-        {
-            token.ThrowIfCancellationRequested();
-            if (track.AnimationIndex != animation)
-            {
-                continue;
-            }
-
-            if ((uint)track.TrackIndex >= (uint)clip.MatrixTracks.Count ||
-                !ReferenceEquals(track.Source, clip.MatrixTracks[track.TrackIndex]) ||
-                !matrices.TryAdd(track.Source.NodeIndex, track))
-            {
-                throw new NotSupportedException(
-                    "An ordinary matrix source does not match its retained qualified track.");
-            }
-        }
-
-        _ordinary = ordinary;
-        _matrixTracks = matrices;
-        _ordinaryAnimation = animation;
-    }
-
-    /// <summary>Reuses admitted ordinary TRS or qualified legacy matrix sampling without inventing native local evidence.</summary>
-    private SceneAffineMatrixEnvelope OrdinaryLocal(int node, float first, float last, CancellationToken token)
-    {
-        if (_matrixTracks!.TryGetValue(node, out var track))
-        {
-            if (!track.HasSourceEvidence)
-            {
-                throw new NotSupportedException("A candidate has no qualified ordinary source local certificate.");
-            }
-
-            return ModelGltfTrsDestinationCertificate.AnalyzeWindow(track.Factors, first, last, token)
-                .SourceRuntimeLocalEnvelope;
-        }
-
-        return _ordinary!.EncloseSourceLocal(node, first, last, token);
-    }
-
-    /// <summary>Uses the same selected hierarchy, palette identities and geometry visitor for rest and range evidence.</summary>
+    /// <summary>Uses the selected hierarchy, palette identities and geometry visitor for the rest evidence.</summary>
     /// <param name="derived">The actual emitted document and its admitted helper hierarchy.</param>
-    /// <param name="pose">Original rest publication, or null for a source range.</param>
-    /// <param name="ranges">Completed original animated domain, or null for rest.</param>
-    /// <param name="preparedAnimation">Actual written clip ordinal, or null for rest.</param>
-    /// <param name="stopAfterExceededAllowance">Stops only rejected attempts after a complete finite vertex.</param>
+    /// <param name="pose">The original rest publication.</param>
     /// <param name="token">Cancels hierarchy preparation and each geometry visit.</param>
-    /// <param name="includeMotion">Adds optional same-time refinement after original position evidence exceeds its allowance.</param>
-    /// <param name="discovery">Placement and vertex order hint for singleton discovery measurements.</param>
-    /// <returns>One attempt's maxima, complete only when every retained vertex was visited.</returns>
-    private ModelGltfGranny2StaticMeasurement MeasureGeometry(ModelDocument derived, ScenePoseWorkspace? pose,
-        SceneSourcePoseEnclosure? ranges, int? preparedAnimation, bool stopAfterExceededAllowance,
-        CancellationToken token,
-        bool includeMotion = false, ModelGltfGranny2DiscoveryProbe? discovery = null)
+    /// <returns>The rest maxima, complete after every retained vertex was visited.</returns>
+    private ModelGltfGranny2StaticMeasurement MeasureGeometry(ModelDocument derived, ScenePoseWorkspace pose,
+        CancellationToken token)
     {
-        var first = ranges?.StartSeconds ?? 0;
-        var last = ranges?.StopSeconds ?? 0;
         Progress.SetStage("destination");
         Progress.LocateNode(null);
-        if (_writtenHierarchy?.Matches(derived, preparedAnimation, _output) != true)
+        if (_writtenHierarchy?.Matches(derived, null, _output) != true)
         {
-            // Release the previous candidate's grouping before admitting its replacement. No
-            // animated window arrays or stale refined channels survive in the prepared owner.
+            // Release the previous candidate's grouping before admitting its replacement.
             _writtenHierarchy = null;
-            _writtenHierarchy =
-                ModelGltfWrittenHierarchyBounds.Prepare(derived, _indices, preparedAnimation, _output, token);
+            _writtenHierarchy = ModelGltfWrittenHierarchyBounds.Prepare(derived, _indices, null, _output, token);
         }
 
-        var nodes = _writtenHierarchy.Enclose(first, last, token, includeMotion && ranges is not null && first < last);
+        var nodes = _writtenHierarchy.Enclose(0, 0, token);
         var worlds = new SceneAffineMatrixEnvelope[_indices.Length];
         for (var index = 0; index < _indices.Length; index++)
         {
@@ -389,53 +178,28 @@ internal sealed class ModelGltfGranny2StaticEvidence
                     "The written helper hierarchy changed an original selected parent identity.");
             }
 
-            worlds[index] = ranges is null
-                ? SceneAffineMatrixEnvelope.FromMatrix(pose!.WorldMatrices.Span[original])
-                : ranges.WorldMatrices[original];
+            worlds[index] = SceneAffineMatrixEnvelope.FromMatrix(pose.WorldMatrices.Span[original]);
         }
 
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         var allSkinned = drawn.All(node => _plan.Document.Nodes[node].SkinIndex is not null);
-        var completed = EncloseHierarchy(worlds, nodes, _output, first, last, allSkinned, token, includeMotion);
-        var motion = ranges is null || !includeMotion
-            ? null
-            : SceneGranny2MotionComparison.TryCreate(ranges, _indices, nodes,
-                _output, _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
+        var completed = EncloseHierarchy(worlds, nodes, _output, 0, 0, allSkinned, token);
         var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
         for (var index = 0; index < _indices.Length; index++)
         {
             hierarchy.Add(_indices[index], completed[index]);
         }
 
-        var measurement = ranges is null
-            ? new ModelGltfGranny2StaticMeasurement(_plan, derived, pose!, hierarchy, _output, Progress)
-            : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress,
-                stopAfterExceededAllowance);
+        var measurement = new ModelGltfGranny2StaticMeasurement(_plan, derived, pose, hierarchy, _output, Progress);
         measurement.NormalCorrection = NormalCorrection;
-        measurement.Discovery = discovery;
-        measurement.PreparedAnimation = preparedAnimation;
-        measurement.AllowDeferredNormalRetry = ranges is not null && first < last && !includeMotion;
-        measurement.RefineRejectedPositions = includeMotion;
         Progress.SetStage("geometry");
-        foreach (var (skinIndex, group) in ModelGltfGranny2DiscoveryProbe.GroupNodes(drawn, _plan.Document, discovery, token))
+        foreach (var (skinIndex, group) in GroupNodes(drawn, _plan.Document, token))
         {
             if (skinIndex is not { } sourceSkin)
             {
                 foreach (var node in group)
                 {
-                    if (ranges is null)
-                    {
-                        measurement.VisitNode(node, null, [], null, null, token);
-                    }
-                    else
-                    {
-                        measurement.VisitNodeRange(node, null, [], null, null, token);
-                    }
-
-                    if (measurement.Declined)
-                    {
-                        return measurement;
-                    }
+                    measurement.VisitNode(node, null, [], null, null, token);
                 }
 
                 continue;
@@ -461,50 +225,47 @@ internal sealed class ModelGltfGranny2StaticEvidence
             var binds = skin.BindMode == SceneSkinBindMode.JointLocalIdentity && skin.InverseBindMatrices.Count == 0
                 ? Enumerable.Repeat(Matrix4x4.Identity, joints.Length).ToArray()
                 : skin.InverseBindMatrices;
-            if (ranges is null)
+            var stored = pose.GetSkinMatrices(sourceSkin).ToArray();
+            var restPosition = new ModelGltfGranny2RestPosition(joints, binds, stored, _output,
+                _budget.ChargeSourceWork, token);
+            var palette = restPosition.Palette;
+            var cache = new ModelGltfSkinInfluenceCache(palette);
+            Progress.SetStage("geometry");
+            foreach (var node in group)
             {
-                var stored = pose!.GetSkinMatrices(sourceSkin).ToArray();
-                var restPosition = new ModelGltfGranny2RestPosition(joints, binds, stored, _output,
-                    _budget.ChargeSourceWork, token);
-                var palette = restPosition.Palette;
-                var cache = new ModelGltfSkinInfluenceCache(palette);
-                Progress.SetStage("geometry");
-                foreach (var node in group)
-                {
-                    measurement.VisitNode(node, palette, stored, cache, restPosition, token);
-                }
-            }
-            else
-            {
-                var original = ranges.SkinMatrices[sourceSkin];
-                var positionRefinement = includeMotion ||
-                                         BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)
-                    ? new ModelGltfGranny2RestPosition(joints, binds, ranges, sourceSkin, _output,
-                            _budget.ChargeSourceWork, token)
-                        { GetRemainingSourceWork = () => _budget.RemainingSourceWork }
-                    : null;
-                var palette = positionRefinement?.Palette ??
-                              SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output,
-                                  token);
-                // Retire the previous skin's optional palette before allocating the next one.
-                measurement.PositionMotion = null;
-                measurement.PositionMotion =
-                    motion?.TryPrepareSkin(sourceSkin, skin.JointNodeIndices, binds, palette, token);
-                var cache = new ModelGltfSkinInfluenceCache(palette);
-                Progress.SetStage("geometry");
-                foreach (var node in group)
-                {
-                    measurement.VisitNodeRange(node, palette, original, cache, positionRefinement, token);
-                    if (measurement.Declined)
-                    {
-                        return measurement;
-                    }
-                }
+                measurement.VisitNode(node, palette, stored, cache, restPosition, token);
             }
         }
 
         token.ThrowIfCancellationRequested();
         return measurement;
+    }
+
+    /// <summary>Keeps each skin palette together: unskinned placements first, then each skin in drawn order.</summary>
+    /// <param name="drawn">The drawn original placements in retained order.</param>
+    /// <param name="source">The original document whose skin bindings group the placements.</param>
+    /// <param name="token">Cancels the grouping.</param>
+    /// <returns>The unskinned group, when present, followed by one group per skin.</returns>
+    private static IEnumerable<(int? Skin, IEnumerable<int> Nodes)> GroupNodes(int[] drawn, ModelDocument source,
+        CancellationToken token)
+    {
+        var groups = drawn.ToLookup(node =>
+        {
+            token.ThrowIfCancellationRequested();
+            return source.Nodes[node].SkinIndex;
+        });
+        if (groups.Contains(null))
+        {
+            yield return (null, groups[null]);
+        }
+
+        foreach (var group in groups)
+        {
+            if (group.Key.HasValue)
+            {
+                yield return (group.Key, group);
+            }
+        }
     }
 
     /// <summary>Prepares point contraction only for phases whose geometry visitor can consume it.</summary>
@@ -518,8 +279,8 @@ internal sealed class ModelGltfGranny2StaticEvidence
     /// <param name="includeRangeComparison">Whether a charged interval retry consumes destination-only point evidence.</param>
     /// <returns>Identical matrix evidence, retaining optional contraction for rest, singleton, retry and rigid phases.</returns>
     /// <remarks>
-    ///     The initial broad skinned pass uses PrepareSourcePalettes without point recurrences.
-    ///     Rest, singleton and interval retry phases use ModelGltfGranny2RestPosition; rigid phases retain their point proof.
+    ///     A broad skinned range uses no point recurrences. Rest and singleton phases use
+    ///     ModelGltfGranny2RestPosition; rigid phases retain their point proof.
     ///     Omission removes preparation work only, without reducing any error bound or changing source arithmetic.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The output window is nonfinite, negative or reversed.</exception>

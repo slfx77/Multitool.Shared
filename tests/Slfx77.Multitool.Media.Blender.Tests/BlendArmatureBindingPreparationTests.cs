@@ -4,11 +4,10 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
-using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Exercises coordinator ownership and position comparisons conditional on explicitly synthetic static factors.</summary>
+/// <summary>Exercises coordinator ownership of bindings conditional on explicitly synthetic static factors.</summary>
 /// <remarks>The fixed test matrices are not native readback or production admission evidence.</remarks>
 public sealed class BlendArmatureBindingPreparationTests
 {
@@ -20,7 +19,6 @@ public sealed class BlendArmatureBindingPreparationTests
     private static readonly byte[] RawWeights = [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0];
     private static readonly float[] Times = [0, 1];
     private static readonly float[] Translation = [1, 0, 0, 1.5f, 0, 0];
-    private static readonly int?[] PhaseIndices = [null, 0, 1];
     private static readonly Vector3[] Positions = [new(2, 1, -1), new(3, 1, -1), new(2, 2, -1)];
     private static readonly Matrix4x4[] TranslationBinds = [Matrix4x4.CreateTranslation(-3, 0, 0)];
 
@@ -29,92 +27,6 @@ public sealed class BlendArmatureBindingPreparationTests
 
     private static readonly SceneAffineMatrixEnvelope[] FixedHelpers =
         [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
-
-    /// <summary>Original-order bindings are cached once and compare rest, moving and absent-track position windows.</summary>
-    [Fact]
-    public void SuppliedBindingsFeedCompletePhasePositionBounds()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var source = MovingDocument();
-        var coordinator = Coordinator(source);
-        var conditions = FixedConditions(source);
-        var bindings = coordinator.PrepareArmatures(conditions, token);
-        var preparedWork = coordinator.WorkItems;
-        Assert.Equal(2, bindings.Count);
-        Assert.Same(bindings, coordinator.PrepareArmatures(conditions, token));
-        Assert.Equal(preparedWork, coordinator.WorkItems);
-        for (var index = 0; index < bindings.Count; index++)
-        {
-            Assert.Same(coordinator.Layout, bindings[index].Layout);
-            Assert.Same(conditions[index], bindings[index].StaticBounds);
-            bindings[index].StaticBounds.RequireSource(source, index, 1);
-        }
-
-        Assert.Throws<NotSupportedException>(() =>
-            Assert.IsAssignableFrom<IList<BlendArmatureSceneBinding>>(bindings)[0] = bindings[1]);
-        var original = conditions[0];
-        conditions[0] = conditions[1];
-        Assert.Same(original, bindings[0].StaticBounds);
-        Assert.Throws<ArgumentException>(() => coordinator.PrepareArmatures(conditions, token));
-        conditions[0] = original;
-        var influences = source.Meshes[0].Primitives[0].SkinInfluences!;
-        var weights = BlendNativeSkinWeights.Prepare(influences, influences, Positions.Length, 1, token,
-            coordinator.ChargeWork);
-        var accepted = new List<int?>();
-        var rejected = 0;
-        var result = coordinator.Analyze((phase, first, last, window) =>
-        {
-            Assert.Same(source, window.SourcePose.Document);
-            var maximum = 0d;
-            Span<B> differences = stackalloc B[3];
-            for (var skin = 0; skin < bindings.Count; skin++)
-            {
-                var binding = bindings[skin];
-                var palette = binding.Enclose(window, token);
-                for (var vertex = 0; vertex < Positions.Length; vertex++)
-                {
-                    var error = BlendNativeSkinPositionBounds.Enclose(weights, vertex, Positions[vertex],
-                        Positions[vertex],
-                        window.SourcePose.SkinMatrices[skin], palette, window.Output.IdealSourceTransform,
-                        binding.MeshWorld,
-                        differences, token);
-                    foreach (var lane in differences)
-                    {
-                        Assert.InRange(0d, lane.Low, lane.High);
-                    }
-
-                    maximum = Math.Max(maximum, error);
-                }
-            }
-
-            if (maximum > .1)
-            {
-                Assert.Equal(0, phase);
-                Assert.True(first < last);
-                rejected++;
-                return false;
-            }
-
-            accepted.Add(phase);
-            return true;
-        }, token);
-
-        Assert.Equal(3, result.PhaseCount);
-        Assert.Equal(PhaseIndices, accepted.Distinct());
-        Assert.Equal(accepted.Count, result.AcceptedWindowCount);
-        Assert.True(rejected > 0);
-        Assert.True(coordinator.WorkItems > preparedWork);
-        var completeWork = coordinator.WorkItems;
-        Assert.Same(bindings, coordinator.PrepareArmatures(conditions, token));
-        Assert.Equal(completeWork, coordinator.WorkItems);
-        Assert.Throws<OperationCanceledException>(() =>
-            coordinator.PrepareArmatures(conditions, new CancellationToken(true)));
-        Assert.Equal(completeWork, coordinator.WorkItems);
-        Assert.Equal(RawWeights, influences.Granny2FourWeightBytes);
-        Assert.Equal(JointSlots, influences.JointIndices);
-        Assert.Equal(100, source.Nodes[2].LocalTransform.M41);
-        Assert.All(source.Skins, skin => Assert.Equal(TranslationBinds, skin.InverseBindMatrices));
-    }
 
     /// <summary>A rejected aggregate reservation retains attempted work without caching a partial original-skin batch.</summary>
     [Fact]
@@ -133,34 +45,6 @@ public sealed class BlendArmatureBindingPreparationTests
             Assert.Null(published);
             Assert.Equal(attempt * source.Skins.Count, coordinator.WorkItems);
         }
-    }
-
-    /// <summary>Cancellation after an actual window keeps consumed work and cached factors but publishes no partial aggregate.</summary>
-    [Fact]
-    public void CanceledAnalysisRetainsWorkAndAllowsACompleteRetry()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var source = MovingDocument();
-        var coordinator = Coordinator(source);
-        var conditions = FixedConditions(source);
-        var bindings = coordinator.PrepareArmatures(conditions, token);
-        var preparedWork = coordinator.WorkItems;
-        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
-        BlendNativeHierarchyResult? published = null;
-        Assert.Equal(cancellation.Token, Assert.Throws<OperationCanceledException>(() =>
-            published = coordinator.Analyze((_, _, _, _) =>
-            {
-                cancellation.Cancel();
-                return true;
-            }, cancellation.Token)).CancellationToken);
-        Assert.Null(published);
-        Assert.True(coordinator.WorkItems > preparedWork);
-        var failedWork = coordinator.WorkItems;
-        Assert.Throws<OperationCanceledException>(() => coordinator.PrepareArmatures(conditions, cancellation.Token));
-        Assert.Equal(failedWork, coordinator.WorkItems);
-        Assert.Same(bindings, coordinator.PrepareArmatures(conditions, token));
-        Assert.Equal(3, coordinator.Analyze(static (_, _, _, _) => true, token).PhaseCount);
-        Assert.True(coordinator.WorkItems > failedWork);
     }
 
     /// <summary>

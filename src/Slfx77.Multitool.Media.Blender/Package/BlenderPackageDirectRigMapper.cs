@@ -15,7 +15,7 @@ internal static class BlenderPackageDirectRigMapper
     ///     The report is not the direct preparation's own pre-sampling report (<see cref="BlendSavedPoseRows" />).
     /// </exception>
     /// <exception cref="NotSupportedException">
-    ///     A legacy bind, hierarchy, geometry, sampled matrix-controller or diagnostic route is mixed in.
+    ///     A legacy bind, hierarchy, geometry or sampled matrix-controller route is mixed in.
     /// </exception>
     /// <remarks>
     ///     A writer package carries its direct preparation, and its geometry and world rows must be exactly the rows
@@ -37,9 +37,8 @@ internal static class BlenderPackageDirectRigMapper
             BlendDirectRigFidelity.Require(preparation, request.Fidelity, token);
         }
 
-        if (request.NativeHierarchyLayout is not null || request.NativeHierarchyResult is not null ||
-            request.NativeGeometryResult is not null || request.StaticArmatureBounds is not null ||
-            request.UnverifiedRefusal is not null || request.SampledNative is not null ||
+        if (request.NativeHierarchyLayout is not null || request.StaticArmatureBounds is not null ||
+            request.SampledNative is not null ||
             request.BindProjections.Any(static item => item is not null) ||
             request.Fidelity.Rows.Any(row =>
                 (request.DirectPreparation is null &&

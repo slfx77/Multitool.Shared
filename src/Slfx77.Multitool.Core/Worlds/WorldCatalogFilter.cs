@@ -11,8 +11,12 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///     "DUNGEON_01". Case folding is ordinal and culture-invariant, so the result never depends on the display culture.
 ///     Group labels and identities are not searched. A blank query matches every entry. A match keeps its parent
 ///     entries and its group path visible, so a tree still reaches it; a match's own children stay hidden unless they
-///     match. Visibility is computed once in O(entries x terms + groups); every query member afterwards is a lookup,
-///     and the lists keep catalog order. Immutable and safe for concurrent reads.
+///     match. Visibility is computed once in O(entries x terms + groups); every query member afterwards is a lookup.
+///     A blank query lists groups and entries in catalog order. A query lists the rows whose own name matches first,
+///     then those that match only through their detail (<see cref="WorldCatalogSearchOrder" />): at every level of the
+///     tree, and in <see cref="GetAllVisibleEntries" />, a group or entry takes the best rank it holds (exact name,
+///     name prefix, every term in the name, detail), and the catalog order stands within each rank. Immutable and safe
+///     for concurrent reads.
 /// </remarks>
 public sealed class WorldCatalogFilter
 {
@@ -21,6 +25,9 @@ public sealed class WorldCatalogFilter
     private readonly bool[] _entryVisible;
     private readonly Dictionary<string, int> _groupIndices;
     private readonly bool[] _groupVisible;
+
+    /// <summary>The ranked order of a query's lists, or null for a blank query (catalog order).</summary>
+    private readonly WorldCatalogSearchOrder? _order;
 
     /// <summary>Evaluates a query against every entry of a catalog.</summary>
     /// <param name="catalog">The catalog to search.</param>
@@ -64,6 +71,11 @@ public sealed class WorldCatalogFilter
             {
                 RevealAncestors(index);
             }
+        }
+
+        if (IsActive)
+        {
+            _order = new WorldCatalogSearchOrder(catalog, Terms, _entryMatches, _entryIndices, _groupIndices);
         }
     }
 
@@ -211,32 +223,49 @@ public sealed class WorldCatalogFilter
                _groupVisible[index];
     }
 
-    /// <summary>Gets the shown subgroups of a group, or the shown root groups, in catalog order.</summary>
+    /// <summary>Gets the shown subgroups of a group, or the shown root groups, in the search order.</summary>
     /// <param name="groupId">A group identity of this catalog, or null for the root groups.</param>
-    /// <returns>A new list of the shown groups.</returns>
+    /// <returns>A new list of the shown groups: catalog order for a blank query, else ranked (see the remarks).</returns>
     /// <exception cref="ArgumentException">The group is not part of this catalog.</exception>
     public IReadOnlyList<WorldCatalogGroup> GetVisibleSubgroups(string? groupId)
     {
         var groups = groupId is null ? Catalog.RootGroups : Catalog.GetSubgroups(groupId);
-        return groups.Where(IsVisible).ToArray();
+        var visible = groups.Where(IsVisible);
+        return _order is null ? visible.ToArray() : _order.Order(visible);
     }
 
-    /// <summary>Gets the shown top-level entries of a group, in catalog order.</summary>
+    /// <summary>Gets the shown top-level entries of a group, in the search order.</summary>
     /// <param name="groupId">A group identity of this catalog.</param>
-    /// <returns>A new list of the shown entries that have no parent entry.</returns>
+    /// <returns>
+    ///     A new list of the shown entries that have no parent entry: catalog order for a blank query, else ranked (see
+    ///     the remarks).
+    /// </returns>
     /// <exception cref="ArgumentException">The group is not part of this catalog.</exception>
     public IReadOnlyList<WorldEntry> GetVisibleEntries(string groupId)
     {
-        return Catalog.GetEntries(groupId).Where(IsVisible).ToArray();
+        var visible = Catalog.GetEntries(groupId).Where(IsVisible);
+        return _order is null ? visible.ToArray() : _order.Order(visible);
     }
 
-    /// <summary>Gets the shown child entries of an entry, in catalog order.</summary>
+    /// <summary>Gets the shown child entries of an entry, in the search order.</summary>
     /// <param name="entryId">An entry identity of this catalog.</param>
-    /// <returns>A new list of the shown children.</returns>
+    /// <returns>A new list of the shown children: catalog order for a blank query, else ranked (see the remarks).</returns>
     /// <exception cref="ArgumentException">The entry is not part of this catalog.</exception>
     public IReadOnlyList<WorldEntry> GetVisibleChildren(string entryId)
     {
-        return Catalog.GetChildren(entryId).Where(IsVisible).ToArray();
+        var visible = Catalog.GetChildren(entryId).Where(IsVisible);
+        return _order is null ? visible.ToArray() : _order.Order(visible);
+    }
+
+    /// <summary>Gets every shown entry of the catalog, at any depth, as one flat list in the search order.</summary>
+    /// <returns>
+    ///     A new list of the matches and the parent entries shown for them: catalog order for a blank query, else ranked
+    ///     (see the remarks), a parent with the best rank below it.
+    /// </returns>
+    public IReadOnlyList<WorldEntry> GetAllVisibleEntries()
+    {
+        var visible = Catalog.Entries.Where((_, index) => _entryVisible[index]);
+        return _order is null ? visible.ToArray() : _order.Order(visible);
     }
 
     /// <summary>Marks the parent entries and the group path of a matching entry as shown.</summary>

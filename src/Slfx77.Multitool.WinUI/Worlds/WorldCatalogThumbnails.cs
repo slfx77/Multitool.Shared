@@ -332,23 +332,21 @@ internal sealed class WorldCatalogThumbnails : IDisposable
         layout.Children.Add(header);
     }
 
-    /// <summary>Projects matching catalog entries only after thumbnail mode is requested; never opens a map.</summary>
+    /// <summary>
+    ///     Projects matching catalog entries only after thumbnail mode is requested, in the filter's order (a search's
+    ///     name matches first, as the tree lists them); never opens a map.
+    /// </summary>
     internal void RefreshItems()
     {
         if (Gallery?.ViewMode != BrowserViewMode.Thumbnails || _thumbnailProvider is not { } provider ||
-            _pane.Catalog is not { } catalog || _pane.Filter is not { } filter)
+            _pane.Catalog is null || _pane.Filter is not { } filter)
         {
             return;
         }
 
         _visibleThumbnails.Clear();
-        foreach (var entry in catalog.Entries)
+        foreach (var entry in filter.GetAllVisibleEntries())
         {
-            if (!filter.IsVisible(entry))
-            {
-                continue;
-            }
-
             if (!_thumbnailItems.TryGetValue(entry.Id, out var item))
             {
                 item = new WorldCatalogThumbnailItem

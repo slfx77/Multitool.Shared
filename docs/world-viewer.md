@@ -688,8 +688,14 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   no view marked "no map linked" and refused when activated. Search is debounced by 200 ms
   and runs through `Core/Worlds/WorldCatalogFilter`: every term must occur, ignoring case
   (ordinal, invariant), in the label or the detail; matches keep their group path and parent
-  entries; up to 500 matches are expanded. Activation (click or Enter) opens an entry; arrow
-  keys only move the focus.
+  entries; up to 500 matches are expanded. A search lists the rows whose own name matches
+  first, then those that match only through their detail (`Core/Worlds/WorldCatalogSearchOrder`):
+  exact name, name prefix, every term in the name, detail; at every level of the tree a group
+  or parent entry takes the best rank below it, the thumbnail list (`GetAllVisibleEntries`)
+  follows the same order, and catalog order stands within each rank (November 24: Arena's
+  "Random dungeon 1 of 14, 2 levels" was listed below the cities whose wilderness dungeons
+  matched it through their detail, "... of grid chunk ... RANDOM1.MIF chunks"). Activation
+  (click or Enter) opens an entry; arrow keys only move the focus.
 - The 2D/3D choice (`World.ViewMode`) appears only for entries offering both views.
   `TrySetMode` captures the place from the view still on screen (`WorldFocusTransfer`): from
   the map, the view center clamped into the entry's `DefaultFrame` (else the map bounds)

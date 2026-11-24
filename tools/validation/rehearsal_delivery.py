@@ -1,0 +1,1003 @@
+"""Assemble and check the rehearsal's delivery folder: one folder per application (design Part 2).
+
+  source-archive  git archive of the application commit and of each submodule at its pin (2.3); tracked files only
+  relink          copy the supplied native image material set into the folder and bind it (2.5)
+  assemble        texts from the commit, the Linux tar, NOTICES.md, the licence inventory, the documents and,
+                  last, MANIFEST.json (2.1, 2.2, 2.4, 2.6)
+  check           the checks of 2.7 on one application folder (reads only)
+  check-root      the checks of 2.7 on the whole delivery folder (reads only)
+  check-publish   the pass conditions of one Windows publish (1.5): executable, notices, the product version's
+                  commit, verify-build-pdb.ps1
+  verify-export   the Linux publish copied from the guest has the guest's hashes and the acceptance's binary
+
+Programs come from a publish, texts from a commit, archives from a commit: nothing is copied from a working tree.
+Files are written only under the given application folder; an earlier file that is replaced is first moved to
+<delivery>/.superseded. Nothing is deleted, pushed or uploaded. Standard library only; git is used read-only
+(archive, show, ls-tree, rev-parse). Design: docs/chain-rehearsal.md.
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import stat
+import struct
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MANIFEST_NAME = "MANIFEST.json"
+SHA256 = re.compile(r"[0-9a-f]{64}")
+COMMIT = re.compile(r"[0-9a-f]{40}")
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+REPARSE = 0x400
+NOTICE_PART = re.compile(r"^(licen[cs]e|notice|third|copying|distribution-notice)", re.IGNORECASE)
+
+
+# ----------------------------------------------------------------------------------------- pure parts
+
+def portable_name(value: str) -> str:
+    """One relative path with forward slashes, no drive, no parent step and no trailing dot or space."""
+    if (not value or value.startswith("/") or "\\" in value or ":" in value or any(ord(c) < 32 for c in value)
+            or any(part in ("", ".", "..") or part.endswith((".", " ")) for part in value.split("/"))):
+        raise ValueError(f"Not a portable relative path: {value!r}")
+    return value
+
+
+def build_manifest(entries: list[dict], identity: dict, commands: list[dict], links: list[dict]) -> dict:
+    """Sort and validate the file list and attach what was built from what, with which commands.
+
+    entries: {"path", "bytes", "sha256"} for every file under the application folder except the manifest.
+    identity: application, version, commits {name: 40 hex}, sdk {"windows", "linux", ...}, tools.
+    """
+    seen = {}
+    for entry in entries:
+        name = portable_name(entry["path"])
+        if name == MANIFEST_NAME:
+            raise ValueError("The manifest does not list itself.")
+        if name.casefold() in seen:
+            raise ValueError(f"Two files differ only by case: {seen[name.casefold()]} and {name}")
+        seen[name.casefold()] = name
+        if type(entry["bytes"]) is not int or entry["bytes"] < 0 or not SHA256.fullmatch(entry["sha256"]):
+            raise ValueError(f"Invalid size or SHA-256 for {name}")
+    for name, commit in identity["commits"].items():
+        if not COMMIT.fullmatch(commit or ""):
+            raise ValueError(f"{name} is not a full commit id: {commit}")
+    if not identity["sdk"].get("windows"):
+        raise ValueError("The Windows SDK version is required.")
+    files = sorted(({"path": e["path"], "bytes": e["bytes"], "sha256": e["sha256"]} for e in entries), key=lambda e: e["path"])
+    return {"schema": 1, "application": identity["application"], "version": identity.get("version"),
+            "commits": dict(sorted(identity["commits"].items())), "sdk": identity["sdk"], "tools": identity.get("tools", {}),
+            "commands": commands, "links": links,
+            "totals": {"files": len(files), "bytes": sum(e["bytes"] for e in files)}, "files": files}
+
+
+def compare_manifest(manifest: dict, entries: list[dict]) -> dict:
+    """What differs between the manifest and the folder as it is now. Empty lists mean the folder is the delivery."""
+    recorded = {e["path"]: e for e in manifest["files"]}
+    actual = {e["path"]: e for e in entries if e["path"] != MANIFEST_NAME}
+    return {"missing": sorted(set(recorded) - set(actual)), "extra": sorted(set(actual) - set(recorded)),
+            "changed": sorted(name for name in set(recorded) & set(actual)
+                              if (recorded[name]["bytes"], recorded[name]["sha256"]) != (actual[name]["bytes"], actual[name]["sha256"]))}
+
+
+def tar_commit_id(stream) -> str | None:
+    """The commit `git archive` wrote into the tar's pax global header, read without extracting anything."""
+    with tarfile.open(fileobj=stream, mode="r:*") as archive:
+        archive.next()
+        comment = archive.pax_headers.get("comment")
+    return comment if comment and COMMIT.fullmatch(comment) else None
+
+
+def tar_member_summary(stream, prefix: str) -> dict:
+    """Member count, bytes and names outside the expected prefix (must be none), again without extracting."""
+    files = size = 0
+    outside = []
+    with tarfile.open(fileobj=stream, mode="r:*") as archive:
+        for member in archive:
+            if not (member.name + "/").startswith(prefix):
+                outside.append(member.name)
+            if member.isfile():
+                files += 1
+                size += member.size
+    return {"files": files, "bytes": size, "outside_prefix": outside}
+
+
+def tar_file_entries(stream, prefix: str) -> dict[str, tuple[str, int]]:
+    """{path under the prefix: (sha256, mode)} of every regular member, read without extracting to disk."""
+    result = {}
+    with tarfile.open(fileobj=stream, mode="r:*") as archive:
+        for member in archive:
+            if not member.isfile():
+                continue
+            name = member.name[len(prefix):] if member.name.startswith(prefix) else "../" + member.name
+            digest = hashlib.sha256()
+            reader = archive.extractfile(member)
+            for chunk in iter(lambda: reader.read(1 << 20), b""):
+                digest.update(chunk)
+            result[name] = (digest.hexdigest(), member.mode & 0o7777)
+    return result
+
+
+def locked_versions(lock: dict) -> dict[str, set[str]]:
+    """Package id (lower case) to every resolved version in a packages.lock.json, over all frameworks."""
+    versions: dict[str, set[str]] = {}
+    for dependencies in lock.get("dependencies", {}).values():
+        for name, entry in dependencies.items():
+            if entry.get("type", "").lower() != "project" and entry.get("resolved"):
+                versions.setdefault(name.lower(), set()).add(entry["resolved"].lower())
+    return versions
+
+
+def notice_version_findings(lock: dict, notice_files: list[str], root: str = "LICENSES/nuget/") -> list[str]:
+    """Compare `LICENSES/nuget/<package>/<version>/...` folders in a publish with the locked package versions."""
+    versions, findings, seen = locked_versions(lock), [], set()
+    for name in sorted(notice_files):
+        if not name.startswith(root):
+            continue
+        parts = name[len(root):].split("/")
+        if len(parts) < 3 or (parts[0], parts[1]) in seen:
+            continue
+        seen.add((parts[0], parts[1]))
+        package, version = parts[0].lower(), parts[1].lower()
+        if package not in versions:
+            findings.append(f"{parts[0]} {parts[1]}: a notice is shipped but the package is not in the lock")
+        elif version not in versions[package]:
+            findings.append(f"{parts[0]}: notice is for {parts[1]}, the lock resolves {', '.join(sorted(versions[package]))}")
+    return findings
+
+
+def merge_locks(locks: list[dict]) -> dict:
+    """One lock-shaped document holding every framework of several lock files."""
+    merged: dict = {"dependencies": {}}
+    for number, lock in enumerate(locks):
+        for framework, dependencies in lock.get("dependencies", {}).items():
+            merged["dependencies"][f"{number}:{framework}"] = dependencies
+    return merged
+
+
+def executable_kind(head: bytes) -> str:
+    """Identify a published executable from its first bytes: pe-x64, elf-x64 or the reason it is neither."""
+    if head[:4] == b"\x7fELF":
+        if len(head) < 20 or head[4] != 2 or head[5] != 1:
+            return "elf-other"
+        return "elf-x64" if struct.unpack_from("<H", head, 18)[0] == 0x3E else "elf-other"
+    if head[:2] == b"MZ" and len(head) >= 0x40:
+        offset = struct.unpack_from("<I", head, 0x3C)[0]
+        if len(head) >= offset + 6 and head[offset:offset + 4] == b"PE\0\0":
+            return "pe-x64" if struct.unpack_from("<H", head, offset + 4)[0] == 0x8664 else "pe-other"
+        return "mz-without-pe"
+    return "unknown"
+
+
+def version_commit(product_version: str | None) -> str | None:
+    """The source commit the SDK appends to the informational version, as in `1.3.4+<40 hex>`."""
+    if not product_version or "+" not in product_version:
+        return None
+    suffix = product_version.rsplit("+", 1)[1].strip().lower()
+    return suffix if COMMIT.fullmatch(suffix) else None
+
+
+def delivery_root_findings(root: str, repositories: list[str], synced: list[str] = ()) -> list[str]:
+    """Reasons a folder may not hold the delivery: inside a repository, on a network path, or in a synced folder."""
+    def normal(path: str) -> str:
+        return path.replace("\\", "/").rstrip("/").lower() + "/"
+    findings, target = [], normal(root)
+    if root.startswith(("\\\\", "//")):
+        findings.append("a network path is not this disk")
+    if not re.match(r"^[a-z]:/", target):
+        findings.append("an absolute drive path is required")
+    for repository in repositories:
+        if target.startswith(normal(repository)):
+            findings.append(f"inside the repository {repository}")
+    for folder in synced:
+        if folder and target.startswith(normal(folder)):
+            findings.append(f"inside the synced folder {folder}")
+    return findings
+
+
+def linux_tar_mode(name: str, executable_names: set[str]) -> int:
+    """File mode for a member of the Linux tar: what the guest reported as executable stays executable."""
+    return 0o755 if name in executable_names else 0o644
+
+
+def parse_path_list(text: str) -> set[str]:
+    """The guest's list of executable files: one path relative to the publish folder per line."""
+    return {line.strip().removeprefix("./") for line in text.splitlines() if line.strip()}
+
+
+def parse_sha256_list(text: str) -> dict[str, str]:
+    """`sha256sum` output ("<hash>  <path>" or "<hash> *<path>") as {relative path: hash}."""
+    result = {}
+    for line in text.splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64}) [ *](.+)", line.strip())
+        if match:
+            result[match.group(2).removeprefix("./")] = match.group(1)
+    return result
+
+
+def export_findings(guest_hashes: dict[str, str], folder_hashes: dict[str, str], executables: set[str], exe: str,
+                    expected_binary: str | None) -> list[str]:
+    """The copied folder holds exactly the guest's files with the guest's hashes, and the acceptance's binary."""
+    findings = [f"missing from the copy: {name}" for name in sorted(set(guest_hashes) - set(folder_hashes))]
+    findings += [f"not in the guest's list: {name}" for name in sorted(set(folder_hashes) - set(guest_hashes))]
+    findings += [f"hash differs from the guest's: {name}" for name in sorted(set(guest_hashes) & set(folder_hashes))
+                 if guest_hashes[name] != folder_hashes[name]]
+    if exe not in executables:
+        findings.append(f"the guest did not mark {exe} executable")
+    if not expected_binary:
+        findings.append("the acceptance summary records no binary hash")
+    elif guest_hashes.get(exe) != expected_binary.lower():
+        findings.append(f"{exe} is not the binary the acceptance ran ({guest_hashes.get(exe)} vs {expected_binary})")
+    return findings
+
+
+def assembly_from_log(text: str, name: str) -> str | None:
+    """The application assembly an MSBuild log names on its `<name> -> <path>\\<name>.dll` line (the last one)."""
+    pattern = re.compile(r"^\s*(?:\d+(?::\d+)?>)?\s*" + re.escape(name) + r" -> (?P<path>.+[\\/]" + re.escape(name)
+                         + r"\.dll)\s*$", re.MULTILINE)
+    found = pattern.findall(text.replace("\r\n", "\n"))
+    return found[-1].strip() if found else None
+
+
+def matches(name: str, patterns) -> bool:
+    return any(fnmatch.fnmatch(name.casefold(), pattern.casefold()) for pattern in patterns)
+
+
+def forbidden_findings(paths: list[str], patterns) -> list[str]:
+    """Files or folders (relative paths, folders included) whose name matches a forbidden pattern."""
+    return [f"must not be delivered: {path}" for path in sorted(paths) if matches(path.rsplit("/", 1)[-1], patterns)]
+
+
+def is_notice(path: str) -> bool:
+    return any(NOTICE_PART.match(part) or part.casefold() in ("notices", "licenses") for part in path.split("/"))
+
+
+def programs(app: dict) -> list[dict]:
+    """The program folders of one application: Windows GUI, Windows and Linux command line, any extra publish."""
+    name, exe = app["name"], app["exe"]
+    result = [{"id": "gui", "folder": f"{name}-GUI", "platform": "win-x64", "exe": f"{exe}.exe", "notices": "gui"},
+              {"id": "cli", "folder": f"{name}-CLI", "platform": "win-x64", "exe": f"{exe}.exe", "notices": "every"},
+              {"id": "linux", "folder": f"{name}-CLI", "platform": "linux-x64", "exe": exe, "notices": "every"}]
+    result += [{"id": extra["id"], "folder": extra["name"], "platform": "win-x64", "exe": f"{extra['exe']}.exe",
+                "notices": None, "project": extra["project"], "texts": extra.get("texts", [])} for extra in app.get("extra", [])]
+    return result
+
+
+def promised_notices(app: dict, program: dict, *, assembled: bool = True) -> list[str]:
+    """The notices a program folder must hold; an extra publish gets its texts from `assemble` (BMT's workflow copies them)."""
+    if program["notices"] is None:
+        return list(program.get("texts", [])) if assembled else []
+    promised = list(app["notices"]["every"])
+    if program["notices"] == "gui":
+        promised += app["notices"]["gui"]
+    return promised
+
+
+def archive_plan(app: dict, commits: dict, tree: str) -> list[dict]:
+    """The source archives of one application: all share the prefix <Name>-<commit8>/ so they unpack into one tree."""
+    name, c8 = app["name"], commits["application"][:8]
+    prefix = f"{name}-{c8}/"
+    result = [{"tag": "application", "repository": tree, "commit": commits["application"], "prefix": prefix,
+               "file": f"source/{name}-{c8}.tar.gz"},
+              {"tag": "shared", "repository": f"{tree}/shared/Multitool.Shared", "commit": commits["shared"],
+               "prefix": f"{prefix}shared/Multitool.Shared/", "file": f"source/{name}-{c8}.shared-{commits['shared'][:8]}.tar.gz"}]
+    for legacy in app.get("legacy_submodules", []):
+        tag = legacy["tag"]
+        result.append({"tag": tag, "repository": f"{tree}/{legacy['path']}", "commit": commits[tag],
+                       "prefix": f"{prefix}{legacy['path']}/", "file": f"source/{name}-{c8}.{tag}-{commits[tag][:8]}.tar.gz"})
+    return result
+
+
+def required_parts(app: dict, commits: dict) -> list[str]:
+    name = app["name"]
+    parts = [f"{p['folder']}/{p['platform']}/{p['exe']}" for p in programs(app)]
+    parts += [f"{name}-CLI/{name}-linux-x64.tar.gz", "README.md", "NOTICES.md", "source/APPLICATION-SOURCE.md",
+              "relink/RELINK.md", "notices/package-license-inventory.json", *app["texts"]]
+    parts += [item["file"] for item in archive_plan(app, commits, "")]
+    return parts
+
+
+def root_entry_findings(names: list[str], expected: list[str], superseded: str = ".superseded") -> tuple[list[str], list[str]]:
+    failures = [f"missing at the delivery root: {name}" for name in expected if name not in names]
+    failures += [f"not expected at the delivery root: {name}" for name in sorted(names) if name not in expected and name != superseded]
+    notes = [f"{superseded}/ holds earlier attempts: remove it by hand before any handover"] if superseded in names else []
+    return failures, notes
+
+
+def application_source_text(app: dict, identity: dict, table: dict) -> str:
+    commits, name = identity["commits"], app["name"]
+    archives = archive_plan(app, commits, "")
+    c8 = commits["application"][:8]
+    property_args = "".join(f" -p:{item}" for item in app.get("properties", []))
+    lines = [f"# Source of {name}", "",
+             "Made with `git archive` from the exact commits below (tracked files only, line endings as committed: "
+             "`-c core.autocrlf=false -c core.eol=lf`). No working tree was copied.", "",
+             "| Part | Commit | Archive |", "| --- | --- | --- |"]
+    lines += [f"| {item['tag']} | {item['commit']} | {item['file'].split('/', 1)[1]} |" for item in archives]
+    lines += ["", "## Unpack", "", "All archives share the prefix "
+              f"`{name}-{c8}/`; unpacked into one folder they give the tree a recursive checkout gives.", "", "```",
+              f"mkdir {name}-src"]
+    lines += [f"tar -xzf {item['file'].split('/', 1)[1]} -C {name}-src" for item in archives]
+    lines += ["```", "", "## Build", "",
+              f"With the .NET SDK {identity['sdk']['windows']} (the rehearsal used exactly this version), from "
+              f"`{name}-src/{name}-{c8}`:", "", "```",
+              f"dotnet restore {app['solution']} --locked-mode --configfile NuGet.Config -p:Configuration=Release -p:AnalyzerProfile=Full",
+              f"dotnet publish {app['project']} --no-restore -c Release -f {app['gui_framework']} -r win-x64 --self-contained"
+              f"{property_args} -p:AnalyzerProfile=Full -o out/win-x64", "```", ""]
+    return "\n".join(lines)
+
+
+def relink_text(app: dict, identity: dict, bound: bool, table: dict) -> str:
+    materials = table["delivery"]["materials_folder"]
+    lines = [f"# What can be rebuilt or relinked in {app['name']}", "",
+             "## 1. The native image library", "",
+             "Magick.NET 15.0.0 ships its native library beside each program (`Magick.Native-Q16-x64.dll` on Windows, "
+             "`Magick.Native-Q16-x64.dll.so` on Linux)."]
+    if bound:
+        lines += [f"The material set to rebuild and relink it is in `{materials}/`; `{table['delivery']['binding_sidecar']}` "
+                  "beside each program names the exact files it is bound to (native_image_delivery.py)."]
+    else:
+        lines += ["The material set was not supplied to this rehearsal (it is not on this disk), so no binding is present."]
+    lines += ["", "## 2. LGPL code compiled into the program", ""]
+    if app.get("relink_sources"):
+        lines += ["Rebuild the program from `source/` (see `source/APPLICATION-SOURCE.md`) after changing these files:", ""]
+        lines += [f"- `{path}`" for path in app["relink_sources"]]
+    else:
+        lines += ["None."]
+    if app["key"] == "bmt":
+        lines += ["", "## 3. The General MIDI bank", "",
+                  "GeneralUser-GS ships as separate files under `GeneralUser-GS/` with its own licence; nothing to relink."]
+    return "\n".join(lines) + "\n"
+
+
+def readme_text(app: dict, identity: dict) -> str:
+    name, exe, commits = app["name"], app["exe"], identity["commits"]
+    lines = [f"# {name}", "", f"Version: {identity.get('version') or 'not set in the project'}. "
+             f"Commit {commits['application']}; Shared {commits['shared']}"
+             + "".join(f"; {tag} {commit}" for tag, commit in commits.items() if tag not in ("application", "shared")) + ".",
+             f"Built with the .NET SDK {identity['sdk']['windows']} on Windows and {identity['sdk'].get('linux') or 'not recorded'} "
+             "in the Linux guest.", "", "| Folder | What it is |", "| --- | --- |",
+             f"| `{name}-GUI/win-x64/` | Windows program with its window: run `{exe}.exe` |",
+             f"| `{name}-CLI/win-x64/` | Windows command line: `{exe}.exe` |",
+             f"| `{name}-CLI/linux-x64/` and `{name}-CLI/{name}-linux-x64.tar.gz` | Linux command line; unpack the tar "
+             f"(`tar -xzf {name}-linux-x64.tar.gz`) to keep the executable bit, then run `./{name}-linux-x64/{exe}` |"]
+    lines += [f"| `{extra['name']}/win-x64/` | {extra['name']} (Windows) |" for extra in app.get("extra", [])]
+    lines += ["| `source/` | The source archives and `APPLICATION-SOURCE.md` (how to unpack and rebuild) |",
+              "| `NOTICES.md`, `notices/` | Every notice file in the programs, and the package licence inventory |",
+              "| `relink/RELINK.md` | What can be rebuilt or relinked, from which files |",
+              "| `MANIFEST.json` | Every file with its size and SHA-256, and the commands that made them |", ""]
+    return "\n".join(lines)
+
+
+def notices_text(app: dict, listing: dict[str, list[tuple[str, int, str]]], findings: list[str], notes: list[str]) -> str:
+    lines = [f"# Notices of {app['name']}", "",
+             "Each publish carries its own notices (the project files copy them beside the program). This index lists them; "
+             "`notices/package-license-inventory.json` lists every locked package with its declared licence.", ""]
+    for folder, files in listing.items():
+        lines += [f"## {folder}", "", "| File | Bytes | SHA-256 |", "| --- | ---: | --- |"]
+        lines += [f"| {path} | {size:,} | {digest[:16]} |" for path, size, digest in files] or ["| (none) | | |"]
+        lines.append("")
+    lines += ["## Findings", ""] + ([f"- {item}" for item in findings] or ["- none"])
+    lines += ["", "## Notes (recorded, not failures)", ""] + ([f"- {item}" for item in notes] or ["- none"]) + [""]
+    return "\n".join(lines)
+
+
+def check_application(root: Path, app: dict, table: dict, identity: dict, *, locks: dict | None = None,
+                      binding_check=None) -> dict:
+    """The checks of 2.7 on one application folder. Reads files only; `binding_check` runs the binding tool's check."""
+    failures, notes = [], []
+    entries, folders, links = walk(root)
+    by_path = {entry["path"]: entry for entry in entries}
+    manifest_path = root / MANIFEST_NAME
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else None
+    if manifest is None:
+        failures.append("MANIFEST.json is missing")
+    else:
+        difference = compare_manifest(manifest, entries)
+        failures += [f"{kind} since the manifest: {path}" for kind in ("missing", "extra", "changed") for path in difference[kind]]
+        if manifest.get("commits") != dict(sorted(identity["commits"].items())):
+            failures.append(f"the manifest's commits {manifest.get('commits')} are not the ones the links ran on")
+    for part in required_parts(app, identity["commits"]):
+        if part not in by_path:
+            failures.append(f"required part missing: {part}")
+        elif by_path[part]["bytes"] == 0:
+            failures.append(f"required part empty: {part}")
+    for program in programs(app):
+        path = f"{program['folder']}/{program['platform']}/{program['exe']}"
+        if path in by_path:
+            with (root / path).open("rb") as stream:
+                kind = executable_kind(stream.read(4096))
+            wanted = "elf-x64" if program["platform"] == "linux-x64" else "pe-x64"
+            if kind != wanted:
+                failures.append(f"{path} is {kind}, not {wanted}")
+        prefix = f"{program['folder']}/{program['platform']}/"
+        present = {name[len(prefix):] for name in by_path if name.startswith(prefix)}
+        failures += [f"{prefix}{name}: a promised notice is missing" for name in promised_notices(app, program) if name not in present]
+        if locks is not None and program.get("notices"):
+            notes += [f"{prefix}: {item}" for item in notice_version_findings(locks, sorted(present))]
+    for item in archive_plan(app, identity["commits"], ""):
+        if item["file"] in by_path:
+            with (root / item["file"]).open("rb") as stream:
+                commit = tar_commit_id(stream)
+            if commit != item["commit"]:
+                failures.append(f"{item['file']} holds commit {commit}, not {item['commit']}")
+            with (root / item["file"]).open("rb") as stream:
+                summary = tar_member_summary(stream, item["prefix"])
+            if summary["outside_prefix"]:
+                failures.append(f"{item['file']}: {len(summary['outside_prefix'])} members outside {item['prefix']}")
+    name, exe = app["name"], app["exe"]
+    tar_path = f"{name}-CLI/{name}-linux-x64.tar.gz"
+    if tar_path in by_path:
+        with (root / tar_path).open("rb") as stream:
+            members = tar_file_entries(stream, f"{name}-linux-x64/")
+        prefix = f"{name}-CLI/linux-x64/"
+        folder = {path[len(prefix):]: entry["sha256"] for path, entry in by_path.items() if path.startswith(prefix)}
+        if {path: value[0] for path, value in members.items()} != folder:
+            failures.append(f"{tar_path} does not hold exactly the files of {prefix} with their hashes")
+        if members.get(exe, ("", 0))[1] != 0o755:
+            failures.append(f"{tar_path}: {exe} does not have mode 755")
+    everywhere = table["delivery"]["forbidden_everywhere"]
+    failures += forbidden_findings([*folders, *by_path], [*everywhere, *app.get("forbidden", [])])
+    failures += [f"a link or reparse point: {path}" for path in links]
+    inventory = root / table["delivery"]["materials_folder"] / "inventory-provenance.json"
+    if inventory.is_file():
+        if binding_check is None:
+            failures.append("the binding was not checked")
+        else:
+            ok, message = binding_check(root)
+            if not ok:
+                failures.append(f"native_image_delivery.py check: {message}")
+    else:
+        notes.append("relink materials absent: the native image library is not bound in this folder")
+    return {"failures": failures, "notes": notes, "files": len(entries), "bytes": sum(e["bytes"] for e in entries)}
+
+
+# ------------------------------------------------------------------------------------- file system
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def is_link(path: Path) -> bool:
+    info = path.lstat()
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & REPARSE)
+
+
+def walk(root: Path, *, skip: tuple[str, ...] = ()) -> tuple[list[dict], list[str], list[str]]:
+    """Every regular file (path, bytes, sha256), every folder and every link under root; links are not followed."""
+    entries, folders, links = [], [], []
+    for current, names, files in os.walk(root):
+        current_path = Path(current)
+        kept = []
+        for name in sorted(names):
+            path = current_path / name
+            relative = path.relative_to(root).as_posix()
+            if relative in skip:
+                continue
+            if is_link(path):
+                links.append(relative)
+                continue
+            folders.append(relative)
+            kept.append(name)
+        names[:] = kept
+        for name in sorted(files):
+            path = current_path / name
+            relative = path.relative_to(root).as_posix()
+            if is_link(path):
+                links.append(relative)
+                continue
+            entries.append({"path": relative, "bytes": path.stat().st_size, "sha256": file_sha256(path)})
+    return entries, folders, links
+
+
+def move_aside(target: Path, delivery_root: Path, tag: str) -> Path | None:
+    """Move an earlier output into <delivery>/.superseded with the same relative path; never delete, never replace."""
+    target, delivery_root = Path(target), Path(delivery_root)
+    if not target.exists() or (target.is_dir() and not any(target.iterdir())):
+        return None
+    relative = target.relative_to(delivery_root)
+    aside = delivery_root / ".superseded" / relative.parent / f"{relative.name}-before-{tag}"
+    if aside.exists():
+        raise SystemExit(f"Refusing to replace an earlier superseded entry: {aside}")
+    aside.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(target, aside)
+    return aside
+
+
+def place_bytes(path: Path, data: bytes, delivery_root: Path, tag: str) -> str:
+    """Write one generated file; an existing different one is moved aside first, an identical one is kept."""
+    if path.is_file() and path.read_bytes() == data:
+        return "unchanged"
+    moved = move_aside(path, delivery_root, tag) if path.exists() else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write(data)
+    return "replaced" if moved else "written"
+
+
+def write_linux_tar(folder: Path, executables: set[str], out: Path, prefix: str, mtime: int) -> dict:
+    """Pack the Linux publish with the guest's modes (755 for its executables, 644 for the rest); same bytes every time."""
+    entries, _, links = walk(folder)
+    if links:
+        raise ValueError(f"links in the Linux publish: {links}")
+    with out.open("xb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as packed:
+            with tarfile.open(fileobj=packed, mode="w", format=tarfile.PAX_FORMAT) as archive:
+                for entry in entries:
+                    item = tarfile.TarInfo(prefix + entry["path"])
+                    item.size, item.mtime = entry["bytes"], mtime
+                    item.mode = linux_tar_mode(entry["path"], executables)
+                    item.uid = item.gid = 0
+                    item.uname = item.gname = ""
+                    with (folder / entry["path"]).open("rb") as stream:
+                        archive.addfile(item, stream)
+    return {"files": len(entries), "executables": sorted(executables & {e["path"] for e in entries})}
+
+
+def synced_folders() -> list[str]:
+    """Folders a sync client copies off the machine, as the environment names them."""
+    return sorted({value for name, value in os.environ.items()
+                   if name.upper() in ("ONEDRIVE", "ONEDRIVECONSUMER", "ONEDRIVECOMMERCIAL") and value})
+
+
+def disk_findings(root: str) -> list[str]:
+    """The two reads of the disk (2.8): a fixed local drive, and no link, checkout or package cache on the way."""
+    findings, path = [], Path(root)
+    if os.name == "nt" and re.match(r"^[A-Za-z]:", root):
+        import ctypes
+        kind = ctypes.windll.kernel32.GetDriveTypeW(f"{root[0]}:\\")
+        if kind != 3:
+            findings.append(f"drive {root[0]}: is not a fixed local disk (type {kind})")
+    for current in (path, *path.parents):
+        if current.name.casefold() == ".nuget":
+            findings.append(f"under a .nuget folder: {current}")
+        if current.exists():
+            if is_link(current) and current != Path(current.anchor):
+                findings.append(f"reached through a link or reparse point: {current}")
+            if (current / ".git").exists():
+                findings.append(f"under a folder with a .git: {current}")
+    return findings
+
+
+def product_version(path: Path) -> str | None:
+    """The ProductVersion string of a Windows file's version resource (version.dll); None if there is none."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+    version = ctypes.WinDLL("version")
+    version.GetFileVersionInfoSizeW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+    version.GetFileVersionInfoSizeW.restype = wintypes.DWORD
+    version.GetFileVersionInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    version.GetFileVersionInfoW.restype = wintypes.BOOL
+    version.VerQueryValueW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p),
+                                       ctypes.POINTER(wintypes.UINT)]
+    version.VerQueryValueW.restype = wintypes.BOOL
+    size = version.GetFileVersionInfoSizeW(str(path), None)
+    if not size:
+        return None
+    buffer = ctypes.create_string_buffer(size)
+    if not version.GetFileVersionInfoW(str(path), 0, size, buffer):
+        return None
+    pointer, length = ctypes.c_void_p(), wintypes.UINT()
+    translations = [(0x0409, 0x04B0), (0x0000, 0x04B0)]
+    if version.VerQueryValueW(buffer, "\\VarFileInfo\\Translation", ctypes.byref(pointer), ctypes.byref(length)) and length.value >= 4:
+        raw = ctypes.string_at(pointer.value, length.value)
+        translations = [struct.unpack_from("<HH", raw, index) for index in range(0, length.value - 3, 4)] + translations
+    for language, codepage in translations:
+        key = f"\\StringFileInfo\\{language:04x}{codepage:04x}\\ProductVersion"
+        if version.VerQueryValueW(buffer, key, ctypes.byref(pointer), ctypes.byref(length)) and length.value:
+            return ctypes.wstring_at(pointer.value, length.value).rstrip("\0")
+    return None
+
+
+# -------------------------------------------------------------------------------------- run context
+
+def read_json(path: Path, default=None):
+    path = Path(path)
+    return json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else default
+
+
+def write_evidence(path: str | None, value: dict) -> None:
+    if path:
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def app_entry(table: dict, key: str) -> dict:
+    for app in table["apps"]:
+        if app["key"] == key:
+            return app
+    raise SystemExit(f"Unknown application key: {key}")
+
+
+def run_data(run_root: str) -> tuple[dict, dict, dict]:
+    run = Path(run_root)
+    return read_json(run / "context.json", {}), read_json(run / "state.json", {"records": {}}), read_json(run / "observations.json", {})
+
+
+def identity_of(app: dict, context: dict, observations: dict) -> dict:
+    tree = observations["trees"][app["key"]]
+    commits = {"application": tree["head"], "shared": tree.get("gitlink")}
+    tags = {item["path"]: item["tag"] for item in app.get("legacy_submodules", [])}
+    for item in tree.get("legacy", []):
+        commits[tags.get(item["path"], item["path"])] = item["gitlink"]
+    root = context.get("dotnet_root", "")
+    return {"application": app["name"], "version": app.get("version"), "commits": commits,
+            "sdk": {"windows": context.get("sdk_version"), "linux": observations.get("guest", {}).get("sdk", {}).get(app["key"]),
+                    "root": root, "environment": f"DOTNET_ROOT={root}; DOTNET_MULTILEVEL_LOOKUP=0; {root} first on PATH "
+                                                  "(process scope only)"},
+            "tools": {**observations.get("tools", {}), "rehearsal": context.get("run_id")}}
+
+
+def git_bytes(repository: str, *arguments: str, timeout: int = 600) -> bytes:
+    return subprocess.run(["git", "--no-optional-locks", "-C", repository, *arguments], check=True, capture_output=True,
+                          timeout=timeout, creationflags=NO_WINDOW).stdout
+
+
+def committed_locks(tree: str, commit: str, project: str) -> dict:
+    folder = project.rsplit("/", 1)[0]
+    names = [name for name in git_bytes(tree, "ls-tree", "-r", "--name-only", commit, "--", folder).decode("utf-8").splitlines()
+             if re.fullmatch(r"packages(\.[^/]+)?\.lock\.json", name.rsplit("/", 1)[-1]) and name.count("/") == folder.count("/") + 1]
+    return merge_locks([json.loads(git_bytes(tree, "show", f"{commit}:{name}").decode("utf-8-sig")) for name in names])
+
+
+def binding_check_command(root: Path) -> tuple[bool, str]:
+    result = subprocess.run([sys.executable, "-I", "-B", str(HERE / "native_image_delivery.py"), "check", "--root", str(root)],
+                            capture_output=True, text=True, timeout=600, creationflags=NO_WINDOW)
+    return result.returncode == 0, (result.stdout + result.stderr).strip()
+
+
+def link_commands(app: dict, state: dict) -> tuple[list[dict], list[dict]]:
+    """The commands of this application's links as they ran: the runner's printed dotnet line, or the spec's argv."""
+    commands, links = [], []
+    for link_id, record in state.get("records", {}).items():
+        if link_id.split(".", 1)[0] != app["key"]:
+            continue
+        links.append({"id": link_id, "status": record.get("status"), "attempt": record.get("attempt"),
+                      "finished": record.get("ended")})
+        if record.get("status") != "pass":
+            continue
+        if record.get("dotnet"):
+            commands += [{"link": link_id, "dotnet": line} for line in record["dotnet"]]
+            continue
+        spec = read_json(Path(record.get("attempt_dir", "")) / "spec.json") if record.get("attempt_dir") else None
+        for command in (spec or {}).get("commands", []):
+            commands.append({"link": link_id, "command": command["argv"]})
+    return commands, sorted(links, key=lambda item: item["id"])
+
+
+# ------------------------------------------------------------------------------------------ commands
+
+def command_source_archive(arguments) -> int:
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    app = app_entry(table, arguments.app)
+    context, _, observations = run_data(arguments.run_root)
+    identity = identity_of(app, context, observations)
+    root, delivery = Path(arguments.root), Path(context["delivery_root"])
+    tree = f"{arguments.workspace}/{app['folder']}"
+    head = git_bytes(tree, "rev-parse", "HEAD").decode().strip()
+    if head != identity["commits"]["application"]:
+        print(f"SOURCE: {app['folder']} moved to {head} since the run started at {identity['commits']['application']}",
+              file=sys.stderr)
+        return 1
+    results, failures = [], []
+    for item in archive_plan(app, identity["commits"], tree):
+        out = root / item["file"]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        move_aside(out, delivery, arguments.tag)
+        base = ["git", "--no-optional-locks", "-C", item["repository"], "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+                "archive", "--format=tar.gz", f"--prefix={item['prefix']}"]
+        subprocess.run([*base, "-o", str(out), item["commit"]], check=True, timeout=1800, creationflags=NO_WINDOW)
+        with out.open("rb") as stream:
+            commit = tar_commit_id(stream)
+        with out.open("rb") as stream:
+            summary = tar_member_summary(stream, item["prefix"])
+        digest = hashlib.sha256()
+        again = subprocess.Popen([*base, item["commit"]], stdout=subprocess.PIPE, creationflags=NO_WINDOW)
+        for chunk in iter(lambda: again.stdout.read(1 << 20), b""):
+            digest.update(chunk)
+        if again.wait(timeout=1800) != 0:
+            failures.append(f"{item['file']}: the second git archive failed")
+        sha = file_sha256(out)
+        row = {**item, "bytes": out.stat().st_size, "sha256": sha, "commit_read": commit, **summary,
+               "same_bytes_twice": digest.hexdigest() == sha}
+        results.append(row)
+        if commit != item["commit"]:
+            failures.append(f"{item['file']}: the archive holds commit {commit}, not {item['commit']}")
+        if summary["outside_prefix"]:
+            failures.append(f"{item['file']}: {len(summary['outside_prefix'])} members outside {item['prefix']}")
+        if not row["same_bytes_twice"]:
+            failures.append(f"{item['file']}: a second git archive of the same commit gave other bytes")
+        print(f"SOURCE: {item['file']}: {summary['files']:,} files, {row['bytes']:,} bytes, commit {commit}")
+    write_evidence(arguments.evidence, {"archives": results, "failures": failures})
+    for failure in failures:
+        print(f"SOURCE: {failure}", file=sys.stderr)
+    return 1 if failures else 0
+
+
+def command_relink(arguments) -> int:
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    app = app_entry(table, arguments.app)
+    context, _, observations = run_data(arguments.run_root)
+    identity = identity_of(app, context, observations)
+    root, delivery = Path(arguments.root), Path(context["delivery_root"])
+    materials = Path(arguments.materials)
+    supplied = materials / "inventory-provenance.json"
+    if not supplied.is_file() or file_sha256(supplied) != arguments.inventory_sha256:
+        print(f"RELINK: {supplied} is missing or does not have the trusted SHA-256", file=sys.stderr)
+        return 1
+    target = root / table["delivery"]["materials_folder"]
+    move_aside(target, delivery, arguments.tag)
+    shutil.copytree(materials, target)  # a copy: the supplied set is never moved or changed
+    if file_sha256(target / "inventory-provenance.json") != arguments.inventory_sha256:
+        print("RELINK: the copied inventory differs from the supplied one", file=sys.stderr)
+        return 1
+    checkpoint = (f"{identity['version']}+" if identity.get("version") else "") + identity["commits"]["application"][:8]
+    applications = []
+    for program in programs(app):
+        native = table["delivery"]["native"][program["platform"]]
+        folder = f"{program['folder']}/{program['platform']}"
+        if (root / folder / native).is_file():
+            applications += ["--application", program["folder"], program["platform"], checkpoint,
+                             f"{folder}/{program['exe']}", f"{folder}/{native}"]
+    if not applications:
+        print("RELINK: no program folder holds the stock native library", file=sys.stderr)
+        return 1
+    tool = str(HERE / "native_image_delivery.py")
+    bind = subprocess.run([sys.executable, "-I", "-B", tool, "bind", "--root", str(root), "--inventory-sha256",
+                           arguments.inventory_sha256, *applications], capture_output=True, text=True, timeout=600,
+                          creationflags=NO_WINDOW)
+    print(bind.stdout.strip(), bind.stderr.strip(), sep="\n")
+    ok, message = binding_check_command(root) if bind.returncode == 0 else (False, "bind failed")
+    write_evidence(arguments.evidence, {"bind_exit": bind.returncode, "check": message, "applications": applications})
+    return 0 if ok else 1
+
+
+def command_assemble(arguments) -> int:
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    app = app_entry(table, arguments.app)
+    context, state, observations = run_data(arguments.run_root)
+    identity = identity_of(app, context, observations)
+    root, delivery, tag = Path(arguments.root), Path(context["delivery_root"]), arguments.tag
+    tree = f"{arguments.workspace}/{app['folder']}"
+    head = identity["commits"]["application"]
+    done = {}
+    for text in app["texts"]:
+        done[text] = place_bytes(root / text, git_bytes(tree, "show", f"{head}:{text}"), delivery, tag)
+    for program in programs(app):
+        for text in program.get("texts", []):
+            path = root / program["folder"] / program["platform"] / text
+            if not path.exists():
+                done[f"{program['folder']}/{program['platform']}/{text}"] = place_bytes(
+                    path, git_bytes(tree, "show", f"{head}:{text}"), delivery, tag)
+    name = app["name"]
+    linux = root / f"{name}-CLI" / "linux-x64"
+    executables = parse_path_list((root / f"{name}-CLI" / "linux-x64.executables.txt").read_text(encoding="utf-8"))
+    tar_path = root / f"{name}-CLI" / f"{name}-linux-x64.tar.gz"
+    move_aside(tar_path, delivery, tag)
+    commit_time = int(git_bytes(tree, "show", "-s", "--format=%ct", head).decode().strip())
+    done["linux tar"] = write_linux_tar(linux, executables, tar_path, f"{name}-linux-x64/", commit_time)
+    inventory = root / "notices" / "package-license-inventory.json"
+    move_aside(inventory, delivery, tag)
+    inventory.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, "-I", "-B", str(HERE / "dependency-license-inventory.py"), "--root", tree,
+                    "--output", str(inventory)], check=True, timeout=900, creationflags=NO_WINDOW)
+    listing, findings, notes = {}, [], []
+    everywhere = [*table["delivery"]["forbidden_everywhere"], *app.get("forbidden", [])]
+    for program in programs(app):
+        folder = root / program["folder"] / program["platform"]
+        entries, folders, _ = walk(folder)
+        names = [entry["path"] for entry in entries]
+        listing[f"{program['folder']}/{program['platform']}"] = [(e["path"], e["bytes"], e["sha256"]) for e in entries
+                                                                 if is_notice(e["path"])]
+        findings += [f"{program['folder']}/{program['platform']}/{item}: a promised notice is missing"
+                     for item in promised_notices(app, program) if item not in names]
+        findings += [f"{program['folder']}/{program['platform']}: {item}" for item in forbidden_findings([*folders, *names], everywhere)]
+        if program.get("notices"):
+            locks = committed_locks(tree, head, program.get("project", app["project"]))
+            notes += [f"{program['folder']}/{program['platform']}: {item}" for item in notice_version_findings(locks, names)]
+    bound = (root / table["delivery"]["materials_folder"] / "inventory-provenance.json").is_file()
+    documents = {"NOTICES.md": notices_text(app, listing, findings, notes), "README.md": readme_text(app, identity),
+                 "source/APPLICATION-SOURCE.md": application_source_text(app, identity, table),
+                 "relink/RELINK.md": relink_text(app, identity, bound, table)}
+    for relative, text in documents.items():
+        done[relative] = place_bytes(root / relative, text.encode("utf-8"), delivery, tag)
+    manifest_path = root / MANIFEST_NAME
+    move_aside(manifest_path, delivery, tag)
+    entries, _, links = walk(root)
+    if links:
+        print(f"ASSEMBLE: links or reparse points in the folder: {links}", file=sys.stderr)
+        return 1
+    commands, link_rows = link_commands(app, state)
+    manifest = build_manifest(entries, identity, commands, link_rows)
+    with manifest_path.open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(manifest, indent=2) + "\n")
+    write_evidence(arguments.evidence, {"written": done, "findings": findings, "notes": notes, "totals": manifest["totals"]})
+    print(f"ASSEMBLE: {manifest['totals']['files']:,} files, {manifest['totals']['bytes']:,} bytes; "
+          f"{len(findings)} findings, {len(notes)} notes (NOTICES.md)")
+    for finding in findings:
+        print(f"ASSEMBLE: {finding}", file=sys.stderr)
+    return 1 if findings else 0
+
+
+def command_check(arguments) -> int:
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    app = app_entry(table, arguments.app)
+    context, _, observations = run_data(arguments.run_root)
+    identity = identity_of(app, context, observations)
+    tree = f"{arguments.workspace}/{app['folder']}"
+    try:
+        locks = committed_locks(tree, identity["commits"]["application"], app["project"])
+    except (OSError, subprocess.SubprocessError, ValueError):
+        locks = None
+    result = check_application(Path(arguments.root), app, table, identity, locks=locks, binding_check=binding_check_command)
+    write_evidence(arguments.evidence, result)
+    for item in result["failures"]:
+        print(f"CHECK: {item}", file=sys.stderr)
+    for item in result["notes"]:
+        print(f"CHECK NOTE: {item}")
+    print(f"CHECK: {app['name']}: {result['files']:,} files, {result['bytes']:,} bytes; "
+          + ("pass" if not result["failures"] else f"{len(result['failures'])} failure(s)"))
+    return 1 if result["failures"] else 0
+
+
+def check_root(root: Path, table: dict, repositories: list[str], *, disk: bool = True) -> dict:
+    """The whole delivery folder: the expected entries only (.superseded reported), manifests, location, no links."""
+    names = sorted(os.listdir(root)) if root.is_dir() else []
+    failures, notes = root_entry_findings(names, table["delivery"]["root_entries"], table["delivery"]["superseded"])
+    for app in table["apps"]:
+        if app["name"] in names and not (root / app["name"] / MANIFEST_NAME).is_file():
+            failures.append(f"{app['name']}: no MANIFEST.json")
+    failures += [f"location: {item}" for item in delivery_root_findings(str(root).replace("\\", "/"), repositories, synced_folders())]
+    if disk:
+        failures += [f"location: {item}" for item in disk_findings(str(root))]
+    entries, _, links = walk(root, skip=(table["delivery"]["superseded"],))
+    failures += [f"a link or reparse point: {path}" for path in links]
+    return {"failures": failures, "notes": notes, "files": len(entries), "bytes": sum(e["bytes"] for e in entries)}
+
+
+def command_check_root(arguments) -> int:
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    repositories = [f"{arguments.workspace}/Multitool.Shared", *(f"{arguments.workspace}/{app['folder']}" for app in table["apps"])]
+    result = check_root(Path(arguments.root), table, repositories)
+    write_evidence(arguments.evidence, result)
+    for item in result["failures"]:
+        print(f"CHECK: {item}", file=sys.stderr)
+    for item in result["notes"]:
+        print(f"CHECK NOTE: {item}")
+    print(f"CHECK: delivery folder {result['files']:,} files, {result['bytes'] / 2 ** 30:.2f} GiB; "
+          + ("pass" if not result["failures"] else f"{len(result['failures'])} failure(s)"))
+    return 1 if result["failures"] else 0
+
+
+def command_check_publish(arguments) -> int:
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    app = app_entry(table, arguments.app)
+    program = next(item for item in programs(app) if item["id"] == arguments.program)
+    folder, failures, evidence = Path(arguments.folder), [], {}
+    exe = folder / program["exe"]
+    if not exe.is_file() or exe.stat().st_size == 0:
+        failures.append(f"{exe} is missing or empty")
+    else:
+        with exe.open("rb") as stream:
+            evidence["kind"] = executable_kind(stream.read(4096))
+        if evidence["kind"] != "pe-x64":
+            failures.append(f"{exe.name} is {evidence['kind']}, not pe-x64")
+    entries, folders, links = walk(folder)
+    names = [entry["path"] for entry in entries]
+    evidence.update({"files": len(entries), "bytes": sum(e["bytes"] for e in entries)})
+    failures += [f"a promised notice is missing: {item}" for item in promised_notices(app, program, assembled=False)
+                 if item not in names]
+    failures += forbidden_findings([*folders, *names], [*table["delivery"]["forbidden_everywhere"], *app.get("forbidden", [])])
+    failures += [f"a link or reparse point: {path}" for path in links]
+    log = Path(arguments.log)
+    assembly = assembly_from_log(log.read_bytes().decode("utf-8-sig", errors="replace"), program["exe"].removesuffix(".exe")) \
+        if log.is_file() else None
+    evidence["assembly"] = assembly
+    if not assembly or not Path(assembly).is_file():
+        failures.append(f"the build log names no existing {program['exe'].removesuffix('.exe')}.dll")
+    else:
+        version = product_version(Path(assembly))
+        evidence["product_version"] = version
+        if version_commit(version) != arguments.commit:
+            failures.append(f"the product version {version!r} does not end with +{arguments.commit}")
+        pdb_out = Path(arguments.evidence).with_name("pdb-check.json") if arguments.evidence else None
+        pdb = subprocess.run([arguments.pwsh, "-NoProfile", "-NonInteractive", "-File", f"{arguments.tools}/verify-build-pdb.ps1",
+                              "-AssemblyPath", assembly, "-SourceRoot", arguments.source_root,
+                              *(["-OutputPath", str(pdb_out)] if pdb_out else [])],
+                             capture_output=True, text=True, timeout=900, creationflags=NO_WINDOW)
+        evidence["pdb_check"] = {"exit": pdb.returncode, "output": (pdb.stdout + pdb.stderr).strip()[-4000:]}
+        if pdb.returncode != 0:
+            failures.append(f"verify-build-pdb.ps1 failed with exit {pdb.returncode}")
+    exe_sha = file_sha256(exe) if exe.is_file() else None
+    evidence.update({"exe_sha256": exe_sha, "failures": failures})
+    write_evidence(arguments.evidence, evidence)
+    for failure in failures:
+        print(f"PUBLISH: {failure}", file=sys.stderr)
+    print(f"PUBLISH: {app['name']} {program['id']}: {evidence['files']:,} files, {evidence['bytes']:,} bytes, "
+          f"{program['exe']} {exe_sha}; " + ("pass" if not failures else f"{len(failures)} failure(s)"))
+    return 1 if failures else 0
+
+
+def command_verify_export(arguments) -> int:
+    folder = Path(arguments.folder)
+    guest = parse_sha256_list(Path(arguments.folder + ".sha256.txt").read_text(encoding="utf-8"))
+    executables = parse_path_list(Path(arguments.folder + ".executables.txt").read_text(encoding="utf-8"))
+    entries, _, links = walk(folder)
+    summary = read_json(Path(arguments.summary), {})
+    findings = export_findings(guest, {entry["path"]: entry["sha256"] for entry in entries}, executables, arguments.exe,
+                               summary.get(arguments.key))
+    findings += [f"a link or reparse point: {path}" for path in links]
+    for finding in findings:
+        print(f"EXPORT: {finding}", file=sys.stderr)
+    print(f"EXPORT: {len(entries):,} files; " + ("the guest's files and the acceptance's binary" if not findings else
+                                                 f"{len(findings)} finding(s)"))
+    return 1 if findings else 0
+
+
+def make_tar(members: list[tuple[str, bytes]], commit: str | None = None, modes: dict | None = None) -> bytes:
+    """Test helper: an in-memory pax tar, with the header `git archive` writes when given a commit."""
+    buffer = io.BytesIO()
+    headers = {"comment": commit} if commit else {}
+    with tarfile.open(fileobj=buffer, mode="w", format=tarfile.PAX_FORMAT, pax_headers=headers) as archive:
+        for name, data in members:
+            item = tarfile.TarInfo(name)
+            item.size = len(data)
+            item.mode = (modes or {}).get(name, 0o644)
+            archive.addfile(item, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def app_command(name, function, *, tag=True, extra=()):
+        sub = commands.add_parser(name)
+        for option in ("--table", "--app", "--workspace", "--root", "--run-root"):
+            sub.add_argument(option, required=True)
+        if tag:
+            sub.add_argument("--tag", required=True)
+        sub.add_argument("--evidence")
+        for option in extra:
+            sub.add_argument(option, required=True)
+        sub.set_defaults(function=function)
+    app_command("source-archive", command_source_archive)
+    app_command("relink", command_relink, extra=("--materials", "--inventory-sha256"))
+    app_command("assemble", command_assemble)
+    app_command("check", command_check, tag=False)
+    sub = commands.add_parser("check-root")
+    for option in ("--table", "--workspace", "--root", "--run-root"):
+        sub.add_argument(option, required=True)
+    sub.add_argument("--evidence")
+    sub.set_defaults(function=command_check_root)
+    sub = commands.add_parser("check-publish")
+    for option in ("--table", "--app", "--program", "--folder", "--log", "--source-root", "--commit", "--pwsh", "--tools"):
+        sub.add_argument(option, required=True)
+    sub.add_argument("--evidence")
+    sub.set_defaults(function=command_check_publish)
+    sub = commands.add_parser("verify-export")
+    for option in ("--folder", "--summary", "--key", "--exe"):
+        sub.add_argument(option, required=True)
+    sub.set_defaults(function=command_verify_export)
+    arguments = parser.parse_args(argv)
+    return arguments.function(arguments)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

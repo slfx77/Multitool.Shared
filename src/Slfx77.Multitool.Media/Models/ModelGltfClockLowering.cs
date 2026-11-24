@@ -615,7 +615,7 @@ internal static class ModelGltfClockLowering
         {
             yield return new ModelFidelityRow(target, "animation/clock", ModelFidelityOutcome.Metadata,
                 "animation.clock-channel-certificates",
-                "The source clip clock remains in metadata. Qualified Granny channels retain their source-indexed clock certificates; raw Granny 2 channels compare exact composed-clock source evaluation with emitted geometry over the complete stored-time domain in their clip geometry rows. Other channel certificates retain their own identities.");
+                "The source clip clock remains in metadata. Qualified Granny channels retain their source-indexed clock certificates. Raw Granny 2 channels have no clip certificate: a skinned or native Granny 2 model with a clocked clip is refused at planning, because the saved-pose check cannot map clock time to the clip's key times. Other channel certificates retain their own identities.");
         }
         else if (clip.Clock is not null && !clipFailed)
         {

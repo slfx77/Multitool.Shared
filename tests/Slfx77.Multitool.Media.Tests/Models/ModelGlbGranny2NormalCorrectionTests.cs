@@ -185,17 +185,22 @@ public sealed class ModelGlbGranny2NormalCorrectionTests : IDisposable
         Assert.NotNull(normalRow.Bounds);
         Assert.True(normalRow.Bounds.IsWithinLimit);
         Assert.Equal(.1, normalRow.Bounds.MaximumError);
+        // Clip normals have no proven row any more: the decoded morph normals above stay within 0.1 degrees, and the
+        // clip's positions are measured in the saved file by the saved-pose row.
+        Assert.DoesNotContain(result.Fidelity.Rows, static row => row.FeatureId.StartsWith(
+            "transform/granny2-animated-", StringComparison.Ordinal));
         if (animated)
         {
             var row = Assert.Single(result.Fidelity.Rows,
-                static row => row.FeatureId == "transform/granny2-animated-normal");
-            Assert.NotNull(row.Bounds);
-            Assert.True(row.Bounds.IsWithinLimit);
-            Assert.Equal(.1, row.Bounds.MaximumError);
-            Assert.InRange(maximumNormal, 0, row.Bounds.ObservedError!.Value);
+                static row => row.FeatureId == ModelGlbSavedPoseFidelity.FeatureId);
+            Assert.Equal(ModelGlbSavedPoseFidelity.MeasuredReason, row.ReasonCode);
+            Assert.True(row.Bounds!.IsWithinLimit);
+            Assert.Equal(.0005, row.Bounds.MaximumError);
         }
         else
         {
+            Assert.DoesNotContain(result.Fidelity.Rows,
+                static row => row.FeatureId == ModelGlbSavedPoseFidelity.FeatureId);
             Assert.InRange(maximumNormal, 0, normalRow.Bounds.ObservedError!.Value);
         }
 

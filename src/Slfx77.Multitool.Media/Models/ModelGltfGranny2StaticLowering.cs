@@ -171,14 +171,18 @@ internal static class ModelGltfGranny2StaticLowering
     /// <summary>Reserves source-indexed evidence keys before numerical preparation.</summary>
     /// <param name="source">The original native source.</param>
     /// <param name="token">Cancels feature enumeration.</param>
-    /// <returns>Explicit pending geometry bounds and nonexecuting source retention rows.</returns>
+    /// <returns>Explicit pending rest geometry bounds and nonexecuting source retention rows.</returns>
+    /// <remarks>
+    ///     No per-clip geometry row is reserved: clip positions are measured in the saved file and reported in the
+    ///     document's saved-pose row (<see cref="ModelGlbSavedPoseFidelity" />), which admission plans separately.
+    /// </remarks>
     internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, CancellationToken token)
     {
         foreach (var row in ModelGltfGranny2Admission.Rows(source, token))
         {
             yield return new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Metadata,
                 source.Animations.Count == 0 ? "granny2.static-source-retained" : "granny2.animated-source-retained",
-                "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. Separate rest and applicable complete-clip position and normal rows qualify ordinary output behavior; no native lighting or pixel equivalence is implied.");
+                "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. Separate rest position and normal rows qualify ordinary rest output, and clip positions are measured in the saved file and reported in the saved-pose row; no clip normal, native lighting or pixel equivalence is implied, and a clip normal that becomes undefined where a clip's transform is singular is not detected.");
         }
 
         foreach (var feature in new[] { "position", "normal", "normal-length" })
@@ -186,20 +190,6 @@ internal static class ModelGltfGranny2StaticLowering
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
                 "transform/granny2-static-" + feature, null, "granny2.static-" + feature,
                 "The actual native static deformation must be compared with the complete written destination before publication; no animation or pixel equivalence is implied.");
-        }
-
-        for (var clip = 0; clip < source.Animations.Count; clip++)
-        {
-            token.ThrowIfCancellationRequested();
-            if (!ModelGltfTransformChannels.HasStandardPlayback(source.Animations[clip], token))
-            {
-                continue;
-            }
-
-            foreach (var row in ModelGltfGranny2AnimationConversion.Rows(clip, null, 0))
-            {
-                yield return row;
-            }
         }
     }
 }

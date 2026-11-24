@@ -22,6 +22,8 @@
           TargetPath="blender/prepare_armatures.py" />
     <None Update="Python/measure_bezier_clocks.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="blender/measure_bezier_clocks.py" />
+    <None Update="Python/sample_saved_pose.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="blender/sample_saved_pose.py" />
     <None Update="Python/skin_normals.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="blender/skin_normals.py" />
     <None Update="Python/armature_actions.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"

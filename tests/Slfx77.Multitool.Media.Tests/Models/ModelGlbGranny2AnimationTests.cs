@@ -70,7 +70,9 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(0, result.Fidelity.PendingCount);
-        Assert.Equal(resolved.Rows, result.Fidelity.Rows);
+        // Only the saved-pose row differs: resolution keeps it as planned and the write measures the saved file.
+        var measured = ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(resolved, result.Fidelity);
+        Assert.NotNull(measured);
         Assert.DoesNotContain(result.Fidelity.Rows, static row => row.ReasonCode == "animation.granny2-unsupported");
 
         var graph = ModelRoot.Load(path);
@@ -82,8 +84,10 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
         var rest = CompareGeometry(source, pose, graph, null, 0, token);
-        AssertBounds(result.Fidelity, new SceneElementRef(SceneElementKind.Document), "static", rest);
+        AssertRestBounds(result.Fidelity, rest);
 
+        // The fixture's knots are 0 and 1 s, so the writer's schedule samples these same 33 times per clip.
+        double worst = 0;
         for (var sourceClip = 1; sourceClip < source.Animations.Count; sourceClip++)
         {
             var animation = graph.LogicalAnimations[sourceClip - 1];
@@ -100,15 +104,14 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             }
 
             Assert.True(AngleDegrees(initialNormal, RawNormal(source, pose, 0, token)) > 5);
-            AssertBounds(result.Fidelity, new SceneElementRef(SceneElementKind.Animation, sourceClip), "animated",
-                (position, normal));
+            // Clip normals are no longer bounded by a row; this independent reading still keeps them close.
+            Assert.InRange(normal, 0, .1);
+            worst = Math.Max(worst, position);
         }
 
-        Assert.DoesNotContain(result.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
-                                                                  row.Target.Index == 0 &&
-                                                                  row.FeatureId.StartsWith(
-                                                                      "transform/granny2-animated-",
-                                                                      StringComparison.Ordinal));
+        AssertSavedPose(measured, worst);
+        Assert.DoesNotContain(result.Fidelity.Rows, static row => row.FeatureId.StartsWith(
+            "transform/granny2-animated-", StringComparison.Ordinal));
         AssertMetadata(graph, source);
         Assert.Equal(originalNodes, source.Nodes);
         Assert.Equal(originalClips, source.Animations);
@@ -119,9 +122,74 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         Assert.Equal("retained metadata event", source.Animations[0].Events[0].Text);
     }
 
-    /// <summary>Finite endpoint poses do not authorize a clip whose native normal becomes undefined at interior times.</summary>
+    /// <summary>
+    ///     A clip whose written keys miss the source between keys is published as degraded through the shared
+    ///     registry: it replaces the existing output, the result is Converted with the saved-pose row Degraded and
+    ///     naming the clip, vertex and time, and the reason states the miss. The planned feature census holds, and the
+    ///     file's own carrier keeps the planned row. Resolution writes no file and succeeds.
+    /// </summary>
     [Fact]
-    public async Task InteriorSingularityCannotReplaceAnExistingOutput()
+    public async Task MotionMissedBetweenKeysIsPublishedAsDegraded()
+    {
+        var token = TestContext.Current.CancellationToken;
+        // One linear span of a quarter turn: the source interpolates its quaternion controls component by component,
+        // while the written channel keeps only the two native keys and interpolates spherically between them, which
+        // differs by centimetres at this one-metre fixture. No refinement adds keys any more.
+        var quarter = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI / 2);
+        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
+            new SceneGrannyCurve(1, 4, Times, [0, 0, 0, 1, quarter.X, quarter.Y, quarter.Z, quarter.W]), null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+        var source = CreateSource(token, new SceneAnimation("same name", [],
+            matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1));
+        var registry = new ModelWriterRegistry([new ModelGlbWriter()]);
+        var options = new ModelConvertOptions(overwrite: true);
+        var environment = await registry.PreflightAsync(options, token);
+        var plan = Assert.IsType<ModelGlbPlan>(registry.Plan(source, environment, options, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var resolved = registry.ResolveFidelity(plan, token);
+        var planned = Assert.Single(resolved.Rows,
+            static row => row.FeatureId == ModelGlbSavedPoseFidelity.FeatureId);
+        Assert.Equal(ModelGlbSavedPoseFidelity.PlannedReason, planned.ReasonCode);
+        var path = CreateExistingOutput();
+
+        var result = await registry.WriteAsync(new ModelWriteRequest(plan, path), token);
+
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        Assert.NotEqual(ExistingBytes, File.ReadAllBytes(path));
+        Assert.Equal(path, Assert.Single(Directory.GetFileSystemEntries(_directory)));
+        var measured = ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(resolved, result.Fidelity, degraded: true);
+        Assert.NotNull(measured);
+        Assert.True(measured.Bounds!.ObservedError > measured.Bounds.MaximumError);
+        Assert.Contains("beyond the limit of 0.5 mm, in clip 1 'same name' at t = 0.", measured.Description,
+            StringComparison.Ordinal);
+        Assert.Contains(", vertex ", measured.Description, StringComparison.Ordinal);
+        Assert.Contains("published as degraded", measured.Description, StringComparison.Ordinal);
+        Assert.Equal(resolved.Count(ModelFidelityOutcome.Degraded) + 1,
+            result.Fidelity.Count(ModelFidelityOutcome.Degraded));
+        Assert.NotNull(result.Reason);
+        Assert.StartsWith("Saved file exceeds 0.5 mm at instance ", result.Reason, StringComparison.Ordinal);
+        Assert.Contains("clip 1 'same name'", result.Reason, StringComparison.Ordinal);
+        // Both ends are native keys and match exactly; the miss lies strictly between them.
+        Assert.Contains("t = 0.", result.Reason, StringComparison.Ordinal);
+
+        var carrier = ModelRoot.Load(path).Extras["multitoolFidelity"]!["rows"]!.AsArray();
+        var written = Assert.Single(carrier,
+            static row => row!["featureId"]!.GetValue<string>() == ModelGlbSavedPoseFidelity.FeatureId)!;
+        Assert.Equal(ModelGlbSavedPoseFidelity.PlannedReason, written["reasonCode"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    ///     A clip whose native normal becomes undefined between keys is published when its positions match: the saved
+    ///     file is checked for positions only, and no step checks clip normals any more.
+    /// </summary>
+    /// <remarks>
+    ///     The scale/shear rows move the first row from x to -x and back, so the frame is singular at 0.25 and 0.75 s.
+    ///     At the native keys the frames are identity and a reflection, which factor into the scales (1, 1, 1) and
+    ///     (-1, 1, 1); the written linear scale channel then follows the source's linear rows, singular points
+    ///     included. The chord lowering still refuses it (lane C follow-up); this test pins that until it is changed.
+    /// </remarks>
+    [Fact]
+    public async Task InteriorSingularityIsStillRefusedByChordLowering()
     {
         var token = TestContext.Current.CancellationToken;
         SceneGrannyCurve[] rows =
@@ -142,10 +210,21 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         Assert.Equal(Vector3.Zero, RawNormal(source, pose, 0, token));
         evaluator.EvaluateClip(pose, 1, 1, token);
         Assert.True(RawNormal(source, pose, 0, token).Length() > 1);
-        await AssertRefusedWithoutPublicationAsync(source, token);
+        var writer = new ModelGlbWriter();
+        var options = new ModelConvertOptions();
+        var environment = await writer.PreflightAsync(options.WriterOptions, token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
+        // Open item of lane C: the chord lowering kept by step 3 still certifies factor continuity, so planning
+        // refuses this clip before the saved-pose check could measure it.
+        Assert.False(plan.IsSupported);
+        Assert.Contains(plan.Limitations, static limitation => limitation.Contains(
+            "factor continuity cannot be certified", StringComparison.Ordinal));
     }
 
-    /// <summary>Unsupported duplicate slots cannot be silently merged while certifying an otherwise ordinary clip.</summary>
+    /// <summary>
+    ///     Unsupported duplicate slots cannot be silently merged: native static lowering refuses them at planning, so
+    ///     neither resolution nor writing reaches the saved-file check.
+    /// </summary>
     [Fact]
     public async Task DuplicatePositiveRawSlotsCannotReplaceAnExistingOutput()
     {
@@ -224,41 +303,6 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         Assert.Equal(WeightBytes, source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
-    /// <summary>The internal diagnostic seam leaves a passing proof's rows, bytes, reason and asset extras unchanged.</summary>
-    [Fact]
-    public async Task UnverifiedSeamIsInertWhenTheProofPasses()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var source = CreateSource(token);
-        var product = await PublishAsync(new ModelGlbWriter(), source, "product.glb", token);
-        var diagnostic = await PublishAsync(new ModelGlbWriter { UnverifiedGranny2Diagnostic = true }, source,
-            "diagnostic.glb", token);
-
-        Assert.Equal(ModelItemOutcome.Converted, product.Result.Outcome);
-        Assert.Equal(ModelItemOutcome.Converted, diagnostic.Result.Outcome);
-        Assert.Null(product.Result.Reason);
-        Assert.Null(diagnostic.Result.Reason);
-        Assert.Equal(product.Resolved.Rows, diagnostic.Resolved.Rows);
-        Assert.Equal(product.Result.Fidelity.Rows, diagnostic.Result.Fidelity.Rows);
-        Assert.DoesNotContain(diagnostic.Result.Fidelity.Rows, ModelGltfUnverifiedDiagnostic.IsUnverified);
-        Assert.Equal(await File.ReadAllBytesAsync(product.Result.OutputPath, token),
-            await File.ReadAllBytesAsync(diagnostic.Result.OutputPath, token));
-        Assert.Null(ModelRoot.Load(product.Result.OutputPath).Asset.Extras);
-        Assert.Null(ModelRoot.Load(diagnostic.Result.OutputPath).Asset.Extras);
-    }
-
-    /// <summary>Resolves and publishes one source through a writer's own preflight, plan and write path.</summary>
-    private async Task<(ModelFidelityReport Resolved, ModelWriteResult Result)> PublishAsync(ModelGlbWriter writer,
-        ModelDocument source, string fileName, CancellationToken token)
-    {
-        var options = new ModelConvertOptions();
-        var environment = await writer.PreflightAsync(options.WriterOptions, token);
-        var plan = writer.Plan(source, environment, options, token);
-        var resolved = writer.ResolveFidelity(plan, token);
-        var result = await writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(_directory, fileName)), token);
-        return (resolved, result);
-    }
-
     /// <summary>Checks both public completion paths and preserves the exact preexisting destination on refusal.</summary>
     private async Task AssertRefusedWithoutPublicationAsync(ModelDocument source, CancellationToken token)
     {
@@ -290,7 +334,8 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     }
 
     /// <summary>Builds a native animated palette beside a driven ordinary descendant and a preceding metadata-only clip.</summary>
-    private static ModelDocument CreateSource(CancellationToken token, SceneAnimation? firstRaw = null,
+    /// <remarks>Internal so the saved-pose acceptance tests use the same small synthetic fixture.</remarks>
+    internal static ModelDocument CreateSource(CancellationToken token, SceneAnimation? firstRaw = null,
         int[]? slots = null)
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -428,16 +473,16 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         return Math.Atan2(Math.Sqrt(x * x + y * y + z * z), dot) * (180 / Math.PI);
     }
 
-    /// <summary>Requires completed complete-window evidence to bound independently decoded geometry and raw amplitude.</summary>
-    private static void AssertBounds(ModelFidelityReport report, SceneElementRef target, string kind,
-        (double Position, double Normal) observed)
+    /// <summary>Requires the proven rest rows to bound the independently decoded rest geometry and amplitude.</summary>
+    private static void AssertRestBounds(ModelFidelityReport report, (double Position, double Normal) observed)
     {
+        var target = new SceneElementRef(SceneElementKind.Document);
         var position = Assert.Single(report.Rows,
-            row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-position");
+            row => row.Target == target && row.FeatureId == "transform/granny2-static-position");
         var normal = Assert.Single(report.Rows,
-            row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-normal");
+            row => row.Target == target && row.FeatureId == "transform/granny2-static-normal");
         var length = Assert.Single(report.Rows,
-            row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-normal-length");
+            row => row.Target == target && row.FeatureId == "transform/granny2-static-normal-length");
         Assert.True(position.Bounds!.IsWithinLimit);
         Assert.True(normal.Bounds!.IsWithinLimit);
         Assert.Equal(.0005, position.Bounds.MaximumError);
@@ -446,6 +491,26 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         Assert.InRange(observed.Normal, 0, normal.Bounds.ObservedError!.Value);
         Assert.Equal(ModelFidelityOutcome.Degraded, length.Outcome);
         Assert.InRange(length.Bounds!.ObservedError!.Value, .9999, 1.001);
+    }
+
+    /// <summary>
+    ///     Requires the measured saved-pose row to state the limit and the same worst distance that an independent
+    ///     SharpGLTF reading of the saved file finds at the same times.
+    /// </summary>
+    /// <param name="measured">The written report's saved-pose row.</param>
+    /// <param name="independent">The largest distance this test decoded over every clip and sample.</param>
+    private static void AssertSavedPose(ModelFidelityRow? measured, double independent)
+    {
+        Assert.NotNull(measured);
+        Assert.Equal(ModelFidelityOutcome.Approximated, measured.Outcome);
+        Assert.Equal(ModelGlbSavedPoseFidelity.MeasuredReason, measured.ReasonCode);
+        Assert.Equal(.0005, measured.Bounds!.MaximumError);
+        Assert.InRange(independent, 0, .0005);
+        // Two readers of the same file differ only by float rounding, far below this tolerance.
+        Assert.InRange(measured.Bounds.ObservedError!.Value, independent - .00001, independent + .00001);
+        Assert.Contains("Measured in the saved file at write time", measured.Description, StringComparison.Ordinal);
+        Assert.Contains(" mm from its source (limit 0.5 mm) in clip ", measured.Description, StringComparison.Ordinal);
+        Assert.Contains("(node ", measured.Description, StringComparison.Ordinal);
     }
 
     /// <summary>Checks the saved nonexecuting source carrier, exact native controls, weights, normals and clip correspondence.</summary>

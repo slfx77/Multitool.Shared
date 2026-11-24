@@ -13,10 +13,22 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The Blender model writer: locates Blender at preflight, plans purely, then packages, runs and commits.</summary>
 /// <remarks>
-///     Preflight never launches Blender and never saves a discovered path. A document plans without Blender
-///     (<see cref="ModelWriterEnvironment.ExecutablePath" /> null) so information commands can report fidelity; a write
-///     then fails before any staging file or temporary directory exists. The configured deadline covers managed
-///     preparation, packaging and native work together. Caller cancellation retains the caller's token.
+///     <para>
+///         Preflight never launches Blender and never saves a discovered path. A document plans without Blender
+///         (<see cref="ModelWriterEnvironment.ExecutablePath" /> null) so information commands can report fidelity; a
+///         write then fails before any staging file or temporary directory exists. The configured deadline covers
+///         managed preparation, packaging and native work together. Caller cancellation retains the caller's token.
+///     </para>
+///     <para>
+///         A write on the direct editable-action route samples its own staged .blend in a further Blender process
+///         (<see cref="BlendSavedPoseAcceptance" />) before committing it, comparing every vertex with its source at
+///         every key time and at 32 equal steps between adjacent key times. A clip with a vertex farther than 0.5 mm
+///         times the option scale is published as degraded: its position row becomes Degraded with the worst vertex,
+///         time and distance, and the result's reason states the miss. A failure to measure (a refused structure, a
+///         failed sampling run, no correspondence, nothing compared or a non-finite position) commits nothing,
+///         removes the staged file and leaves any previous output untouched. The older matrix-controller route keeps
+///         its own certification and is not sampled.
+///     </para>
 /// </remarks>
 public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
@@ -154,8 +166,14 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The request's plan was not produced by this writer.</exception>
-    /// <exception cref="InvalidOperationException">Blender was not located; nothing is staged.</exception>
-    /// <exception cref="InvalidDataException">Blender exited with a nonzero code or produced no usable .blend file.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Blender was not located, and nothing is staged; or a direct-route saved file could not be measured by its
+    ///     dense sampling (a refused structure, nothing compared or a non-finite position), and nothing is committed.
+    /// </exception>
+    /// <exception cref="InvalidDataException">
+    ///     Blender exited with a nonzero code or produced no usable .blend file, or a saved mesh object could not be
+    ///     paired with its source.
+    /// </exception>
     /// <exception cref="NotSupportedException">
     ///     A material requires reader preparation or combines ordinary transmission with
     ///     an unsupported closure, or a node declares native parent arithmetic without a bounded conversion.
@@ -282,6 +300,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
         }
 
+        // The direct route accepts its saved file by dense sampling; scheduling and the receipt bound are checked
+        // here, before Blender builds the scene. The matrix route keeps its own certification and is not sampled.
+        var savedPoseCheck = direct is null ? null : BlendSavedPoseAcceptance.Create(direct.Set, cancellationToken);
+
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
                               ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 
@@ -306,6 +328,19 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken)
                     .ConfigureAwait(false);
             resolved = BlendBindProjectionReceipt.Resolve(plan, run, resolved, cancellationToken);
+            // The staged file is sampled before anything is published; a failure to measure propagates, the finally
+            // below removes the staged file, and the previous output is never touched. A miss is published: each clip
+            // beyond the limit has its planned position row replaced by a Degraded row with the same identity, so the
+            // registry's feature census holds, and the reason states the worst miss.
+            string? degradation = null;
+            if (savedPoseCheck is not null)
+            {
+                var savedPose = await savedPoseCheck.MeasureAsync(environment, lease, stagedPath, temporaryDirectory,
+                    cancellationToken).ConfigureAwait(false);
+                resolved = savedPose.Degrade(resolved, cancellationToken);
+                degradation = savedPose.Degradation;
+            }
+
             ReportMemory(request.Progress, run);
             var memory = run.MemoryUsage is { } observed
                 ? new ModelWriterMemoryUsage(observed.PeakPrivateMemoryBytes, observed.PeakWorkingSetBytes,
@@ -324,12 +359,12 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 ModelWriteResult? committed = null;
                 hierarchy.ExecuteWithCurrentPreparation(recipe.GrannySrtPreparation, () =>
                     committed = BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite,
-                        resolved, run.StandardError, memory, cancellationToken));
+                        resolved, run.StandardError, memory, cancellationToken, degradation));
                 return committed!;
             }
 
             return BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite, resolved,
-                run.StandardError, memory, cancellationToken);
+                run.StandardError, memory, cancellationToken, degradation);
         }
         catch (Exception failure) when (failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable)
         {

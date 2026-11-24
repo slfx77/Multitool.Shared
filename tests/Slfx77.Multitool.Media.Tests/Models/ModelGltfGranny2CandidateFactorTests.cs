@@ -200,8 +200,8 @@ public sealed class ModelGltfGranny2CandidateFactorTests
     }
 
     /// <summary>
-    ///     Candidate factors remain unqualified locally while the registered writer supplies independent complete
-    ///     geometry evidence.
+    ///     Candidate factors remain unqualified locally while the writer measures the saved file against the source,
+    ///     which gives the only clip evidence; no per-clip proof row is planned.
     /// </summary>
     [Fact]
     public async Task OriginalRawAnimationReceivesIndependentWriterAdmission()
@@ -216,21 +216,18 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         Assert.False(Assert.Single(plan.GrannySrt.Tracks).HasSourceEvidence);
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, token));
         var resolved = writer.ResolveFidelity(plan, token);
-        var position = Assert.Single(resolved.Rows, static row =>
-            row.Target.Kind == SceneElementKind.Animation && row.Target.Index == 0 &&
-            row.FeatureId == "transform/granny2-animated-position");
-        var normal = Assert.Single(resolved.Rows, static row =>
-            row.Target.Kind == SceneElementKind.Animation && row.Target.Index == 0 &&
-            row.FeatureId == "transform/granny2-animated-normal");
-        Assert.True(position.Bounds!.IsWithinLimit);
-        Assert.True(normal.Bounds!.IsWithinLimit);
+        Assert.DoesNotContain(resolved.Rows, static row => row.FeatureId.StartsWith(
+            "transform/granny2-animated-", StringComparison.Ordinal));
         var directory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
         try
         {
-            var path = Path.Combine(directory, "certified.glb");
+            var path = Path.Combine(directory, "sampled.glb");
             var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
             Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
-            Assert.Equal(resolved.Rows, result.Fidelity.Rows);
+            // A native Granny 2 model is sampled even without a skin, so the only differing row is the measured one.
+            var measured = ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(resolved, result.Fidelity);
+            Assert.NotNull(measured);
+            Assert.InRange(measured.Bounds!.ObservedError!.Value, 0, .0005);
             var graph = ModelRoot.Load(path);
             var clip = Assert.Single(graph.LogicalAnimations);
             Assert.Equal(source.Animations[0].Name, clip.Name);

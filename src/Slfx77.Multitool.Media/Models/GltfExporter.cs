@@ -100,6 +100,26 @@ public static class GltfExporter
     internal static (string Path, long BytesWritten) SaveToPathWithLength(GltfDocument document, string outputPath,
         bool overwrite, CancellationToken cancellationToken)
     {
+        return SaveToPathWithLength(document, outputPath, overwrite, null, cancellationToken);
+    }
+
+    /// <summary>
+    ///     Records the encoded stage length and lets the caller accept or refuse the closed staged file before it is
+    ///     moved into place.
+    /// </summary>
+    /// <param name="document">The complete borrowed graph.</param>
+    /// <param name="outputPath">The absolute preplanned GLB filename.</param>
+    /// <param name="overwrite">Whether the final atomic move may replace existing output.</param>
+    /// <param name="acceptStaged">
+    ///     Optional check of the complete staged file, called with its path after the stage is flushed and closed and
+    ///     before the move. An exception from it deletes the stage and leaves any existing output unchanged.
+    /// </param>
+    /// <param name="cancellationToken">Cancels encoding, the check and the move; a commit stays final.</param>
+    /// <returns>The committed path and actual byte length recorded from the owned stage.</returns>
+    /// <exception cref="IOException">Encoding, publication or owned-stage cleanup fails.</exception>
+    internal static (string Path, long BytesWritten) SaveToPathWithLength(GltfDocument document, string outputPath,
+        bool overwrite, Action<string, CancellationToken>? acceptStaged, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
@@ -117,7 +137,7 @@ public static class GltfExporter
             {
                 Write(document, stream, true, token);
                 bytes = stream.Length;
-            }, cancellationToken);
+            }, acceptStaged, cancellationToken);
         return (published, bytes);
     }
 
@@ -214,7 +234,7 @@ public static class GltfExporter
     {
         var output = PlanOutputPath(outputDirectory, stem);
         cancellationToken.ThrowIfCancellationRequested();
-        return PublishFile(output, stem, overwrite, write, cancellationToken);
+        return PublishFile(output, stem, overwrite, write, null, cancellationToken);
     }
 
     /// <summary>Owns one sibling staging file from successful creation through move or failure cleanup.</summary>
@@ -222,11 +242,16 @@ public static class GltfExporter
     /// <param name="stageStem">The legacy stem or the new model planner's complete filename.</param>
     /// <param name="overwrite">Whether the final move can replace a complete output.</param>
     /// <param name="write">The common encoding or byte-copy implementation borrowing the stage.</param>
+    /// <param name="acceptStaged">
+    ///     Optional check of the closed stage by its path, run before the move; its failure is handled like a write
+    ///     failure, so the stage is deleted and nothing is published.
+    /// </param>
     /// <param name="cancellationToken">Cancels IO and prevents publication before the final move.</param>
     /// <returns>The committed absolute destination; later cancellation cannot relabel a successful move.</returns>
     /// <exception cref="AggregateException">The operation and its owned stage cleanup both fail.</exception>
     private static string PublishFile(string output, string stageStem, bool overwrite,
-        Action<Stream, CancellationToken> write, CancellationToken cancellationToken)
+        Action<Stream, CancellationToken> write, Action<string, CancellationToken>? acceptStaged,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var directory = Path.GetDirectoryName(output)!;
@@ -242,6 +267,8 @@ public static class GltfExporter
                 stream.Flush(true);
             }
 
+            // The stage is complete and closed, so the check reads exactly the bytes the move would publish.
+            acceptStaged?.Invoke(temporary, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             File.Move(temporary, output, overwrite);
             owned = false;

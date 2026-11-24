@@ -25,14 +25,6 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         _maximumImageWorkingBytes = maximumImageWorkingBytes;
     }
 
-    /// <summary>
-    ///     Test seam: diagnostic only, never set by product code. A refused Granny 2 clip proof is published as
-    ///     UNVERIFIED with Degraded rows stating the refused bound and quoting the refusal; every other row, the
-    ///     result reason and asset extras carry the same label. Limits and admission are unchanged, and a passing
-    ///     proof publishes the product output unchanged.
-    /// </summary>
-    internal bool UnverifiedGranny2Diagnostic { get; init; }
-
     /// <summary>The invariant registry and output-extension identity.</summary>
     public string Format => "glb";
 
@@ -107,18 +99,29 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     /// <returns>A committed result with resolved rows, or an explicit skip without decoding.</returns>
     /// <exception cref="ArgumentException">The request contains another writer's plan.</exception>
     /// <exception cref="NotSupportedException">Required source behavior has not been implemented.</exception>
-    /// <exception cref="InvalidDataException">Preparation fails fidelity, source or memory admission.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     Preparation fails fidelity, source or memory admission; or the staged file of a skinned or native Granny 2
+    ///     animated model cannot be read back or its draws do not correspond to the source, and nothing is published.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The staged file was read back but compared no vertex, or a sampled position is not finite in the source or
+    ///     in the saved file; nothing is published.
+    /// </exception>
     /// <remarks>
     ///     The caller retains its document and source leases until completion. Synchronous SharpGLTF work
     ///     cannot be canceled between its internal stream callbacks. A progress observer is not called after commit,
-    ///     so its exception cannot turn an already published output into a reported failure.
+    ///     so its exception cannot turn an already published output into a reported failure. When the saved file is
+    ///     sampled, the result's saved-pose row holds the measured worst case, while the file's own fidelity carrier
+    ///     holds the planned row. A file with a vertex farther than 0.5 mm times the export scale from its source is
+    ///     published as Converted with that row Degraded, and the result's reason states the worst vertex, clip, time
+    ///     and distance.
     /// </remarks>
     public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
     {
         return WriteCoreAsync(request, null, cancellationToken);
     }
 
-    /// <summary>Publishes a source-bound simultaneous playback policy with its independently certified GLB clips.</summary>
+    /// <summary>Publishes a source-bound simultaneous playback policy with its independently checked clips.</summary>
     /// <param name="request">This writer's retained plan and exact destination.</param>
     /// <param name="timeline">Selections over the plan's exact original document, retained until writing completes.</param>
     /// <param name="cancellationToken">Cancels qualification, preparation and atomic publication.</param>
@@ -158,11 +161,6 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
                 nameof(timeline));
         }
 
-        if (timeline is not null && UnverifiedGranny2Diagnostic)
-        {
-            throw new NotSupportedException("Unverified diagnostic output cannot qualify a playback timeline.");
-        }
-
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (plan.Granny2StaticDestination is null)
         {
@@ -195,19 +193,16 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         }
 
         var inactiveEmission = ModelGltfInactiveEmission.Find(plan, prepared, cancellationToken);
-        var preparedFidelity = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission,
+        var fidelity = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission,
             cancellationToken);
-        var fidelity = UnverifiedGranny2Diagnostic
-            ? ModelGltfUnverifiedDiagnostic.Label(preparedFidelity, cancellationToken)
-            : preparedFidelity;
-        var unverified = !ReferenceEquals(fidelity, preparedFidelity);
         if (timeline is not null)
         {
             fidelity = ModelGltfTimelineMetadata.AddFidelity(fidelity, cancellationToken);
         }
 
-        // Composed before publication, so nothing after the commit can fail.
-        var reason = unverified ? ModelGltfUnverifiedDiagnostic.Reason(fidelity, cancellationToken) : null;
+        // Null exactly when admission planned no saved-pose row, so a static model costs nothing. Admission already
+        // refused a clocked checked clip, so the plan is unsupported and this point is not reached for one.
+        var acceptance = ModelGlbSavedPoseAcceptance.Create(plan, prepared.AnimationMap, cancellationToken);
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
         var instances = ModelGltfLayerInstances.Create(plan.Layers, prepared, cancellationToken);
         var graph = SceneGltfBuilder.BuildForModelWriter(instances?.Document ?? prepared.Document,
@@ -249,16 +244,30 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         }
 
         instances?.ApplyMetadata(graph.Model, cancellationToken);
-        if (unverified)
+        request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
+        // The saved file is read back and densely sampled after it is staged and before the atomic move, so a refusal
+        // to measure deletes the stage and leaves any existing output untouched. A miss is published: the measured
+        // row, Degraded beyond the limit, replaces the planned saved-pose row with the same identity, so the feature
+        // census that ModelWriterRegistry.WriteAsync enforces holds. The report and reason are composed inside the
+        // check, before the move, so nothing after the commit can fail.
+        var planned = fidelity;
+        var reported = fidelity;
+        string? degradation = null;
+        Action<string, CancellationToken>? accept = null;
+        if (acceptance is { } check)
         {
-            ModelGltfUnverifiedDiagnostic.Stamp(graph.Model, fidelity, cancellationToken);
+            accept = (staged, token) =>
+            {
+                var measured = check.Report(staged, planned, token);
+                reported = measured.Fidelity;
+                degradation = measured.Degradation;
+            };
         }
 
-        request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
-        var published =
-            GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);
+        var published = GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, accept,
+            cancellationToken);
         var result = new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath,
-            published.BytesWritten, fidelity, reason);
+            published.BytesWritten, reported, degradation);
         return Task.FromResult(result);
     }
 
@@ -276,8 +285,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     ///     This uses the same lowering implementation as WriteAsync, including pixel decoding when required.
     ///     The caller retains the original document and source leases through completion. The derived document is not
     ///     retained by the returned report. Resolution does not establish encoded-file or rendered-output validation.
-    ///     A plan from a writer whose internal diagnostic test seam is set returns the same labelled report that
-    ///     WriteAsync publishes.
+    ///     A planned saved-pose row is returned as planned, since only a write measures the saved file.
     /// </remarks>
     public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
         CancellationToken cancellationToken = default)
@@ -299,10 +307,6 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         var prepared = ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken);
         _ = ModelGltfLayerInstances.Create(glbPlan.Layers, prepared, cancellationToken);
         var inactiveEmission = ModelGltfInactiveEmission.Find(glbPlan, prepared, cancellationToken);
-        var resolved =
-            ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission, cancellationToken);
-        return glbEnvironment.Owner.UnverifiedGranny2Diagnostic
-            ? ModelGltfUnverifiedDiagnostic.Label(resolved, cancellationToken)
-            : resolved;
+        return ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission, cancellationToken);
     }
 }

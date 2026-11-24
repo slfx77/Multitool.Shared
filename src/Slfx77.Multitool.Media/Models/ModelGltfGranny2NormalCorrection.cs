@@ -9,9 +9,10 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Owns destination-only normal morphs for common single-joint native skin palettes.</summary>
 /// <remarks>
-///     Candidate samples are not fidelity evidence. The unchanged source must still pass the complete
-///     rest and animation geometry certificate against the actual emitted morph arithmetic. Other skin profiles
-///     retain their existing destination and admission; this owner never drops a placement or source clip.
+///     Candidate samples are not fidelity evidence. The unchanged source must still pass the complete rest
+///     geometry certificate against the actual emitted morph arithmetic; the GLB writer no longer certifies clip
+///     normals, and clip positions are measured in the saved file. Other skin profiles retain their existing
+///     destination and admission; this owner never drops a placement or source clip.
 /// </remarks>
 internal sealed class ModelGltfGranny2NormalCorrection
 {

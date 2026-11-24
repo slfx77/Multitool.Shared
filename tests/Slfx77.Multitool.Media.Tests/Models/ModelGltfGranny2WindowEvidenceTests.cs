@@ -17,18 +17,6 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     private static readonly byte[] ZeroSlotWeightBytes = [128, 96, 31, 0, 128, 96, 31, 0, 128, 96, 31, 0];
     private static readonly int[] DrawnNodes = [5, 6];
 
-    private static readonly string[] AnimatedFeatures =
-    [
-        "transform/granny2-animated-position", "transform/granny2-animated-normal",
-        "transform/granny2-animated-normal-length"
-    ];
-
-    private static readonly string[] UnverifiedReasons =
-    [
-        ModelGltfUnverifiedDiagnostic.PositionReason, ModelGltfUnverifiedDiagnostic.NormalReason,
-        ModelGltfUnverifiedDiagnostic.LengthReason
-    ];
-
     /// <summary>Missing prepared clips and duplicate names cannot confuse the original and encoded playback identities.</summary>
     [Fact]
     public void AnimatedRawSkinAndUnskinnedDescendantUseTheMappedWrittenClip()
@@ -365,46 +353,6 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         Assert.Equal(1, progress["acceptedWindows"]);
         Assert.Null(published);
         Assert.Same(original, fixture.Plan.GrannySrt.Tracks.Single(static track => track.AnimationIndex == 1));
-    }
-
-    /// <summary>The internal diagnostic seam turns that same refusal into labelled unverified rows without a passing bound.</summary>
-    [Fact]
-    public void UnverifiedSeamLabelsTheRefusedClipWithoutAPassingBound()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var fixture = Prepare(WeightBytes, 0, true, token, new ModelGlbWriter { UnverifiedGranny2Diagnostic = true });
-        var changed = ChangeWrittenTranslation(fixture.Written, .01f, true);
-
-        var result = ModelGltfGranny2AnimationConversion.Apply(fixture.Plan, changed, fixture.Map, token);
-
-        Assert.Same(changed, result.Document);
-        Assert.Same(fixture.Plan.GrannySrt, result.Factors);
-        var refused = result.Rows.Where(static row => row.Target == new SceneElementRef(SceneElementKind.Animation, 1))
-            .ToArray();
-        Assert.Equal(AnimatedFeatures, refused.Select(static row => row.FeatureId));
-        Assert.Equal(UnverifiedReasons, refused.Select(static row => row.ReasonCode));
-        Assert.All(refused, static row =>
-        {
-            Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-            Assert.EndsWith("-unverified", row.ReasonCode, StringComparison.Ordinal);
-            Assert.StartsWith("UNVERIFIED DIAGNOSTIC OUTPUT", row.Description, StringComparison.Ordinal);
-            Assert.Contains("no absent native sample", row.Description, StringComparison.Ordinal);
-            Assert.Contains("GLB proof refused at clip 1, t=0.25 s, bound ", row.Description, StringComparison.Ordinal);
-            Assert.Contains("Channels are the unrefined admission candidate (0 requested native keys not applied).",
-                row.Description, StringComparison.Ordinal);
-            Assert.False(row.Bounds!.IsWithinLimit);
-        });
-        Assert.True(refused[0].Bounds!.ObservedError > refused[0].Bounds!.MaximumError);
-        Assert.Null(refused[1].Bounds!.ObservedError);
-        Assert.Null(refused[2].Bounds!.ObservedError);
-        Assert.DoesNotContain(result.Rows, static row =>
-            ModelGltfUnverifiedDiagnostic.IsUnverified(row) && row.Bounds!.IsWithinLimit);
-        var later = result.Rows.Where(static row => row.Target == new SceneElementRef(SceneElementKind.Animation, 2))
-            .ToArray();
-        Assert.Equal(AnimatedFeatures, later.Select(static row => row.FeatureId));
-        Assert.DoesNotContain(later, ModelGltfUnverifiedDiagnostic.IsUnverified);
-        Assert.Equal(ModelFidelityOutcome.Approximated, later[0].Outcome);
-        Assert.Same(fixture.Source, fixture.Plan.Document);
     }
 
     /// <summary>

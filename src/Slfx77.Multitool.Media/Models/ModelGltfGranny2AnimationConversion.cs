@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -9,9 +8,17 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Completes native animation geometry evidence before a writer can publish any retained clip.</summary>
 /// <remarks>
-///     Source and destination use the same stored-Float32 output time. Narrowing a proof window does
-///     not change keys. Only a failed singleton comparison requests new native samples; accepted evidence is
-///     discarded for a clip whose factors change. Source work and geometry visits never reset on retries.
+///     <para>
+///         Source and destination use the same stored-Float32 output time. Narrowing a proof window does
+///         not change keys. Only a failed singleton comparison requests new native samples; accepted evidence is
+///         discarded for a clip whose factors change. Source work and geometry visits never reset on retries.
+///     </para>
+///     <para>
+///         The GLB writer no longer calls this certification. <see cref="ModelGltfGranny2DestinationCompletion" />
+///         keeps its normal-morph and rest steps, and the saved file is sampled by
+///         <see cref="ModelGlbSavedPoseAcceptance" /> instead of proving each clip. This type and its unit tests remain
+///         until the proof types are removed.
+///     </para>
 /// </remarks>
 internal static class ModelGltfGranny2AnimationConversion
 {
@@ -24,10 +31,6 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <param name="token">Cancels every attempt, native resample and completed result.</param>
     /// <returns>Final destination, its matching factor owners and complete rest/clip fidelity rows.</returns>
     /// <exception cref="NotSupportedException">A complete clip or its bounded refinement cannot be certified.</exception>
-    /// <remarks>
-    ///     Only the issuing writer's internal <see cref="ModelGlbWriter.UnverifiedGranny2Diagnostic" /> test seam
-    ///     turns a refused clip measurement into Degraded unverified rows instead; product writers never set it.
-    /// </remarks>
     internal static (ModelDocument Document, ModelGltfGrannySrtPlan Factors, IReadOnlyList<ModelFidelityRow> Rows)
         Apply(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map, CancellationToken token)
     {
@@ -83,23 +86,8 @@ internal static class ModelGltfGranny2AnimationConversion
                                                                  ModelGltfGrannySrtAnimation.CanRefineNativeTrack(
                                                                      track, context.ChargeRefinementWork, token))
                     .ToArray();
-                ModelGltfGranny2GeometryWindow bounds;
-                try
-                {
-                    bounds = MeasureClip(plan, derived, map, context, normals, clip, prepared, nativeTracks, keys,
-                        representedRequests, token);
-                }
-                catch (NotSupportedException failure) when (plan.Environment is ModelGlbEnvironment
-                                                            {
-                                                                Owner.UnverifiedGranny2Diagnostic: true
-                                                            })
-                {
-                    // Internal test seam only: this clip keeps its consistent destination and factors, and later
-                    // clips are measured normally.
-                    rows.AddRange(UnverifiedRows(context, clip, failure, plan.Options.Scale));
-                    break;
-                }
-
+                var bounds = MeasureClip(plan, derived, map, context, normals, clip, prepared, nativeTracks, keys,
+                    representedRequests, token);
                 if (keys.Count == 0)
                 {
                     rows.AddRange(Rows(clip, bounds, plan.Options.Scale));
@@ -124,26 +112,6 @@ internal static class ModelGltfGranny2AnimationConversion
         context.Progress.LocateNode(null);
         token.ThrowIfCancellationRequested();
         return (derived, factors, rows.AsReadOnly());
-    }
-
-    /// <summary>Test seam only: snapshots a refused clip and resolves its planned rows as labelled unverified rows.</summary>
-    /// <param name="context">The persistent evidence owner whose progress describes the refusal.</param>
-    /// <param name="clip">The original clip whose measurement was refused.</param>
-    /// <param name="failure">The original refusal, rethrown unchanged when it cannot be quoted within the row text limit.</param>
-    /// <param name="scale">The output scale of the fixed position allowance.</param>
-    /// <returns>Three Degraded rows quoting the refusal; none records an observed value within its limit.</returns>
-    private static IReadOnlyList<ModelFidelityRow> UnverifiedRows(ModelGltfGranny2StaticEvidence context, int clip,
-        NotSupportedException failure, double scale)
-    {
-        // Attached before the next Begin clears the declined values that the rows quote.
-        context.Progress.Attach(failure);
-        var rows = ModelGltfUnverifiedDiagnostic.ClipRows(clip, failure, scale);
-        if (rows is null)
-        {
-            ExceptionDispatchInfo.Throw(failure);
-        }
-
-        return rows;
     }
 
     /// <summary>
@@ -404,9 +372,12 @@ internal static class ModelGltfGranny2AnimationConversion
         return false;
     }
 
-    /// <summary>Reserves or completes the same original-clip feature IDs, with amplitude loss distinct from directional error.</summary>
+    /// <summary>
+    ///     Builds this certification's original-clip rows, with amplitude loss distinct from directional error. The GLB
+    ///     writer no longer plans these rows; only this certification and its unit tests produce them.
+    /// </summary>
     /// <param name="clip">Original animation index, never a display name or output ordinal.</param>
-    /// <param name="bounds">Complete accepted window maxima, or null during admission.</param>
+    /// <param name="bounds">Complete accepted window maxima, or null for pending rows.</param>
     /// <param name="scale">Output scale used only for completed position allowance.</param>
     /// <returns>Three immutable planned or completed rows; no rendered-pixel or lighting claim.</returns>
     internal static IEnumerable<ModelFidelityRow> Rows(int clip, ModelGltfGranny2GeometryWindow? bounds, double scale)

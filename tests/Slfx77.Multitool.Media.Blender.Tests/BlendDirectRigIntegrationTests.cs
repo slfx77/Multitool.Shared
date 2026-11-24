@@ -96,9 +96,10 @@ public sealed class BlendDirectRigIntegrationTests
         print("DIRECT_RIG_EDIT_VERIFIED")
         """;
 
-    /// <summary>The measured rest and original source keys reach the saved rig. Moving one editable key changes
-    /// the reloaded skin at that frame while the saved normal modifier keeps the original surface direction.
-    /// Source helpers retain real links and static transforms without applying ancestry to the skin twice.</summary>
+    /// <summary>The measured rest and original source keys reach the saved rig, and the saved-pose sampler passes
+    /// the saved file. Moving one editable key changes the reloaded skin at that frame while the saved normal
+    /// modifier keeps the original surface direction. Source helpers retain real links and static transforms
+    /// without applying ancestry to the skin twice.</summary>
     [Fact(Explicit = true)]
     public async Task SavedActionDrivesSkinAndAnEditSurvivesReopen()
     {
@@ -125,6 +126,12 @@ public sealed class BlendDirectRigIntegrationTests
         var edited = Path.Combine(tree.OutputDirectory, "edited.blend");
         await BlenderPackageWriter.WriteAsync(request, package, cancellationToken: token);
         await BlenderRun.RunAsync(environment, package, output, token);
+        // The writer's own saved-pose sampler reads this file and finds every vertex of every scheduled time within
+        // the limit, so no clip would be reported as degraded.
+        var check = BlendSavedPoseAcceptance.Create(direct, token);
+        var sampled = await check.MeasureAsync(environment, null, output, tree.Root, token);
+        Assert.Equal((false, 4 * check.Request.TimeCount), (sampled.ExceedsLimit, sampled.PairCount));
+        Assert.Null(sampled.Degradation);
         var script = Path.Combine(tree.Root, "check-action.py");
         await File.WriteAllTextAsync(script, Inspect, token);
         var start = new ProcessStartInfo(executable)

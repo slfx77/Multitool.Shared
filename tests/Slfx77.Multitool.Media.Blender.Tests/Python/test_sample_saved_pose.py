@@ -1,0 +1,296 @@
+# SPDX-License-Identifier: 0BSD
+"""Exercise the saved-pose sampler with a small native-API double, not native fidelity evidence."""
+
+import hashlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import struct
+from types import SimpleNamespace as NS
+import unittest
+
+import numpy as np
+
+
+SOURCE = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/sample_saved_pose.py"
+SPEC = importlib.util.spec_from_file_location("sample_saved_pose_tested", SOURCE)
+SAMPLER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(SAMPLER)
+
+
+def bits(value):
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+class Bulk(list):
+    """A native collection whose foreach_get flattens its rows."""
+
+    def __init__(self, rows, width):
+        super().__init__(rows)
+        self.width = width
+
+    def foreach_get(self, _name, out):
+        out[:] = [part for row in self for part in (row if self.width > 1 else (row,))]
+
+
+class Mesh:
+    def __init__(self, rows, points=None, props=None):
+        self.vertices = Bulk(rows, 3)
+        self.attributes = {}
+        self.props = dict(props or {})
+        if points is not None:
+            self.attributes[SAMPLER.POINT_ATTRIBUTE] = NS(domain="POINT", data_type="INT", data=Bulk(points, 1))
+
+    def get(self, key):
+        return self.props.get(key)
+
+
+class Evaluated:
+    def __init__(self, owner):
+        self.owner = owner
+        x, y, z = owner.offset
+        self.matrix_world = [[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, z], [0, 0, 0, 1]]
+
+    def to_mesh(self, preserve_all_data_layers=False, depsgraph=None):
+        owner = self.owner
+        owner.meshes += 1
+        action = owner.rig.animation_data.action if owner.rig.animation_data is not None else None
+        shift = (action.speed if action is not None else 0.) * owner.scene.ctime
+        # A shown depth-bias modifier pushes every vertex along +Y, standing in for its normal.
+        lift = sum(item.strength for item in owner.modifiers if item.show_viewport)
+        rows = [(x + shift, y + lift, z) for x, y, z in owner.rest]
+        return Mesh(rows, owner.points if preserve_all_data_layers else None)
+
+    def to_mesh_clear(self):
+        self.owner.cleared += 1
+
+
+class MeshObject:
+    type = "MESH"
+
+    def __init__(self, scene, name, rest, rig, points=None, identity=(0, 0, 0), offset=(10., 0., 0.)):
+        node, mesh, primitive = identity
+        self.scene, self.name, self.rest, self.rig, self.points, self.offset = scene, name, rest, rig, points, offset
+        self.props = {"mt_node_index": node, "mt_mesh_index": mesh, "mt_primitive_index": primitive,
+                      "mt_source_rig": rig}
+        self.data = Mesh(rest, points, {"mt_mesh_index": mesh, "mt_primitive_index": primitive})
+        self.modifiers = []
+        self.meshes = self.cleared = 0
+
+    def get(self, key):
+        return self.props.get(key)
+
+    def evaluated_get(self, _graph):
+        return Evaluated(self)
+
+
+class Rig:
+    type = "ARMATURE"
+
+    def __init__(self, name, skin):
+        self.name = name
+        self.props = {"mt_bind": SAMPLER.DIRECT_BIND, "mt_skin_index": skin}
+        self.animation_data = None
+
+    def get(self, key):
+        return self.props.get(key)
+
+    def animation_data_create(self):
+        if self.animation_data is None:
+            self.animation_data = NS(action=None, action_slot=None, nla_tracks=[NS(mute=True)])
+        return self.animation_data
+
+
+class Action:
+    def __init__(self, name, skin, clip, speed=0., paths=('pose.bones["root"].location',)):
+        self.name, self.speed = name, speed
+        self.props = {"mt_skin_index": skin, "mt_animation_index": clip}
+        self.slots = [NS(name="OB" + name)]
+        self.is_empty, self.is_action_layered = not paths, True
+        bag = NS(fcurves=[NS(data_path=path) for path in paths])
+        self.layers = [NS(strips=[NS(type="KEYFRAME", channelbags=[bag])])]
+
+    def get(self, key):
+        return self.props.get(key)
+
+
+class Scene:
+    def __init__(self):
+        self.objects, self.calls, self.ctime = [], [], 0.
+        self.render = NS(fps=32, fps_base=1., frame_map_old=100, frame_map_new=100)
+        self.props = {"mt_animation_fps": 32}
+
+    def get(self, key):
+        return self.props.get(key)
+
+    def frame_set(self, frame, subframe=0.):
+        self.calls.append((frame, subframe))
+        self.ctime = frame + subframe
+
+
+class Native:
+    """Only supplies native calls; validation, structure, assignment and layout are production code."""
+
+    def __init__(self, scene, actions):
+        self.app = NS(version=(5, 1, 1))
+        self.context = NS(scene=scene, evaluated_depsgraph_get=lambda: "graph")
+        self.data = NS(actions=actions)
+
+
+class Recorder(io.BytesIO):
+    def __init__(self):
+        super().__init__()
+        self.sizes = []
+
+    def write(self, data):
+        self.sizes.append(len(data))
+        return super().write(data)
+
+
+def request(times=(0., .5), clips=(0,), maximum=1 << 30):
+    payload = {"version": 1, "framesPerSecond": 32, "maximumReceiptBytes": maximum, "maximumVertices": 1 << 22,
+               "clips": [{"clipIndex": clip, "timeBits": [bits(time) for time in times]} for clip in clips]}
+    raw = json.dumps(payload).encode("utf-8")
+    return payload, raw
+
+
+def scene_with(actions, objects=1, points=None):
+    scene, rig = Scene(), Rig("Rig", 0)
+    scene.objects.append(rig)
+    for index in range(objects):
+        rest = [(0., 0., 0.), (1., 0., 0.)] if index == 0 else [(0., 1., 0.), (0., 2., 0.), (0., 3., 0.)]
+        scene.objects.append(MeshObject(scene, "Body.%03d" % index, rest, rig, points if index == 0 else None,
+                                        (2, 0, index)))
+    return scene, rig, Native(scene, actions)
+
+
+class TimeToFrameTests(unittest.TestCase):
+    def test_a_key_a_time_between_keys_and_the_last_time(self):
+        self.assertEqual((16, 0.), SAMPLER.frame_of(bits(.5), 32))
+        self.assertEqual((16, .5), SAMPLER.frame_of(bits(.515625), 32))
+        self.assertEqual((32, 0.), SAMPLER.frame_of(bits(1.), 32))
+
+    def test_an_inexact_decimal_time_keeps_its_float32_frame(self):
+        stored = struct.unpack("<f", struct.pack("<f", .1))[0]
+        whole, subframe = SAMPLER.frame_of(bits(.1), 32)
+        self.assertEqual(3, whole)
+        self.assertEqual(stored * 32, whole + subframe)
+        self.assertEqual(subframe, struct.unpack("<f", struct.pack("<f", subframe))[0])
+
+    def test_invalid_times_and_rates_are_refused(self):
+        for value, fps in ((0x80000000, 32), (0x7fc00000, 32), (bits(40000.), 32), (bits(1.), 30), (-1, 32)):
+            with self.subTest(value=value, fps=fps), self.assertRaises(ValueError):
+                SAMPLER.frame_of(value, fps)
+
+
+class StructureTests(unittest.TestCase):
+    def test_an_extra_action_is_reported_and_nothing_is_sampled(self):
+        scene, _rig, native = scene_with([Action("Walk", 0, 0), Action("Extra", 0, 7)])
+        positions = Recorder()
+        payload, raw = request()
+        index = SAMPLER.sample(payload, raw, native, positions)
+        structure = index["structure"]
+        self.assertFalse(structure["valid"])
+        self.assertFalse(index["sampled"])
+        self.assertEqual(["Extra"], structure["extraActions"])
+        self.assertEqual(1, structure["extraActionCount"])
+        self.assertEqual([], positions.sizes)
+        self.assertEqual([], scene.calls)
+
+    def test_an_f_curve_on_an_object_path_is_reported(self):
+        _scene, _rig, native = scene_with([Action("Walk", 0, 0, paths=('pose.bones["root"].scale', "location"))])
+        payload, raw = request()
+        structure = SAMPLER.sample(payload, raw, native, Recorder())["structure"]
+        self.assertFalse(structure["valid"])
+        self.assertEqual([{"action": "Walk", "dataPath": "location"}], structure["foreignCurves"])
+        self.assertEqual((2, 1), (structure["curveCount"], structure["foreignCurveCount"]))
+
+    def test_a_missing_and_a_repeated_clip_action_are_reported(self):
+        _scene, _rig, native = scene_with([Action("A", 0, 0), Action("B", 0, 0)])
+        payload, raw = request(clips=(0, 1))
+        structure = SAMPLER.sample(payload, raw, native, Recorder())["structure"]
+        self.assertEqual(([[0, 1]], [[0, 0]]), (structure["missing"], structure["duplicated"]))
+        self.assertFalse(structure["valid"])
+
+
+class LayoutTests(unittest.TestCase):
+    def test_identity_then_one_block_per_time_in_world_space(self):
+        action = Action("Walk", 0, 0, speed=.125)
+        scene, rig, native = scene_with([action], points=[5, 7])
+        positions = Recorder()
+        payload, raw = request()
+        index = SAMPLER.sample(payload, raw, native, positions)
+        self.assertTrue(index["structure"]["valid"])
+        self.assertIs(action, rig.animation_data.action)
+        self.assertIs(action.slots[0], rig.animation_data.action_slot)
+        self.assertEqual([(0, 0.), (16, 0.)], scene.calls)
+        data = positions.getvalue()
+        rest = np.frombuffer(data[:24], dtype="<f4")
+        points = np.frombuffer(data[24:32], dtype="<i4")
+        first = np.frombuffer(data[32:56], dtype="<f4")
+        second = np.frombuffer(data[56:80], dtype="<f4")
+        self.assertEqual([0, 0, 0, 1, 0, 0], rest.tolist())
+        self.assertEqual([5, 7], points.tolist())
+        self.assertEqual([10, 0, 0, 11, 0, 0], first.tolist())
+        self.assertEqual([12, 0, 0, 13, 0, 0], second.tolist())
+        self.assertEqual((32, 24, 80, 80), (index["identityBytes"], index["blockBytes"], index["length"], len(data)))
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), index["requestHash"])
+        self.assertEqual([{"clipIndex": 0, "timeCount": 2}], index["clips"])
+        row, = index["objects"]
+        self.assertEqual(("Body.000", 2, 0, 0, 0, 0, 0, 2, True, True),
+                         tuple(row[key] for key in ("name", "nodeIndex", "meshIndex", "primitiveIndex",
+                                                    "dataMeshIndex", "dataPrimitiveIndex", "rigSkinIndex",
+                                                    "vertexCount", "welded", "pointsRead")))
+        json.dumps(index, allow_nan=False)
+
+    def test_writes_one_object_block_at_a_time_and_releases_every_mesh(self):
+        scene, _rig, native = scene_with([Action("Walk", 0, 0, speed=1.)], objects=2)
+        positions = Recorder()
+        payload, raw = request(times=(0., .25, .5))
+        index = SAMPLER.sample(payload, raw, native, positions)
+        # Identity: two rest blocks (no point identities); then three times of two object blocks each.
+        self.assertEqual([24, 36] + [24, 36] * 3, positions.sizes)
+        self.assertEqual(index["length"], len(positions.getvalue()))
+        bodies = [item for item in scene.objects if item.type == "MESH"]
+        self.assertTrue(all(body.meshes == body.cleared == 4 for body in bodies))
+
+    def test_the_depth_bias_offset_is_hidden_before_evaluation_and_reported(self):
+        scene, _rig, native = scene_with([Action("Walk", 0, 0)])
+        body = next(item for item in scene.objects if item.type == "MESH")
+        bias = NS(name=SAMPLER.DEPTH_BIAS_MODIFIER, type="DISPLACE", show_viewport=True, strength=.5)
+        other = NS(name="Other", type="DISPLACE", show_viewport=True, strength=.25)
+        body.modifiers.extend([bias, other])
+        graphs = []
+        native.context.evaluated_depsgraph_get = lambda: graphs.append(bias.show_viewport) or "graph"
+        positions = Recorder()
+        payload, raw = request(times=(0.,))
+        index = SAMPLER.sample(payload, raw, native, positions)
+        self.assertEqual(1, index["depthBiasHidden"])
+        self.assertFalse(bias.show_viewport)
+        self.assertTrue(other.show_viewport)
+        self.assertTrue(graphs and not any(graphs))
+        block = np.frombuffer(positions.getvalue()[24:48], dtype="<f4")
+        self.assertEqual([10, .25, 0, 11, .25, 0], block.tolist())
+
+    def test_an_oversized_receipt_is_refused_before_any_write(self):
+        _scene, _rig, native = scene_with([Action("Walk", 0, 0)])
+        positions = Recorder()
+        payload, raw = request(maximum=40)
+        with self.assertRaises(ValueError):
+            SAMPLER.sample(payload, raw, native, positions)
+        self.assertEqual([], positions.sizes)
+
+    def test_malformed_requests_are_refused(self):
+        payload, _raw = request()
+        for change in ({"version": 2}, {"framesPerSecond": 30}, {"clips": []},
+                       {"clips": [{"clipIndex": 0, "timeBits": [bits(.5), bits(.25)]}]},
+                       {"clips": [{"clipIndex": 1, "timeBits": [0]}, {"clipIndex": 0, "timeBits": [0]}]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                SAMPLER._validate(dict(payload, **change))
+        with self.assertRaises(ValueError):
+            SAMPLER._object([("version", 1), ("version", 1)])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -36,6 +36,33 @@ public static class SceneGlbImporter
     public static ModelDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity = null,
         SceneGlbImportLimits? limits = null, CancellationToken cancellationToken = default)
     {
+        return Read(bytes, name, sourceIdentity, limits, false, cancellationToken);
+    }
+
+    /// <summary>Copies admitted source data, optionally ignoring the native animation and node carriers.</summary>
+    /// <param name="bytes">The complete self-contained GLB, borrowed for this synchronous call.</param>
+    /// <param name="name">The caller's document label, independent of source index identity.</param>
+    /// <param name="sourceIdentity">Optional exact source identity, never inferred from node names.</param>
+    /// <param name="limits">Optional bounded import limits; null selects the documented defaults.</param>
+    /// <param name="standardChannelsOnly">
+    ///     False keeps the ordinary import, which restores native matrix clips, presentation clips, transform bases and
+    ///     native rest matrices from Multitool extras. True reads only what any glTF reader uses: the standard
+    ///     animation channels in their glTF order, the node hierarchy and its standard transforms, the inverse bind
+    ///     matrices and the vertex attributes, and ignores those native carriers even when they are present.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation observed during framing, conversion and before publication.</param>
+    /// <returns>An owned scene retaining original scene/node/mesh indices and the authored default scene.</returns>
+    /// <exception cref="InvalidDataException">Input is malformed or exceeds its admitted budget.</exception>
+    /// <exception cref="NotSupportedException">An authored feature cannot be represented faithfully.</exception>
+    /// <exception cref="OperationCanceledException">Import was canceled before a document was returned.</exception>
+    /// <remarks>
+    ///     A writer uses the standard form to check its own saved file: a reread through the native carriers would
+    ///     replay the source instead of measuring what a glTF consumer sees. Clip indices then follow the glTF
+    ///     animations array, so clips that exist only in native carriers are absent.
+    /// </remarks>
+    internal static ModelDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity,
+        SceneGlbImportLimits? limits, bool standardChannelsOnly, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(name);
         limits ??= new SceneGlbImportLimits();
         limits.Validate();
@@ -47,7 +74,7 @@ public static class SceneGlbImporter
 
         try
         {
-            return ReadCore(bytes, name, sourceIdentity, limits, cancellationToken);
+            return ReadCore(bytes, name, sourceIdentity, limits, standardChannelsOnly, cancellationToken);
         }
         catch (Exception error) when (error is JsonException or FormatException or OverflowException or
                                           ArgumentException or InvalidOperationException or IndexOutOfRangeException
@@ -65,7 +92,7 @@ public static class SceneGlbImporter
 
     /// <summary>Borrows the source during parsing and returns only fully validated, independently owned content.</summary>
     private static ModelDocument ReadCore(ReadOnlyMemory<byte> source, string name, string? identity,
-        SceneGlbImportLimits limits, CancellationToken cancellationToken)
+        SceneGlbImportLimits limits, bool standardChannelsOnly, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var jsonBytes = GlbSourceAdmission.JsonChunk(source, limits);
@@ -96,8 +123,13 @@ public static class SceneGlbImporter
                 GlbJson.Metadata(scene, scenes.Count, read)));
         }
 
-        var animations = GlbNativeAnimationReader.Read(read, GlbAnimationReader.Read(read));
-        nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
+        var animations = GlbAnimationReader.Read(read);
+        if (!standardChannelsOnly)
+        {
+            animations = GlbNativeAnimationReader.Read(read, animations);
+            nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
+        }
+
         var document = new ModelDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
             GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins,
             cameras: cameras);

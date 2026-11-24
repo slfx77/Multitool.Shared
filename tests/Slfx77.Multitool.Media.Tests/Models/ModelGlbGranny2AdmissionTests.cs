@@ -38,7 +38,9 @@ public sealed class ModelGlbGranny2AdmissionTests
         {
             var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
             Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
-            Assert.Equal(resolved.Rows, result.Fidelity.Rows);
+            // A native Granny 2 model is sampled even without a skin: only its saved-pose row is measured at write.
+            var measured = ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(resolved, result.Fidelity);
+            Assert.NotNull(measured);
             Assert.Equal(0, result.Fidelity.PendingCount);
             var graph = ModelRoot.Load(path);
             Assert.Equal(2, graph.LogicalAnimations.Count);

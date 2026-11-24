@@ -77,13 +77,13 @@ internal static class ModelGltfLowering
             var animationMap = ModelGltfAnimationMap.Create(source.Animations.Count, preparedSources,
                 properties.Select(static channel => channel.SourceAnimation)
                     .Concat(visibility.Select(static channel => channel.SourceAnimation)), token);
-            var finalFactors = plan.GrannySrt;
+            // Native Granny 2 clips were lowered above from their planned native-key factors and keep those keys:
+            // no clip is proved or refined here. The saved file is sampled against the source before publication.
             if (plan.Granny2StaticDestination is not null)
             {
-                var conversion = ModelGltfGranny2AnimationConversion.Apply(plan, derived, animationMap, token);
-                derived = conversion.Document;
-                finalFactors = conversion.Factors;
-                foreach (var row in conversion.Rows)
+                var completed = ModelGltfGranny2DestinationCompletion.Apply(plan, derived, animationMap, token);
+                derived = completed.Document;
+                foreach (var row in completed.Rows)
                 {
                     fidelity.Replace(row);
                 }
@@ -92,7 +92,7 @@ internal static class ModelGltfLowering
             var prepared =
                 new ModelGltfLoweringResult(derived, fidelity.Complete(token), properties, visibility, animationMap)
                 {
-                    GrannySrt = finalFactors,
+                    GrannySrt = plan.GrannySrt,
                     SourceDocument = source,
                     SkinSourceIndices = Array.AsReadOnly(Enumerable.Range(0, skinMap.Length)
                         .Where(index => skinMap[index] >= 0).ToArray())

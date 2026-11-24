@@ -128,12 +128,18 @@ internal static class ModelGltfAdmission
                 source.Units is null ? null : coordinates.RoundedFactor, cancellationToken)
             .Concat(ReflectedScaleRows(storedScales, negatedScales, cancellationToken));
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
+        var savedPose = SavedPoseChecked(source, layers, granny2Static is not null, limitations, cancellationToken);
         var featureRows = Rows(source, coordinates, layers, draw, materials, images,
             affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, representation,
             linearTargetSet, linearRest, cancellationToken);
         if (granny2Static is not null)
         {
             featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, cancellationToken));
+        }
+
+        if (savedPose)
+        {
+            featureRows = featureRows.Append(ModelGlbSavedPoseFidelity.Planned(options.Scale));
         }
 
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
@@ -147,6 +153,35 @@ internal static class ModelGltfAdmission
             LinearRestTargets = linearTargets, LinearRestStoredScales = storedScales,
             LinearRestNegatedScales = negatedScales
         };
+    }
+
+    /// <summary>
+    ///     Decides at planning whether the writer will sample the saved file, with the same clip selection that
+    ///     <see cref="ModelGlbSavedPoseAcceptance.Create" /> uses at write time, so the saved-pose row is planned for
+    ///     exactly the documents that the check measures.
+    /// </summary>
+    /// <param name="source">The validated original document.</param>
+    /// <param name="layers">The planned layer selection.</param>
+    /// <param name="nativeGranny2">Whether the plan has a native Granny 2 destination.</param>
+    /// <param name="limitations">Receives the refusal of a clocked checked clip.</param>
+    /// <param name="token">Cancels the clip traversal.</param>
+    /// <returns>True when a clip will be sampled; false when none will or a clock refuses the plan.</returns>
+    /// <remarks>
+    ///     A clock is refused here as a limitation with the same message that Create throws, so the plan reports the
+    ///     refusal instead of resolving a report that the write would then refuse.
+    /// </remarks>
+    private static bool SavedPoseChecked(ModelDocument source, ModelGltfLayerPlan layers, bool nativeGranny2,
+        List<string> limitations, CancellationToken token)
+    {
+        try
+        {
+            return ModelGlbSavedPoseAcceptance.CheckedClips(source, layers, nativeGranny2, token).Length != 0;
+        }
+        catch (NotSupportedException error)
+        {
+            limitations.Add(error.Message);
+            return false;
+        }
     }
 
     /// <summary>
@@ -486,7 +521,7 @@ internal static class ModelGltfAdmission
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                         "transform/world-composition", ModelFidelityOutcome.Converted,
                         "node.world-composition-geometry-bound",
-                        "Ordinary rest and animation helpers retain original node identities. Separate complete rest and clip geometry rows bound the retained drawn placements against original native worlds; they do not establish independent matrix equality or geometry fidelity for detached nodes. Original policies and controls remain source metadata.");
+                        "Ordinary rest and animation helpers retain original node identities. A separate complete rest geometry row bounds the retained drawn placements against original native worlds at rest, and clip positions are measured in the saved file and reported in the saved-pose row; neither establishes independent matrix equality or geometry fidelity for detached nodes. Original policies and controls remain source metadata.");
                 }
                 else if (hierarchy is null)
                 {

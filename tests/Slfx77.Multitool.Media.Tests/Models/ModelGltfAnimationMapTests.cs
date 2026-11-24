@@ -221,9 +221,12 @@ public sealed class ModelGltfAnimationMapTests
         var clip = Assert.Single(prepared.Document.Animations);
         Assert.NotEmpty(clip.TransformTracks);
         Assert.Equal(0, prepared.Fidelity.PendingCount);
-        Assert.Contains(prepared.Fidelity.Rows, static row => row.FeatureId == "transform/granny2-animated-position" &&
-                                                              row.Target ==
-                                                              new SceneElementRef(SceneElementKind.Animation, 0));
+        // The clip is no longer proved per clip; the document's saved-pose row is planned for the saved-file check.
+        Assert.DoesNotContain(prepared.Fidelity.Rows, static row => row.FeatureId.StartsWith(
+            "transform/granny2-animated-", StringComparison.Ordinal));
+        var savedPose = Assert.Single(prepared.Fidelity.Rows,
+            static row => row.FeatureId == ModelGlbSavedPoseFidelity.FeatureId);
+        Assert.Equal(ModelGlbSavedPoseFidelity.PlannedReason, savedPose.ReasonCode);
         Assert.Same(raw, Assert.Single(source.Animations[0].MatrixTracks).Granny2Srt);
     }
 

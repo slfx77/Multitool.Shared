@@ -34,9 +34,8 @@ internal sealed record Granny2WindowFixture(ModelDocument Source, ModelGlbPlan P
     }
 
     /// <summary>Prepares singleton or varying native controls through the same complete fixture pipeline.</summary>
-    /// <remarks>An optional writer issues the plan environment, such as one with the internal diagnostic seam set.</remarks>
-    internal static Granny2WindowFixture Prepare(byte[] weights, float distance, bool invariantMotion, CancellationToken token,
-        ModelGlbWriter? writer = null)
+    internal static Granny2WindowFixture Prepare(byte[] weights, float distance, bool invariantMotion,
+        CancellationToken token)
     {
         var source = CreateSource(weights, distance, invariantMotion, token);
         SceneValidation.ValidateStructure(source, token);
@@ -70,7 +69,7 @@ internal sealed record Granny2WindowFixture(ModelDocument Source, ModelGlbPlan P
         var animations = PreparedSources.Select(index => new SceneAnimation("same name", [], transformTracks:
             ModelGltfGrannySrtAnimation.Channels(source, index, factors, [], token), durationSeconds: 1)).ToArray();
         var candidate = Copy(source, nodes, meshes, animations);
-        var plan = new ModelGlbPlan(source, new ModelGlbEnvironment(writer ?? new ModelGlbWriter(), 1_048_576), options,
+        var plan = new ModelGlbPlan(source, new ModelGlbEnvironment(new ModelGlbWriter(), 1_048_576), options,
                 coordinates, layers, draw, new Dictionary<int, ModelGltfMaterialPlan>(),
                 new Dictionary<int, ModelGltfImagePlan>(), recipes, new ModelFidelityReport([], token), [], token)
             { Granny2StaticDestination = candidate, GrannySrt = factors };

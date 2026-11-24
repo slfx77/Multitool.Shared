@@ -56,6 +56,10 @@ internal static class BlendOutputCommit
     /// <param name="diagnostics">The retained Blender stderr, included when the staged file is rejected.</param>
     /// <param name="cancellationToken">Cancels before validation and immediately before publication.</param>
     /// <param name="writerMemory">The completed external writer's observations, if available.</param>
+    /// <param name="reason">
+    ///     An optional explanation of the committed conversion, such as a saved-pose miss published as degraded. A
+    ///     collision skip keeps its own reason.
+    /// </param>
     /// <returns>A committed result with the destination length, or a skip when the destination appeared during the run.</returns>
     /// <exception cref="InvalidDataException">
     ///     The staged file is missing, empty, not a regular file or has no .blend
@@ -65,7 +69,8 @@ internal static class BlendOutputCommit
     /// <remarks>The staged file never survives this call.</remarks>
     public static ModelWriteResult Commit(string stagedPath, string outputPath, bool overwrite,
         ModelFidelityReport fidelity,
-        string diagnostics, ModelWriterMemoryUsage? writerMemory = null, CancellationToken cancellationToken = default)
+        string diagnostics, ModelWriterMemoryUsage? writerMemory = null, CancellationToken cancellationToken = default,
+        string? reason = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
@@ -76,7 +81,7 @@ internal static class BlendOutputCommit
             cancellationToken.ThrowIfCancellationRequested();
             var bytesWritten = ValidateStaged(stagedPath, diagnostics);
             var committed = new ModelWriteResult(ModelItemOutcome.Converted, outputPath, bytesWritten, fidelity,
-                writerMemory: writerMemory);
+                reason, writerMemory);
             cancellationToken.ThrowIfCancellationRequested();
             try
             {

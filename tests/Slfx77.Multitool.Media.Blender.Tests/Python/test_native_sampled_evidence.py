@@ -7,12 +7,11 @@ import unittest
 from test_animation_sources import load_sources_module
 from test_native_hierarchy_layout import source_manifest
 
+# Every rest-phase row is not measured before the saved file is sampled: Metadata, without bounds.
 PHASES = (
-    ("geometry/native-position", "native-geometry-rest-position-unmeasured", "Degraded",
-     {"boundsDomain": "position", "boundsUnit": "m", "maximumError": .0005}),
-    ("geometry/native-normal", "native-geometry-normal-unmeasured", "Degraded",
-     {"boundsDomain": "angle", "boundsUnit": "deg", "maximumError": .1}),
-    ("geometry/native-normal-amplitude", "native-geometry-normal-amplitude-unmeasured", "Degraded", {}),
+    ("geometry/native-position", "native-geometry-rest-position-unmeasured", "Metadata", {}),
+    ("geometry/native-normal", "native-geometry-normal-unmeasured", "Metadata", {}),
+    ("geometry/native-normal-amplitude", "native-geometry-normal-amplitude-unmeasured", "Metadata", {}),
     ("geometry/native-zero-normals", "native-geometry-zero-normals-unmeasured", "Metadata", {}),
 )
 
@@ -25,7 +24,7 @@ def sampled_manifest():
         {"target": {"kind": "Node", "index": 0}, "featureId": "transform/world-composition", "pending": False,
          "outcome": "Degraded", "reasonCode": "native-world-composition-sample-pending", "description": "fixture"},
         {"target": {"kind": "Node", "index": 1}, "featureId": "transform/world-composition", "pending": False,
-         "outcome": "Converted", "reasonCode": "native-world-composition-unmeasured", "description": "fixture"}]
+         "outcome": "Metadata", "reasonCode": "native-world-composition-unmeasured", "description": "fixture"}]
     for feature, reason, outcome, bounds in PHASES:
         manifest["fidelity"].append(dict({"target": {"kind": "Document"}, "featureId": feature, "pending": False,
                                           "outcome": outcome, "reasonCode": reason, "description": "fixture"},
@@ -49,6 +48,13 @@ class NativeSampledEvidenceTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(self.module["PackageError"]):
                 self.module["_animation_native_layout"](manifest)
 
+    def test_a_world_row_that_is_not_measured_is_metadata_without_a_bound(self):
+        for change in ({"outcome": "Converted"}, {"outcome": "Degraded"}, {"maximumError": .001}):
+            manifest = sampled_manifest()
+            manifest["fidelity"][1].update(copy.deepcopy(change))
+            with self.subTest(change=change), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_native_layout"](manifest)
+
     def test_pre_sampling_phase_rows_are_native_geometry_without_measurements(self):
         self.assertEqual((True, frozenset()), self.module["_animation_native_geometry"](sampled_manifest()))
 
@@ -56,17 +62,27 @@ class NativeSampledEvidenceTests(unittest.TestCase):
         bounded = {"outcome": "Approximated", "reasonCode": "native-geometry-position-bounded",
                    "observedError": .0001}
         for change in (bounded, {"observedError": 0.}, {"maximumError": .001}, {"outcome": "Approximated"},
-                       {"reasonCode": "native-geometry-position-sample-pending"}):
+                       {"outcome": "Degraded"}, {"reasonCode": "native-geometry-position-sample-pending"}):
             manifest = sampled_manifest()
             manifest["fidelity"][2].update(copy.deepcopy(change))
             with self.subTest(change=change), self.assertRaises(self.module["PackageError"]):
                 self.module["_animation_native_geometry"](manifest)
 
-    def test_an_unmeasured_row_without_bounds_cannot_declare_any(self):
-        manifest = sampled_manifest()
-        manifest["fidelity"][4].update(boundsDomain="normal-length", maximumError=0.)
-        with self.assertRaises(self.module["PackageError"]):
-            self.module["_animation_native_geometry"](manifest)
+    def test_a_row_that_is_not_measured_cannot_declare_its_former_reference_limit(self):
+        for index, bounds in ((2, {"boundsDomain": "position", "boundsUnit": "m", "maximumError": .0005}),
+                              (3, {"boundsDomain": "angle", "boundsUnit": "deg", "maximumError": .1}),
+                              (4, {"boundsDomain": "normal-length", "maximumError": 0.})):
+            manifest = sampled_manifest()
+            manifest["fidelity"][index].update(bounds)
+            with self.subTest(index=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_native_geometry"](manifest)
+
+    def test_unmeasured_rows_are_never_degraded(self):
+        for index in (3, 4):
+            manifest = sampled_manifest()
+            manifest["fidelity"][index]["outcome"] = "Degraded"
+            with self.subTest(index=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_native_geometry"](manifest)
 
 
 if __name__ == "__main__":

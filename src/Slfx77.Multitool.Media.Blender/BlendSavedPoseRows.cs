@@ -20,11 +20,16 @@ namespace Slfx77.Multitool.Media.Blender;
 ///     <para>
 ///         Pending a sample (outcome Degraded, no observed error, replaced before the write returns): each clip's
 ///         position row, and the world row of every node whose world placement moves a compared vertex when the
-///         document has a clip. Unmeasured (final): the rest-phase position row, because only clip playback is
+///         document has a clip. Not measured (final): the rest-phase position row, because only clip playback is
 ///         sampled; every normal, normal-amplitude and zero-normal row, because the sampling compares positions only;
-///         and the world row of every other node. Unmeasured geometry rows are Degraded, as every row without an
-///         established bound is in this writer, except the zero-normal count, which stays Metadata; an unmeasured world
-///         row is Converted, because that node moves no compared vertex.
+///         and the world row of every other node.
+///     </para>
+///     <para>
+///         A row that is not measured is Metadata with no bounds, and its description begins "Not measured: ". No
+///         measurement exists that could be Approximated within a bound, and nothing is known to be wrong to call it
+///         Degraded, so it neither claims nor denies a bound; a limit it names is stated in its text only, because a
+///         bound without an observed error reads as a measurement that missed its limit. Its feature identity and
+///         reason code are kept, so the feature census does not change.
 ///     </para>
 ///     <para>
 ///         Reason codes carry the route's prefix (direct- or native-), so the importer of each route checks only its
@@ -54,30 +59,38 @@ internal static class BlendSavedPoseRows
         "The writer replaces this row with that measurement before it returns, so a package or saved file that " +
         "carries this row has not been measured yet.";
 
+    private const string NotMeasured =
+        " Nothing here is known to be wrong; the row is Metadata because no measurement exists that could be " +
+        "Approximated or Degraded.";
+
     private const string RestText =
-        "The true rest pose, with no clip playing, is not sampled: the saved file always plays one of its clips, and " +
-        "only clip playback is compared with the source. No position bound is established for the rest pose; the " +
-        "fixed limit is stated for reference.";
+        "Not measured: the true rest pose, with no clip playing, is not compared with the source. The saved file " +
+        "always plays one of its clips, and only clip playback is sampled; each clip's position row states that " +
+        "measurement. This row states no position bound and none is implied: the 0.5 mm limit the clip rows are " +
+        "held to is not applied to the rest pose." + NotMeasured;
 
     private const string NormalText =
-        "Normal directions are not compared: the saved-file sampling measures vertex positions only. No angular " +
-        "bound is established for this phase; the fixed limit is stated for reference.";
+        "Not measured: normal directions are not compared with the source in this phase; the saved-file sampling " +
+        "compares vertex positions only. This row states no angular bound and none is implied: the 0.1 degree " +
+        "limit a normal comparison would be held to is not applied here." + NotMeasured;
 
     private const string AmplitudeText =
-        "The change of raw stored normal length toward unit length is not measured: the saved-file sampling compares " +
-        "vertex positions only.";
+        "Not measured: the change of raw stored normal length toward unit length is not compared in this phase; " +
+        "the saved-file sampling compares vertex positions only. This row states no bound." + NotMeasured;
 
     private const string ZeroText =
-        "Stored-zero normal pairs are not counted: the saved-file sampling compares vertex positions only, so the " +
-        "direction Blender gives such a pair is not checked.";
+        "Not measured: stored-zero normal pairs are not counted in this phase, so the direction Blender gives such a " +
+        "pair is not checked; the saved-file sampling compares vertex positions only. This row states no count." +
+        NotMeasured;
 
     private const string PendingWorldText =
         "This node's world placement moves compared vertices. Its world matrix is not compared on its own; after the " +
         "save this row states the largest distance of any compared vertex from its source over every sampled clip.";
 
     private const string UnmeasuredWorldText =
-        "No compared vertex depends on this node's world placement and its world matrix is not compared, so no bound " +
-        "is stated. The node is still written by this route.";
+        "Not measured: this node's world matrix is not compared with the source, and no compared vertex depends on " +
+        "its world placement, so the saved-file sampling does not reach it. This row states no bound and none is " +
+        "implied. The node is still written by this route." + NotMeasured;
 
     /// <summary>Returns the reason-code prefix of a native route.</summary>
     /// <param name="route">The direct or matrix-controller route.</param>
@@ -134,14 +147,10 @@ internal static class BlendSavedPoseRows
         {
             PositionFeature when clip => Row(pending, ModelFidelityOutcome.Degraded, PendingPositionReason(prefix),
                 PendingPositionText, BlendFidelityBounds.Position(optionScale)),
-            PositionFeature => Row(pending, ModelFidelityOutcome.Degraded,
-                prefix + "geometry-rest-position-unmeasured", RestText, BlendFidelityBounds.Position(optionScale)),
-            NormalFeature => Row(pending, ModelFidelityOutcome.Degraded, prefix + "geometry-normal-unmeasured",
-                NormalText, BlendFidelityBounds.Angle()),
-            AmplitudeFeature => Row(pending, ModelFidelityOutcome.Degraded,
-                prefix + "geometry-normal-amplitude-unmeasured", AmplitudeText, null),
-            ZeroFeature => Row(pending, ModelFidelityOutcome.Metadata, prefix + "geometry-zero-normals-unmeasured",
-                ZeroText, null),
+            PositionFeature => Unmeasured(pending, prefix + "geometry-rest-position-unmeasured", RestText),
+            NormalFeature => Unmeasured(pending, prefix + "geometry-normal-unmeasured", NormalText),
+            AmplitudeFeature => Unmeasured(pending, prefix + "geometry-normal-amplitude-unmeasured", AmplitudeText),
+            ZeroFeature => Unmeasured(pending, prefix + "geometry-zero-normals-unmeasured", ZeroText),
             _ => throw new InvalidOperationException("A native geometry row names an unknown phase feature.")
         };
     }
@@ -150,14 +159,14 @@ internal static class BlendSavedPoseRows
     /// <param name="pending">The planned pending row, keeping its identity.</param>
     /// <param name="route">The native route.</param>
     /// <param name="sampled">Whether the node moves a compared vertex and the document has a clip to sample.</param>
-    /// <returns>A row pending its sample, or a final unmeasured row.</returns>
+    /// <returns>A row pending its sample, or a final row that is not measured.</returns>
     internal static ModelFidelityRow World(ModelFidelityRow pending, BlendExportRoute route, bool sampled)
     {
         ArgumentNullException.ThrowIfNull(pending);
         var prefix = Prefix(route);
         return sampled
             ? Row(pending, ModelFidelityOutcome.Degraded, PendingWorldReason(prefix), PendingWorldText, null)
-            : Row(pending, ModelFidelityOutcome.Converted, UnmeasuredWorldReason(prefix), UnmeasuredWorldText, null);
+            : Unmeasured(pending, UnmeasuredWorldReason(prefix), UnmeasuredWorldText);
     }
 
     /// <summary>Marks every node whose world placement moves a vertex the saved-pose check compares.</summary>
@@ -231,6 +240,12 @@ internal static class BlendSavedPoseRows
             placing[node] = true;
             node = parents[node];
         }
+    }
+
+    /// <summary>Keeps the planned identity of a row that is not measured: Metadata, with no bounds.</summary>
+    private static ModelFidelityRow Unmeasured(ModelFidelityRow pending, string reason, string description)
+    {
+        return Row(pending, ModelFidelityOutcome.Metadata, reason, description, null);
     }
 
     /// <summary>Keeps the planned identity and replaces its assessment.</summary>

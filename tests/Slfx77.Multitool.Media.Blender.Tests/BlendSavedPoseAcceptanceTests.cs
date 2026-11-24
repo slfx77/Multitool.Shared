@@ -84,8 +84,11 @@ public sealed class BlendSavedPoseAcceptanceTests
         Assert.Contains("(Blender mesh object '" + Body + "'; source node 0, mesh 0, primitive 0)",
             row.Description, StringComparison.Ordinal);
         Assert.Contains("published as degraded, not refused", row.Description, StringComparison.Ordinal);
-        // The rest-phase row is unmeasured (Degraded without an observation) before and after sampling.
-        Assert.Equal(2, degraded.Count(ModelFidelityOutcome.Degraded));
+        // The rest-phase row is not measured (Metadata without bounds) before and after sampling, so the clip row
+        // that missed the limit is the only Degraded row.
+        Assert.Equal(ModelFidelityOutcome.Metadata, degraded.Rows[0].Outcome);
+        Assert.Null(degraded.Rows[0].Bounds);
+        Assert.Same(row, Assert.Single(degraded.Rows, static item => item.Outcome == ModelFidelityOutcome.Degraded));
         Assert.NotNull(measured.Degradation);
         Assert.StartsWith(place, measured.Degradation, StringComparison.Ordinal);
         Assert.Contains("1 of 1 clip(s) exceed the limit", measured.Degradation, StringComparison.Ordinal);

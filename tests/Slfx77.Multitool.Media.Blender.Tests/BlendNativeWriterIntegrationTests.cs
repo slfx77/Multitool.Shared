@@ -114,7 +114,9 @@ public sealed class BlendNativeWriterIntegrationTests
             ["blender"] = executable, ["blender-memory"] = "2", ["blender-timeout"] = "1"
         };
         var environment = await writer.PreflightAsync(bag, token);
-        var plan = writer.Plan(source, environment, BlendTestWriter.Options(bag: bag), token);
+        var options = BlendTestWriter.Options(bag: bag);
+        var scale = options.Scale;
+        var plan = writer.Plan(source, environment, options, token);
         var path = Path.Combine(tree.OutputDirectory, "saved-native.blend");
         var written = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
         Assert.Equal(ModelItemOutcome.Converted, written.Outcome);
@@ -149,8 +151,10 @@ public sealed class BlendNativeWriterIntegrationTests
             Assert.Equal(vertices.Count, positions.GetArrayLength());
             Assert.Equal(3, normals.GetArrayLength());
             Assert.Equal(Triangle, corners.EnumerateArray().Select(static value => value.GetInt32()));
-            var positionBound = PhaseBound(written.Fidelity, clip, "geometry/native-position");
-            var normalBound = PhaseBound(written.Fidelity, clip, "geometry/native-normal");
+            var positionBound = PhaseBound(written.Fidelity, clip, "geometry/native-position",
+                BlendFidelityBounds.PositionMaximumMeters * scale);
+            var normalBound = PhaseBound(written.Fidelity, clip, "geometry/native-normal",
+                BlendFidelityBounds.AngleMaximumDegrees);
             for (var vertex = 0; vertex < vertices.Count; vertex++)
             {
                 var expected = workspace.GetWorldPositions(0).Span[vertex];
@@ -495,13 +499,21 @@ public sealed class BlendNativeWriterIntegrationTests
                 Assert.Single(rows.EnumerateArray(), row => Matches(row, feature, kind, index));
             }
 
-            AssertBound("geometry/native-position", BlendFidelityBounds.PositionMaximumMeters * plan.Options.Scale,
-                phase < 0 ? "native-geometry-rest-position-unmeasured" : "native-geometry-position-sample-pending");
-            AssertBound("geometry/native-normal", BlendFidelityBounds.AngleMaximumDegrees,
-                "native-geometry-normal-unmeasured");
+            if (phase < 0)
+            {
+                AssertUnmeasured("geometry/native-position", "native-geometry-rest-position-unmeasured");
+            }
+            else
+            {
+                AssertBound("geometry/native-position", BlendFidelityBounds.PositionMaximumMeters * plan.Options.Scale,
+                    "native-geometry-position-sample-pending");
+            }
+
+            AssertUnmeasured("geometry/native-normal", "native-geometry-normal-unmeasured");
+            AssertUnmeasured("geometry/native-normal-amplitude", "native-geometry-normal-amplitude-unmeasured");
 
             // <summary>
-            // Checks that the selected manifest row is in its pre-sampling form: the exact Double threshold bits, the
+            // Checks that the selected manifest row is pending its sample: the exact Double threshold bits, the
             // expected reason, a Degraded outcome and no observed error, because nothing is measured before saving.
             // </summary>
             // <param name="feature">Feature on the captured element identity.</param>
@@ -515,6 +527,26 @@ public sealed class BlendNativeWriterIntegrationTests
                 Assert.Equal(reason, row.GetProperty("reasonCode").GetString());
                 Assert.Equal(nameof(ModelFidelityOutcome.Degraded), row.GetProperty("outcome").GetString());
                 Assert.False(row.TryGetProperty("observedError", out _));
+            }
+
+            // <summary>
+            // Checks that the selected manifest row states that it is not measured: the expected reason, a Metadata
+            // outcome and no bound or observed error, so it reads as neither a passed nor a missed measurement.
+            // </summary>
+            // <param name="feature">Feature on the captured element identity.</param>
+            // <param name="reason">The expected reason code.</param>
+            void AssertUnmeasured(string feature, string reason)
+            {
+                var row = Assert.Single(rows.EnumerateArray(), value => Matches(value, feature, kind, index));
+                Assert.Equal(reason, row.GetProperty("reasonCode").GetString());
+                Assert.Equal(nameof(ModelFidelityOutcome.Metadata), row.GetProperty("outcome").GetString());
+                Assert.StartsWith("Not measured: ", row.GetProperty("description").GetString(),
+                    StringComparison.Ordinal);
+                foreach (var name in new[] { "boundsDomain", "boundsUnit", "maximumError", "observedError" })
+                {
+                    Assert.True(!row.TryGetProperty(name, out var field) || field.ValueKind == JsonValueKind.Null,
+                        name);
+                }
             }
         }
 
@@ -554,16 +586,26 @@ public sealed class BlendNativeWriterIntegrationTests
     }
 
     /// <summary>
-    ///     Uses the producer's sampled clip position error where the write measured one; the rest phase and normals are
-    ///     not sampled, so their rows' fixed limits apply, never a larger test-created tolerance.
+    ///     Uses the producer's sampled clip position error where the write measured one. The rest phase and normals are
+    ///     not sampled, so their rows are Metadata without bounds and this independent readback holds them to the
+    ///     writer's fixed limit, never a larger test-created tolerance.
     /// </summary>
-    private static double PhaseBound(ModelFidelityReport report, int clip, string feature)
+    /// <param name="report">The write result's report.</param>
+    /// <param name="clip">The sampled clip, or a negative value for the rest phase.</param>
+    /// <param name="feature">The phase feature.</param>
+    /// <param name="limit">The writer's fixed limit for the feature, in the row's unit.</param>
+    private static double PhaseBound(ModelFidelityReport report, int clip, string feature, double limit)
     {
         var kind = clip < 0 ? SceneElementKind.Document : SceneElementKind.Animation;
         int? index = clip < 0 ? null : clip;
         var row = Assert.Single(report.Rows,
             row => row.FeatureId == feature && row.Target.Kind == kind && row.Target.Index == index);
-        var bounds = Assert.IsType<ModelFidelityBounds>(row.Bounds);
+        if (row.Bounds is not { } bounds)
+        {
+            Assert.Equal(ModelFidelityOutcome.Metadata, row.Outcome);
+            return limit;
+        }
+
         return bounds.ObservedError ?? bounds.MaximumError;
     }
 

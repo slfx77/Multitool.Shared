@@ -200,14 +200,21 @@ public sealed class BlendDirectRigIntegrationTests
             var placing = world.Target.Index is 0 or 3 or 4;
             Assert.Equal(placing ? "direct-world-composition-sampled" : "direct-world-composition-unmeasured",
                 world.ReasonCode);
-            Assert.Equal(placing ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted, world.Outcome);
+            Assert.Equal(placing ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Metadata, world.Outcome);
         }
 
         var clip = Assert.Single(result.Fidelity.Rows,
             static row => row.ReasonCode == "direct-geometry-position-sampled");
         Assert.Equal(SceneElementKind.Animation, clip.Target.Kind);
         Assert.True(clip.Bounds!.IsWithinLimit);
-        Assert.Contains(result.Fidelity.Rows, static row => row.ReasonCode == "direct-geometry-rest-position-unmeasured");
+        var rest = Assert.Single(result.Fidelity.Rows,
+            static row => row.ReasonCode == "direct-geometry-rest-position-unmeasured");
+        Assert.Equal(ModelFidelityOutcome.Metadata, rest.Outcome);
+        Assert.Null(rest.Bounds);
+        // Every measured position is within the limit and no row that is not measured is Degraded.
+        Assert.DoesNotContain(result.Fidelity.Rows, static row => row.Outcome == ModelFidelityOutcome.Degraded &&
+            (row.FeatureId.StartsWith("geometry/native-", StringComparison.Ordinal) ||
+             row.FeatureId == BlendSavedPoseRows.WorldFeature));
         Assert.DoesNotContain(result.Fidelity.Rows, static row =>
             (row.FeatureId.StartsWith("geometry/native-", StringComparison.Ordinal) &&
              row.ReasonCode.EndsWith("-bounded", StringComparison.Ordinal)) ||

@@ -142,18 +142,19 @@ def _animation_skin_points(package, primitive, count, lanes):
 
 
 # Matrix-controller rows the writer packages before it samples the saved file: feature -> {target kind: (reason,
-# outcome)}, with the fixed limit each keeps (no observed error), or None for a row without bounds.
+# outcome, bounds)}. A clip position row pending its sample keeps the fixed position limit (no observed error); a
+# row that is not measured is Metadata and declares no bounds (None).
 ANIMATION_SAMPLED_PHASES = {
-    "geometry/native-position": ({"Document": ("native-geometry-rest-position-unmeasured", "Degraded"),
-                                  "Animation": ("native-geometry-position-sample-pending", "Degraded")},
-                                 ("position", "m")),
-    "geometry/native-normal": ({"Document": ("native-geometry-normal-unmeasured", "Degraded"),
-                                "Animation": ("native-geometry-normal-unmeasured", "Degraded")}, ("angle", "deg")),
-    "geometry/native-normal-amplitude": (
-        {"Document": ("native-geometry-normal-amplitude-unmeasured", "Degraded"),
-         "Animation": ("native-geometry-normal-amplitude-unmeasured", "Degraded")}, None),
-    "geometry/native-zero-normals": ({"Document": ("native-geometry-zero-normals-unmeasured", "Metadata"),
-                                      "Animation": ("native-geometry-zero-normals-unmeasured", "Metadata")}, None),
+    "geometry/native-position": {"Document": ("native-geometry-rest-position-unmeasured", "Metadata", None),
+                                 "Animation": ("native-geometry-position-sample-pending", "Degraded",
+                                               ("position", "m"))},
+    "geometry/native-normal": {"Document": ("native-geometry-normal-unmeasured", "Metadata", None),
+                               "Animation": ("native-geometry-normal-unmeasured", "Metadata", None)},
+    "geometry/native-normal-amplitude": {
+        "Document": ("native-geometry-normal-amplitude-unmeasured", "Metadata", None),
+        "Animation": ("native-geometry-normal-amplitude-unmeasured", "Metadata", None)},
+    "geometry/native-zero-normals": {"Document": ("native-geometry-zero-normals-unmeasured", "Metadata", None),
+                                     "Animation": ("native-geometry-zero-normals-unmeasured", "Metadata", None)},
 }
 
 
@@ -162,23 +163,22 @@ def _animation_sampled_phase(fields, feature, rest_phase, position_maximum):
 
     Without a geometry proof the writer states each clip's position row as pending a sample of the saved file,
     which replaces it in the writer's own report after Blender saves, and the rest, normal, amplitude and
-    zero-normal rows as unmeasured. Such a row claims no observed error, and a row with bounds keeps the fixed
-    position or angle limit exactly.
+    zero-normal rows as not measured: Metadata without bounds. No such row claims an observed error, and the
+    pending position row keeps the fixed position limit exactly.
     """
     reason_code, outcome, observed, description, bounds_domain, bounds_unit, maximum = fields
-    forms, bounds = ANIMATION_SAMPLED_PHASES[feature]
-    if (reason_code, outcome) != forms["Document" if rest_phase else "Animation"]:
+    reason, expected, bounds = ANIMATION_SAMPLED_PHASES[feature]["Document" if rest_phase else "Animation"]
+    if (reason_code, outcome) != (reason, expected):
         raise PackageError("Native geometry phase evidence is unqualified.")
     if observed is not None or not isinstance(description, str) or not description:
         raise PackageError("A native geometry row pending its saved-file sample cannot claim a measurement.")
     if bounds is None:
-        if bounds_domain is not None or maximum is not None:
-            raise PackageError("An unmeasured native geometry row cannot declare bounds.")
+        if bounds_domain is not None or bounds_unit is not None or maximum is not None:
+            raise PackageError("A native geometry row that is not measured cannot declare bounds.")
         return
     domain, unit = bounds
-    if (bounds_domain != domain or bounds_unit != unit
-            or maximum != (position_maximum if domain == "position" else .1)):
-        raise PackageError("Native geometry cannot relax its position or angle limit.")
+    if bounds_domain != domain or bounds_unit != unit or maximum != position_maximum:
+        raise PackageError("Native geometry cannot relax its position limit.")
 
 
 def _animation_native_geometry(manifest):

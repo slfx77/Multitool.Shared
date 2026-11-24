@@ -15,7 +15,9 @@ public sealed class BlendSavedPoseRowsTests
 {
     /// <summary>
     ///     Before sampling, the clip position row and the world row of the node that carries the mesh are pending the
-    ///     sample; rest and normal rows are unmeasured with their fixed limits and no observation; nothing is pending.
+    ///     sample with the fixed position limit and no observation; the rest position, normal, amplitude and
+    ///     zero-normal rows are not measured, so they are Metadata without bounds; nothing is pending and no
+    ///     geometry row is Degraded except the one pending its sample.
     /// </summary>
     [Fact]
     public async Task MatrixRouteRowsArePendingTheSampleOrUnmeasured()
@@ -32,19 +34,33 @@ public sealed class BlendSavedPoseRowsTests
             (clip.Outcome!.Value, clip.ReasonCode));
         Assert.Null(clip.Bounds!.ObservedError);
         Assert.Equal(BlendFidelityBounds.PositionMaximumMeters, clip.Bounds.MaximumError);
-        var rest = Row(report, BlendSavedPoseRows.PositionFeature, SceneElementKind.Document, null);
-        Assert.Equal("native-geometry-rest-position-unmeasured", rest.ReasonCode);
-        Assert.Null(rest.Bounds!.ObservedError);
-        var normal = Row(report, BlendSavedPoseRows.NormalFeature, SceneElementKind.Animation, 0);
-        Assert.Equal((ModelFidelityOutcome.Degraded, "native-geometry-normal-unmeasured"),
-            (normal.Outcome!.Value, normal.ReasonCode));
-        Assert.Equal(ModelFidelityOutcome.Metadata,
-            Row(report, BlendSavedPoseRows.ZeroFeature, SceneElementKind.Animation, 0).Outcome);
+        (string Feature, SceneElementKind Kind, int? Index, string Reason)[] unmeasured =
+        [
+            (BlendSavedPoseRows.PositionFeature, SceneElementKind.Document, null,
+                "native-geometry-rest-position-unmeasured"),
+            (BlendSavedPoseRows.NormalFeature, SceneElementKind.Document, null, "native-geometry-normal-unmeasured"),
+            (BlendSavedPoseRows.NormalFeature, SceneElementKind.Animation, 0, "native-geometry-normal-unmeasured"),
+            (BlendSavedPoseRows.AmplitudeFeature, SceneElementKind.Animation, 0,
+                "native-geometry-normal-amplitude-unmeasured"),
+            (BlendSavedPoseRows.ZeroFeature, SceneElementKind.Animation, 0, "native-geometry-zero-normals-unmeasured")
+        ];
+        foreach (var (feature, kind, index, reason) in unmeasured)
+        {
+            var row = Row(report, feature, kind, index);
+            Assert.Equal((ModelFidelityOutcome.Metadata, reason), (row.Outcome!.Value, row.ReasonCode));
+            Assert.Null(row.Bounds);
+            Assert.StartsWith("Not measured: ", row.Description, StringComparison.Ordinal);
+            Assert.Contains("Nothing here is known to be wrong", row.Description, StringComparison.Ordinal);
+        }
+
         Assert.Equal("native-world-composition-sample-pending",
             Row(report, BlendSavedPoseRows.WorldFeature, SceneElementKind.Node, 0).ReasonCode);
         Assert.DoesNotContain(report.Rows, static row => row.Outcome == ModelFidelityOutcome.Approximated &&
                                                          row.FeatureId.StartsWith("geometry/native-",
                                                              StringComparison.Ordinal));
+        Assert.Same(clip, Assert.Single(report.Rows, static row => row.Outcome == ModelFidelityOutcome.Degraded &&
+                                                                   row.FeatureId.StartsWith("geometry/native-",
+                                                                       StringComparison.Ordinal)));
         preparation.Require(report, token);
         var substituted = new ModelFidelityReport(report.Rows.Select(row => ReferenceEquals(row, clip)
             ? new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Approximated,

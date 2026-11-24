@@ -74,18 +74,17 @@ class DirectFidelityRowTests(unittest.TestCase):
 
     def rows(self):
         return [
-            self.row("geometry/native-position", "Document", "direct-geometry-rest-position-unmeasured", "Degraded",
-                     boundsDomain="position", boundsUnit="m", maximumError=.0005),
+            self.row("geometry/native-position", "Document", "direct-geometry-rest-position-unmeasured", "Metadata"),
             self.row("geometry/native-position", "Animation", "direct-geometry-position-sample-pending", "Degraded",
                      0, boundsDomain="position", boundsUnit="m", maximumError=.0005),
-            self.row("geometry/native-normal", "Animation", "direct-geometry-normal-unmeasured", "Degraded", 0),
+            self.row("geometry/native-normal", "Animation", "direct-geometry-normal-unmeasured", "Metadata", 0),
             self.row("geometry/native-normal-amplitude", "Animation",
-                     "direct-geometry-normal-amplitude-unmeasured", "Degraded", 0),
+                     "direct-geometry-normal-amplitude-unmeasured", "Metadata", 0),
             self.row("geometry/native-zero-normals", "Animation", "direct-geometry-zero-normals-unmeasured",
                      "Metadata", 0),
             self.row("transform/world-composition", "Node", "direct-world-composition-sample-pending", "Degraded",
                      0),
-            self.row("transform/world-composition", "Node", "direct-world-composition-unmeasured", "Converted", 1),
+            self.row("transform/world-composition", "Node", "direct-world-composition-unmeasured", "Metadata", 1),
             self.row("export/blender-route", "Document", "blend-route-direct-actions", "Metadata"),
         ]
 
@@ -112,10 +111,26 @@ class DirectFidelityRowTests(unittest.TestCase):
             with self.subTest(index=index, change=change), self.assertRaises(ValueError):
                 self.check(rows)
 
+    def test_rows_that_are_not_measured_are_metadata_without_a_bound(self):
+        changes = [
+            (0, {"outcome": "Degraded"}),
+            (0, {"boundsDomain": "position", "boundsUnit": "m", "maximumError": .0005}),
+            (2, {"outcome": "Degraded"}),
+            (2, {"boundsDomain": "angle", "boundsUnit": "deg", "maximumError": .1}),
+            (3, {"outcome": "Degraded"}),
+            (6, {"outcome": "Converted"}),
+            (6, {"maximumError": .001}),
+        ]
+        for index, change in changes:
+            rows = self.rows()
+            rows[index] = dict(rows[index], **change)
+            with self.subTest(index=index, change=change), self.assertRaises(ValueError):
+                self.check(rows)
+
     def test_an_unknown_geometry_feature_is_refused(self):
         rows = self.rows()
         rows.append(self.row("geometry/native-tangent", "Animation", "direct-geometry-normal-unmeasured",
-                             "Degraded", 0))
+                             "Metadata", 0))
         with self.assertRaises(ValueError):
             self.check(rows)
 

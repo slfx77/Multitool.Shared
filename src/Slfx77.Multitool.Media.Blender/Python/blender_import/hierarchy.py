@@ -21,10 +21,10 @@ def _animation_hierarchy_bounds(manifest, sampled_allowed=False):
                 if row.get("featureId") == "transform/world-composition"]
     if not declared:
         return False
-    # The world rows the writer packages before it samples the saved file; kept local so the function is
-    # self-contained for the importer's source harness.
+    # The world rows the writer packages before it samples the saved file, pending its sample or not measured
+    # (Metadata); kept local so the function is self-contained for the importer's source harness.
     sampled_world_rows = {"native-world-composition-sample-pending": "Degraded",
-                          "native-world-composition-unmeasured": "Converted"}
+                          "native-world-composition-unmeasured": "Metadata"}
     sampled = sampled_allowed and all(row.get("reasonCode") in sampled_world_rows for row in declared)
     # Unsupported plan rows are inspectable metadata, never authority for the new layout.
     if not sampled and not any(row.get("reasonCode") == "node-world-composition-bounded" for row in declared):
@@ -40,8 +40,8 @@ def _animation_hierarchy_bounds(manifest, sampled_allowed=False):
             raise PackageError("A bounded native hierarchy requires unique original node identities.")
         if sampled:
             if (row.get("pending") is not False or row.get("outcome") != sampled_world_rows[row["reasonCode"]]
-                    or row.get("observedError") is not None):
-                raise PackageError("A node world row pending its saved-file sample cannot claim a measurement.")
+                    or row.get("observedError") is not None or row.get("maximumError") is not None):
+                raise PackageError("A node world row before its saved-file sample cannot claim a measurement or bound.")
             rows[index] = row
             continue
         maximum, observed = row.get("maximumError"), row.get("observedError")

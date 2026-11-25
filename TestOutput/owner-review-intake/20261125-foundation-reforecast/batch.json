@@ -1,0 +1,12 @@
+{
+ "schema": "multitool-review-intake/1",
+ "batch": "20261125-foundation-reforecast",
+ "written": "2026-11-25T05:53:12Z",
+ "basedOnUpdate": 103,
+ "urgent": false,
+ "note": "The count of November 25 and the forecast for December 31; the card of November 24 is replaced.",
+ "files": {
+  "cards/sample-shared-status-20261125.json": "0c8a0cd5b6402c116937a1e3444b79fb5484776d52dc65c96dbe6af8dd6759a5",
+  "cards/sample-shared-status-20261124.json": "d67cd83718217ceeaff9ec0523166b67c75797bdfb363ab9c2a0279bbd2e9e70"
+ }
+}

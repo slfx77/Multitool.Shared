@@ -1,0 +1,12 @@
+{
+ "schema": "multitool-review-intake-card/1",
+ "card": "sample-shared-status-20261124",
+ "status": {
+  "status": "done",
+  "since": "2026-11-25",
+  "waitsOn": null,
+  "text": "Replaced on November 25 by the card with the count of that day.",
+  "commits": []
+ },
+ "supersededBy": "sample-shared-status-20261125"
+}

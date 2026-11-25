@@ -1,0 +1,33 @@
+{
+ "schema": "multitool-review-intake-card/1",
+ "card": "sample-shared-status-20261125",
+ "new": {
+  "title": "Where the foundation's work stands on November 25, and the forecast for December 31",
+  "project": "shared",
+  "kind": "report",
+  "area": "Foundation",
+  "created": "2026-11-25"
+ },
+ "status": {
+  "status": "in-progress",
+  "since": "2026-11-25",
+  "waitsOn": "foundation",
+  "text": "1 of 6 milestones and 3 of 24 rows accepted, as on November 24. The forecast is unchanged. Next count: December 9.",
+  "commits": [
+   "shared:ebe40529f1fcc608b4a17a1d13dec7175b046aa2",
+   "shared:2f026d75b413224cda641add6ebf50796a50b575",
+   "shared:5db748e01309d5cfd7e8e3a0d7ad8c3901edfbc6",
+   "awe:77ffa572ee55055a39fd6293dad7c24f53aafc25",
+   "bmt:4fb88415ab5c336d8e6f28fb717a36c33b0f3840"
+  ]
+ },
+ "body": {
+  "summary": "The count of November 25. Accepted: one milestone of six and 3 of the 24 rows of the checklist, as on November 24. The forecast is unchanged: 5 to 10 of the 24 rows closed by December 31 and one milestone accepted, or two if the row for shell and localization closes. Nothing is cut and no check is loosened. What moved: all four apps were on one version of the shared code on November 24, six days before the plan's date, and three of them are on its newest version now. Every Granny animation export stays within half a millimeter in both glTF and Blender files. The Morrowind viewer reaches 60 frames a second on the Balmora route, the plan's target for December 9. No row has closed yet: each still waits for looks in the app window and for answers on cards. Next count: December 9.",
+  "details": [
+   "Animated exports. The News Reporter of SpongeBob SquarePants Lights Camera Pants, and Jimmy Neutron and Cindy of Jimmy Neutron vs Jimmy Negatron, are each written to a glTF file and to a Blender file, each straight from the model and never one converted into the other. Measured in the saved files at every key and at fine steps between keys, no vertex is more than 0.23 millimeters from the original, against the limit of 0.5, and the normals are within 0.01 degree. Before November 24 the two Jimmy Neutron idles were 3.5 and 8.8 millimeters off in Blender. A card will give you the six files to open; the Bethesda session is asked how this page can carry them. It will hold one question: one row of the Reporter's glTF file is marked degraded for a difference of 0.0000003 in the length of the original normals, which no glTF file can store.",
+   "The 3D viewer. On the route through Balmora the Morrowind viewer now runs at 60 frames a second, the display's own rate; it ran at 32 on November 21 and at 53 on November 23. The slow frames that remain come when the camera crosses into a new area and the scene is rebuilt in one frame; spreading that work over several frames is the next step. Fallout 76 is measured the next time the computer is free of other work while you are away from it.",
+   "Thumbnails. On Battlespire's 3D assets you wrote: \"I don't know if they couldn't be generated, or it was taking before they finished generating.\" A thumbnail that is still being made now shows a small clock, and its tooltip says that it is waiting, so it no longer looks like one that failed. Bethesda Multitool can also show how many are still waiting. It is in the shared code and in Bethesda Multitool's source; the Bethesda session will show it to you on its next build.",
+   "Dates. November 30: all four apps on one version of the shared code (three are now). December 1 to 5: a full rehearsal of the Windows and Linux builds and publishes. December 5: the design for one renderer and the new shader compiler, with four questions for you. December 9: the next count. December 16: the last new feature, and every unfinished item listed with what blocks it. December 17 to 23: the final builds, the delivery folders and the two short sittings at the app that the plan asks of you."
+  ]
+ }
+}

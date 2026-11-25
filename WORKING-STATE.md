@@ -21,6 +21,32 @@ November 23. Foundation is now a Claude session (thread `727e817c`); the Codex t
 
 **Forecast.** Full completion by December 31 is not achievable on today's evidence. Three independent forecasts put the year-end at 5 to 10 of 24 rows closed and one milestone of six, two only if row 3 closes. Rows that can close: 2, 10, 13, 16, 17, 20, 23. With the owner's time: 3 and 5. Partly done: 8, 9, 15, 18, 19. Staying open: 6, 11, 12, 14, 21, 22, 24. Scope and fidelity are unchanged; a row that misses is reported open with its blocker. The forecast is restated on November 25, December 9 and December 16.
 
+**Reforecast, November 25 (00:00).** Unchanged in sum: 5 to 10 of 24 rows closed by December 31 and one milestone of six, two only if row 3 closes; scope and fidelity unchanged. Since November 23: Shared tip T and checkpoint S1 were reached on November 24, six days early, and three of four applications pin Shared `5db748e0`; row 13 is stronger (every Granny export within bounds in both formats); lane A's December 9 target is met on Balmora's forward route. No row has closed yet: every row below still needs looks or verdicts. Each open row's next date or blocker:
+
+| Row | By December 31 | Next date | Blocker |
+| --- | --- | --- | --- |
+| 2 Builds and publishes | Can close | December 5, at the chain rehearsal of December 1 to 5 | NMT still pins `699bb807` (`5db748e0` offered November 24, neversoft's answer pending); the ILLink 10.0.15 lock-file changes in AWE, OTV and NMT stay uncommitted until the rehearsal decides them |
+| 3 Shell and localization | With the owner's time | December 16: BMT's XAML text package under a HOLD (staged November 23, not applied); December 17 to 21: the 150% display sitting | the owner sets the sitting's date by December 5 |
+| 5 NMT journeys | With the owner's time | December 17 to 21: the listening sitting | neversoft's lane; the sitting's date by December 5 |
+| 6 BMT matrix | Stays open | December 16: Bethesda's count of cells at Yes | Bethesda's forecast is 40 to 55 of 210 cells; each cell closes only by a look and the owner's verdict |
+| 8 Browsers and thumbnails | Partly done | the waiting state (Shared `5db748e0`, November 24) gets its look on Bethesda's next BMT build | families and profiles without a finite list |
+| 9 Media | Partly done | December 17 to 21: the listening sitting | the owner's sitting |
+| 10 Operations and recovery | Can close | from November 30: the three archive comparisons against the restored producer (`_repack-baseline-20261119`, on disk), one at a time | machine time for three long runs |
+| 11 NIF and SpeedTree | Stays open | December 16: the parity strata as last frozen (November 23: Fallout 4 46 compared, Fallout 76 2) | Fallout 4's zero-weight environment cube and one lit-emission file are open |
+| 12 Mobile titles | Stays open | Bethesda's and Mobile's lanes | per their forecasts |
+| 13 Animated exports | Can close | December 9: the owner's verdict on the file card | Granny 1 and Granny 2 pass in both formats (six files, November 24: largest 0.229 mm, normals within 0.007 degree); open: NMT's textured THPS models on the converged pin, the card (it waits on how the review page carries a .blend and a .glb, asked of Bethesda), and the owner's ruling on the Reporter GLB's normal-length row |
+| 14 Native scenes and the viewer | Stays open | Balmora at 60 FPS forward is met (November 24); the Fallout 76 61-cell figure at the owner's next absence; D15 by December 9 | one viewer and one renderer: no merge slice lands before the owner rules on design v3 (to him by December 5) |
+| 15 Portraits | Partly done | the owner's verdicts on the November 24 portrait cards | families without a finite list |
+| 16 Records, actors and inventory | Can close | from November 30: the inventory looks, then cards | looks and verdicts |
+| 17 Voice bindings | Can close | from November 30: the named cases written down, confirmed by the owner and run by command; asked for by December 16 | the owner's confirmation of the named cases |
+| 18 Fallout 3 and New Vegas dialogue | Partly done | December 9: one dialogue with face and voice | the owner's sitting for lip-sync by eye and ear |
+| 19 Skyrim speech and animation | Partly done | December 16 | reads of the game program for HKX |
+| 20 DialogueViews | Can close | from November 30: legacy styling and source-resolved navigation, agreed with Bethesda's dialogue lane; asked for by December 16 | looks and verdicts |
+| 21 Diagnostics and layering | Stays open | December 16: the list of what remains | historical debt |
+| 22 Documentation and cost reviews | Stays open | December 16: the list of what remains | every method in four applications |
+| 23 Licensing | Can close | December 16, if the owner answers the five licensing questions (on the page since November 24) | the owner's answers; the ownership audit is done |
+| 24 Final readiness | Stays open | December 31 | it needs every other row |
+
 **Order of work.**
 
 1. Protect and converge. Commit every tree. Shared's first built and tested tip, T, by November 26. T pinned by all four applications by November 30, in the order AWE, OTV, NMT, BMT. Linux and publish rehearsal on it December 1 to 5.

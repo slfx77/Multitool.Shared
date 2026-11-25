@@ -13,8 +13,11 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>
 ///     <para>
 ///         Direct editable-action route: the times of each clip are a <see cref="SceneDenseSampleSchedule" /> built
-///         from the union of the source clip's key times and the key times of the editable Blender channels written
-///         for that clip. Both are already clip-local seconds, because the direct route admits no clip or track clock.
+///         from the union of the source clip's key times (Granny 2 and Granny 1 knots alike) and the key times of the
+///         editable Blender channels written for that clip. Both are already clip-local seconds, because the direct
+///         route admits no clip or track clock. The direct request also asks the script for corner normals
+///         (<see cref="Normals" />): the direct route transports skinned normals, and each clip's normal row states the
+///         measured worst angle.
 ///     </para>
 ///     <para>
 ///         Matrix-controller route: the times are built from the union of the native key times the package writes for
@@ -178,11 +181,11 @@ internal sealed class BlendSavedPoseRequest
     /// <summary>The exact UTF-8 JSON request the sampler writes for the script.</summary>
     internal ReadOnlyMemory<byte> Bytes => _bytes;
 
-    /// <summary>Builds the direct-route request for every clip of a source.</summary>
+    /// <summary>Builds the direct-route request, with corner normals, for every clip of a source.</summary>
     /// <param name="source">The exact document the writer exports.</param>
     /// <param name="rigs">The editable actions per rig, whose key times join the schedule; null adds none.</param>
     /// <param name="token">Cancels the traversal.</param>
-    /// <returns>A request sampling every clip of the source.</returns>
+    /// <returns>A request sampling every clip of the source and reading corner normals.</returns>
     /// <exception cref="NotSupportedException">
     ///     A clip has a clock or a channel kind the direct route never writes, or a schedule exceeds its bound.
     /// </exception>
@@ -205,7 +208,7 @@ internal sealed class BlendSavedPoseRequest
             clips[clip] = new Clip(clip, schedule.Times.ToArray());
         }
 
-        return new BlendSavedPoseRequest(BlendExportRoute.DirectActions, clips, token);
+        return new BlendSavedPoseRequest(BlendExportRoute.DirectActions, clips, true, token);
     }
 
     /// <summary>Builds the matrix-controller request for every clip of a source.</summary>

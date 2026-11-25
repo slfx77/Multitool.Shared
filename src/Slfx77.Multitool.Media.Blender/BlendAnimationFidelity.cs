@@ -19,12 +19,20 @@ internal static class BlendAnimationFidelity
     ///     The proposed native layout, retaining every original clip as pending until complete geometry
     ///     is established.
     /// </param>
+    /// <remarks>
+    ///     A Granny 1 document with a native layout is a direct-route candidate
+    ///     (<see cref="BlendDirectRigGranny1Source" />). Its plan builds no sampled matrix lowering and has no per-track
+    ///     granny-srt rows: each Granny 1 track has a pending components row and each clip a pending held scale/shear
+    ///     row, which <see cref="BlendDirectRigFidelity" /> resolves from the direct construction.
+    /// </remarks>
     internal static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows,
         BlendGrannySrtPreparation preparation, BlendNativeHierarchyLayout? nativeLayout,
         CancellationToken cancellationToken)
     {
         var skins = nativeLayout is null ? BlendAnimationSkinAdmission.Create(document, cancellationToken) : null;
         var presentation = BlendAnimationPresentationAdmission.Create(document, cancellationToken);
+        var directGranny1 = nativeLayout is not null &&
+                            BlendDirectRigGranny1Source.IsCandidate(document, cancellationToken);
         Matrix4x4[]? worlds = null;
         for (var index = 0; index < document.Animations.Count; index++)
         {
@@ -42,6 +50,12 @@ internal static class BlendAnimationFidelity
             {
                 rows.Add(BlendNativeFidelity.Pending(new SceneElementRef(SceneElementKind.Animation, index), "clip",
                     "This complete original clip requires write-time native hierarchy and geometry comparison before numeric execution can be assessed."));
+                if (directGranny1)
+                {
+                    rows.Add(BlendNativeFidelity.Pending(new SceneElementRef(SceneElementKind.Animation, index),
+                        BlendDirectRigGranny1Source.HeldFeature,
+                        "The Granny 1 scale/shear rows of this clip are written as a constant pose-bone scale; the direct preparation states their largest variation."));
+                }
             }
             else
             {
@@ -171,6 +185,11 @@ internal static class BlendAnimationFidelity
                     rows.Add(BlendNativeFidelity.Pending(target, F($"animation/matrix-tracks/{track}/components"),
                         "Raw Granny 2 controls and source clocks require complete adaptive native-key preparation and phase geometry comparison."));
                 }
+                else if (directGranny1 && clip.MatrixTracks[track].GrannySrt is not null)
+                {
+                    rows.Add(BlendNativeFidelity.Pending(target, F($"animation/matrix-tracks/{track}/components"),
+                        "Granny 1 knot spans become editable Bezier channels once Blender has measured the armature rests."));
+                }
                 else if (supported && BlendBillboardConstraints.IsCameraFacing(matrixNode) &&
                          matrixNode.LocalTrs is null)
                 {
@@ -214,7 +233,8 @@ internal static class BlendAnimationFidelity
             {
                 foreach (var curve in BlendAnimationCurves.Enumerate(clip))
                 {
-                    if (nativeLayout is not null && curve.MatrixTrack?.Granny2Srt is not null)
+                    if ((nativeLayout is not null && curve.MatrixTrack?.Granny2Srt is not null) ||
+                        (directGranny1 && curve.MatrixTrack?.GrannySrt is not null))
                     {
                         continue;
                     }

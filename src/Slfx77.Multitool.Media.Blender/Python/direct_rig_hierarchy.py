@@ -5,6 +5,7 @@ import numpy as np
 
 
 MAXIMUM_NODES = 65536
+MAXIMUM_BIND_TEXT = 1024
 
 
 def _require(model, condition, message):
@@ -12,8 +13,39 @@ def _require(model, condition, message):
         raise model.PackageError("Direct source hierarchy: " + message)
 
 
+def _validate_binds(model, rigs):
+    """Require each rig's optional Granny 1 bind metadata to be one bounded text or null per joint."""
+    for rig in rigs:
+        binds = rig.get("granny1Binds")
+        _require(model, binds is None or (isinstance(binds, list) and len(binds) == len(rig["boneNodes"]) and all(
+            bind is None or (isinstance(bind, str) and len(bind) <= MAXIMUM_BIND_TEXT) for bind in binds)),
+            "invalid Granny 1 bind metadata.")
+
+
+def _folded(model, value, count, nodes):
+    """Read the folded Granny 1 split nodes: ascending distinct indices whose local matrix is the identity."""
+    folded = value.get("folded")
+    if folded is None:
+        return set()
+    _require(model, isinstance(folded, list) and all(type(index) is int and 0 <= index < count for index in folded)
+             and folded == sorted(set(folded)), "invalid folded split-node list.")
+    for index in folded:
+        local = model._animation_matrix(nodes[index].get("localMatrix"), "folded split-node local matrix")
+        _require(model, np.array_equal(np.asarray(local, dtype=np.float64), np.eye(4))
+                 and nodes[index].get("mesh") is None and nodes[index].get("skin") is None,
+                 "a folded split node must be an identity node without geometry.")
+    return set(folded)
+
+
 def validate(model, manifest, rigs):
-    """Require a complete static nonjoint forest; absent metadata retains the older direct layout."""
+    """Require a complete static nonjoint forest; absent metadata retains the older direct layout.
+
+    A Granny 1 split rig places an identity node between a parent joint and its child joint. The writer folds
+    such a node into the child bone's parenting operand and lists it under ``folded`` instead of giving it a row,
+    so no object is created for it. Any other nonjoint node below a joint still needs a bone attachment and is
+    refused.
+    """
+    _validate_binds(model, rigs)
     value = manifest.get("directHierarchy")
     if value is None:
         return None
@@ -32,18 +64,24 @@ def validate(model, manifest, rigs):
             _require(model, type(child) is int and 0 <= child < count and parents[child] is None,
                      "absent or multiply parented child.")
             parents[child] = index
+    folded = _folded(model, value, count, nodes)
+    below = joints | folded
     for index, node in enumerate(nodes):
         parent = node.get("parent")
         _require(model, (parent is None or type(parent) is int) and parent == parents[index],
                  "parent and child declarations disagree.")
-        _require(model, index in joints or parent not in joints, "a nonjoint child needs animated source-bone attachment.")
+        if index in folded:
+            _require(model, index not in joints and parent in below, "a folded split node must sit below a joint.")
+        else:
+            _require(model, index in joints or parent not in below,
+                     "a nonjoint child needs animated source-bone attachment.")
     pending = [index for index, parent in enumerate(parents) if parent is None]
     cursor = 0
     while cursor < len(pending):
         pending.extend(nodes[pending[cursor]]["children"])
         cursor += 1
     _require(model, cursor == count, "cyclic source parents.")
-    expected = [index for index in range(count) if index not in joints]
+    expected = [index for index in range(count) if index not in joints and index not in folded]
     rows = value["nodes"]
     _require(model, len(rows) == len(expected), "incomplete nonjoint node table.")
     for index, row in zip(expected, rows):
@@ -106,7 +144,19 @@ def create(model, ctx, rigs):
 
 
 def link_rigs(model, ctx, sources, rigs):
-    """Provide real armature links and stable bone names/indices without duplicating bones or reparenting the rig."""
+    """Provide real armature links and stable bone names/indices without duplicating bones or reparenting the rig.
+
+    Each bone whose rest the writer read from a Granny 1 bind frame also keeps that frame, verbatim, as the
+    source-only ``mt_granny1_bind`` text; it drives nothing.
+    """
+    for rig in rigs:
+        binds = rig.get("granny1Binds")
+        if binds is None:
+            continue
+        owner, names = ctx.armatures[rig["skin"]]
+        for joint, bind in enumerate(binds):
+            for target in (owner.data.bones[names[joint]], owner.pose.bones[names[joint]]):
+                model._set_prop(target, "mt_granny1_bind", bind)
     if ctx.manifest.get("directHierarchy") is None:
         return
     joint_names = {}

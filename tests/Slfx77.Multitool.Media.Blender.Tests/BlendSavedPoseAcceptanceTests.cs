@@ -14,12 +14,15 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <remarks>
 ///     The source is a skinned quad on one joint that moves one unit along X over one second, with units of 0.5 m,
 ///     an option scale of 2 and a Y-up basis, so the saved file's world is the source rotated +90 degrees about X:
-///     (x, y, z) becomes (x, -z, y). The schedule has the two key times and 31 steps between them: 33 times.
+///     (x, y, z) becomes (x, -z, y). The schedule has the two key times and 31 steps between them: 33 times. The
+///     direct request also reads corner normals, so an unwelded quad's receipt carries its six corners, each with the
+///     source +Z normal moved to -Y.
 /// </remarks>
 public sealed class BlendSavedPoseAcceptanceTests
 {
     private const double OptionScale = 2;
     private const string Body = "Skinned.000";
+    private static readonly int[] Corners = [0, 1, 2, 0, 2, 3];
 
     /// <summary>
     ///     Saved positions equal to the converted source are within the limit; every vertex is compared at every time,
@@ -34,10 +37,14 @@ public sealed class BlendSavedPoseAcceptanceTests
         var measured = Measure(check, new SavedMesh(Body, 0, rest, null), null, token);
         Assert.Equal(33L, check.Request.TimeCount);
         Assert.Equal(BlendExportRoute.DirectActions, check.Route);
+        Assert.True(check.Request.Normals);
         Assert.False(measured.ExceedsLimit);
+        Assert.False(measured.NormalsExceedLimit);
         Assert.Equal(4 * 33L, measured.PairCount);
-        var scan = Assert.Single(measured.Clips).Scan;
+        var clip = Assert.Single(measured.Clips);
+        var scan = clip.Scan;
         Assert.True(scan.WorstDistance < 1e-6, "Worst distance " + scan.WorstDistance);
+        Assert.Equal(Corners.Length * 33L, Assert.IsType<BlendSavedNormalScan>(clip.Normals).ComparedCount);
         var report = Report();
         var resolved = measured.Resolve(report, token);
         Assert.Equal(report.Rows[0], resolved.Rows[0]);
@@ -241,10 +248,12 @@ public sealed class BlendSavedPoseAcceptanceTests
         var request = check.Request;
         var positions = new MemoryStream();
         var welded = mesh.Points is not null;
+        // The script reads corner normals of an unwelded Vertex-normal object whenever the request asks.
+        var normals = request.Normals && !welded;
+        var bytes = new byte[4];
         Write(positions, mesh.Rest);
         if (mesh.Points is { } points)
         {
-            var bytes = new byte[4];
             foreach (var point in points)
             {
                 BinaryPrimitives.WriteInt32LittleEndian(bytes, point);
@@ -266,12 +275,24 @@ public sealed class BlendSavedPoseAcceptanceTests
                 }
 
                 Write(positions, block);
+                if (!normals)
+                {
+                    continue;
+                }
+
+                foreach (var corner in Corners)
+                {
+                    BinaryPrimitives.WriteInt32LittleEndian(bytes, corner);
+                    positions.Write(bytes);
+                }
+
+                Write(positions, Corners.Select(static _ => -Vector3.UnitY));
             }
         }
 
         positions.Position = 0;
-        var index = Index(request, mesh.Name, mesh.Node, mesh.Rest.Length, welded, identity, mesh.Rest.Length * 12L,
-            positions.Length);
+        var index = Index(request, mesh.Name, mesh.Node, mesh.Rest.Length, welded, identity,
+            mesh.Rest.Length * 12L + (normals ? Corners.Length * 16L : 0), positions.Length, normals: normals);
         var receipt = BlendSavedPoseReceipt.Open(index, positions, request, token);
         return check.Measure(receipt, token);
     }
@@ -318,10 +339,11 @@ public sealed class BlendSavedPoseAcceptanceTests
     /// <param name="problem">The structure list that reports one entry, or null for a valid structure.</param>
     /// <param name="version">The measuring Blender's reported version parts, 5.3.0 by default.</param>
     /// <param name="build">The measuring Blender's reported build hash.</param>
+    /// <param name="normals">Whether the object's corner normals were read.</param>
     /// <returns>The UTF-8 JSON index.</returns>
     private static byte[] Index(BlendSavedPoseRequest request, string name, int? node, int vertices, bool welded,
         long identity, long block, long length, string? problem = null, int[]? version = null,
-        string build = "02f0899d78e3")
+        string build = "02f0899d78e3", bool normals = false)
     {
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))
@@ -390,9 +412,9 @@ public sealed class BlendSavedPoseAcceptanceTests
             writer.WriteNumber("vertexCount", vertices);
             writer.WriteBoolean("welded", welded);
             writer.WriteBoolean("pointsRead", welded);
-            // The direct route reads no corner normals; the script reports the stored corner count either way.
-            writer.WriteBoolean("normalsRead", false);
-            writer.WriteNumber("cornerCount", 6);
+            // The script reports the stored corner count whether or not it read the corner normals.
+            writer.WriteBoolean("normalsRead", normals);
+            writer.WriteNumber("cornerCount", Corners.Length);
             writer.WriteEndObject();
             writer.WriteEndArray();
             writer.WriteStartArray("clips");

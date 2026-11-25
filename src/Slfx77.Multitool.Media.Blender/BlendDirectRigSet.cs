@@ -39,10 +39,21 @@ internal sealed class BlendDirectRigSet
     }
 
     /// <summary>Checks the source against the direct importer before starting the native rest measurement.</summary>
+    /// <remarks>
+    ///     A Granny 2 source passes the Granny 2 checks; a Granny 1 skinned source passes when it is a direct-route
+    ///     candidate (<see cref="BlendDirectRigGranny1Source" />), which also predicts every refusal its construction
+    ///     can make from the source.
+    /// </remarks>
     internal static bool SupportsSource(ModelDocument source, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source);
         token.ThrowIfCancellationRequested();
+        return SupportsGranny2(source, token) || BlendDirectRigGranny1Source.IsCandidate(source, token);
+    }
+
+    /// <summary>The Granny 2 source checks: typed joints, Granny 2 tracks and Standard composition.</summary>
+    private static bool SupportsGranny2(ModelDocument source, CancellationToken token)
+    {
         if (source.Skins.Count == 0 || source.Animations.Count == 0 || source.Cameras.Count > 0 ||
             source.LayerSets.Count > 0 || source.ReflectedFaces is not null)
         {

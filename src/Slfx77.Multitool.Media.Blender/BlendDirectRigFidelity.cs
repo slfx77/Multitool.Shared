@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -9,10 +10,26 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>
 ///     No proof runs before the file is written. Geometry and node world rows take their pre-sampling form
 ///     (<see cref="BlendSavedPoseRows" />); after the save, <see cref="BlendSavedPoseMeasurement" /> replaces each clip
-///     position row and each sampled world row with the measurement. Every other row is final here.
+///     position and normal row and each sampled world row with the measurement. Every other row is final here. A Granny
+///     1 plan states its knot-span Bezier channels, its folded split nodes and, per clip, the largest variation of its
+///     held scale/shear (<see cref="BlendDirectRigGranny1Source" />).
 /// </remarks>
 internal static class BlendDirectRigFidelity
 {
+    private const string Granny2Actions =
+        "Original source-time channels become editable native bone location, quaternion and scale actions keyed at " +
+        "the original knots. Raw quaternion amplitudes and source declarations remain retained. The saved file is " +
+        "sampled at every key time and between key times; this clip's position and normal rows state the measured " +
+        "worst distance and angle. Action blending is not certified.";
+
+    private const string Granny1Actions =
+        "Each Granny 1 knot span becomes one editable segment of the pose-bone location and quaternion actions, keyed " +
+        "at the source knots: a quadratic span is elevated exactly to cubic Bezier handles and a linear span is " +
+        "LINEAR, with the bind-against-itself mapping folded into the constant bone maps. The held scale/shear is a " +
+        "constant pose-bone scale; the clip's held scale/shear row states its largest variation. Source declarations " +
+        "remain retained. The saved file is sampled at every key time and between key times; this clip's position and " +
+        "normal rows state the measured worst distance and angle. Action blending is not certified.";
+
     /// <summary>Resolves every pending row of the plan for its direct preparation.</summary>
     /// <param name="plan">The exact plan the preparation was built for.</param>
     /// <param name="preparation">The direct construction.</param>
@@ -26,12 +43,18 @@ internal static class BlendDirectRigFidelity
         var joints = plan.Document.Skins.SelectMany(static skin => skin.JointNodeIndices).ToHashSet();
         var placing = BlendSavedPoseRows.PlacingNodes(plan.Document, token);
         var clips = plan.Document.Animations.Count != 0;
+        var granny1 = BlendDirectRigGranny1Source.HasGranny1Tracks(plan.Document, token);
+        var folded = BlendDirectRigSourceHierarchy.TryParents(plan.Document, joints, out _, out var marks, out _, token)
+            ? marks
+            : new bool[plan.Document.Nodes.Count];
         var rows = new ModelFidelityRow[plan.Fidelity.Rows.Count];
         for (var index = 0; index < rows.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             var row = plan.Fidelity.Rows[index];
-            rows[index] = row.IsPending ? Complete(row, joints, placing, clips, plan.Options.Scale) : row;
+            rows[index] = row.IsPending
+                ? Complete(row, plan.Document, joints, folded, placing, clips, granny1, plan.Options.Scale, token)
+                : row;
         }
 
         var report = new ModelFidelityReport(rows, token);
@@ -56,8 +79,8 @@ internal static class BlendDirectRigFidelity
         }
     }
 
-    private static ModelFidelityRow Complete(ModelFidelityRow row, HashSet<int> joints, bool[] placing, bool clips,
-        double scale)
+    private static ModelFidelityRow Complete(ModelFidelityRow row, ModelDocument document, HashSet<int> joints,
+        bool[] folded, bool[] placing, bool clips, bool granny1, double scale, CancellationToken token)
     {
         if (row.ReasonCode != BlendNativeFidelity.PendingReason)
         {
@@ -80,9 +103,13 @@ internal static class BlendDirectRigFidelity
                           "basis and location, quaternion and scale channels. The edit-bone axes may differ from " +
                           "the original frame; raw source declarations remain retained. The saved file's sampled " +
                           "vertex positions are reported on the clip and world rows."
-                        : "The original helper or mesh carrier retains its full effective local matrix in an " +
-                          "inspectable empty under its original helper parent. Raw source declarations and links to " +
-                          "the actual mesh and rig remain retained; helpers do not transform the skin twice.");
+                        : (uint)node < (uint)folded.Length && folded[node]
+                            ? "This identity split node between two Granny 1 joints is folded: its local matrix is " +
+                              "the identity, so the child bone's parenting operand carries it and it has no object " +
+                              "of its own. Its source declaration remains retained in the source table."
+                            : "The original helper or mesh carrier retains its full effective local matrix in an " +
+                              "inspectable empty under its original helper parent. Raw source declarations and links to " +
+                              "the actual mesh and rig remain retained; helpers do not transform the skin twice.");
             }
         }
 
@@ -109,10 +136,13 @@ internal static class BlendDirectRigFidelity
                                                                   StringComparison.Ordinal)))
         {
             return Row(row, ModelFidelityOutcome.Converted, "direct-native-actions",
-                "Original source-time channels become editable native bone location, quaternion and scale actions " +
-                "keyed at the original knots. Raw quaternion amplitudes and source declarations remain retained. The " +
-                "saved file is sampled at every key time and between key times; this clip's position row states the " +
-                "measured worst distance. Action blending is not certified.");
+                granny1 ? Granny1Actions : Granny2Actions);
+        }
+
+        if (row.Target.Kind == SceneElementKind.Animation && row.Target.Index is { } clip &&
+            (uint)clip < (uint)document.Animations.Count && row.FeatureId == BlendDirectRigGranny1Source.HeldFeature)
+        {
+            return Held(row, document.Animations[clip], token);
         }
 
         if (row.Target.Kind is SceneElementKind.Document or SceneElementKind.Animation &&
@@ -122,6 +152,22 @@ internal static class BlendDirectRigFidelity
         }
 
         throw new InvalidOperationException("Direct preparation encountered an unrecognized pending feature identity.");
+    }
+
+    /// <summary>States the largest variation of a clip's held Granny 1 scale/shear rows.</summary>
+    private static ModelFidelityRow Held(ModelFidelityRow row, SceneAnimation clip, CancellationToken token)
+    {
+        var (variation, track, scaleRow) = BlendDirectRigGranny1Source.HeldVariation(clip, token);
+        var where = track < 0
+            ? "No Granny 1 track of this clip has scale/shear rows, so the largest variation is 0."
+            : string.Format(CultureInfo.InvariantCulture,
+                "The largest variation of any control from its row's first control is {0:R} (track {1}, row {2}).",
+                variation, track, scaleRow);
+        return Row(row, ModelFidelityOutcome.Metadata, BlendDirectRigGranny1Source.HeldReason,
+            "Every Granny 1 scale/shear row of this clip is held: each control is within 1e-6 of max(1, |first|) of " +
+            "its row's first control, the GLB writer's rule for the same source. " + where + " The direct route " +
+            "writes the scale/shear of clip time zero as a constant pose-bone scale; this row is a statement, not a " +
+            "bound, and the clip's sampled position and normal rows measure its effect.");
     }
 
     private static ModelFidelityRow Row(ModelFidelityRow source, ModelFidelityOutcome outcome, string reason,

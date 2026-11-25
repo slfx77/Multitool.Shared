@@ -13,11 +13,16 @@ internal static class BlendNativeAdmission
     /// <param name="token">Cancels bounded source scans before any selected layout is published.</param>
     /// <returns>Null for the historical path, otherwise an exact-source layout requiring measured geometry evidence.</returns>
     /// <exception cref="NotSupportedException">The source requires an unsupported native geometry or hierarchy profile.</exception>
+    /// <remarks>
+    ///     A Granny 1 skinned document enters this branch only when the direct route can write it
+    ///     (<see cref="BlendDirectRigGranny1Source" />), so its plan is on the direct route; its skin keeps ordinary
+    ///     float weights, which the geometry profile then admits. Every other Granny 1 document stays ordinary.
+    /// </remarks>
     internal static BlendNativeHierarchyLayout? TryCreateLayout(ModelDocument document, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(document);
         token.ThrowIfCancellationRequested();
-        if (!HasRawSource(document, token))
+        if (!HasRawSource(document, token, out var granny1))
         {
             return null;
         }
@@ -73,7 +78,7 @@ internal static class BlendNativeAdmission
             }
         }
 
-        RequireGeometry(document, ref remaining, token);
+        RequireGeometry(document, ref remaining, granny1, token);
         if (!direct.Contains(true))
         {
             var anchor = Array.IndexOf(components, false);
@@ -100,8 +105,12 @@ internal static class BlendNativeAdmission
     }
 
     /// <summary>Recognizes original policies without evaluating or replacing their stored source data.</summary>
-    private static bool HasRawSource(ModelDocument document, CancellationToken token)
+    /// <param name="document">The structurally validated original source.</param>
+    /// <param name="token">Cancels the scans.</param>
+    /// <param name="granny1">Whether the document entered as a direct-route Granny 1 candidate.</param>
+    private static bool HasRawSource(ModelDocument document, CancellationToken token, out bool granny1)
     {
+        granny1 = false;
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
@@ -136,11 +145,22 @@ internal static class BlendNativeAdmission
             }
         }
 
-        return false;
+        // A Granny 1 skin the direct route can write takes the same native planning branch; any other Granny 1
+        // document keeps the ordinary route.
+        granny1 = BlendDirectRigGranny1Source.IsCandidate(document, token);
+        return granny1;
     }
 
     /// <summary>Refuses unsupported geometry before native processes, phase preparation or provisional reporting.</summary>
-    private static void RequireGeometry(ModelDocument document, ref int remaining, CancellationToken token)
+    /// <param name="document">The structurally validated original source.</param>
+    /// <param name="remaining">The remaining traversal allowance.</param>
+    /// <param name="ordinaryWeights">
+    ///     Whether skins keep ordinary float weights, as a direct-route Granny 1 candidate's do; otherwise every skin
+    ///     needs the original four-byte inputs.
+    /// </param>
+    /// <param name="token">Cancels the scan.</param>
+    private static void RequireGeometry(ModelDocument document, ref int remaining, bool ordinaryWeights,
+        CancellationToken token)
     {
         Spend(ref remaining, document.Meshes.Count, token);
         foreach (var primitives in document.Meshes.Select(static mesh => mesh.Primitives))
@@ -156,7 +176,7 @@ internal static class BlendNativeAdmission
                         "Complete native geometry requires original Vertex normals without morphs or point remapping.");
                 }
 
-                if (primitive.SkinInfluences is { } influences &&
+                if (!ordinaryWeights && primitive.SkinInfluences is { } influences &&
                     (influences.InfluencesPerVertex != 4 || influences.Granny2FourWeightBytes is null))
                 {
                     throw new NotSupportedException(
@@ -167,10 +187,13 @@ internal static class BlendNativeAdmission
     }
 
     /// <summary>Validates the unchanged geometry domain for a pending native animation preparation request.</summary>
-    internal static void RequireGeometryProfile(ModelDocument document, CancellationToken token)
+    /// <param name="document">The structurally validated original source.</param>
+    /// <param name="ordinaryWeights">Whether the document is a direct-route Granny 1 candidate with float weights.</param>
+    /// <param name="token">Cancels the scan.</param>
+    internal static void RequireGeometryProfile(ModelDocument document, bool ordinaryWeights, CancellationToken token)
     {
         var remaining = SceneSourcePoseBounds.MaximumWorkItems;
-        RequireGeometry(document, ref remaining, token);
+        RequireGeometry(document, ref remaining, ordinaryWeights, token);
     }
 
     /// <summary>Admits a complete declaration block before traversing its original identities.</summary>

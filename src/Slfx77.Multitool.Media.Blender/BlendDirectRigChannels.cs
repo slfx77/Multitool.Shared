@@ -6,7 +6,13 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Builds source-knot pose actions for an explicitly selected original skin and actual Blender rest.</summary>
-/// <remarks>FULL parent inheritance is required. This produces a candidate, not an animation or geometry certificate.</remarks>
+/// <remarks>
+///     FULL parent inheritance is required. This produces a candidate, not an animation or geometry certificate.
+///     Granny 2 joints carry typed frames and Granny 2 tracks; Granny 1 split-rig joints carry their static local and
+///     Granny 1 tracks (<see cref="BlendDirectRigGranny1Channels" />). An identity split node between two Granny 1
+///     joints is folded (<see cref="BlendDirectRigTransparentNodes" />): its constant local is composed into the child
+///     joint's left operand, so the child bone parents to the joint above it.
+/// </remarks>
 internal static class BlendDirectRigChannels
 {
     internal const long MaximumBytes = 128L * 1024 * 1024;
@@ -77,22 +83,41 @@ internal static class BlendDirectRigChannels
             }
         }
         var parents = Parents(source, token);
+        var folded = Folded(source, token);
+        // Each joint's rest frame: a Granny 2 typed frame or a Granny 1 split-rig local and bind.
         var slots = Enumerable.Repeat(-1, source.Nodes.Count).ToArray();
+        var frames = new BlendDirectRigJointFrame[count];
         for (var joint = 0; joint < count; joint++)
         {
             var node = skin.JointNodeIndices[joint];
-            if (slots[node] >= 0 || source.Nodes[node].Granny2Transform is null || source.Nodes[node].RigidSkinBinding is not null)
+            if (slots[node] >= 0 || source.Nodes[node].RigidSkinBinding is not null ||
+                BlendDirectRigJointFrame.Create(source, node, token) is not { } frame)
             {
-                throw new BlendDirectRigRefusalException("Direct actions require unique original Granny 2 joints without rigid binding overrides.");
+                throw new BlendDirectRigRefusalException("Direct actions require unique original Granny 2 or Granny 1 split-rig joints without rigid binding overrides.");
             }
+            frames[joint] = frame;
             slots[node] = joint;
         }
         var parentJoints = new int[count];
+        var parentNodes = new int[count];
+        var folds = new double[count][];
+        var hasFold = new bool[count];
         var ancestors = new bool[source.Nodes.Count];
         for (var joint = 0; joint < count; joint++)
         {
             token.ThrowIfCancellationRequested();
             var parent = parents[skin.JointNodeIndices[joint]];
+            // An identity split node between Granny 1 joints is folded: its local joins the child's left operand,
+            // nearest node first (row-vector order: child local, then each folded local, then the parent world).
+            while (parent >= 0 && slots[parent] < 0 && folded[parent])
+            {
+                ancestors[parent] = true;
+                var local = BlendDirectRigMath.Row(source.Nodes[parent].LocalTransform);
+                folds[joint] = hasFold[joint] ? BlendDirectRigMath.Multiply(folds[joint], local) : local;
+                hasFold[joint] = true;
+                parent = parents[parent];
+            }
+            parentNodes[joint] = parent;
             parentJoints[joint] = parent < 0 ? -1 : slots[parent];
             var cursor = parent;
             while (cursor >= 0 && slots[cursor] < 0)
@@ -119,14 +144,18 @@ internal static class BlendDirectRigChannels
         {
             token.ThrowIfCancellationRequested();
             var parentJoint = parentJoints[joint];
-            var parentNode = parents[skin.JointNodeIndices[joint]];
+            var parentNode = parentNodes[joint];
             var parentTransform = parentJoint >= 0
                 ? BlendDirectRigMath.Multiply(BlendDirectRigMath.Inverse(helpers[parentJoint]), BlendDirectRigMath.Row(actual[parentJoint]))
                 : BlendDirectRigMath.Row(parentNode >= 0 ? worlds[parentNode] : Matrix4x4.Identity);
+            if (hasFold[joint])
+            {
+                parentTransform = BlendDirectRigMath.Multiply(folds[joint], parentTransform);
+            }
             left[joint] = BlendDirectRigMath.Multiply(parentTransform, BlendDirectRigMath.Inverse(BlendDirectRigMath.Row(actual[joint])));
-            var frame = source.Nodes[skin.JointNodeIndices[joint]].Granny2Transform!.Value;
-            var map = new BlendDirectRigBoneMap(left[joint], helpers[joint], Effective(frame), frame.ToLocalMatrix(token),
-                RotationValues(frame.Transform.Rotation), PositionValues(frame.Transform.Translation), 1);
+            var frame = frames[joint];
+            var map = new BlendDirectRigBoneMap(left[joint], helpers[joint], frame.Effective, frame.Local,
+                frame.RawRotation, frame.RawPosition, 1);
             restLocal[joint] = map.Pose;
             projection = Math.Max(projection, map.ProjectionResidual);
             anchored = Math.Max(anchored, map.AnchoredHelperTranslation);
@@ -154,40 +183,57 @@ internal static class BlendDirectRigChannels
                     continue;
                 }
                 token.ThrowIfCancellationRequested();
-                var native = track.Granny2Srt ?? throw new BlendDirectRigRefusalException("A direct joint has a non-Granny 2 matrix track.");
-                RequireTrack(native, duration, token);
-                var first = native.SampleFrame(0, token);
-                var raw = native.Rotation is { } rotation
-                    ? RawAtZero(rotation, native.SamplingPrecision, true, token) : RotationValues(Quaternion.Identity);
-                var rawPosition = native.Translation is { } translation
-                    ? RawAtZero(translation, native.SamplingPrecision, false, token) : PositionValues(Vector3.Zero);
-                var sign = native.QuaternionMode == SceneGranny2QuaternionMode.Negate ? -1d : 1d;
-                if (native.QuaternionMode == SceneGranny2QuaternionMode.RestRelative)
+                BlendDirectRigBoneMap map;
+                BlendDirectRigChannel? location, rotation;
+                if (track.Granny2Srt is { } native)
                 {
-                    var signed = SceneGranny2PoseMath.AccumulateSingleRotation(
-                        new Quaternion((float)raw[0], (float)raw[1], (float)raw[2], (float)raw[3]), native.BindFrame.Rotation,
-                        native.QuaternionMode, native.SamplingPrecision, token);
-                    raw = RotationValues(signed);
+                    RequireTrack(native, duration, token);
+                    var first = native.SampleFrame(0, token);
+                    var raw = native.Rotation is { } quaternion
+                        ? RawAtZero(quaternion, native.SamplingPrecision, true, token) : RotationValues(Quaternion.Identity);
+                    var rawPosition = native.Translation is { } translation
+                        ? RawAtZero(translation, native.SamplingPrecision, false, token) : PositionValues(Vector3.Zero);
+                    var sign = native.QuaternionMode == SceneGranny2QuaternionMode.Negate ? -1d : 1d;
+                    if (native.QuaternionMode == SceneGranny2QuaternionMode.RestRelative)
+                    {
+                        var signed = SceneGranny2PoseMath.AccumulateSingleRotation(
+                            new Quaternion((float)raw[0], (float)raw[1], (float)raw[2], (float)raw[3]), native.BindFrame.Rotation,
+                            native.QuaternionMode, native.SamplingPrecision, token);
+                        raw = RotationValues(signed);
+                    }
+                    var nativeMap = new BlendDirectRigBoneMap(left[joint], helpers[joint], Effective(first),
+                        first.ToLocalMatrix(token), raw, rawPosition, sign);
+                    map = nativeMap;
+                    location = native.Translation is { ControlPointCount: > 1 } path
+                        ? BlendDirectRigChannelCurves.Create(joint, "location", path, duration,
+                            native.SamplingPrecision, false, nativeMap.MapPosition, token)
+                        : null;
+                    rotation = native.Rotation is { ControlPointCount: > 1 } curve
+                        ? BlendDirectRigChannelCurves.Create(joint, "rotation_quaternion", curve, duration,
+                            native.SamplingPrecision, true, nativeMap.MapRotation, token)
+                        : null;
                 }
-                var map = new BlendDirectRigBoneMap(left[joint], helpers[joint], Effective(first), first.ToLocalMatrix(token),
-                    raw, rawPosition, sign);
+                else if (track.GrannySrt is { } granny1)
+                {
+                    (map, location, rotation) = BlendDirectRigGranny1Channels.Create(joint, granny1, duration,
+                        left[joint], helpers[joint], token);
+                }
+                else
+                {
+                    throw new BlendDirectRigRefusalException("A direct joint has a matrix track that is neither Granny 2 nor Granny 1 SRT.");
+                }
                 projection = Math.Max(projection, map.ProjectionResidual);
                 var seed = restLocal[joint];
-                Add(native.Translation, "location", map.Pose.Location, seed.Location, map.MapPosition, false);
-                Add(native.Rotation, "rotation_quaternion", map.Pose.RotationQuaternion, seed.RotationQuaternion, map.MapRotation, true);
-                Add(null, "scale", map.Pose.Scale, seed.Scale, null, false);
+                Add(location, "location", map.Pose.Location, seed.Location);
+                Add(rotation, "rotation_quaternion", map.Pose.RotationQuaternion, seed.RotationQuaternion);
+                Add(null, "scale", map.Pose.Scale, seed.Scale);
                 consumed.Add(trackIndex);
 
-                void Add(SceneGrannyCurve? curve, string property, IReadOnlyList<float> value, IReadOnlyList<float> baseline,
-                    Func<IReadOnlyList<double>, double[]>? transform, bool quaternion)
+                void Add(BlendDirectRigChannel? animated, string property, IReadOnlyList<float> value,
+                    IReadOnlyList<float> baseline)
                 {
-                    BlendDirectRigChannel channel;
-                    if (curve is { ControlPointCount: > 1 })
-                    {
-                        channel = BlendDirectRigChannelCurves.Create(joint, property, curve, duration,
-                            native.SamplingPrecision, quaternion, transform!, token);
-                    }
-                    else
+                    var channel = animated;
+                    if (channel is null)
                     {
                         double difference = 0;
                         for (var lane = 0; lane < value.Count; lane++)
@@ -319,8 +365,19 @@ internal static class BlendDirectRigChannels
         return result;
     }
 
+    /// <summary>Marks the identity split nodes the hierarchy folds; none when the forest refuses, which leaves the
+    /// existing intermediate-node refusal to name the source.</summary>
+    private static bool[] Folded(ModelDocument source, CancellationToken token)
+    {
+        var joints = source.Skins.SelectMany(static skin => skin.JointNodeIndices).ToHashSet();
+        return BlendDirectRigSourceHierarchy.TryParents(source, joints, out _, out var folded, out _, token)
+            ? folded
+            : new bool[source.Nodes.Count];
+    }
+
     /// <summary>Evaluates only original rest transforms; no mesh buffers or replacement source scene are constructed.</summary>
-    private static Matrix4x4[] RestWorlds(ModelDocument source, int[] parents, CancellationToken token)
+    /// <remarks>Granny 1 nodes compose with their parent in the qualified Granny1Pc53 order and Float32 stores.</remarks>
+    internal static Matrix4x4[] RestWorlds(ModelDocument source, int[] parents, CancellationToken token)
     {
         var result = new Matrix4x4[source.Nodes.Count];
         var pending = new Queue<int>();
@@ -336,11 +393,15 @@ internal static class BlendDirectRigChannels
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
             var parent = parents[index] < 0 ? Matrix4x4.Identity : result[parents[index]];
-            if (node.WorldComposition != SceneWorldComposition.Standard || node.RigidSkinBinding is not null || node.Presentation is not null)
+            if (node.WorldComposition is not (SceneWorldComposition.Standard or SceneWorldComposition.Granny1Pc53) ||
+                node.RigidSkinBinding is not null || node.Presentation is not null)
             {
-                throw new BlendDirectRigRefusalException("Direct armature ancestry requires ordinary or typed Granny 2 transforms without presentation overrides.");
+                throw new BlendDirectRigRefusalException("Direct armature ancestry requires ordinary, Granny 1 or typed Granny 2 transforms without presentation overrides.");
             }
-            result[index] = node.Granny2Transform is { } native ? native.ComposeWorld(parent, token) : node.LocalTransform * parent;
+            result[index] = node.Granny2Transform is { } native ? native.ComposeWorld(parent, token)
+                : node.WorldComposition == SceneWorldComposition.Granny1Pc53
+                    ? SceneGrannySrtMath.ComposeWorld(node.LocalTransform, parent)
+                    : node.LocalTransform * parent;
             foreach (var child in node.Children)
             {
                 pending.Enqueue(child);

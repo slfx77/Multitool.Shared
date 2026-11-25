@@ -314,22 +314,33 @@ internal static class BlendAnimationAdmission
         BlendGrannySrtPreparation? preparation = null)
     {
         RequireSupportedGranny2Source(document, token);
-        return ValidateCore(document, preparation, null, token);
+        return ValidateCore(document, preparation, null, false, token);
     }
 
     /// <summary>Admits bounded numeric preparation for an explicitly pending plan without granting package execution.</summary>
+    /// <remarks>
+    ///     A Granny 1 document on this branch is a direct-route candidate (<see cref="BlendDirectRigGranny1Source" />):
+    ///     its tracks become editable Bezier channels from the measured rests at write time, so no sampled matrix
+    ///     lowering is built for them here and the candidate cache stays empty.
+    /// </remarks>
     internal static bool ValidateForNativePreparation(ModelDocument document, BlendNativeHierarchyLayout layout,
         BlendGrannySrtPreparation preparation, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(preparation);
         layout.RequireSource(document);
-        BlendNativeAdmission.RequireGeometryProfile(document, token);
-        return ValidateCore(document, preparation, layout, token);
+        var directGranny1 = BlendDirectRigGranny1Source.IsCandidate(document, token);
+        BlendNativeAdmission.RequireGeometryProfile(document, directGranny1, token);
+        return ValidateCore(document, preparation, layout, directGranny1, token);
     }
 
     /// <summary>Applies the common numeric, metadata and importer resource limits after the appropriate source ownership gate.</summary>
+    /// <param name="document">The source.</param>
+    /// <param name="preparation">The optional plan-owned candidate cache.</param>
+    /// <param name="nativeLayout">The native layout, or null for the ordinary route.</param>
+    /// <param name="directGranny1">Whether Granny 1 tracks are written by the direct route, so they are not lowered here.</param>
+    /// <param name="token">Cancels the traversal.</param>
     private static bool ValidateCore(ModelDocument document, BlendGrannySrtPreparation? preparation,
-        BlendNativeHierarchyLayout? nativeLayout, CancellationToken token)
+        BlendNativeHierarchyLayout? nativeLayout, bool directGranny1, CancellationToken token)
     {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
@@ -404,7 +415,8 @@ internal static class BlendAnimationAdmission
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {
                 token.ThrowIfCancellationRequested();
-                if (curve.State == SceneAnimationChannelState.NotDriven)
+                if (curve.State == SceneAnimationChannelState.NotDriven ||
+                    (directGranny1 && curve.MatrixTrack?.GrannySrt is not null))
                 {
                     continue;
                 }

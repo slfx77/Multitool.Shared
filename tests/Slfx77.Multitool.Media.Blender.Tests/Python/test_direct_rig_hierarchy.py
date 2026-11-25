@@ -103,6 +103,82 @@ class DirectSourceHierarchyTests(unittest.TestCase):
         with self.assertRaisesRegex(self.validators.PackageError, "source-bone"):
             self.module.validate(self.validators, payload, payload["directRigs"])
 
+    def split_payload(self):
+        """A Granny 1 split rig: joint a, the identity split node, joint b, a root bone node and a mesh carrier."""
+        def matrix(x=0, y=0, z=0):
+            result = np.eye(4, dtype=np.float32).ravel().tolist()
+            result[12:15] = [x, y, z]
+            return result
+
+        nodes = [{"name": "bone0_scaleShear", "parent": 3, "children": [1], "localMatrix": matrix(0, 1, 0)},
+                 {"name": "bone1", "parent": 0, "children": [2], "localMatrix": matrix()},
+                 {"name": "bone1_scaleShear", "parent": 1, "children": [], "localMatrix": matrix(0, 2, 0)},
+                 {"name": "bone0", "children": [0], "localMatrix": matrix()},
+                 {"name": "mesh", "children": [], "localMatrix": matrix(), "mesh": 0, "skin": 0}]
+        return {"nodes": nodes, "directRigs": [{"skin": 0, "boneNodes": [0, 2]}],
+                "meshes": [{"primitives": [{}]}],
+                "directHierarchy": {"version": 1, "folded": [1], "nodes": [
+                    {"node": 3, "localMatrix": matrix(), "worldMatrix": matrix()},
+                    {"node": 4, "localMatrix": matrix(), "worldMatrix": matrix()}]}}
+
+    def test_folded_split_node_needs_no_row_and_no_bone_attachment(self):
+        payload = self.split_payload()
+        rows = self.module.validate(self.validators, payload, payload["directRigs"])
+        self.assertEqual([3, 4], [row["node"] for row in rows])
+        unfolded = self.split_payload()
+        del unfolded["directHierarchy"]["folded"]
+        with self.assertRaisesRegex(self.validators.PackageError, "source-bone"):
+            self.module.validate(self.validators, unfolded, unfolded["directRigs"])
+
+    def test_a_folded_node_must_be_an_identity_split_node_below_a_joint(self):
+        def moved(payload):
+            payload["nodes"][1]["localMatrix"][12] = 1.0
+
+        def meshed(payload):
+            payload["nodes"][1]["mesh"] = 0
+
+        def unsorted(payload):
+            payload["directHierarchy"]["folded"] = [1, 1]
+
+        def joint(payload):
+            payload["directHierarchy"]["folded"] = [0, 1]
+
+        def root(payload):
+            payload["directHierarchy"]["folded"] = [1, 3]
+            payload["directHierarchy"]["nodes"] = payload["directHierarchy"]["nodes"][1:]
+
+        def helper_below_split(payload):
+            payload["nodes"][1]["children"].append(4)
+            payload["nodes"][4]["parent"] = 1
+
+        for change in (moved, meshed, unsorted, joint, root, helper_below_split):
+            with self.subTest(change=change.__name__):
+                payload = self.split_payload()
+                change(payload)
+                with self.assertRaises(self.validators.PackageError):
+                    self.module.validate(self.validators, payload, payload["directRigs"])
+
+    def test_granny1_bind_metadata_reaches_the_bone_and_the_pose_bone(self):
+        names = ["joint a", "joint b"]
+        owner = Object("rig")
+        owner.data = SimpleNamespace(bones={name: Object(name) for name in names})
+        owner.pose = SimpleNamespace(bones={name: Object(name) for name in names})
+        bind = '{"version":1,"policy":"GRANNY1_1_2B_PC53_BIND","frameBits":[0]}'
+        rigs = [{"skin": 0, "boneNodes": [0, 2], "granny1Binds": [bind, None]}]
+        ctx = SimpleNamespace(manifest={"nodes": []}, armatures={0: (owner, names)})
+        model = SimpleNamespace(_set_prop=lambda obj, key, value: obj.__setitem__(key, value)
+                                if value is not None else None)
+        self.module.link_rigs(model, ctx, {}, rigs)
+        for bones in (owner.data.bones, owner.pose.bones):
+            self.assertEqual(bind, bones["joint a"]["mt_granny1_bind"])
+            self.assertNotIn("mt_granny1_bind", bones["joint b"])
+        for invalid in ([bind], [bind, 7], "text", [bind, "x" * 1025]):
+            with self.subTest(binds=invalid):
+                payload = self.split_payload()
+                payload["directRigs"][0]["granny1Binds"] = invalid
+                with self.assertRaises(self.validators.PackageError):
+                    self.module.validate(self.validators, payload, payload["directRigs"])
+
     def test_invalid_local_and_source_world_storage_are_refused(self):
         for field in ("localMatrix", "worldMatrix"):
             with self.subTest(field=field):

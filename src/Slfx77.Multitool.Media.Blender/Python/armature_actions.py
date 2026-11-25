@@ -22,9 +22,11 @@ REST_PROPERTIES = {"location": "location", "rotation_quaternion": "rotationQuate
 MAXIMUM_ITEMS = 65536
 # (feature, target kind or None for every phase) -> (reason, outcome) of each pre-sampling geometry row. A row
 # pending its sample is Degraded until the writer replaces it; a row that is not measured is Metadata without bounds.
+# The writer samples every clip's positions and corner normals, so both clip rows are pending; the rest rows are not.
 DIRECT_GEOMETRY = {
     ("geometry/native-position", "Document"): ("direct-geometry-rest-position-unmeasured", "Metadata"),
     ("geometry/native-position", "Animation"): ("direct-geometry-position-sample-pending", "Degraded"),
+    ("geometry/native-normal", "Animation"): ("direct-geometry-normal-sample-pending", "Degraded"),
     ("geometry/native-normal", None): ("direct-geometry-normal-unmeasured", "Metadata"),
     ("geometry/native-normal-amplitude", None): ("direct-geometry-normal-amplitude-unmeasured", "Metadata"),
     ("geometry/native-zero-normals", None): ("direct-geometry-zero-normals-unmeasured", "Metadata"),
@@ -75,11 +77,11 @@ def _parents(model, values, count):
 def _check_fidelity(model, rows):
     """Accept geometry and world rows only in the form the writer packages before it samples the saved file.
 
-    The writer no longer proves geometry before Blender runs. It packages each clip's position row as
-    pending its saved-file sample, and the rest, normal, amplitude and zero-normal rows as not measured
-    (Metadata, without bounds); after the save it opens the file, compares every vertex with its source
-    and replaces the clip position rows in its own report. Matrix-route proof evidence never describes a
-    direct rig.
+    The writer no longer proves geometry before Blender runs. It packages each clip's position and normal
+    rows as pending their saved-file sample, and the rest, rest-normal, amplitude and zero-normal rows as
+    not measured (Metadata, without bounds); after the save it opens the file, compares every vertex and
+    every corner normal with its source and replaces the clip rows in its own report. Matrix-route proof
+    evidence never describes a direct rig.
     """
     for row in rows:
         _require(model, isinstance(row, dict), "fidelity rows must be objects.")

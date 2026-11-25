@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Globalization;
+using Slfx77.Multitool.Core.Models;
 using static Slfx77.Multitool.Media.Blender.Package.BlenderPackageValues;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
@@ -99,11 +100,30 @@ internal static class BlenderPackageDirectRigMapper
                 NativeParenting = rest.NativeParenting is { } native
                     ? new BlenderPackageDirectParentingManifest(1, "FULL_LOCAL_UNCONNECTED",
                         native.LocalMatrices.Select(static matrix => (IReadOnlyList<float>)ToArray(matrix)).ToArray(), native.Lengths)
-                    : null
+                    : null,
+                Granny1Binds = Granny1Binds(direct.Source, skinIndex, token)
             });
         }
         token.ThrowIfCancellationRequested();
         return result.AsReadOnly();
+    }
+
+    /// <summary>The Granny 1 bind metadata of each palette joint, or null when no joint has a Granny 1 bind.</summary>
+    private static IReadOnlyList<string?>? Granny1Binds(ModelDocument source, int skin, CancellationToken token)
+    {
+        string?[]? result = null;
+        var joints = source.Skins[skin].JointNodeIndices;
+        for (var joint = 0; joint < joints.Count; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (BlendDirectRigJointFrame.Create(source, joints[joint], token)?.Granny1Bind is { } bind)
+            {
+                result ??= new string?[joints.Count];
+                result[joint] = BlendDirectRigJointFrame.Metadata(bind, token);
+            }
+        }
+
+        return result is null ? null : Array.AsReadOnly(result);
     }
 
     /// <summary>Writes the prepared immutable scalar sequence exactly while describing its real vector width.</summary>

@@ -19,10 +19,12 @@ namespace Slfx77.Multitool.Media.Blender;
 ///     </para>
 ///     <para>
 ///         Pending a sample (outcome Degraded, no observed error, replaced before the write returns): each clip's
-///         position row, and the world row of every node whose world placement moves a compared vertex when the
-///         document has a clip. Not measured (final): the rest-phase position row, because only clip playback is
-///         sampled; every normal, normal-amplitude and zero-normal row, because the sampling compares positions only;
-///         and the world row of every other node.
+///         position row, on the direct route each clip's normal row too (its sampling reads corner normals, see
+///         <see cref="BlendSavedPoseRequest.FromSource" />), and the world row of every node whose world placement moves
+///         a compared vertex when the document has a clip. Not measured (final): the rest-phase position and normal
+///         rows, because only clip playback is sampled; on the matrix-controller route every normal row, because its
+///         sampling compares positions only; every normal-amplitude and zero-normal row, because no route compares raw
+///         stored normal lengths or counts stored-zero pairs; and the world row of every other node.
 ///     </para>
 ///     <para>
 ///         A row that is not measured is Metadata with no bounds, and its description begins "Not measured: ". No
@@ -75,6 +77,18 @@ internal static class BlendSavedPoseRows
         "compares vertex positions only. This row states no angular bound and none is implied: the 0.1 degree " +
         "limit a normal comparison would be held to is not applied here." + NotMeasured;
 
+    private const string PendingNormalText =
+        "The saved .blend is opened in Blender after it is written and before it is published, and the corner " +
+        "normals Blender evaluates are compared with the source normals at every key time of this clip and at 32 " +
+        "equal steps between adjacent key times. The writer replaces this row with that measurement before it " +
+        "returns, so a package or saved file that carries this row has not been measured yet.";
+
+    private const string DirectRestNormalText =
+        "Not measured: the true rest pose, with no clip playing, is not sampled, so its normal directions are not " +
+        "compared with the source; each clip's normal row states the measured worst angle of that clip. This row " +
+        "states no angular bound and none is implied: the 0.1 degree limit the clip rows are held to is not applied " +
+        "to the rest pose." + NotMeasured;
+
     private const string AmplitudeText =
         "Not measured: the change of raw stored normal length toward unit length is not compared in this phase; " +
         "the saved-file sampling compares vertex positions only. This row states no bound." + NotMeasured;
@@ -83,6 +97,16 @@ internal static class BlendSavedPoseRows
         "Not measured: stored-zero normal pairs are not counted in this phase, so the direction Blender gives such a " +
         "pair is not checked; the saved-file sampling compares vertex positions only. This row states no count." +
         NotMeasured;
+
+    private const string DirectAmplitudeText =
+        "Not measured: the change of raw stored normal length toward unit length is not compared in this phase; " +
+        "the saved-file sampling compares positions and normal directions, not stored lengths. This row states no " +
+        "bound." + NotMeasured;
+
+    private const string DirectZeroText =
+        "Not measured: stored-zero normal pairs are not counted in this phase; the saved-file sampling compares " +
+        "positions and normal directions, and a corner whose source normal has no direction is skipped and counted " +
+        "on the clip's normal row. This row states no count." + NotMeasured;
 
     private const string PendingWorldText =
         "This node's world placement moves compared vertices. Its world matrix is not compared on its own; after the " +
@@ -163,14 +187,22 @@ internal static class BlendSavedPoseRows
             throw new InvalidOperationException("A native geometry row must belong to the rest phase or a clip.");
         }
 
+        // The direct route's sampling reads corner normals (BlendSavedPoseRequest.FromSource); the matrix route's
+        // reads positions only.
+        var direct = route == BlendExportRoute.DirectActions;
         return pending.FeatureId switch
         {
             PositionFeature when clip => Row(pending, ModelFidelityOutcome.Degraded, PendingPositionReason(prefix),
                 PendingPositionText, BlendFidelityBounds.Position(optionScale)),
             PositionFeature => Unmeasured(pending, UnmeasuredRestReason(prefix), RestText),
+            NormalFeature when clip && direct => Row(pending, ModelFidelityOutcome.Degraded,
+                PendingNormalReason(prefix), PendingNormalText, BlendFidelityBounds.Angle()),
+            NormalFeature when direct => Unmeasured(pending, UnmeasuredNormalReason(prefix), DirectRestNormalText),
             NormalFeature => Unmeasured(pending, UnmeasuredNormalReason(prefix), NormalText),
-            AmplitudeFeature => Unmeasured(pending, prefix + "geometry-normal-amplitude-unmeasured", AmplitudeText),
-            ZeroFeature => Unmeasured(pending, prefix + "geometry-zero-normals-unmeasured", ZeroText),
+            AmplitudeFeature => Unmeasured(pending, prefix + "geometry-normal-amplitude-unmeasured",
+                direct ? DirectAmplitudeText : AmplitudeText),
+            ZeroFeature => Unmeasured(pending, prefix + "geometry-zero-normals-unmeasured",
+                direct ? DirectZeroText : ZeroText),
             _ => throw new InvalidOperationException("A native geometry row names an unknown phase feature.")
         };
     }

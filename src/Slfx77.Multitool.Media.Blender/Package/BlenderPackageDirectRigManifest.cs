@@ -26,4 +26,12 @@ public sealed record BlenderPackageDirectRigManifest(int Skin, IReadOnlyList<int
     /// <summary>Optional complete native local rest storage; omission supplies no native-parenting evidence.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BlenderPackageDirectParentingManifest? NativeParenting { get; init; }
+
+    /// <summary>
+    ///     Per joint, the Granny 1 bind frame its rest was read from, as source-only JSON text (policy and the sixteen
+    ///     component bit patterns), or null for a joint without one; the importer stores it as mt_granny1_bind on the
+    ///     bone. Omitted for a rig without Granny 1 binds.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string?>? Granny1Binds { get; init; }
 }

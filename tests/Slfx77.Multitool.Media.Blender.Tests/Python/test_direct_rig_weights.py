@@ -77,7 +77,9 @@ class DirectFidelityRowTests(unittest.TestCase):
             self.row("geometry/native-position", "Document", "direct-geometry-rest-position-unmeasured", "Metadata"),
             self.row("geometry/native-position", "Animation", "direct-geometry-position-sample-pending", "Degraded",
                      0, boundsDomain="position", boundsUnit="m", maximumError=.0005),
-            self.row("geometry/native-normal", "Animation", "direct-geometry-normal-unmeasured", "Metadata", 0),
+            # The direct sampling reads corner normals, so each clip's normal row is pending its sample too.
+            self.row("geometry/native-normal", "Animation", "direct-geometry-normal-sample-pending", "Degraded", 0,
+                     boundsDomain="angle", boundsUnit="deg", maximumError=.1),
             self.row("geometry/native-normal-amplitude", "Animation",
                      "direct-geometry-normal-amplitude-unmeasured", "Metadata", 0),
             self.row("geometry/native-zero-normals", "Animation", "direct-geometry-zero-normals-unmeasured",
@@ -86,6 +88,7 @@ class DirectFidelityRowTests(unittest.TestCase):
                      0),
             self.row("transform/world-composition", "Node", "direct-world-composition-unmeasured", "Metadata", 1),
             self.row("export/blender-route", "Document", "blend-route-direct-actions", "Metadata"),
+            self.row("geometry/native-normal", "Document", "direct-geometry-normal-unmeasured", "Metadata"),
         ]
 
     def check(self, rows):
@@ -101,6 +104,8 @@ class DirectFidelityRowTests(unittest.TestCase):
             (1, {"pending": True}),
             (0, {"reasonCode": "direct-geometry-position-sample-pending"}),
             (2, {"outcome": "Approximated"}),
+            (2, {"observedError": .01}),
+            (8, {"reasonCode": "direct-geometry-normal-sample-pending", "outcome": "Degraded"}),
             (5, {"reasonCode": "direct-world-composition-bounded", "outcome": "Approximated"}),
             (5, {"reasonCode": "node-world-composition-bounded"}),
             (7, {"reasonCode": "bind-native-measured"}),
@@ -115,8 +120,8 @@ class DirectFidelityRowTests(unittest.TestCase):
         changes = [
             (0, {"outcome": "Degraded"}),
             (0, {"boundsDomain": "position", "boundsUnit": "m", "maximumError": .0005}),
-            (2, {"outcome": "Degraded"}),
-            (2, {"boundsDomain": "angle", "boundsUnit": "deg", "maximumError": .1}),
+            (8, {"outcome": "Degraded"}),
+            (8, {"boundsDomain": "angle", "boundsUnit": "deg", "maximumError": .1}),
             (3, {"outcome": "Degraded"}),
             (6, {"outcome": "Converted"}),
             (6, {"maximumError": .001}),
@@ -126,6 +131,12 @@ class DirectFidelityRowTests(unittest.TestCase):
             rows[index] = dict(rows[index], **change)
             with self.subTest(index=index, change=change), self.assertRaises(ValueError):
                 self.check(rows)
+
+    def test_a_clip_normal_row_is_pending_its_sample(self):
+        rows = self.rows()
+        rows[2] = self.row("geometry/native-normal", "Animation", "direct-geometry-normal-unmeasured", "Metadata", 0)
+        with self.assertRaises(ValueError):
+            self.check(rows)
 
     def test_an_unknown_geometry_feature_is_refused(self):
         rows = self.rows()

@@ -14,11 +14,32 @@ from .animation_targets import (
 from .animation_values import _animation_integer, _animation_matrix, _animation_number, _animation_rest_trs
 from .contract import (
     ANIMATION_COLOR_PROPERTIES, ANIMATION_FPS, ANIMATION_MAXIMUM_BYTES, ANIMATION_MAXIMUM_FRAME,
-    ANIMATION_MAXIMUM_KEYS, PackageError, _evaluation_version,
+    ANIMATION_MAXIMUM_KEYS, F32, PackageError, _evaluation_version,
 )
 from .hierarchy import _animation_native_hierarchy, _animation_native_layout, _static_native_hierarchy
 from .skin_geometry import _animation_native_geometry, _animation_skin_preflight
 from .skin_normal_transport import _animation_normal_preflight
+
+
+def _animation_time_keys(times):
+    """Return integer keys that order Float32 times exactly as their values, without Float32 arithmetic.
+
+    Blender 5.3 runs Python on a thread whose SSE mode flushes subnormal numbers to zero (its TBB
+    FlushDenormalsObserver; 5.1.1 has no such observer). A Float32 comparison there sees the smallest
+    subnormal time, 1.4e-45 s, as 0: the writer's adjacent-Float32 bridge after a knot at 0 then looks like a
+    repeated time. A Float32 bit pattern orders as its value: nonnegative patterns ascend with the value,
+    negative ones descend, and both zeros have key 0, so these keys decide order the same way in every mode.
+    """
+    bits = np.asarray(times, dtype=F32).view(np.uint32).astype(np.int64)
+    magnitude = bits & 0x7FFFFFFF
+    return np.where((bits >> 31) != 0, -magnitude, magnitude)
+
+
+def _animation_times_increase(times, duration):
+    """Whether unclocked key times start at or after 0, strictly increase and end at or before the Float32 duration."""
+    keys = _animation_time_keys(times)
+    limit = _animation_time_keys(np.array([duration], dtype=F32))[0]
+    return bool(keys[0] >= 0 and keys[-1] <= limit and np.all(keys[1:] > keys[:-1]))
 
 
 def _animation_prepare(manifest, package):
@@ -144,7 +165,7 @@ def _animation_prepare(manifest, package):
                 raise PackageError("Animation preparation and expanded FCurves exceed 128 MiB.")
             times = _animation_stream(package, times_manifest, count, "animation times")
             values = _animation_stream(package, raw.get("values"), value_count, "animation values")
-            if times[0] < 0 or times[-1] > duration or np.any(times[1:] <= times[:-1]):
+            if not _animation_times_increase(times, duration):
                 raise PackageError("Unclocked animation times must increase within the declared nonnegative clip duration.")
             if property_name == "NodeVisibility" and np.any((values != 0) & (values != 1)):
                 raise PackageError("Node visibility values must be exactly zero or one.")

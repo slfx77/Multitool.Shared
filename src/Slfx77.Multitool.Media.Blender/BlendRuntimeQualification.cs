@@ -5,11 +5,12 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Blender executables whose measured inverse schedule is narrower than the admitted hull.</summary>
 /// <remarks>
 ///     An entry applies only to the exact image with its byte length and SHA-256. The same version or build
-///     hash from another platform, store, package or self-built configuration is not covered.
+///     hash from another platform, store, package or self-built configuration is not covered. The table never admits
+///     or refuses a Blender: any Blender at or above 5.0 writes, and an unmeasured one uses the admitted hull.
 /// </remarks>
 internal static class BlendRuntimeQualification
 {
-    /// <summary>The bpy.app version string of every measured executable and of the direct-rig native clock route.</summary>
+    /// <summary>The bpy.app version string of every measured executable.</summary>
     internal const string MeasuredVersion = "5.1.1";
 
     /// <summary>Measured executables.</summary>

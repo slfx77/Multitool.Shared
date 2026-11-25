@@ -11,8 +11,10 @@ import math
 import bpy
 import numpy as np
 
+from blender_import.runtime_api import _runtime_api_require
 
-SUPPORTED_BLENDER_VERSION = (5, 1, 1)
+
+NORMAL_TRANSPORT_ROUTES = ("normalTransport",)
 MAXIMUM_JOINTS = 1024  # Nine scalar drivers per joint; avoid an unbounded saved native graph.
 MAXIMUM_SLOTS = 4     # The current qualified original raw pipeline has at most four ordered slots.
 MAXIMUM_BYTES = 64 * 1024 * 1024
@@ -63,7 +65,7 @@ def _action(action, seen, remaining):
     seen.add(identity)
     if action.is_empty:
         return
-    # Blender 5.1.1 converts legacy F-curves to layered actions on load; only empty actions remain legacy.
+    # Blender 5 converts legacy F-curves to layered actions on load; only empty actions remain legacy.
     # Visit all channelbags rather than selecting the active slot, so an unmapped slot cannot hide a transform.
     if not action.is_action_layered:
         raise SkinNormalError("Normal transport cannot inspect this nonempty action representation.")
@@ -300,10 +302,10 @@ def install(obj, armature, bone_names, corner_joints, corner_weights):
     including linked instances only when original arrays agree bitwise. The returned NODES modifier owns its saved
     node group and persistent simple-expression drivers. Construction failure retires only newly created data.
     Subsequent topology/deformation modifiers, arbitrary object edits and original-engine equivalence require
-    separate admission/readback. This routine supports Blender 5.1.1 and does not itself export or save a scene.
+    separate admission/readback. Any Blender at or above 5.0 that offers the graph's API is accepted; a missing API
+    is refused by name before anything is changed. This routine does not itself export or save a scene.
     """
-    if tuple(bpy.app.version) != SUPPORTED_BLENDER_VERSION:
-        raise SkinNormalError("Normal transport currently requires Blender 5.1.1.")
+    _runtime_api_require(bpy, NORMAL_TRANSPORT_ROUTES, SkinNormalError)
     _objects(obj, armature)
     paths = _palette(armature, bone_names)
     _arrays(obj.data, corner_joints, corner_weights, len(paths))

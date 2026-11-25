@@ -38,6 +38,12 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         commits nothing, removes the staged file and leaves any previous output untouched. An ordinary file whose
 ///         clips cannot be measured is published as before, its rows stating "Not measured" and why.
 ///     </para>
+///     <para>
+///         Any Blender at or above 5.0 is accepted; no build is pinned. The importer refuses only a Blender that lacks
+///         an API the export uses, by name, before creating scene data. The planned export/blender-runtime row names the
+///         located Blender and the write replaces it with the version and build the import reports
+///         (<see cref="BlendRuntimeStatement" />); the measured clip rows name the Blender that sampled the file.
+///     </para>
 /// </remarks>
 public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
@@ -341,6 +347,8 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken)
                     .ConfigureAwait(false);
             resolved = BlendBindProjectionReceipt.Resolve(plan, run, resolved, cancellationToken);
+            // The planned runtime row now states the version and build the import reported; it never refuses.
+            resolved = BlendRuntimeStatement.Resolve(resolved, run, lease, cancellationToken);
             // A candidate changed after packaging means the saved file is not the packaged one: refuse before sampling.
             matrix?.RequireCurrentRevision();
             // The staged file is sampled before anything is published; a failure to measure propagates, the finally

@@ -498,6 +498,21 @@ class LayoutTests(unittest.TestCase):
         block = np.frombuffer(positions.getvalue()[24:48], dtype="<f4")
         self.assertEqual([10, .25, 0, 11, .25, 0], block.tolist())
 
+    def test_the_receipt_states_the_blender_that_measured_it(self):
+        """Any Blender may sample; the receipt carries its version and build for the writer's measured rows."""
+        for app, version, build in [(NS(version=(5, 3, 0), build_hash=b"02f0899d78e3"), [5, 3, 0], "02f0899d78e3"),
+                                    (NS(version=(5, 1, 1), build_hash="b70da489d7f4"), [5, 1, 1], "b70da489d7f4"),
+                                    (NS(version=(5, 0, 0)), [5, 0, 0], "unknown"),
+                                    (NS(version=(5, 2, 0), build_hash=b"not a hash"), [5, 2, 0], "unknown")]:
+            with self.subTest(version=version):
+                _scene, _rig, native = scene_with([Action("Walk", 0, 0)])
+                native.app = app
+                payload, raw = request(times=(0.,))
+                index = SAMPLER.sample(payload, raw, native, Recorder())
+                self.assertEqual((3, version, build), (index["version"], index["blenderVersion"], index["buildHash"]))
+                self.assertEqual(SAMPLER.RECEIPT_VERSION, index["version"])
+                json.dumps(index, allow_nan=False)
+
     def test_an_oversized_receipt_is_refused_before_any_write(self):
         _scene, _rig, native = scene_with([Action("Walk", 0, 0)])
         positions = Recorder()

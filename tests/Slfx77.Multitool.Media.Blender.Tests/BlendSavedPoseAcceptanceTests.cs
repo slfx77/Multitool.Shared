@@ -46,6 +46,9 @@ public sealed class BlendSavedPoseAcceptanceTests
             (row.Outcome!.Value, row.ReasonCode));
         Assert.True(row.Bounds!.IsWithinLimit);
         Assert.Contains("Within 0.5 mm: the worst vertex is instance 0", row.Description, StringComparison.Ordinal);
+        // Any Blender at or above 5.0 may sample; the receipt names it and the measured row states it.
+        Assert.Equal(new BlendRuntimeIdentity(new Version(5, 3, 0), "02f0899d78e3"), measured.Runtime);
+        Assert.EndsWith(" Measured in Blender 5.3.0 (build 02f0899d78e3).", row.Description, StringComparison.Ordinal);
         Assert.Null(measured.Degradation);
     }
 
@@ -192,6 +195,23 @@ public sealed class BlendSavedPoseAcceptanceTests
         Assert.Contains("1 " + label, error.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>A receipt must name the Blender that sampled it; a malformed version or build is refused.</summary>
+    /// <param name="build">The reported build text, or null for a version that is not three integers.</param>
+    [Theory]
+    [InlineData("not a hash")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void ReceiptWithAMalformedRuntimeIsRefused(string? build)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var check = BlendSavedPoseAcceptance.Create(Source(), OptionScale, null, token);
+        var index = build is null
+            ? Index(check.Request, Body, 0, 4, false, 0, 0, 0, version: [5, 3])
+            : Index(check.Request, Body, 0, 4, false, 0, 0, 0, build: build);
+        using var empty = new MemoryStream();
+        Assert.Throws<InvalidDataException>(() => BlendSavedPoseReceipt.Open(index, empty, check.Request, token));
+    }
+
     /// <summary>A receipt whose layout exceeds the bound is refused before a byte of it is read.</summary>
     [Fact]
     public void ReceiptLargerThanTheBoundIsRefusedBeforeItIsRead()
@@ -296,9 +316,12 @@ public sealed class BlendSavedPoseAcceptanceTests
     /// <param name="block">One time block's length in bytes.</param>
     /// <param name="length">The positions stream's length in bytes.</param>
     /// <param name="problem">The structure list that reports one entry, or null for a valid structure.</param>
+    /// <param name="version">The measuring Blender's reported version parts, 5.3.0 by default.</param>
+    /// <param name="build">The measuring Blender's reported build hash.</param>
     /// <returns>The UTF-8 JSON index.</returns>
     private static byte[] Index(BlendSavedPoseRequest request, string name, int? node, int vertices, bool welded,
-        long identity, long block, long length, string? problem = null)
+        long identity, long block, long length, string? problem = null, int[]? version = null,
+        string build = "02f0899d78e3")
     {
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))
@@ -306,6 +329,14 @@ public sealed class BlendSavedPoseAcceptanceTests
             writer.WriteStartObject();
             writer.WriteNumber("version", BlendSavedPoseReceipt.Version);
             writer.WriteString("requestHash", request.Hash);
+            writer.WriteStartArray("blenderVersion");
+            foreach (var part in version ?? new[] { 5, 3, 0 })
+            {
+                writer.WriteNumberValue(part);
+            }
+
+            writer.WriteEndArray();
+            writer.WriteString("buildHash", build);
             writer.WriteNumber("framesPerSecond", 32);
             writer.WriteStartObject("structure");
             writer.WriteBoolean("valid", problem is null);

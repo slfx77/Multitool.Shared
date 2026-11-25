@@ -9,6 +9,12 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Keeps complete local SRT conversion evidence separate from clock, selector and hierarchy behavior.</summary>
 internal static class BlendAnimationGrannySrtFidelity
 {
+    /// <summary>States that a destination bound describes the planned 5.1.1 arithmetic, not the runtime.</summary>
+    private const string PlannedArithmetic =
+        " This bound is computed for the planned Blender 5.1.1 arithmetic; it states that plan, not a guarantee " +
+        "about the Blender that writes the file. The saved file's sampled clip positions are measured in the " +
+        "Blender that wrote it, which the export/blender-runtime row names.";
+
     /// <summary>Reports the analytic conversion used for actual native matrix channels, without a world-space claim.</summary>
     /// <param name="target">The exact containing clip.</param>
     /// <param name="curve">The original typed matrix source and playback context.</param>
@@ -58,16 +64,17 @@ internal static class BlendAnimationGrannySrtFidelity
                 BlendGrannySrtDestinationArithmetic.Divide(destination.ChordAbsoluteError, destination.Magnitude)));
         yield return Absolute(target, feature + "/destination-evaluation",
             BlendReasonCodes.AnimationGrannySrtDestinationEvaluation,
-            "Blender 5.1.1 Float32 LINEAR arithmetic is bounded for product-first and quotient-first schedules, fused operations and subnormal flushing. Nonfinite intermediates or uncertified divisors refuse the complete export. STEP and constant endpoint loads retain their own storage/flush bound.",
+            "The planned Float32 LINEAR evaluation is bounded for product-first and quotient-first schedules, fused operations and subnormal flushing. Nonfinite intermediates or uncertified divisors refuse the complete export. STEP and constant endpoint loads retain their own storage/flush bound." +
+            PlannedArithmetic,
             destination.EvaluationAbsoluteError);
         yield return new ModelFidelityRow(target, feature + "/destination-time", ModelFidelityOutcome.Approximated,
             BlendReasonCodes.AnimationGrannySrtDestinationTime,
-            "This playback-time displacement includes Float32 evaluation-frame rounding at 32 fps and the native 1e-4-frame fuzzy key search, including its comparison rounding. Search may choose any nearby key; nearest-key behavior is not assumed.",
+            "This playback-time displacement includes Float32 evaluation-frame rounding at 32 fps and the native 1e-4-frame fuzzy key search, including its comparison rounding. Search may choose any nearby key; nearest-key behavior is not assumed." + PlannedArithmetic,
             new ModelFidelityBounds("native F-curve evaluation time", "seconds",
                 destination.MaximumPlaybackTimeErrorSeconds,
                 destination.MaximumPlaybackTimeErrorSeconds));
         yield return Absolute(target, feature + "/destination-snap", BlendReasonCodes.AnimationGrannySrtDestinationSnap,
-            "Maximum LINEAR slope times the full native time displacement plus all STEP jumps in an overlapping two-radius key window bounds value loss. The result is capped by the complete emitted component range. Dense keys and discontinuities can exceed either smooth 1e-6 allowance; they remain explicitly bounded.",
+            "Maximum LINEAR slope times the full native time displacement plus all STEP jumps in an overlapping two-radius key window bounds value loss. The result is capped by the complete emitted component range. Dense keys and discontinuities can exceed either smooth 1e-6 allowance; they remain explicitly bounded." + PlannedArithmetic,
             destination.SnapAbsoluteError);
         if (BlendAnimationClockCurves.HasClock(curve))
         {
@@ -78,7 +85,7 @@ internal static class BlendAnimationGrannySrtFidelity
         }
 
         yield return Absolute(target, feature + "/complete-local", BlendReasonCodes.AnimationGrannySrtCompleteLocal,
-            "The complete absolute local-matrix error adds source ordinary/selector conversion, clock/time-tier and clock bridge preparation, certified destination chords, native scalar evaluation, and fuzzy key/time rounding. It includes every local charge once and makes no world, action-blending, factorization or vertex claim. Native parent composition remains independently admitted.",
+            "The complete absolute local-matrix error adds source ordinary/selector conversion, clock/time-tier and clock bridge preparation, certified destination chords, native scalar evaluation, and fuzzy key/time rounding. It includes every local charge once and makes no world, action-blending, factorization or vertex claim. Native parent composition remains independently admitted." + PlannedArithmetic,
             destination.CompleteAbsoluteLocalError);
         if (source.MaximumBoundaryShiftSeconds <= 0)
         {
@@ -127,16 +134,16 @@ internal static class BlendAnimationGrannySrtFidelity
                 BlendGrannySrtDestinationArithmetic.Divide(destination.ChordAbsoluteError, destination.Magnitude)));
         yield return Absolute(target, feature + "/destination-evaluation",
             BlendReasonCodes.AnimationGrannySrtDestinationEvaluation,
-            "Blender 5.1.1 Float32 LINEAR arithmetic is bounded for product-first and quotient-first schedules, fused operations and subnormal flushing. STEP and constant endpoint loads retain their own storage/flush bound.",
+            "The planned Float32 LINEAR evaluation is bounded for product-first and quotient-first schedules, fused operations and subnormal flushing. STEP and constant endpoint loads retain their own storage/flush bound." + PlannedArithmetic,
             destination.EvaluationAbsoluteError);
         yield return new ModelFidelityRow(target, feature + "/destination-time", ModelFidelityOutcome.Approximated,
             BlendReasonCodes.AnimationGrannySrtDestinationTime,
-            "This playback-time displacement includes Float32 evaluation-frame rounding at 32 fps and the native 1e-4-frame fuzzy key search, including its comparison rounding. Search may choose any nearby key; nearest-key behavior is not assumed.",
+            "This playback-time displacement includes Float32 evaluation-frame rounding at 32 fps and the native 1e-4-frame fuzzy key search, including its comparison rounding. Search may choose any nearby key; nearest-key behavior is not assumed." + PlannedArithmetic,
             new ModelFidelityBounds("native F-curve evaluation time", "seconds",
                 destination.MaximumPlaybackTimeErrorSeconds,
                 destination.MaximumPlaybackTimeErrorSeconds));
         yield return Absolute(target, feature + "/destination-snap", BlendReasonCodes.AnimationGrannySrtDestinationSnap,
-            "Maximum LINEAR slope times the full native time displacement plus all STEP jumps in an overlapping two-radius key window bounds value loss. The result is capped by the complete emitted component range. A sampled jump of two keys one Float32 step apart is inside that window and is charged in full.",
+            "Maximum LINEAR slope times the full native time displacement plus all STEP jumps in an overlapping two-radius key window bounds value loss. The result is capped by the complete emitted component range. A sampled jump of two keys one Float32 step apart is inside that window and is charged in full." + PlannedArithmetic,
             destination.SnapAbsoluteError);
         if (BlendAnimationClockCurves.HasClock(curve))
         {

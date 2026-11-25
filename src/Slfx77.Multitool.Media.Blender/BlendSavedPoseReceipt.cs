@@ -28,11 +28,15 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         Corner normals are read only when the request asks for them, and only for an unwelded mesh whose normal
 ///         mode is Vertex; the script reports each object's corner count either way.
 ///     </para>
+///     <para>
+///         The index also states the version and build of the Blender that measured the file (blenderVersion,
+///         buildHash, <see cref="Runtime" />). Any Blender at or above 5.0 may measure it; the measured rows name it.
+///     </para>
 /// </remarks>
 internal sealed class BlendSavedPoseReceipt
 {
-    /// <summary>The receipt protocol version the script writes.</summary>
-    internal const int Version = 2;
+    /// <summary>The receipt protocol version the script writes; version 3 adds the measuring build.</summary>
+    internal const int Version = 3;
 
     /// <summary>The largest positions stream accepted: identity plus times x block bytes.</summary>
     /// <remarks>
@@ -56,10 +60,11 @@ internal sealed class BlendSavedPoseReceipt
     private readonly byte[] _block;
     private long _blocksRead;
 
-    private BlendSavedPoseReceipt(BlendSavedPoseRequest request, Stream positions, SavedObject[] objects,
-        int[] rigSkins, int vertexCount, int cornerCount)
+    private BlendSavedPoseReceipt(BlendSavedPoseRequest request, BlendRuntimeIdentity runtime, Stream positions,
+        SavedObject[] objects, int[] rigSkins, int vertexCount, int cornerCount)
     {
         Request = request;
+        Runtime = runtime;
         _positions = positions;
         Objects = Array.AsReadOnly(objects);
         RigSkinIndices = Array.AsReadOnly(rigSkins);
@@ -70,6 +75,9 @@ internal sealed class BlendSavedPoseReceipt
 
     /// <summary>The request this receipt answers.</summary>
     internal BlendSavedPoseRequest Request { get; }
+
+    /// <summary>The version and build of the Blender that opened and sampled the file.</summary>
+    internal BlendRuntimeIdentity Runtime { get; }
 
     /// <summary>The sampled mesh objects in block order.</summary>
     internal IReadOnlyList<SavedObject> Objects { get; }
@@ -127,8 +135,8 @@ internal sealed class BlendSavedPoseReceipt
     ///     The saved file does not have one editable pose action per rig and clip, or an F-curve is not on a pose bone.
     /// </exception>
     /// <exception cref="InvalidDataException">
-    ///     The index is malformed, answers another request, or describes a layout beyond the bound or unlike the
-    ///     stream.
+    ///     The index is malformed, answers another request, reports a malformed Blender version or build, or
+    ///     describes a layout beyond the bound or unlike the stream.
     /// </exception>
     internal static BlendSavedPoseReceipt Open(ReadOnlyMemory<byte> index, Stream positions,
         BlendSavedPoseRequest request, CancellationToken token)
@@ -142,6 +150,7 @@ internal sealed class BlendSavedPoseReceipt
         }
 
         var objects = Array.Empty<SavedObject>();
+        BlendRuntimeIdentity runtime;
         int[] rigs;
         string? problems;
         var vertices = 0;
@@ -158,6 +167,8 @@ internal sealed class BlendSavedPoseReceipt
                 throw new InvalidDataException("The saved-pose receipt answers a different request or frame rate.");
             }
 
+            // Stated in the measured rows; any Blender at or above 5.0 may sample, so it is not compared with a pin.
+            runtime = BlendRuntimeIdentity.Read(root.GetProperty("blenderVersion"), root.GetProperty("buildHash"));
             (rigs, problems) = ReadStructure(root.GetProperty("structure"), request.Route, token);
             if (problems is null)
             {
@@ -184,7 +195,7 @@ internal sealed class BlendSavedPoseReceipt
             });
         }
 
-        var receipt = new BlendSavedPoseReceipt(request, positions, objects, rigs, vertices, corners);
+        var receipt = new BlendSavedPoseReceipt(request, runtime, positions, objects, rigs, vertices, corners);
         receipt.ReadIdentity(token);
         return receipt;
     }

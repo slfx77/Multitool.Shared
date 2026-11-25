@@ -5,6 +5,7 @@ import sys
 import bpy
 
 from .contract import MINIMUM_BLENDER, PackageError, _construction_version
+from .runtime_api import _runtime_api_require
 
 
 # ---------------------------------------------------------------------------
@@ -23,39 +24,50 @@ def _require_blender_version():
         sys.exit(2)
 
 
-def _require_granny_srt_runtime(manifest):
-    """Qualify native layout, raw geometry and typed SRT arithmetic before any scene mutation."""
-    native = _construction_version(manifest) in (16, 17) or any(isinstance(node, dict) and (node.get("directMatrix") is True
-                 or "granny2Transform" in node
-                 or node.get("worldComposition") not in (None, "Standard"))
-                 for node in manifest.get("nodes") or [])
-    native = native or any(isinstance(primitive, dict)
-                           and isinstance(primitive.get("normalInfluences"), dict)
-                           and "granny2FourWeightBytes" in primitive["normalInfluences"]
-                           for mesh in manifest.get("meshes") or [] if isinstance(mesh, dict)
-                           for primitive in mesh.get("primitives") or [])
-    for clip in manifest.get("animations") or []:
-        if not isinstance(clip, dict):
-            continue  # Structural validation reports malformed animation declarations.
-        metadata = clip.get("metadata")
-        if not isinstance(metadata, dict):
-            continue
-        for channel in metadata.get("channels") or []:
-            if not isinstance(channel, dict):
+def _runtime_api_package_routes(manifest):
+    """Name the probe routes a package's construction uses, from its declarations alone, before any scene data."""
+    routes = ["ordinary"]
+    if manifest.get("packageVersion") == 20 or "packageType" in manifest:
+        routes.append("directActions")
+    else:
+        native = _construction_version(manifest) in (16, 17) or any(
+            isinstance(node, dict) and (node.get("directMatrix") is True or "granny2Transform" in node
+                                        or node.get("worldComposition") not in (None, "Standard"))
+            for node in manifest.get("nodes") or [])
+        for clip in manifest.get("animations") or []:
+            if not isinstance(clip, dict):
+                continue  # Structural validation reports malformed animation declarations.
+            metadata = clip.get("metadata")
+            if not isinstance(metadata, dict):
                 continue
-            if ("grannySrt" in channel or "granny2Srt" in channel
-                    or channel.get("interpolation") in ("Granny1Srt", "Granny2Srt")):
-                native = True
-    if not native:
-        return
-    build_hash = getattr(bpy.app, "build_hash", b"")
-    if isinstance(build_hash, bytes):
-        build_hash = build_hash.decode("ascii", errors="replace")
-    if tuple(bpy.app.version) != (5, 1, 1) or build_hash != "b70da489d7f4":
-        raise PackageError(
-            "Qualified Granny SRT export requires Blender 5.1.1 (build b70da489d7f4); "
-            "running %s (build %s). No scene data has been created."
-            % (bpy.app.version_string, build_hash or "unknown"))
+            for channel in metadata.get("channels") or []:
+                if isinstance(channel, dict) and ("grannySrt" in channel or "granny2Srt" in channel
+                                                  or channel.get("interpolation") in ("Granny1Srt", "Granny2Srt")):
+                    native = True
+        if native:
+            routes.append("matrixControllers")
+    if any(isinstance(primitive, dict) and isinstance(primitive.get("normalInfluences"), dict)
+           for mesh in manifest.get("meshes") or [] if isinstance(mesh, dict)
+           for primitive in mesh.get("primitives") or []):
+        routes.append("normalTransport")
+    if manifest.get("reflectedFaces") is not None:
+        routes.append("reflectedFaces")
+    return tuple(routes)
+
+
+def _require_runtime_routes(routes):
+    """Refuse before scene data when this Blender is below 5.0 or lacks an API one of the routes uses."""
+    return _runtime_api_require(bpy, routes, PackageError)
+
+
+def _require_runtime_api(manifest):
+    """Accept any Blender at or above 5.0 that offers the Blender API this package's routes use.
+
+    Native layouts, raw geometry and typed SRT arithmetic no longer pin one Blender build: their saved files are
+    measured by dense sampling in the Blender that wrote them. A missing API is refused here, by name, before any
+    scene mutation.
+    """
+    return _require_runtime_routes(_runtime_api_package_routes(manifest))
 
 
 def _parse_arguments(argv):

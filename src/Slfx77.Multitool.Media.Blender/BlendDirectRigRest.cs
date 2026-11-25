@@ -18,6 +18,7 @@ internal sealed record BlendDirectRigRest(
     internal BlendDirectRigNativeRest? NativeParenting { get; init; }
 
     /// <summary>Checks native construction identity, palette order and exact float storage before exposing the measured rests.</summary>
+    /// <remarks>Any Blender at or above the declared 5.0 minimum may measure the rests; no build is pinned.</remarks>
     internal static IReadOnlyList<BlendDirectRigRest> Read(ModelDocument source, string hash, ReadOnlyMemory<byte> bytes,
         CancellationToken token)
     {
@@ -25,7 +26,8 @@ internal sealed record BlendDirectRigRest(
         using var json = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8, AllowDuplicateProperties = false });
         var response = json.RootElement;
         if (response.GetProperty("version").GetInt32() != 3 || response.GetProperty("requestHash").GetString() != hash ||
-            !response.GetProperty("blenderVersion").EnumerateArray().Select(static part => part.GetInt32()).SequenceEqual([5, 1, 1]))
+            !BlendRuntimeIdentity.TryReadVersion(response.GetProperty("blenderVersion"), out var measured) ||
+            !BlendRuntimeIdentity.IsSupported(measured))
         {
             throw new InvalidDataException("The direct bone rests belong to a different request or Blender runtime.");
         }

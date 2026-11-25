@@ -51,6 +51,7 @@ internal sealed class BlendSavedPoseSession
     private readonly SceneVertexDeviationScan[] _positionScans;
     private readonly BlendSavedNormalScan?[] _normalScans;
     private Pairing[]? _pairs;
+    private BlendRuntimeIdentity? _runtime;
     private Vector3[] _converted = [];
     private Vector3[] _candidate = [];
     private Vector3[] _saved = [];
@@ -113,10 +114,19 @@ internal sealed class BlendSavedPoseSession
     /// <exception cref="InvalidOperationException">
     ///     A position is not finite, a clip compared no vertex, or the run does not continue the full request.
     /// </exception>
-    /// <exception cref="InvalidDataException">A rig or mesh object does not correspond to the source.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     A rig or mesh object does not correspond to the source, or a later run reports another Blender.
+    /// </exception>
     internal void Consume(BlendSavedPoseReceipt receipt, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(receipt);
+        // Every run of one check samples the same file in the same executable, so its measured rows name one Blender.
+        if (_runtime is not null && _runtime != receipt.Runtime)
+        {
+            throw new InvalidDataException("A later sampling run of the saved file reported another Blender.");
+        }
+
+        _runtime = receipt.Runtime;
         RequireRigs(receipt);
         var pairs = Pair(receipt, token);
         if (_pairs is null)
@@ -188,7 +198,10 @@ internal sealed class BlendSavedPoseSession
         }
 
         return new BlendSavedPoseMeasurement(measured, _optionScale, BlendSavedPoseRows.Prefix(_request.Route),
-            _request.Normals ? NormalCoverage() : null);
+            _request.Normals ? NormalCoverage() : null)
+        {
+            Runtime = _runtime
+        };
     }
 
     /// <summary>Evaluates the source at one time and compares one time block with it.</summary>

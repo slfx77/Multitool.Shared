@@ -220,11 +220,11 @@ class ArmaturePreparationRequestTests(unittest.TestCase):
             view_layer=SimpleNamespace(update=update), evaluated_depsgraph_get=Mock(return_value="graph")))
         with patch.object(self.module["model"], "_clear_scene", clear, create=True), \
                 patch.object(self.module["model"], "_make_root", make, create=True), \
-                patch.object(self.module["model"], "_require_granny_srt_runtime", runtime, create=True), \
+                patch.object(self.module["model"], "_require_runtime_routes", runtime, create=True), \
                 patch.dict(self.module, bpy=bpy, _prepare_skins=skins):
             self.assertEqual(["completed"], self.module["prepare"](self.source))
             make.assert_called_once_with({"root": {"matrix": self.source["rootMatrix"], "scale": .125}})
-            runtime.assert_called_once_with({"packageVersion": 16})
+            runtime.assert_called_once_with(("ordinary", "armaturePreparation"))
             self.assertEqual(measured.T.ravel().tolist(), skins.call_args.args[3])
             self.assertEqual(2, clear.call_count)
             update.assert_called_once()

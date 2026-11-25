@@ -144,9 +144,8 @@ def _lanes(matrix):
 def prepare(request):
     """Use production bone/helper construction and retire each completed skin's native objects."""
     nodes, skins, scale = _validate(request)
-    if tuple(bpy.app.version) != (5, 1, 1):
-        raise model.PackageError("Static armature preparation currently requires Blender 5.1.1.")
-    model._require_granny_srt_runtime({"packageVersion": 16})
+    # Any Blender at or above 5.0 that offers the measured construction's API; the receipt reports its version.
+    model._require_runtime_routes(("ordinary", "armaturePreparation"))
     model._clear_scene()
     try:
         root = model._make_root({"root": {"matrix": request["rootMatrix"], "scale": scale}})

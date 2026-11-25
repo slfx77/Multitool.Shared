@@ -72,6 +72,12 @@ internal sealed class BlendSavedPoseMeasurement
     /// <summary>Which draws' normals are compared and why the others are not; null without normal comparison.</summary>
     internal string? NormalCoverage { get; }
 
+    /// <summary>
+    ///     The version and build of the Blender that sampled the file, stated in every row this measurement fills;
+    ///     null when no receipt reported one.
+    /// </summary>
+    internal BlendRuntimeIdentity? Runtime { get; init; }
+
     /// <summary>Whether any clip has a compared normal farther than 0.1 degree from its source.</summary>
     internal bool NormalsExceedLimit => Clips.Any(static clip => clip.Normals is { ExceedsLimit: true });
 
@@ -240,7 +246,7 @@ internal sealed class BlendSavedPoseMeasurement
             exceeded
                 ? BlendSavedPoseRows.ExceededPositionReason(_prefix)
                 : BlendSavedPoseRows.SampledPositionReason(_prefix),
-            description, BlendFidelityBounds.Position(OptionScale, clip.Scan.WorstDistance));
+            description + MeasuredIn(), BlendFidelityBounds.Position(OptionScale, clip.Scan.WorstDistance));
     }
 
     /// <summary>Builds the measured normal row of one clip.</summary>
@@ -264,7 +270,7 @@ internal sealed class BlendSavedPoseMeasurement
                 BlendSavedPoseRows.UnmeasuredNormalReason(_prefix),
                 "Not measured: no saved corner normal of this clip was compared with its source. " + NormalCoverage +
                 skipped + " This row states no angular bound and none is implied; nothing here is known to be " +
-                "wrong.");
+                "wrong." + MeasuredIn());
         }
 
         var exceeded = scan.ExceedsLimit;
@@ -282,7 +288,7 @@ internal sealed class BlendSavedPoseMeasurement
             exceeded
                 ? BlendSavedPoseRows.ExceededNormalReason(_prefix)
                 : BlendSavedPoseRows.SampledNormalReason(_prefix),
-            description, BlendFidelityBounds.Angle(scan.WorstDegrees));
+            description + MeasuredIn(), BlendFidelityBounds.Angle(scan.WorstDegrees));
     }
 
     /// <summary>Builds the measured world row of one node from the worst clip of the file.</summary>
@@ -304,7 +310,15 @@ internal sealed class BlendSavedPoseMeasurement
             exceeded
                 ? BlendSavedPoseRows.ExceededWorldReason(_prefix)
                 : BlendSavedPoseRows.SampledWorldReason(_prefix),
-            description, BlendFidelityBounds.Position(OptionScale, worst.Scan.WorstDistance));
+            description + MeasuredIn(), BlendFidelityBounds.Position(OptionScale, worst.Scan.WorstDistance));
+    }
+
+    /// <summary>The sentence naming the Blender that sampled the file, or empty when no receipt reported one.</summary>
+    private string MeasuredIn()
+    {
+        return Runtime is null
+            ? string.Empty
+            : string.Create(CultureInfo.InvariantCulture, $" Measured in {Runtime}.");
     }
 
     /// <summary>States one clip's worst place, naming the clip by index and display name.</summary>

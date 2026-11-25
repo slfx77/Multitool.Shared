@@ -93,11 +93,7 @@ internal static class BlendArmatureStaticReadback
                 else if (reader.ValueTextEquals("blenderVersion"u8))
                 {
                     Claim(ref seen, 4);
-                    RequireNext(ref reader, JsonTokenType.StartArray, token);
-                    RequireInteger(ref reader, 5, token);
-                    RequireInteger(ref reader, 1, token);
-                    RequireInteger(ref reader, 1, token);
-                    RequireNext(ref reader, JsonTokenType.EndArray, token);
+                    RequireRuntimeVersion(ref reader, token);
                 }
                 else if (reader.ValueTextEquals("skins"u8))
                 {
@@ -342,6 +338,30 @@ internal static class BlendArmatureStaticReadback
         if (!reader.TryGetInt32(out var value) || value != expected)
         {
             throw Invalid("A native armature version or original source identity does not match the request.");
+        }
+    }
+
+    /// <summary>
+    ///     Requires the measuring Blender's [major, minor, patch] version at or above the declared minimum; any such
+    ///     Blender may measure the rests, and no build is pinned.
+    /// </summary>
+    private static void RequireRuntimeVersion(ref Utf8JsonReader reader, CancellationToken token)
+    {
+        RequireNext(ref reader, JsonTokenType.StartArray, token);
+        var parts = new int[3];
+        for (var index = 0; index < parts.Length; index++)
+        {
+            RequireNext(ref reader, JsonTokenType.Number, token);
+            if (!reader.TryGetInt32(out parts[index]) || parts[index] < 0)
+            {
+                throw Invalid("The native armature response reports an invalid Blender version.");
+            }
+        }
+
+        RequireNext(ref reader, JsonTokenType.EndArray, token);
+        if (!BlendRuntimeIdentity.IsSupported(new Version(parts[0], parts[1], parts[2])))
+        {
+            throw Invalid("The native armature response was measured by a Blender older than the declared minimum.");
         }
     }
 

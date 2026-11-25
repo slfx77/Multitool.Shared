@@ -237,9 +237,11 @@ public sealed class BlendArmatureStaticReadbackTests
     [InlineData("\"version\":1", "\"version\":1,\"version\":1")]
     [InlineData("\"version\":1", "\"version\":1,\"v\\u0065rsion\":1")]
     [InlineData("\"version\":1", "\"version\":1,\"unknown\":0")]
-    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1,2]")]
+    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[4,5,0]")]
     [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1]")]
     [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1,1,0]")]
+    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,-1,1]")]
+    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1.5,1]")]
     [InlineData("\"blenderVersion\":[5,1,1],", "")]
     [InlineData("\"skinIndex\":0", "\"skinIndex\":1")]
     [InlineData("\"skinIndex\":0", "\"skinIndex\":false")]
@@ -264,6 +266,29 @@ public sealed class BlendArmatureStaticReadbackTests
         Assert.Throws<InvalidDataException>(() =>
             published = BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, changed, token));
         Assert.Null(published);
+    }
+
+    /// <summary>Any Blender at or above the declared 5.0 minimum may measure the rests; the version is not pinned.</summary>
+    /// <param name="version">The measuring Blender's reported version parts.</param>
+    [Theory]
+    [InlineData("[5,0,0]")]
+    [InlineData("[5,1,2]")]
+    [InlineData("[5,3,0]")]
+    [InlineData("[6,1,2]")]
+    public void SupportedRuntimeVersionsPublishReadback(string version)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        var json = Encoding.UTF8.GetString(Response());
+        const string measured = "\"blenderVersion\":[5,1,1]";
+        Assert.Contains(measured, json, StringComparison.Ordinal);
+        var changed = Encoding.UTF8.GetBytes(json.Replace(measured, "\"blenderVersion\":" + version,
+            StringComparison.Ordinal));
+        var expected = BlendArmatureStaticReadback.Parse(layout, 2, RequestHash, Response(), token);
+        var published = BlendArmatureStaticReadback.Parse(layout, 2, RequestHash, changed, token);
+        Assert.Equal(expected.Count, published.Count);
+        Assert.Equal(expected.Select(static skin => skin.JointNodeIndices),
+            published.Select(static skin => skin.JointNodeIndices));
     }
 
     /// <summary>Both actual factor families reject incomplete, extra, nonfinite, non-Float32 and nonaffine numeric lanes.</summary>

@@ -240,7 +240,10 @@ public sealed class BlendOrdinarySavedPoseTests
             session.Consume(Receipt(run, SceneNormalMode.Vertex, null), token);
         }
 
-        var split = Assert.Single(session.Finish(token).Clips);
+        var finished = session.Finish(token);
+        var split = Assert.Single(finished.Clips);
+        // Every run named the same Blender, so the measured rows name it once.
+        Assert.Equal(new BlendRuntimeIdentity(new Version(5, 3, 0), "02f0899d78e3"), finished.Runtime);
         var whole = Assert.Single(check.Measure(Receipt(check.Request, SceneNormalMode.Vertex, null), token).Clips);
         Assert.Equal(whole.Scan.PairCount, split.Scan.PairCount);
         Assert.Equal(whole.Scan.WorstDistance, split.Scan.WorstDistance);
@@ -376,6 +379,12 @@ public sealed class BlendOrdinarySavedPoseTests
             writer.WriteStartObject();
             writer.WriteNumber("version", BlendSavedPoseReceipt.Version);
             writer.WriteString("requestHash", request.Hash);
+            writer.WriteStartArray("blenderVersion");
+            writer.WriteNumberValue(5);
+            writer.WriteNumberValue(3);
+            writer.WriteNumberValue(0);
+            writer.WriteEndArray();
+            writer.WriteString("buildHash", "02f0899d78e3");
             writer.WriteNumber("framesPerSecond", 32);
             writer.WriteStartObject("structure");
             writer.WriteBoolean("valid", true);

@@ -22,7 +22,7 @@ public sealed class BlendSkinNormalIntegrationTests
                                         sys.dont_write_bytecode = True
                                         sys.path.insert(0, str(Path(module_directory).resolve()))
                                         import skin_normals
-                                        assert tuple(bpy.app.version) == (5, 1, 1)
+                                        assert tuple(bpy.app.version) >= (5, 0, 0)
                                         bpy.ops.object.select_all(action="SELECT")
                                         bpy.ops.object.delete(use_global=False)
                                         root = bpy.data.objects.new("normal_root", None)
@@ -140,7 +140,7 @@ public sealed class BlendSkinNormalIntegrationTests
                                       import bpy, json, math, sys
                                       path, receipt = sys.argv[sys.argv.index("--") + 1:]
                                       bpy.ops.wm.open_mainfile(filepath=path)
-                                      assert tuple(bpy.app.version) == (5, 1, 1)
+                                      assert tuple(bpy.app.version) >= (5, 0, 0)
                                       assert "skin_normals" not in sys.modules
                                       obj = bpy.data.objects["normal_mesh"]
                                       modifier = obj.modifiers["mt_skin_normal_transport"]

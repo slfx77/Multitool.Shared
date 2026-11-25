@@ -90,6 +90,9 @@ internal static class BlendAdmission
         }
 
         BlendDocumentFidelity.AddPaletteRows(document, rows, cancellationToken);
+        // Any Blender at or above 5.0 may write the file; the plan states the located one and the write states the
+        // version and build the import reports, on the same row.
+        rows.Add(BlendRuntimeStatement.Planned(environment));
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
         {

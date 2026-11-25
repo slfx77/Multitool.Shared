@@ -5,6 +5,7 @@ import os
 import bpy
 
 from .contract import PackageError, _construction_version
+from .runtime_api import _runtime_api_build_hash
 from .transport import _PagedRows
 from .values import _enum, _optional_int, _set_prop
 
@@ -110,11 +111,13 @@ def _apply_document_metadata(ctx):
 
 
 def _summary(ctx, output_path):
-    """The one-line JSON result for stdout."""
+    """The one-line JSON result for stdout, stating the Blender version and build that wrote the file."""
     result = {
         "schema": "multitool.blender-import/1",
         "output": os.path.basename(output_path),
         "blender": bpy.app.version_string,
+        "blenderVersion": list(bpy.app.version),
+        "buildHash": _runtime_api_build_hash(bpy),
         "packageVersion": ctx.manifest["packageVersion"],
         "nodes": len(ctx.nodes),
         "presentationObjects": sum(1 for record in ctx.nodes if record.presentation is not None),

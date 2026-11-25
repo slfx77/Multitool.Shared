@@ -143,7 +143,10 @@ from blender_import.render_state import (
     _portable_blend_terms, _reflected_face_group, _reflected_face_modifier, _reflection_rule,
     _vertex_color_key,
 )
-from blender_import.runtime import _parse_arguments, _require_blender_version, _require_granny_srt_runtime
+from blender_import.runtime import (
+    _parse_arguments, _require_blender_version, _require_runtime_api, _require_runtime_routes,
+    _runtime_api_package_routes,
+)
 from blender_import.sampler_groups import (
     _apply_group, _binding_uv_set, _channel_function_group, _flip_v, _new_rgba_mix, _sample_binding,
     _sampler_settings, _srgb_curve_group, _srgb_decode_channel, _srgb_decode_value, _srgb_encode_channel,
@@ -298,8 +301,6 @@ def _build(ctx):
     if ctx.manifest.get("packageVersion") == 20:
         _armature_actions_module().build(sys.modules[__name__], ctx)
         return
-    if _construction_version(ctx.manifest) in (15, 16, 17) and tuple(bpy.app.version) != (5, 1, 1):
-        raise PackageError("Package versions 15 through 17 require Blender 5.1.1.")
     ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
     ctx.direct_matrix_nodes = _animation_native_layout(ctx.manifest)
     ctx.native_hierarchy = (_evaluation_version(ctx.manifest) == 4
@@ -361,7 +362,7 @@ def _import(package_path, output_path):
         _check_manifest(manifest)
         _check_source_snapshot(package, manifest)
         _read_document_scenes(package, manifest)
-        _require_granny_srt_runtime(manifest)
+        _require_runtime_api(manifest)
         with tempfile.TemporaryDirectory(prefix="mt-import-", ignore_cleanup_errors=True) as directory:
             read_document_geometry(package, manifest, directory)
             ctx = _BuildContext(manifest, package, directory)

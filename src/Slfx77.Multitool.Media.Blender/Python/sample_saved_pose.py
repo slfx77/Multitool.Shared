@@ -18,7 +18,11 @@ schedule. The request names the route the writer used to build the file:
 It then sets each time with frame_set(frame, subframe=...) and writes the evaluated world-space
 vertex positions of every mesh object to a binary receipt, one object block after another. A
 small JSON receipt carries the structure report and the index the writer needs to read the
-binary receipt one time block at a time.
+binary receipt one time block at a time, and the version and build of the Blender that measured
+the file (blenderVersion, buildHash), which the writer states in its measured rows.
+
+Any Blender at or above 5.0 may sample: before opening the file, main() refuses only a Blender that
+lacks an API this script uses (blender_import/runtime_api.py, route savedPoseSampler), by name.
 
 Binary receipt (little-endian, no header, no padding):
   identity section, objects in index order:
@@ -55,6 +59,7 @@ evaluation, measures the skinned surface without them, reports how many it hid, 
 import hashlib
 import json
 import math
+import os
 import re
 import struct
 import sys
@@ -62,7 +67,7 @@ import sys
 import numpy as np
 
 REQUEST_VERSION = 3
-RECEIPT_VERSION = 2
+RECEIPT_VERSION = 3
 MAXIMUM_REQUEST_BYTES = 64 * 1024 * 1024
 MAXIMUM_INDEX_BYTES = 16 * 1024 * 1024
 MAXIMUM_CLIPS = 65536
@@ -84,6 +89,7 @@ _F32 = np.dtype("<f4")
 _I32 = np.dtype("<i4")
 _COUNTS = ("missingCount", "duplicatedCount", "extraActionCount", "foreignCurveCount",
            "slotProblemCount", "unmutedTrackCount")
+_BUILD_HASH = re.compile(r"[0-9A-Za-z]{1,64}")
 
 
 def _object(pairs):
@@ -101,6 +107,14 @@ def _integer(value, low, high, label):
     if type(value) is not int or not low <= value <= high:
         raise ValueError("Invalid saved-pose %s." % label)
     return value
+
+
+def _build_hash(bpy):
+    """The measuring build's bpy.app.build_hash as plain text, or "unknown" when it reports none or another shape."""
+    build = getattr(bpy.app, "build_hash", b"")
+    if isinstance(build, bytes):
+        build = build.decode("ascii", errors="replace")
+    return build if isinstance(build, str) and _BUILD_HASH.fullmatch(build) else "unknown"
 
 
 def _single(bits):
@@ -519,7 +533,8 @@ def sample(request, raw, bpy, positions):
     else:
         structure, assign = _ordinary_structure(bpy, scene, clip_indices)
     index = {"version": RECEIPT_VERSION, "requestHash": hashlib.sha256(raw).hexdigest(),
-             "blenderVersion": list(bpy.app.version), "framesPerSecond": fps, "route": route,
+             "blenderVersion": list(bpy.app.version), "buildHash": _build_hash(bpy), "framesPerSecond": fps,
+             "route": route,
              "normals": normals, "structure": structure, "sampled": False, "objects": [], "clips": [],
              "depthBiasHidden": 0, "hiddenCleared": 0, "visibilityDriversRemoved": 0,
              "identityBytes": 0, "blockBytes": 0, "length": 0}
@@ -567,6 +582,12 @@ def main():
         raise ValueError("The saved-pose request exceeds its byte allowance.")
     request = json.loads(raw, object_pairs_hook=_object)
     _validate(request)
+    # The probe beside the importer: any Blender at or above 5.0 that offers this script's API may sample.
+    directory = os.path.dirname(os.path.abspath(__file__))
+    if directory not in sys.path:
+        sys.path.insert(0, directory)
+    from blender_import.runtime_api import _runtime_api_require
+    _runtime_api_require(bpy, ("savedPoseSampler",), ValueError)
     bpy.ops.wm.open_mainfile(filepath=blend)
     with open(positions_path, "xb") as positions:
         index = sample(request, raw, bpy, positions)

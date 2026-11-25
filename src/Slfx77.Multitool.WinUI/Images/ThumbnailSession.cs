@@ -14,15 +14,22 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     /// <param name="cancellationToken">Source replacement cancellation.</param>
     /// <param name="maximumCacheEntries">Positive per-source non-image result limit.</param>
     /// <param name="maximumCacheBytes">Positive estimated diagnostic/metadata byte limit.</param>
+    /// <param name="dropped">
+    ///     Told, on any thread, of each tile whose queued request the worker discarded unserved, after the request ended.
+    /// </param>
     public ThumbnailSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
         Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken,
-        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
+        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024,
+        Action<ThumbnailItem<TReference>>? dropped = null)
     {
         Cache = new BoundedLruCache<TReference, ThumbnailContent?>(maximumCacheEntries, maximumCacheBytes,
             static content => content?.EstimatedCacheBytes ?? 1);
         Decode = decode;
-        Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item),
-            512, item => item.EndRequest(Identity), static item => item.ViewRank);
+        Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item), 512, item =>
+        {
+            item.EndRequest(Identity);
+            dropped?.Invoke(item);
+        }, static item => item.ViewRank);
         _sourceCancellation = cancellationToken.Register(Worker.Cancel);
     }
 

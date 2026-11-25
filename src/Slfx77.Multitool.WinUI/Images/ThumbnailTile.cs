@@ -12,6 +12,9 @@ namespace Slfx77.Multitool.WinUI.Images;
 /// <summary>Owns the shared visual state of one virtualized thumbnail tile.</summary>
 public abstract class ThumbnailTile : INotifyPropertyChanged
 {
+    /// <summary>The help text of a tile still waiting for its artwork.</summary>
+    private static readonly DocumentText WaitingText = DocumentText.Resource("Thumbnail.Waiting");
+
     private readonly string _displayName = string.Empty;
     private bool _broken;
     private IStringCatalog _catalog = SharedStrings.Create();
@@ -24,6 +27,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private object? _sessionIdentity;
     private int _viewIndex = -1;
     private ThumbnailViewRange? _viewRange;
+    private bool _waiting;
     private Action<bool>? _writeExportCheck;
 
     /// <summary>
@@ -106,6 +110,16 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// </remarks>
     public virtual string DeclinedGlyph => NoArtworkGlyph;
 
+    /// <summary>The marker of a tile whose artwork was requested and has no answer yet: Segoe Fluent's clock.</summary>
+    public virtual string WaitingGlyph => "";
+
+    /// <summary>Whether this tile asked for artwork for its current source and shows no answer yet.</summary>
+    /// <remarks>
+    ///     Set when the loader queues the tile's request; ended by the published artwork, decline or failure, by
+    ///     recycling, by <see cref="Reset" />, by a source change, or when the worker drops the request unserved.
+    /// </remarks>
+    public bool IsWaiting => _waiting && Thumbnail is null && _declineReason is null && !_broken;
+
     /// <summary>Whether the producer declined artwork for this tile's current source generation.</summary>
     /// <remarks>
     ///     Kept through recycling as a failure is, and cleared by <see cref="Reset" />, a source refresh or a later
@@ -122,14 +136,14 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
 
     /// <summary>
-    ///     Full adapter metadata followed by the current-language decline reason and diagnostics, for native tooltips and
-    ///     assistive technology.
+    ///     Full adapter metadata followed by the current-language decline reason or waiting state and diagnostics, for
+    ///     native tooltips and assistive technology.
     /// </summary>
-    public string PresentationMetadata => Diagnostics.Count == 0 && _declineReason is null
+    public string PresentationMetadata => Diagnostics.Count == 0 && _declineReason is null && !IsWaiting
         ? Metadata
         : string.Join(Environment.NewLine,
-            new[] { Metadata, DeclineReason }.Concat(Diagnostics.Select(message => message.Resolve(_catalog)))
-                .Where(value => value.Length > 0));
+            new[] { Metadata, DeclineReason, IsWaiting ? WaitingText.Resolve(_catalog) : string.Empty }
+                .Concat(Diagnostics.Select(message => message.Resolve(_catalog))).Where(value => value.Length > 0));
 
     /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
     public IReadOnlyList<DocumentText> Diagnostics { get; private set; } = Array.Empty<DocumentText>();
@@ -150,8 +164,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public Visibility PlaceholderVisibility => Thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
-    ///     The format's artwork marker, the adapter's declined marker after a declined request, or the existing AWT
-    ///     failure marker after a failed request.
+    ///     The adapter's declined marker after a declined request, the existing AWT failure marker after a failed
+    ///     request, the waiting marker while a request has no answer, or otherwise the format's artwork marker.
     /// </summary>
     public string PlaceholderGlyph
     {
@@ -162,7 +176,12 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
                 return DeclinedGlyph;
             }
 
-            return _broken ? "\uE783" : NoArtworkGlyph;
+            if (_broken)
+            {
+                return "\uE783";
+            }
+
+            return IsWaiting ? WaitingGlyph : NoArtworkGlyph;
         }
     }
 
@@ -201,6 +220,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
             if (!value)
             {
                 ClearDiagnostics();
+                EndWaiting();
             }
         }
     }
@@ -301,6 +321,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(ListCaption));
         OnPropertyChanged(nameof(NoArtworkGlyph));
         OnPropertyChanged(nameof(DeclinedGlyph));
+        OnPropertyChanged(nameof(WaitingGlyph));
         OnPropertyChanged(nameof(PlaceholderGlyph));
         OnPropertyChanged(nameof(DeclineReason));
         OnPropertyChanged(nameof(Badge));
@@ -338,6 +359,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         IReadOnlyList<DocumentText>? diagnostics = null,
         MediaFileMetadata? mediaMetadata = null, DocumentText? declineReason = null)
     {
+        var wasWaiting = IsWaiting;
+        _waiting = false;
         Diagnostics = diagnostics ?? Array.Empty<DocumentText>();
         var declineChanged = SetDeclineReason(source is null ? declineReason : null);
         _broken = source is null && mediaMetadata is null && _declineReason is null;
@@ -354,6 +377,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
+        if (wasWaiting)
+        {
+            OnPropertyChanged(nameof(IsWaiting));
+        }
+
         if (declineChanged)
         {
             NotifyDeclineChanged();
@@ -372,6 +400,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// </remarks>
     public void Reset()
     {
+        var wasWaiting = IsWaiting;
+        _waiting = false;
         _broken = false;
         var declineChanged = SetDeclineReason(null);
         Interlocked.Exchange(ref _requestIdentity, null);
@@ -381,12 +411,21 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
-        if (!declineChanged)
+        if (wasWaiting)
+        {
+            OnPropertyChanged(nameof(IsWaiting));
+        }
+
+        if (!declineChanged && !wasWaiting)
         {
             return;
         }
 
-        NotifyDeclineChanged();
+        if (declineChanged)
+        {
+            NotifyDeclineChanged();
+        }
+
         OnPropertyChanged(nameof(PresentationMetadata));
     }
 
@@ -415,6 +454,29 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         Interlocked.CompareExchange(ref _requestIdentity, null, identity);
     }
 
+    /// <summary>Whether a request for this tile's current source is queued, being decoded or being published.</summary>
+    internal bool HasRequestForSource =>
+        Volatile.Read(ref _requestIdentity) is { } identity && ReferenceEquals(identity, SessionIdentity);
+
+    /// <summary>Marks a realized tile whose current source has a request as waiting, on the owning UI thread.</summary>
+    /// <returns>Whether the tile is marked.</returns>
+    internal bool BeginWaiting()
+    {
+        if (!_isRealized || !HasRequestForSource)
+        {
+            return false;
+        }
+
+        SetWaiting(true);
+        return true;
+    }
+
+    /// <summary>Ends the waiting mark on the owning UI thread; an answer, decline or failure already shown stays.</summary>
+    internal void EndWaiting()
+    {
+        SetWaiting(false);
+    }
+
     /// <summary>Publishes the decode the worker is starting for this tile, so recycling or a reset can cancel it.</summary>
     /// <param name="decode">The new decode; one from an earlier source generation is replaced and left to its session.</param>
     /// <remarks>Full fence: the worker reads <see cref="IsRealized" /> only after the decode is visible here.</remarks>
@@ -428,6 +490,27 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     internal void EndDecode(ThumbnailDecode decode)
     {
         Interlocked.CompareExchange(ref _decode, null, decode);
+    }
+
+    /// <summary>Changes the waiting mark and refreshes the bindings that show it.</summary>
+    /// <param name="waiting">Whether a request for the current source has no answer yet.</param>
+    private void SetWaiting(bool waiting)
+    {
+        if (_waiting == waiting)
+        {
+            return;
+        }
+
+        var shown = IsWaiting;
+        _waiting = waiting;
+        if (shown == IsWaiting)
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(IsWaiting));
+        OnPropertyChanged(nameof(PlaceholderGlyph));
+        OnPropertyChanged(nameof(PresentationMetadata));
     }
 
     /// <summary>Replaces the retained decline reason.</summary>

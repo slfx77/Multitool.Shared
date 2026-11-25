@@ -286,6 +286,7 @@
   "Browser.Actions": "Browser actions",
   "Browser.View.List": "List view",
   "Browser.View.Thumbnails": "Thumbnail view",
+  "Thumbnail.Waiting": "Thumbnail waiting to be drawn.",
   "ThumbnailCache.Clear": "Clear thumbnail cache",
   "ThumbnailCache.ClearToolTip": "Clear stored artwork. Current images, selection and preview remain available.",
   "ThumbnailCache.Clearing": "Clearing stored thumbnail artwork…",

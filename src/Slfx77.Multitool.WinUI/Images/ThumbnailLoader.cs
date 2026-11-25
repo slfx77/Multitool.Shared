@@ -23,6 +23,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     private readonly long _maximumCacheBytes;
     private readonly int _maximumCacheEntries;
     private readonly ThumbnailSessionRegistry<TReference> _sessions = new();
+    private readonly ThumbnailWaitingTiles _waiting = new();
     private IAsyncDisposable? _decoderOwner;
     private Task? _disposal;
     private bool _disposed;
@@ -96,6 +97,15 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     ///     sources contribute only scalar cumulative counters. Failed retirements remain observed and owned.
     /// </remarks>
     public CacheStatistics CacheStatistics => _sessions.Statistics;
+
+    /// <summary>The number of the current source's thumbnail requests that are queued or being decoded.</summary>
+    /// <remarks>
+    ///     Safe on any thread. Zero means every request was answered or dropped, though the last answers may still be on
+    ///     their way to the UI thread. A queued request of a tile recycled meanwhile counts until the worker skips it.
+    /// </remarks>
+    public int WaitingCount => Volatile.Read(ref _session)?.Worker is { } worker
+        ? worker.PendingCount + worker.InFlight
+        : 0;
 
     /// <summary>Stops accepting sessions and asynchronously drains every detached decoder before source release.</summary>
     /// <returns>The current or successful retirement; a later call retries unfinished owner release after failure.</returns>
@@ -177,9 +187,11 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         ObjectDisposedException.ThrowIf(_disposed, this);
         ThrowIfSynchronousRetirementReentry();
         var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken,
-            _maximumCacheEntries, _maximumCacheBytes);
+            _maximumCacheEntries, _maximumCacheBytes, _waiting.Dropped);
         _sessions.Add(next);
-        RetireAsync(Interlocked.Exchange(ref _session, next)).GetAwaiter().GetResult();
+        var previous = Interlocked.Exchange(ref _session, next);
+        _waiting.EndAll();
+        RetireAsync(previous).GetAwaiter().GetResult();
     }
 
     /// <summary>Stops decoding before the source owner releases its resources.</summary>
@@ -194,7 +206,9 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <remarks>Cancellation callbacks still execute synchronously; their latency is external to asynchronous worker draining.</remarks>
     public ValueTask ClearSessionAsync()
     {
-        return new ValueTask(RetireAsync(Interlocked.Exchange(ref _session, null)));
+        var previous = Interlocked.Exchange(ref _session, null);
+        _waiting.EndAll();
+        return new ValueTask(RetireAsync(previous));
     }
 
     /// <summary>Retains every detached worker's completion so overlapping clear and shutdown calls drain all work.</summary>
@@ -261,7 +275,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     ///     A tile of an earlier source is reset first, which also cancels that source's decode for it. Waiting tiles
     ///     are served in the order their gallery shows them: tiles in view from the top row down, then the nearest
     ///     tiles kept ready outside the view. A tile that leaves the view while it waits loses its place to tiles in
-    ///     view.
+    ///     view. A realized tile with a queued request shows its waiting marker until its answer is published.
     /// </remarks>
     public void Request(ThumbnailItem<TReference> item)
     {
@@ -278,15 +292,19 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
             item.SessionIdentity = session.Identity;
         }
 
-        if (item.Thumbnail is not null || !item.TryBeginRequest(session.Identity))
+        if (item.Thumbnail is not null)
         {
             return;
         }
 
-        if (!session.Worker.Enqueue(item))
+        if (item.TryBeginRequest(session.Identity) && !session.Worker.Enqueue(item))
         {
             item.EndRequest(session.Identity);
+            return;
         }
+
+        // Queued now, or an earlier request for this source is still queued or decoding.
+        _waiting.Begin(item);
     }
 
     /// <summary>Releases each dependency only after all of its users are known to have retired.</summary>
@@ -348,7 +366,8 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     {
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity))
         {
-            item.EndRequest(session.Identity);
+            // A tile realized again while this check ran found its request pending and did not queue another.
+            Release(session, item);
             return;
         }
 
@@ -449,6 +468,14 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
             ExceptionDispatchInfo.Throw(failure);
         }
 
+        Release(session, item);
+    }
+
+    /// <summary>Retires a request the worker did not serve, queuing the tile again when it was realized again meanwhile.</summary>
+    /// <param name="session">The source generation that held the request.</param>
+    /// <param name="item">The tile whose request ends unserved.</param>
+    private void Release(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
+    {
         item.EndRequest(session.Identity);
         // Released before realization is read: a tile realized again meanwhile either requests itself or is seen here.
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity) ||
@@ -490,6 +517,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
                 item.EndRequest(session.Identity);
                 item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale,
                     diagnostics, mediaMetadata, declineReason);
+                _waiting.Answered(item);
             }))
         {
             item.EndRequest(session.Identity);

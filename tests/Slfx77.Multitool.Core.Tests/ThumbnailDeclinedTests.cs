@@ -109,7 +109,8 @@ public sealed class ThumbnailDeclinedTests
         loader.Request(item);
         Assert.False(item.IsDeclined);
         Assert.Equal(string.Empty, item.DeclineReason);
-        Assert.Equal(item.NoArtworkGlyph, item.PlaceholderGlyph);
+        Assert.True(item.IsWaiting);
+        Assert.Equal(item.WaitingGlyph, item.PlaceholderGlyph);
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(item.Thumbnail);

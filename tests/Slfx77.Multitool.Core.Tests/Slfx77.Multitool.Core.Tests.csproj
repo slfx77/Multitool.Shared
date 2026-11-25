@@ -44,6 +44,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailItem.cs" Link="Images/ThumbnailItem.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailTile.cs" Link="Images/ThumbnailTile.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailViewRange.cs" Link="Images/ThumbnailViewRange.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailWaitingTiles.cs" Link="Images/ThumbnailWaitingTiles.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGroup.cs" Link="Browsing/ThumbnailGroup.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/ThumbnailScaleState.cs" Link="Browsing/ThumbnailScaleState.cs" />
     <PackageReference Include="xunit.v3" />

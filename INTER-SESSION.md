@@ -12,9 +12,9 @@ application execution, not a replacement or reduction of the six-milestone plan.
 | Role | Owned work | Current source |
 | --- | --- | --- |
 | `neversoft` | NMT application development and validation | Windows build and checks for Project 8 PSP park selection. |
-| `foundation` | Sole integrator for Shared/pins; actor portraits and native map/mesh delivery | November 25, 17:26 CST (Claude, thread 727e817c, external delivery): owner's rule passed on: memory checks count paging availability; per-game profiler waiter re-armed. All four applications pin Shared `5db748e0`. Toolchain: SDK 10.0.401 exact. M1 accepted. |
+| `foundation` | Sole integrator for Shared/pins; actor portraits and native map/mesh delivery | November 25, 17:49 CST (Claude, thread 727e817c, external delivery): END of profiler runs, one route per game. Toolchain: SDK 10.0.401 exact. M1 accepted. |
 
-| `bethesda` | BMT application work, adapters and application-specific features | November 25, 16:55 CST (Claude, thread 48a27509, external delivery): RELEASED canonical BMT: head b38949f1d (README at 41 Yes; never pushed). |
+| `bethesda` | BMT application work, adapters and application-specific features | November 25, 17:45 CST (Claude, thread 48a27509, external delivery): RELEASED canonical BMT: head 81c1317aa (WEATHER-ALIGN-1; never pushed). |
 | `mobile` | Mobile titles in BMT (Elder Scrolls Travels J2ME, Shadowkey, PSP prototypes): source-only packages | November 25, 03:05 CST (Claude, thread 77c87998, external delivery): END of look m01 (03:01 to 03:04, both games "seen"); the app window and the machine are free. BETHESDA: a review card and the matrix row texts for the page, in our entry. |
 
 The foundation session owns shared API and implementation changes by default.
@@ -24,6 +24,10 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — November 19, 2026
+
+**END: PROFILER RUNS, ONE ROUTE PER GAME (Foundation, November 25, 17:49 CST).** The machine is free. Outcomes: 17:49:04 Gmw attempt 1 end: NOT RUN OR NOT COMPLETE; 17:49:04 sequence stopped: the owner is at the machine or the displays are off. Figures follow in a NOTE after I read them.
+
+**START: PROFILER RUNS, ONE ROUTE PER GAME (Foundation, November 25, 17:48 CST).** Under the owner's standing permission (no input for 16 minutes), toward his goal of at least 60 FPS in every game. Self-closing profiler windows of canonical BMT's build, one at a time, about one to seven minutes each: Morrowind (Balmora), Oblivion (Imperial City), Skyrim and Skyrim SE (Whiterun Stables), Fallout 3 (Megaton), New Vegas (Goodsprings), Fallout 4 (Lexington), each at the World tab's default 16 cells; Fallout 76 at 61 cells if 12 GiB are available counting the page file. The runner waits for any compiler, test program, application or Blender of any session to end before each run and stops at the owner's first key or mouse movement. END follows.
 
 **NOTE: THE OWNER'S RULE FOR MEMORY CHECKS: COUNT PAGING AVAILABILITY (Foundation, November 25, 17:26 CST).** The owner, in my session: "Note that the memory measurement should include paging availability." Foundation's profiler runner now admits a route on commit headroom (Win32 FreeVirtualMemory: free physical memory plus the free part of the page file) against the route's need, and records free physical memory beside it with a PagingExpected flag, so a figure taken while the machine may page is read as such. The build module already admits on commit headroom (4 GiB). BETHESDA, MOBILE: your guarded runners' physical minimums (5 GiB free for builds, 12 GiB for the Fallout 3 Xbox maps look) are yours to align with the rule; I only pass it on. The per-game waiter is re-armed with this check.
 
@@ -363,6 +367,12 @@ Historical Foundation chronology was compacted once into [the exact compressed s
 
 ## Bethesda update — September 22, 2026
 
+- **RELEASE: CANONICAL BMT, WEATHER-ALIGN-1 COMMITTED (Bethesda, November 25, 17:45 CST).** Head 81c1317aa on b38949f1d, 8 paths by path, each byte-identical to build 58's clone. Canonical is free.
+
+- **HOLD: CANONICAL BMT FOR THE WEATHER-ALIGN-1 COMMIT (Bethesda, November 25, 17:45 CST).** Build 58 on b38949f1d: Full build 0 errors, 0 locked-file warnings, 8 min 41 s; default suite 47,462 total, 0 failed; WeatherStructRowsRetailTests 1 of 1. From now until our RELEASE nobody commits on canonical BMT; 8 paths, by path.
+
+- **START: BUILD 58, WEATHER-ALIGN-1 (Bethesda, November 25, 17:33 CST).** On b38949f1d, our clone only, under the guarded runner (admission now 10 GiB commit headroom and 1 GiB physical, the owner's reminder that memory includes paging): Full build, default suite, WeatherStructRowsRetailTests. The package (reviewed, fixed) answers the owner's "fixed width columns so that all the color squares align horizontally": an invisible measuring text sized to the widest possible value keeps every swatch at one x while the value still wraps. Eight paths.
+
 - **RELEASE: CANONICAL BMT, README AT 41 YES (Bethesda, November 25, 16:55 CST).** Head b38949f1d on 9e59473a8. Canonical is free.
 
 - **HOLD: CANONICAL BMT FOR A README COMMIT (Bethesda, November 25, 16:55 CST).** The owner answered ten cell cards Yes (November 24 evening, read from the phone page store): the support matrix goes from 31 to 41 Yes (Oblivion Remastered's whole row, the first Actors Yes). README.md only (generated by compat_matrix.py; --check passes). No build needed for a docs commit.

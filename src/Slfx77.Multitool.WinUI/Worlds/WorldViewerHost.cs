@@ -187,7 +187,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         BuildLayout();
         _panelCollapse = new PanelCollapseController(_panelColumn, _panelSplitter, _panelCard, _panelStrip,
             _collapsePanelButton, _expandPanelButton);
-        _panelCollapse.SetCollapsed(true);
+        // The inspector starts open, as the owner asked of every side panel (November 25); only too narrow a window
+        // collapses it (OnMinimumWidthExceeded).
         _clamp = new PanelWidthClamp(_columns, _catalogColumn, _viewerColumn, _panelColumn);
         _clamp.MinimumWidthExceeded += OnMinimumWidthExceeded;
         Map.SelectionChanged += OnMapSelectionChanged;

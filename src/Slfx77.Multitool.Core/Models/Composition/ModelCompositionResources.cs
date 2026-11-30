@@ -50,6 +50,8 @@ internal static class ModelCompositionResources
             Binding(source.Texture, map, cancellationToken), source.AlphaMode,
             source.AlphaCutoff, source.DoubleSided, source.Unlit, source.ExtrasJson)
         {
+            BlendAlphaCutoff = source.BlendAlphaCutoff,
+            MaskEdge = source.MaskEdge,
             LightingModel = source.LightingModel,
             Source = source.Source?.MapBindings(map, cancellationToken),
             RenderState = source.RenderState,

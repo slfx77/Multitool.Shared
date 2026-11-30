@@ -127,6 +127,11 @@ vertex selection writes `attributeName`, `firstComponent`, `componentCount`, `sc
 `rule`. Enumerations are member names. [Layered materials](layered-materials.md) states the
 semantics.
 
+A material writes `blendAlphaCutoff` after `alphaCutoff` only when a Blend or Additive material
+declares one, and then `maskEdge` only when it is `Exact`; its `renderState` writes
+`backFaceLighting` after `viewDepthOffset` only when the rule is declared. A document that declares
+none of them dumps byte for byte as before and `schemaVersion` stays 1.
+
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
 value; floating-point arguments also retain IEEE bits, including NaN payloads.

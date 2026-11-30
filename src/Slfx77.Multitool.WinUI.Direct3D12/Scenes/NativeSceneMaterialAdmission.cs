@@ -67,6 +67,8 @@ public static class NativeSceneMaterialAdmission
                     {
                         ValidateMaterial(document.Materials[materialIndex], materialIndex);
                         ValidateClearcoatNormal(document.Materials[materialIndex], primitive, materialIndex);
+                        NativeSceneRenderStateAdmission.ValidateDraw(document.Materials[materialIndex], primitive,
+                            materialIndex);
                     }
                 }
             }
@@ -114,6 +116,7 @@ public static class NativeSceneMaterialAdmission
 
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
             ValidateClearcoatNormal(document.Materials[materialIndex], primitive, materialIndex);
+            NativeSceneRenderStateAdmission.ValidateDraw(document.Materials[materialIndex], primitive, materialIndex);
         }
 
         cancellationToken.ThrowIfCancellationRequested();

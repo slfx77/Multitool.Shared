@@ -54,7 +54,7 @@ internal static class BlenderPackageMaterialMapper
             coat ? material.ClearcoatFactor : null, coat ? material.ClearcoatRoughnessFactor : null,
             MapOptionalBinding(material.ClearcoatTexture),
             MapOptionalBinding(material.ClearcoatRoughnessTexture), MapOptionalBinding(material.ClearcoatNormalTexture),
-            coat ? material.ClearcoatNormalScale : null);
+            coat ? material.ClearcoatNormalScale : null, material.BlendAlphaCutoff);
     }
 
     /// <summary>Maps an optional binding.</summary>
@@ -195,7 +195,8 @@ internal static class BlenderPackageMaterialMapper
                 offset.OrthographicOffset)
             : null;
         return new BlenderPackageRenderStateManifest(blend, alphaTest, depth, stencil, OptionalName(state.Cull),
-            OptionalName(state.FrontFace), drawOrder, vertexColor, viewAngle, viewDepth);
+            OptionalName(state.FrontFace), drawOrder, vertexColor, viewAngle, viewDepth,
+            OptionalName(state.BackFaceLighting));
     }
 
     /// <summary>

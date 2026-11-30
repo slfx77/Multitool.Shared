@@ -210,6 +210,7 @@ internal static class ModelGltfMaterials
         var blendPlan = ModelGltfBlendPlan.TryCreate(original);
         Alpha(original, materialIndex, rows, limitations, blendPlan, ref alphaMode, ref alphaCutoff);
         Raster(original, materialIndex, rows, limitations, coordinateWinding, coordinateVertexAlpha, ref doubleSided);
+        ModelGltfDeclaredRasterRows.Add(original, materialIndex, doubleSided, rows);
         var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, null,
             cancellationToken, omittedImages: unresolved, phongSpecularColor: phongSpecularColor);
         ValidateOrdinary(source, portable, materialIndex, rows, limitations, cancellationToken);

@@ -24,6 +24,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationAdmission.cs" Link="Scenes/NativeSceneAnimationAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAnimatedMaterialSource.cs" Link="Scenes/SceneAnimatedMaterialSource.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneRenderStateAdmission.cs" Link="Scenes/NativeSceneRenderStateAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneMaterialDrawState.cs" Link="Scenes/SceneMaterialDrawState.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneClipVolume.cs" Link="Scenes/SceneClipVolume.cs" />

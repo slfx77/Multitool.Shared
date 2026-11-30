@@ -163,6 +163,7 @@ internal static class BlendMaterialFidelity
                         "The declared view-angle ramp is disabled; its parameters stay in mt_render_state."));
             }
 
+            BlendDeclaredRasterRows.Add(target, material, rows);
             var alphaRoute = BlendPremultipliedTexels.Route(material);
             if (material.Source is { } layered)
             {

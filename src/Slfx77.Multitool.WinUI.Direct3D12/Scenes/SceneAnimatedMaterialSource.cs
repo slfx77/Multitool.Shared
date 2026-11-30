@@ -7,10 +7,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Admits the exact source-material subset whose animated factors and layer identities match native maps.</summary>
 /// <remarks>
-///     Only exact alpha state, ordinary counterclockwise back-face or disabled culling, and unique,
-///     untinted modulation maps are supported. Opaque/masked draw ordering is admitted separately for the selected scene.
-///     Other source raster state, material approximation and ordered
-///     layer programs still require explicit lowering.
+///     Only exact alpha state (including a blend with an alpha test that <see cref="SceneNativeAlphaRule" /> reads
+///     exactly), ordinary counterclockwise back-face or disabled culling, and unique, untinted modulation maps are
+///     supported. Opaque/masked draw ordering is admitted separately for the selected scene, and
+///     <see cref="NativeSceneRenderStateAdmission" /> decides what a portable material may declare. Other source raster
+///     state, material approximation and ordered layer programs still require explicit lowering.
 /// </remarks>
 internal static class SceneAnimatedMaterialSource
 {
@@ -24,7 +25,7 @@ internal static class SceneAnimatedMaterialSource
         var source = material.Source;
         if (source is null)
         {
-            if (material.RenderState is { } raster && !IsPresentationOnly(raster))
+            if (!NativeSceneRenderStateAdmission.AdmitsPortable(material))
             {
                 throw Unsupported(materialIndex, "source render state requires explicit native interpretation");
             }
@@ -42,7 +43,7 @@ internal static class SceneAnimatedMaterialSource
             state.Cull is not (null or SceneCullMode.None or SceneCullMode.Back) ||
             state.FrontFace is not (null or SceneFaceWinding.CounterClockwise) ||
             state.VertexColorUse is not null ||
-            state.ViewAngleOpacity is not null || !SceneMaterialAlphaSummary.Derive(state).IsExact)
+            state.ViewAngleOpacity is not null || !NativeSceneRenderStateAdmission.HasExactAlpha(state))
         {
             throw Unsupported(materialIndex,
                 "source render state requires exact alpha state and ordinary counterclockwise back-face or disabled culling without other raster declarations except admitted draw ordering");
@@ -82,17 +83,6 @@ internal static class SceneAnimatedMaterialSource
                 throw Unsupported(materialIndex, $"source layer {index} requires texture-program lowering");
             }
         }
-    }
-
-    /// <summary>Allows a portable surface to declare separately admitted ordering and view-depth adjustment.</summary>
-    /// <param name="state">The exact source state; none of its other declarations can be inferred from portable fields.</param>
-    /// <returns>True only for explicit presentation state with no other raster or color interpretation.</returns>
-    private static bool IsPresentationOnly(SceneRenderState state)
-    {
-        return (state.DrawOrder is not null || state.ViewDepthOffset is not null) && state.Blend is null &&
-               state.AlphaTest is null &&
-               state.Depth is null && state.Stencil is null && state.Cull is null && state.FrontFace is null &&
-               state.VertexColorUse is null && state.ViewAngleOpacity is null;
     }
 
     /// <summary>Maps a native map to its unique source-role occurrence, retaining ordinal identity across equal bindings.</summary>

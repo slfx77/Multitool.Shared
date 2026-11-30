@@ -48,6 +48,7 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="ClearcoatRoughnessTexture">The independent linear-green coat roughness binding, or null.</param>
 /// <param name="ClearcoatNormalTexture">The independent tangent-space coat normal binding, or null.</param>
 /// <param name="ClearcoatNormalScale">The coat normal's tangent-plane perturbation scale; null for an absent coat.</param>
+/// <param name="BlendAlphaCutoff">The declared blend cutoff of a Blend or Additive surface, or null when undeclared.</param>
 public sealed record BlenderPackageMaterialManifest(
     string Name,
     IReadOnlyList<float> BaseColor,
@@ -83,4 +84,5 @@ public sealed record BlenderPackageMaterialManifest(
     BlenderPackageTextureBindingManifest? ClearcoatTexture = null,
     BlenderPackageTextureBindingManifest? ClearcoatRoughnessTexture = null,
     BlenderPackageTextureBindingManifest? ClearcoatNormalTexture = null,
-    float? ClearcoatNormalScale = null);
+    float? ClearcoatNormalScale = null,
+    float? BlendAlphaCutoff = null);

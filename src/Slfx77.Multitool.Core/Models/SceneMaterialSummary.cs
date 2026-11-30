@@ -54,13 +54,18 @@ public sealed class SceneMaterialSummary
         }
 
         var alpha = SceneMaterialAlphaSummary.Derive(renderState);
-        if (!alpha.IsExact)
+        // A blend declared with an enabled alpha test has no single portable mode; the native rule reads it as that
+        // blend with a cutoff. Its exactness replaces the summary's, which can never be exact for the pair.
+        var blendTest = SceneNativeAlphaRule.Derive(renderState);
+        var tested = blendTest.Mode is not null;
+        if (tested ? !blendTest.IsExact : !alpha.IsExact)
         {
-            issues.Add(new SceneMaterialSummaryIssue("render-state/alpha", alpha.Reason));
+            issues.Add(new SceneMaterialSummaryIssue("render-state/alpha", tested ? blendTest.Reason : alpha.Reason));
         }
 
+        var alphaMode = blendTest.Mode ?? alpha.Mode ?? SceneAlphaMode.Opaque;
         var stack = source.LayerStack is { } layered
-            ? SceneMaterialSummaryLayerStack.Project(source, layered, alpha.Mode ?? SceneAlphaMode.Opaque, issues)
+            ? SceneMaterialSummaryLayerStack.Project(source, layered, alphaMode, issues)
             : null;
         var (baseMap, baseFactor) = stack is not null
             ? (stack.BaseTexture, stack.BaseColor)
@@ -178,13 +183,14 @@ public sealed class SceneMaterialSummary
         }
 
         var material = new SceneMaterial(name, UnitColor(baseFactor, "base-color", issues), baseMap,
-            alpha.Mode ?? SceneAlphaMode.Opaque, alpha.Cutoff ?? .5f,
+            alphaMode, alpha.Cutoff ?? .5f,
             renderState?.Cull == SceneCullMode.None || (renderState?.Cull is null &&
                                                         renderState?.Stencil?.DrawMode == SceneStencilDrawMode.Both),
             source.Unlit, extrasJson)
         {
             Source = source,
             RenderState = renderState,
+            BlendAlphaCutoff = blendTest.Cutoff,
             LightingModel = lighting,
             NormalTexture = normalMap,
             NormalScale = stack?.NormalScale ?? source.NormalScale ?? 1,
@@ -224,6 +230,7 @@ public sealed class SceneMaterialSummary
 #pragma warning disable S1244 // This is exact source/summary agreement, not numerical convergence or visual similarity.
         return actual.BaseColor == expected.BaseColor && actual.Texture == expected.Texture &&
                actual.AlphaMode == expected.AlphaMode && actual.AlphaCutoff == expected.AlphaCutoff &&
+               actual.BlendAlphaCutoff == expected.BlendAlphaCutoff &&
                actual.DoubleSided == expected.DoubleSided && actual.Unlit == expected.Unlit &&
                actual.LightingModel == expected.LightingModel && actual.NormalTexture == expected.NormalTexture &&
                actual.NormalScale == expected.NormalScale &&

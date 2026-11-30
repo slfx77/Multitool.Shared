@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains typed source raster and shader state independently of a portable material summary.</summary>
@@ -21,12 +23,16 @@ public sealed class SceneRenderState
     ///     Optional explicit view-depth adjustment, independent of raw depth-test and bias
     ///     declarations.
     /// </param>
+    /// <param name="backFaceLighting">
+    ///     Optional normal rule for back-facing fragments; undeclared keeps each consumer's reversed back-face
+    ///     normal.
+    /// </param>
     /// <exception cref="ArgumentException">An enum is undefined or orientation-specific culling lacks winding.</exception>
     public SceneRenderState(SceneBlendState? blend = null, SceneAlphaTest? alphaTest = null,
         SceneDepthState? depth = null, SceneStencilState? stencil = null, SceneCullMode? cull = null,
         SceneFaceWinding? frontFace = null, SceneDrawOrder? drawOrder = null,
         SceneVertexColorUse? vertexColorUse = null, SceneViewAngleOpacity? viewAngleOpacity = null,
-        SceneViewDepthOffset? viewDepthOffset = null)
+        SceneViewDepthOffset? viewDepthOffset = null, SceneBackFaceLighting? backFaceLighting = null)
     {
         if (cull is { } mode && !Enum.IsDefined(mode))
         {
@@ -36,6 +42,11 @@ public sealed class SceneRenderState
         if (frontFace is { } winding && !Enum.IsDefined(winding))
         {
             throw new ArgumentOutOfRangeException(nameof(frontFace));
+        }
+
+        if (backFaceLighting is { } lighting && !Enum.IsDefined(lighting))
+        {
+            throw new ArgumentOutOfRangeException(nameof(backFaceLighting));
         }
 
         if (cull is SceneCullMode.Front or SceneCullMode.Back && frontFace is null)
@@ -54,6 +65,7 @@ public sealed class SceneRenderState
         VertexColorUse = vertexColorUse;
         ViewAngleOpacity = viewAngleOpacity;
         ViewDepthOffset = viewDepthOffset;
+        BackFaceLighting = backFaceLighting;
     }
 
     /// <summary>Separate source RGB/alpha equations, or no declaration.</summary>
@@ -85,4 +97,9 @@ public sealed class SceneRenderState
 
     /// <summary>Explicit camera-dependent test-depth adjustment, or no declaration; backend admission remains separate.</summary>
     public SceneViewDepthOffset? ViewDepthOffset { get; }
+
+    /// <summary>Which normal lights a back-facing fragment, or no declaration; backend admission remains separate.</summary>
+    /// <remarks>Omitted from model dumps when null, so documents without it dump as before.</remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SceneBackFaceLighting? BackFaceLighting { get; }
 }

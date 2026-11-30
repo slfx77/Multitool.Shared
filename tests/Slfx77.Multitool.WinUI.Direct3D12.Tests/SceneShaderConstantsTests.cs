@@ -72,7 +72,7 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(1, Constants().AmbientColor.W);
         Assert.Equal(Vector2.One, Constants().SpecularColorGB);
         Assert.Equal(0f, Constants().TransmissionFactor);
-        Assert.Equal(0u, Constants().Padding);
+        Assert.Equal(0u, Constants().DrawBits);
         Assert.Equal(Vector4.Zero, Constants().Clearcoat);
     }
 
@@ -81,8 +81,8 @@ public sealed class SceneShaderConstantsTests
     public void PointMagnificationMaskRetainsAllElevenRolesWithoutGrowingRootConstants()
     {
         var constants = new SceneShaderConstants(Matrix4x4.Identity, Vector4.One, Vector4.UnitX,
-            Vector4.Zero, Vector4.Zero, pointMagnificationMask: 0x7ffu);
-        Assert.Equal(0x7ffu, constants.Padding);
+            Vector4.Zero, Vector4.Zero, drawBits: 0x7ffu);
+        Assert.Equal(0x7ffu, constants.DrawBits);
         Assert.Equal(240, Unsafe.SizeOf<SceneShaderConstants>());
     }
 
@@ -113,7 +113,7 @@ public sealed class SceneShaderConstantsTests
             ref Unsafe.As<float, byte>(ref Unsafe.AsRef(in constants.TransmissionFactor))));
         Assert.Equal(204, (int)Unsafe.ByteOffset(
             ref Unsafe.AsRef(in Unsafe.As<SceneShaderConstants, byte>(ref Unsafe.AsRef(in constants))),
-            ref Unsafe.As<uint, byte>(ref Unsafe.AsRef(in constants.Padding))));
+            ref Unsafe.As<uint, byte>(ref Unsafe.AsRef(in constants.DrawBits))));
     }
 
     /// <summary>The row-vector transform remains byte-identical.</summary>
@@ -159,7 +159,7 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(new Vector4(0.2f, 0.4f, 0.6f, 15), constants.Emission);
         Assert.Equal(new Vector2(0.25f, 2), constants.SpecularColorGB);
         Assert.Equal(0.625f, constants.TransmissionFactor);
-        Assert.Equal(0u, constants.Padding);
+        Assert.Equal(0u, constants.DrawBits);
     }
 
     /// <summary>Normal-map mode distinguishes an absent map, an authored basis and a derivative basis.</summary>

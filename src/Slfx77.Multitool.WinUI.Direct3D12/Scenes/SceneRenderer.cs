@@ -1326,8 +1326,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 
         var constants = new SceneShaderConstants(projection, sampledMaterial.BaseColor,
             light, _parameters.Ambient,
-            new Vector4(shaderAlphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
-                inspection ? (float)inspectionFaces : SceneShaderConstants.CreateNormalFlag(status)),
+            new Vector4(shaderAlphaMode, SceneShaderConstants.CreateCutoffFlag(material),
+                material?.Unlit == true ? 1 : 0,
+                inspection
+                    ? (float)inspectionFaces
+                    : SceneShaderConstants.CreateNormalFlag(status, material?.RenderState?.BackFaceLighting)),
             SceneShaderConstants.CreateMapFlags(material, primitive),
             SceneShaderConstants.CreatePbrFlags(material),
             new Vector4(view, perspective ? 1 : 0),
@@ -1344,7 +1347,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0,
             SceneShaderConstants.CreateClearcoatFlags(material, primitive),
             SceneViewDepthOffsetParameters.Create(material?.RenderState?.ViewDepthOffset, _parameters.Camera),
-            _textures!.GetPointMagnificationMask(primitive.MaterialIndex));
+            SceneShaderConstants.CreateDrawBits(_textures!.GetPointMagnificationMask(primitive.MaterialIndex),
+                material));
         var displayBlend = !inspection && _displayBlends?.Contains(primitive.MaterialIndex) == true;
         if (displayBlend)
         {

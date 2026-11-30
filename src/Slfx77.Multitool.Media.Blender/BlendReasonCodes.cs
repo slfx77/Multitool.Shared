@@ -269,6 +269,9 @@ internal static class BlendReasonCodes
     /// <summary>The declared alpha test is disabled.</summary>
     public const string AlphaTestDisabled = "alpha-test-disabled";
 
+    /// <summary>A portable blend cutoff is carried but not yet compared by the importer, so fragments below it blend.</summary>
+    public const string AlphaBlendCutoffUnapplied = "alpha-blend-cutoff-unapplied";
+
     /// <summary>A depth bias becomes a normal offset of half a millimeter at output scale plus a sort offset.</summary>
     public const string DepthBiasOffset = "depth-bias-offset";
 
@@ -283,6 +286,12 @@ internal static class BlendReasonCodes
 
     /// <summary>Camera-dependent test-depth adjustment is retained as metadata without a Blender rendering equivalent.</summary>
     public const string ViewDepthOffsetUnrepresented = "view-depth-offset-unrepresented";
+
+    /// <summary>Back faces lit with the reversed normal, which Blender's shading normal already does.</summary>
+    public const string BackFaceLightingReversed = "back-face-lighting-reversed";
+
+    /// <summary>Lighting both raster sides with the authored normal is retained as metadata without an importer graph.</summary>
+    public const string BackFaceLightingUnrepresented = "back-face-lighting-unrepresented";
 
     /// <summary>Authored draw priority and sorting are retained as a custom property.</summary>
     public const string DrawOrder = "draw-order";

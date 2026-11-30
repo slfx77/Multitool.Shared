@@ -16,6 +16,10 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="VertexColorUse">Source vertex-color interpretation, or null.</param>
 /// <param name="ViewAngleOpacity">Source view-angle opacity ramp, or null.</param>
 /// <param name="ViewDepthOffset">Source view-depth adjustment retained as metadata without Blender execution, or null.</param>
+/// <param name="BackFaceLighting">
+///     The <c>SceneBackFaceLighting</c> member name, retained as metadata, or null when
+///     undeclared.
+/// </param>
 /// <remarks>Null members are undeclared source state, not inferred engine defaults.</remarks>
 public sealed record BlenderPackageRenderStateManifest(
     BlenderPackageBlendStateManifest? Blend,
@@ -27,4 +31,5 @@ public sealed record BlenderPackageRenderStateManifest(
     BlenderPackageDrawOrderManifest? DrawOrder,
     BlenderPackageVertexColorUseManifest? VertexColorUse,
     BlenderPackageViewAngleOpacityManifest? ViewAngleOpacity,
-    BlenderPackageViewDepthOffsetManifest? ViewDepthOffset = null);
+    BlenderPackageViewDepthOffsetManifest? ViewDepthOffset = null,
+    string? BackFaceLighting = null);

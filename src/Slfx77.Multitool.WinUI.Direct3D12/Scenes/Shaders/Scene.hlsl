@@ -25,8 +25,8 @@ cbuffer SceneConstants : register(b0)
     float4 LightDirectionAndIntensity;
     // XYZ: ambient irradiance; W: linear specular color red, packed into the unused lane.
     float4 AmbientColor;
-    // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
-    // Z: unlit, W: normal policy (0 authored, 1 undefined, 2 flat current surface).
+    // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff (mask, or blend under DrawBits bit 17),
+    // Z: unlit, W: normal policy (0 authored, 1 undefined, 2 flat current surface, 3 authored on both raster sides).
     // Inspection repurposes W as query-face policy (0 both, 1 front, 2 back), corrected for rigid winding by its caller.
     float4 Flags;
     // X: normal basis (0 disabled, 1 authored, 2 derivatives), Y: XY scale.
@@ -42,7 +42,8 @@ cbuffer SceneConstants : register(b0)
     // Ordinary shading: linear specular green/blue. Inspection: X retains original instance+1 bits.
     float2 SpecularColorGB;
     float TransmissionFactor;
-    uint PointMagnificationMask;
+    // Bits 0-10: point magnification per texture role; bit 16: exact mask edge; bit 17: declared blend cutoff.
+    uint DrawBits;
     // X/Y: coat strength/roughness, Z: independent normal XY scale, W: normal basis (0/1/2).
     float4 Clearcoat;
     // Perspective: scale, additive forward distance, A, B for A+B/d. Orthographic: Y is normalized offset.
@@ -274,7 +275,8 @@ void DerivativeNormalBasis(PixelInput input, float2 normalTexCoord, out float3 t
 // green-channel inversion or specular-alpha interpretation is introduced here.
 // Derivative bases already have common normalization; do not erase their UV scale.
 // They retain the UV gradient directions on both faces, matching AWE's derivative
-// viewer convention: only the geometric normal reverses on a back face.
+// viewer convention: only the geometric normal reverses on a back face. A surface whose
+// authored normal lights both raster sides (normal policy 3) passes frontFace as true.
 float3 ApplyNormalMap(float3 tangent, float3 bitangent, float3 normal, bool frontFace, float3 mapped,
     float basisMode, float normalScale)
 {
@@ -409,7 +411,7 @@ float4 SampleTextureRole(Texture2D<float4> image, SamplerState samplerState, flo
     // Each branch still performs only its selected sampling path, with no extra texture fetch.
     float4 result = 0.0f;
     // This branch is uniform for the complete draw and preserves the old sampling path when absent.
-    [branch] if ((PointMagnificationMask & (1u << role)) == 0)
+    [branch] if ((DrawBits & (1u << role)) == 0)
     {
         result = image.Sample(samplerState, uv);
     }
@@ -450,6 +452,10 @@ float4 SampleBaseSurface(PixelInput input)
 // Inspection always uses this hard cutoff, independent of the visible target's multisample policy.
 void ApplySurfaceAlpha(inout float4 surface)
 {
+    // A declared blend cutoff (DrawBits bit 17) discards blended fragments below Flags.y before blending, in every
+    // blend mode including the split passes and display blends, and in inspection; equality blends. Undeclared draws
+    // never test it, whatever Flags.y holds.
+    if (Flags.x >= 2.0f && (DrawBits & 0x20000u) != 0u) clip(surface.a - Flags.y);
     // Internal draw modes partition ordinary BLEND fragments using their complete sampled alpha.
     // Keep exact comparisons: soft texels must never become depth-writing cutouts or lose their coverage.
     if (Flags.x == 4.0f)
@@ -606,7 +612,9 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
     [branch] if ((extraMaps & 64) != 0) coatRoughness *= SampleTextureRole(ClearcoatRoughnessTexture, ClearcoatRoughnessSampler, input.ClearcoatRoughnessTexCoord, 9u).g;
     maskCoverage = 1.0f;
 #if SCENE_SAMPLE_COUNT > 1
-    [branch] if (Flags.x == 1.0f)
+    // A smoothed mask spreads its cutoff over one alpha-derivative width. An exact mask edge (DrawBits bit 16) takes
+    // the inclusive clip below and keeps maskCoverage at one, so every raster-covered sample of a kept fragment stays.
+    [branch] if (Flags.x == 1.0f && (DrawBits & 0x10000u) == 0u)
     {
         maskCoverage = MaskCoverageFraction(surface.a, alphaWidth);
         surface.a = 1.0f;
@@ -629,14 +637,16 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
             normal = UnitNormalOrZero(input.Normal);
             if (any(normal != 0.0f))
             {
-                // Surface derivatives already face the viewer, including reflected placements.
-                if (!frontFace && Flags.w != 2.0f) normal = -normal;
+                // Surface derivatives already face the viewer, including reflected placements. Policy 3 keeps the
+                // authored normal, and its bitangent below, on both raster sides.
+                if (!frontFace && Flags.w == 0.0f) normal = -normal;
+                bool authoredSide = frontFace || Flags.w == 3.0f;
                 // An absent coat map retains the unperturbed surface normal, never the base map result.
                 coatNormal = normal;
                 if (Clearcoat.w != 0.0f)
-                    coatNormal = ApplyNormalMap(coatTangent, coatBitangent, coatNormal, frontFace,
+                    coatNormal = ApplyNormalMap(coatTangent, coatBitangent, coatNormal, authoredSide,
                         coatMapped, Clearcoat.w, Clearcoat.z);
-                if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped, Maps.x, Maps.y);
+                if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, authoredSide, mapped, Maps.x, Maps.y);
                 direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
             }
         }

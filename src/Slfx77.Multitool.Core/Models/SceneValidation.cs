@@ -486,6 +486,11 @@ public static class SceneValidation
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
             }
 
+            if (SceneMaterialAlphaValidation.Problem(material) is { } alphaProblem)
+            {
+                Fail(alphaProblem);
+            }
+
             if (!Enum.IsDefined(material.LightingModel))
             {
                 Fail("Unknown scene lighting model.");

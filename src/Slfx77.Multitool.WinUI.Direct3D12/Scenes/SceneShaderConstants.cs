@@ -20,6 +20,12 @@ internal readonly struct SceneShaderConstants
     /// <summary>The exact native constant payload size.</summary>
     internal const int ByteLength = 240;
 
+    /// <summary>The draw bit selecting a Mask surface's exact edge at multisampled color targets.</summary>
+    internal const uint ExactMaskEdgeBit = 1u << 16;
+
+    /// <summary>The draw bit that enables the blend cutoff carried in the flags' second lane.</summary>
+    internal const uint BlendAlphaCutoffBit = 1u << 17;
+
     /// <summary>Copies one coherent draw's matrix, material, explicit light and normal-admission flags.</summary>
     /// <param name="viewProjection">World-to-clip row-vector matrix, copied without transposition.</param>
     /// <param name="baseColor">Linear RGBA material factor multiplied by vertex color and sampled texture.</param>
@@ -27,7 +33,8 @@ internal readonly struct SceneShaderConstants
     /// <param name="ambientColor">Explicit linear RGB ambient contribution; the supplied W is ignored.</param>
     /// <param name="flags">
     ///     Authored alpha mode 0/1/2/3 or internal blend-fragment mode 4 (opaque only)/5 (soft only),
-    ///     mask cutoff, unlit 0/1 and normal mode: authored 0, undefined 1, surface-derived 2.
+    ///     mask cutoff (or blend cutoff under <see cref="BlendAlphaCutoffBit" />), unlit 0/1 and normal mode: authored
+    ///     0, undefined 1, surface-derived 2, authored on both raster sides 3.
     /// </param>
     /// <param name="maps">
     ///     Normal basis (0 disabled, 1 authored, 2 derivatives), normal XY scale, occlusion enabled and
@@ -43,12 +50,15 @@ internal readonly struct SceneShaderConstants
     /// <param name="transmissionFactor">Fraction of dielectric diffuse energy transmitted through the thin surface.</param>
     /// <param name="clearcoat">Coat factor, roughness, independent normal XY scale and normal basis mode.</param>
     /// <param name="viewDepthOffset">Admitted perspective scale/offset/projection terms or orthographic offset.</param>
-    /// <param name="pointMagnificationMask">Per-role nearest magnification for admitted native anisotropic samplers.</param>
+    /// <param name="drawBits">
+    ///     Per-role nearest magnification for admitted native anisotropic samplers in bits 0 to 10,
+    ///     <see cref="ExactMaskEdgeBit" /> and <see cref="BlendAlphaCutoffBit" />.
+    /// </param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default,
         Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null,
         float transmissionFactor = 0, Vector4 clearcoat = default, Vector4 viewDepthOffset = default,
-        uint pointMagnificationMask = 0)
+        uint drawBits = 0)
     {
         ViewProjection = viewProjection;
         BaseColor = baseColor;
@@ -62,7 +72,7 @@ internal readonly struct SceneShaderConstants
         Emission = emission;
         SpecularColorGB = new Vector2(color.Y, color.Z);
         TransmissionFactor = transmissionFactor;
-        Padding = pointMagnificationMask;
+        DrawBits = drawBits;
         Clearcoat = clearcoat;
         ViewDepthOffset = viewDepthOffset;
     }
@@ -122,15 +132,66 @@ internal readonly struct SceneShaderConstants
 
     /// <summary>Encodes the coherent pose's normal policy without changing the root-constant layout.</summary>
     /// <param name="status">The sampled normal status; unsupported statuses disable direct lighting.</param>
-    /// <returns>Zero for authored or unlit, two for current-surface derivatives, or one for undefined normals.</returns>
-    internal static float CreateNormalFlag(SceneNormalStatus status)
+    /// <param name="backFaceLighting">The material's declared back-face rule, or null for the reversed default.</param>
+    /// <returns>
+    ///     Zero for authored or unlit, two for current-surface derivatives, one for undefined normals, or three for
+    ///     defined authored normals declared to light both raster sides.
+    /// </returns>
+    /// <remarks>
+    ///     Three keeps the authored normal and its bitangent on a back face; every other value keeps its previous
+    ///     arithmetic. Inspection repurposes this lane and never calls this method.
+    /// </remarks>
+    internal static float CreateNormalFlag(SceneNormalStatus status, SceneBackFaceLighting? backFaceLighting = null)
     {
+        if (status == SceneNormalStatus.Defined && backFaceLighting == SceneBackFaceLighting.AuthoredNormal)
+        {
+            return 3;
+        }
+
         return status switch
         {
             SceneNormalStatus.Defined or SceneNormalStatus.Unlit => 0,
             SceneNormalStatus.SurfaceDerived => 2,
             _ => 1
         };
+    }
+
+    /// <summary>Selects the cutoff lane: a declared blend cutoff for Blend and Additive, otherwise the mask cutoff.</summary>
+    /// <param name="material">The selected material, or null for the default surface.</param>
+    /// <returns>The value the shader compares, unchanged from the mask cutoff for every undeclared draw.</returns>
+    /// <remarks>
+    ///     The shader reads a blend cutoff only under <see cref="BlendAlphaCutoffBit" />; an undeclared Blend or
+    ///     Additive draw keeps the material's unused mask cutoff, so its constants stay byte-identical.
+    /// </remarks>
+    internal static float CreateCutoffFlag(SceneMaterial? material)
+    {
+        if (material is { AlphaMode: SceneAlphaMode.Blend or SceneAlphaMode.Additive, BlendAlphaCutoff: { } cutoff })
+        {
+            return cutoff;
+        }
+
+        return material?.AlphaCutoff ?? 0.5f;
+    }
+
+    /// <summary>Packs the per-role point-magnification mask with the material's declared alpha bits.</summary>
+    /// <param name="pointMagnificationMask">The texture plan's eleven-role mask, bits 0 to 10.</param>
+    /// <param name="material">The selected material, or null for the default surface.</param>
+    /// <returns>The mask, with the exact-edge and blend-cutoff bits set only where the material declares them.</returns>
+    /// <remarks>An undeclared material returns the mask unchanged. Time and space are constant.</remarks>
+    internal static uint CreateDrawBits(uint pointMagnificationMask, SceneMaterial? material)
+    {
+        var bits = pointMagnificationMask;
+        if (material is { AlphaMode: SceneAlphaMode.Mask, MaskEdge: SceneMaskEdge.Exact })
+        {
+            bits |= ExactMaskEdgeBit;
+        }
+
+        if (material is { AlphaMode: SceneAlphaMode.Blend or SceneAlphaMode.Additive, BlendAlphaCutoff: not null })
+        {
+            bits |= BlendAlphaCutoffBit;
+        }
+
+        return bits;
     }
 
     /// <summary>Row-major matrix at byte offset zero, occupying sixteen DWORDs.</summary>
@@ -166,8 +227,11 @@ internal readonly struct SceneShaderConstants
     /// <summary>Thin-surface transmission factor at byte offset 200; independent of alpha coverage.</summary>
     internal readonly float TransmissionFactor;
 
-    /// <summary>Eleven-role independent point-magnification mask at byte offset 204; no extra root DWORD.</summary>
-    internal readonly uint Padding;
+    /// <summary>
+    ///     Draw bits at byte offset 204, with no extra root DWORD: the eleven-role point-magnification mask in bits 0 to
+    ///     10, <see cref="ExactMaskEdgeBit" /> (bit 16) and <see cref="BlendAlphaCutoffBit" /> (bit 17).
+    /// </summary>
+    internal readonly uint DrawBits;
 
     /// <summary>Coat factor, roughness, normal scale and basis mode at byte offset 208.</summary>
     internal readonly Vector4 Clearcoat;

@@ -134,6 +134,7 @@
         "src/Slfx77.Multitool.Media/Models/ModelGltfCoordinateResult.cs",
         "src/Slfx77.Multitool.Media/Models/ModelGltfCoordinates.cs",
         "src/Slfx77.Multitool.Media/Models/ModelGltfCurveMetadata.cs",
+        "src/Slfx77.Multitool.Media/Models/ModelGltfDeclaredRasterRows.cs",
         "src/Slfx77.Multitool.Media/Models/ModelGltfDirectionStorage.cs",
         "src/Slfx77.Multitool.Media/Models/ModelGltfDrawPlan.cs",
         "src/Slfx77.Multitool.Media/Models/ModelGltfDrawSelection.cs",

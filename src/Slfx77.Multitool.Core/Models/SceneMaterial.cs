@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Models;
 
@@ -40,6 +41,27 @@ public sealed class SceneMaterial
 
     /// <summary>The alpha-test threshold used by mask surfaces.</summary>
     public float AlphaCutoff { get; }
+
+    /// <summary>
+    ///     The alpha test of a Blend or Additive surface: a fragment whose effective alpha is below it is discarded before
+    ///     blending, and a fragment at it blends. Null tests nothing, as before.
+    /// </summary>
+    /// <remarks>
+    ///     Effective alpha is material times vertex times filtered base-texture alpha, the product a mask compares. It
+    ///     applies to the drawn color and to inspection alike. Must be null for Opaque and Mask, finite and within [0,1].
+    ///     Omitted from model dumps when null, so documents without it dump as before.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public float? BlendAlphaCutoff { get; init; }
+
+    /// <summary>How a Mask surface's cutoff resolves at multisampled color targets; Smoothed is today's picture.</summary>
+    /// <remarks>
+    ///     Declared by the adapter for a source whose hardware alpha test keeps every covered sample at and above the
+    ///     cutoff; <see cref="SceneMaterialSummary.Derive" /> never sets it. Exact is valid only for Mask. Omitted from
+    ///     model dumps when Smoothed, so documents without it dump as before.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public SceneMaskEdge MaskEdge { get; init; } = SceneMaskEdge.Smoothed;
 
     /// <summary>Whether both triangle faces are visible.</summary>
     public bool DoubleSided { get; }

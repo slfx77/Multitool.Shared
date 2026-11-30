@@ -7,7 +7,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     Methods run synchronously on the native owner thread. Contexts and their handles are borrowed only for the
 ///     current callback; implementations must not submit work, retain contexts or release Shared resources. Color and
 ///     inspection must render the same posed geometry and coverage. This profile does not admit shader displacement;
-///     CPU bounds, collision and candidate filtering continue to use Shared's published pose.
+///     CPU bounds, collision and candidate filtering continue to use Shared's published pose. Shared's shader constants
+///     never reach a route's program: a route honors the material's declared blend cutoff
+///     (<c>SceneMaterial.BlendAlphaCutoff</c>), mask edge (<c>SceneMaterial.MaskEdge</c>) and back-face lighting
+///     (<c>SceneRenderState.BackFaceLighting</c>) in its own shaders, reading them from the material, in color and
+///     inspection alike.
 /// </remarks>
 public interface IDirect3D12NativeSceneDrawRoute : INativeSceneDrawRoute
 {

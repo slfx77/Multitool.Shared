@@ -287,7 +287,7 @@ def archive_plan(app: dict, commits: dict, tree: str) -> list[dict]:
     name, c8 = app["name"], commits["application"][:8]
     prefix = f"{name}-{c8}/"
     result = [{"tag": "application", "repository": tree, "commit": commits["application"], "prefix": prefix,
-               "file": f"source/{name}-{c8}.tar.gz"},
+               "file": f"source/{name}-{c8}.tar.gz", "exclude": list(app.get("source_exclude", []))},
               {"tag": "shared", "repository": f"{tree}/shared/Multitool.Shared", "commit": commits["shared"],
                "prefix": f"{prefix}shared/Multitool.Shared/", "file": f"source/{name}-{c8}.shared-{commits['shared'][:8]}.tar.gz"}]
     for legacy in app.get("legacy_submodules", []):
@@ -295,6 +295,12 @@ def archive_plan(app: dict, commits: dict, tree: str) -> list[dict]:
         result.append({"tag": tag, "repository": f"{tree}/{legacy['path']}", "commit": commits[tag],
                        "prefix": f"{prefix}{legacy['path']}/", "file": f"source/{name}-{c8}.{tag}-{commits[tag][:8]}.tar.gz"})
     return result
+
+
+def archive_pathspecs(item: dict) -> list[str]:
+    """The pathspec arguments after the commit: none, or the whole tree less each path the table leaves out."""
+    excluded = item.get("exclude") or []
+    return ["--", ".", *(f":(exclude){path}" for path in excluded)] if excluded else []
 
 
 def required_parts(app: dict, commits: dict) -> list[str]:
@@ -323,8 +329,16 @@ def application_source_text(app: dict, identity: dict, table: dict) -> str:
              "`-c core.autocrlf=false -c core.eol=lf`). No working tree was copied.", "",
              "| Part | Commit | Archive |", "| --- | --- | --- |"]
     lines += [f"| {item['tag']} | {item['commit']} | {item['file'].split('/', 1)[1]} |" for item in archives]
+    excluded = [path for item in archives for path in item.get("exclude") or []]
+    if excluded:
+        lines += ["", "## Left out", "",
+                  "By the owner's answer of November 24, 2026 (licensing question 5), these paths of the application's "
+                  "repository are not in its archive and are not offered with this delivery; the repository keeps "
+                  "them, and tests that read them cannot run from the archive:", ""]
+        lines += [f"- `{path}`" for path in excluded]
     lines += ["", "## Unpack", "", "All archives share the prefix "
-              f"`{name}-{c8}/`; unpacked into one folder they give the tree a recursive checkout gives.", "", "```",
+              f"`{name}-{c8}/`; unpacked into one folder they give the tree a recursive checkout gives"
+              + (", less the paths left out above." if excluded else "."), "", "```",
               f"mkdir {name}-src"]
     lines += [f"tar -xzf {item['file'].split('/', 1)[1]} -C {name}-src" for item in archives]
     lines += ["```", "", "## Build", "",
@@ -702,13 +716,15 @@ def command_source_archive(arguments) -> int:
         move_aside(out, delivery, arguments.tag)
         base = ["git", "--no-optional-locks", "-C", item["repository"], "-c", "core.autocrlf=false", "-c", "core.eol=lf",
                 "archive", "--format=tar.gz", f"--prefix={item['prefix']}"]
-        subprocess.run([*base, "-o", str(out), item["commit"]], check=True, timeout=1800, creationflags=NO_WINDOW)
+        subprocess.run([*base, "-o", str(out), item["commit"], *archive_pathspecs(item)], check=True, timeout=1800,
+                       creationflags=NO_WINDOW)
         with out.open("rb") as stream:
             commit = tar_commit_id(stream)
         with out.open("rb") as stream:
             summary = tar_member_summary(stream, item["prefix"])
         digest = hashlib.sha256()
-        again = subprocess.Popen([*base, item["commit"]], stdout=subprocess.PIPE, creationflags=NO_WINDOW)
+        again = subprocess.Popen([*base, item["commit"], *archive_pathspecs(item)], stdout=subprocess.PIPE,
+                                 creationflags=NO_WINDOW)
         for chunk in iter(lambda: again.stdout.read(1 << 20), b""):
             digest.update(chunk)
         if again.wait(timeout=1800) != 0:

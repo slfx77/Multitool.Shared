@@ -126,6 +126,26 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn("dotnet restore BethesdaMultitool.slnx --locked-mode --configfile NuGet.Config", text)
         self.assertIn("-p:Platform=x64", text)
 
+    def test_left_out_paths_reach_both_archive_runs_and_the_source_note(self):
+        # The owner's answer of November 24 (licensing question 5): the archive leaves these out; Shared's keeps all.
+        otv = next(app for app in TABLE["apps"] if app["key"] == "otv")
+        commits = {"application": "59786f7" + "0" * 33, "shared": SHARED}
+        plan = delivery.archive_plan(otv, commits, "C:/dev/Multitool/OTWINRe")
+        self.assertIn("src/otwin", plan[0]["exclude"])
+        self.assertIn("docs/recovery", plan[0]["exclude"])
+        self.assertEqual(plan[1].get("exclude") or [], [])
+        specs = delivery.archive_pathspecs(plan[0])
+        self.assertEqual(specs[:2], ["--", "."])
+        self.assertIn(":(exclude)src/otwin", specs)
+        self.assertEqual(delivery.archive_pathspecs(plan[1]), [])
+        text = delivery.application_source_text(otv, {"commits": commits, "sdk": {"windows": "10.0.401"}}, TABLE)
+        self.assertIn("## Left out", text)
+        self.assertIn("- `src/otwin`", text)
+        self.assertIn("less the paths left out above.", text)
+        awe = next(app for app in TABLE["apps"] if app["key"] == "awe")
+        awe_text = delivery.application_source_text(awe, {"commits": commits, "sdk": {"windows": "10.0.401"}}, TABLE)
+        self.assertNotIn("## Left out", awe_text)
+
 
 class NoticeTests(unittest.TestCase):
     LOCK = {"version": 2, "dependencies": {

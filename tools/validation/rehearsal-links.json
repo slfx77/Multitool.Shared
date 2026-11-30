@@ -93,6 +93,7 @@
       "forbidden": ["gm.dls", "*.dls", "*.sf2"],
       "relink_sources": [],
       "input_roots": ["src/", "tests/", "tools/otassetaudit/", "tools/otnedump/", "shared/", "LICENSES/"],
+      "source_exclude": ["src/otwin", "docs/recovery", "docs/exact-to-semantic-backlog.md", "docs/small-functions-pass.md", "tools/otmatch/functions*.csv", "tools/ghidra/otwin32/scripts/OtwinApplyInitialGraphicsNames.java", "docs/research/nt4-vc4-source-archaeology.md", "docs/research/vc4-codegen-heuristics.md"],
       "limits": {},
       "minutes": {"restore": [1, 1], "build": [3, 6], "publish-gui": [3, 6], "publish-cli": [2, 5], "linux-phase": [6, 12]}
     },
@@ -115,6 +116,7 @@
       "forbidden": [],
       "relink_sources": ["src/NeversoftMultitool/Core/Formats/Video/MdecDecoder.cs", "src/NeversoftMultitool/Core/Formats/Video/MdecTables.cs"],
       "input_roots": ["src/", "tests/NeversoftMultitool.Tests/", "shared/", "LICENSES/"],
+      "source_exclude": ["tools/safedisc", "tests/NeversoftMultitool.Tests/GoldenFiles", "tests/NeversoftMultitool.Tests/TestData"],
       "limits": {},
       "minutes": {"restore": [1, 2], "build": [8, 14], "publish-gui": [6, 11], "publish-cli": [6, 11], "linux-phase": [10, 25]}
     },
@@ -144,6 +146,7 @@
       "forbidden": [],
       "relink_sources": [],
       "input_roots": ["src/", "tests/BethesdaMultitool.Tests/", "tools/EsmAnalyzer/", "tools/Shared/", "shared/", "data/", "LICENSES/"],
+      "source_exclude": ["tools/NvseRuntimeBridge"],
       "limits": {"build": 120, "publish": 60, "linux-phase": 90},
       "minutes": {"restore": [2, 4], "build": [25, 40], "publish-gui": [10, 20], "publish-cli": [12, 20], "linux-phase": [15, 40]}
     }

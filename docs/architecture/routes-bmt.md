@@ -4,6 +4,8 @@ Source `9f08c55d2631803a5e39f691e0ad71dc93c250cc` with Shared `2d498be3aac356795
 
 September 20 continuation delta: BMT `d5cde669` resolves `G-PEX`. Thirteen parser/host-selection cases pass, and the published Windows executable runs bare `pex inspect --help` through the CLI with exit code 0. The historical inventory below and its source hashes remain unchanged. Model Tools responsive layout is implemented and builds, but actual resize/splitter/localization acceptance remains pending because the native computer-use pipe is unavailable. See [the BMT continuation receipt](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/validation/material-resume-20260920.md).
 
+December 2 delta: BMT `3ac385535` replaces the three map selector sites (`WorldPanelSettingsItem`, `WorldPanelInspectionItem`, `WorldPanelExportItem` in `SingleFileTab.xaml`) with an icon rail (`App/Tabs/SingleFile/WorldPanelRail.xaml#SettingsToggle`, `#InspectionToggle`, `#ExportToggle`), and the Export section with a list of export types that slide in (`WorldExportNavigator.xaml#MapImagePngButton`, `#RenderPngButton`, `#CellTerrainGlbButton`, each panel with `#LivePreviewCheckBox`). The GLB type writes through `CellTerrainGlbExport`, which `world cell --export-glb` also uses. The inventory below, its counts and hashes describe `9f08c55d2` and are regenerated at S2.
+
 The existing [program](../program.md), [thumbnail additions](../browser-thumbnail-waveform-scope.md) and [serial application migration](../serial-application-migration.md) remain in force. Every route inherits the common compatibility, localization, quality and platform requirements in the JSON; the table adds domain requirements.
 
 ## Coverage

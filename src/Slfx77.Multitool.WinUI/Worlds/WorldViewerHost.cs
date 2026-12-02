@@ -246,6 +246,23 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <summary>Gets whether both presentations of the current entry are visible.</summary>
     public bool IsSplitView => _session.IsSplitView;
 
+    /// <summary>
+    ///     Gets whether the last accepted view request was a solo switch, the only kind on which the host carries the
+    ///     place from the view on screen to the other view.
+    /// </summary>
+    /// <remarks>
+    ///     True after <see cref="TrySetMode" /> while split view is off, and after <see cref="SelectEntryAsync" /> for the
+    ///     open entry when split view is off afterwards. False after <see cref="TrySetMode" /> while split view is shown,
+    ///     after a pane is activated by pointer or keyboard focus in split view, after <see cref="SelectEntryAsync" /> for
+    ///     the open entry when it shows split view, and after <see cref="TrySetSplitView" />. It is set before
+    ///     <see cref="ModeChanged" /> is raised, and also by a request that leaves the active view unchanged and so raises
+    ///     no event. Refused requests, opening another entry and clearing the source leave it unchanged; it is false before
+    ///     the first request. True means a solo switch, not that the camera or the map moved: for example, no place is
+    ///     captured while the map has no presentation or when leaving a map at its home center with nothing selected, and
+    ///     the 3D view drops a place its scene refuses.
+    /// </remarks>
+    public bool LastSwitchTransfersFocus { get; private set; }
+
     /// <summary>Gets the selected element's full identity, carried between the views, or null.</summary>
     public ulong? SelectedElementId => _session.SelectedElementId;
 
@@ -560,6 +577,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             return false;
         }
 
+        LastSwitchTransfersFocus = false;
         UpdateView();
         if (_entryCancellation is { } cancellation)
         {
@@ -577,6 +595,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             return false;
         }
 
+        // Set after the guard and before the unchanged-view return, so a request that changes nothing still sets it.
+        LastSwitchTransfersFocus = transferFocus;
         if (view == _session.View)
         {
             UpdateView();

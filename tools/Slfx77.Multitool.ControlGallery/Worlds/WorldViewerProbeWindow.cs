@@ -188,12 +188,14 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckGroundCompositionAsync();
             await CheckStartPoseAsync();
             await CheckSceneWarningsAsync();
+            await WorldViewerProbeSoloSwitch.CheckAsync(_host, _trace);
             CheckAutomation();
             await WorldViewerProbeSampling.CheckAsync(_host, _trace);
             await WorldViewerProbeShapeStress.CheckAsync(_host, _trace, _source.ShapeListNamed);
             await WorldViewerProbeTiles.CheckAsync(_host, _trace);
             await WorldViewerProbeSceneSampling.CheckAsync(_trace);
             await WorldViewerProbeSceneSampling.CheckPresenterOwnershipAsync(_graphics, _trace);
+            await WorldViewerProbeSceneInspection.CheckAsync(_trace);
             await WorldViewerProbeCatalogThumbnails.CheckAsync(_host, _trace, _source, () => _entryChanges);
             stages = true;
         }

@@ -713,6 +713,28 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   I/O or event-history state, and allocates a transfer only when a place is carried. Missing
   ground does not reject a deliberate transfer: collision providers may report unknown or
   absent ground, including valid free-camera positions.
+- `LastSwitchTransfersFocus` (December 2026, for Mobile's d20 REQUEST-MODE, member 6) says
+  whether the last accepted view request was a solo switch, the only kind on which the
+  host carries a place as above. It is true after `TrySetMode` while split view is off
+  (the "2D map" and "3D scene" choices call it) and after `SelectEntryAsync` for the open
+  entry when split view is off afterwards. It is false after `TrySetMode` while split
+  view is shown (that leaves split view and carries nothing), after a pane is activated
+  by pointer or keyboard focus in split view, after `SelectEntryAsync` for the open entry
+  when it shows split view, and after `TrySetSplitView` (the "2D + 3D" choice). The host
+  sets it before raising `ModeChanged`, so a handler reads the value for the switch that
+  raised the event, and also on a request that leaves the active view unchanged and
+  raises no event. Refused requests, opening another entry (which raises `EntryChanged`,
+  not `ModeChanged`) and clearing the source leave it unchanged; it is false before the
+  first request. It means a solo switch, not that the camera or the map moved: nothing is
+  captured while the map has no presentation, when leaving a map not yet laid out or at
+  its home center with nothing selected, or when leaving a 3D view without a camera or
+  scene, or whose eye has no position in the map's frame; and the 3D view drops a carried
+  place its scene refuses and applies one only once it is ready. A `ModeChanged` handler
+  can thus tell a solo switch from a split-pane activation, which raises the same event.
+  The ControlGallery world viewer probe (`WorldViewerProbeSoloSwitch`) checks these
+  cases, activating panes by keyboard focus, except pointer activation and a
+  `SelectEntryAsync` that turns split view off; it also checks a switch from an unmoved
+  map, entry opens, refused requests and a request that changes nothing.
 - Selection is by element identity in both views. A 2D selection maps through the map
   presentation's `IWorldElementTargets`; a 3D pick reports the element of the picked
   placement. `SelectElement` and `NavigateToElement` act on the view shown (the map frames

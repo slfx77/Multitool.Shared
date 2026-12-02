@@ -844,6 +844,9 @@ float2 LensUv(PixelInput input)
         // undefined at its edges.
         float2 gu = float2(ddx(input.LensAffine.x), ddy(input.LensAffine.x));
         float2 gv = float2(ddx(input.LensAffine.y), ddy(input.LensAffine.y));
+        // How fast the camera-right coordinate runs across the screen: a face along the view (a side wall) keeps it
+        // nearly still, a face across the view (a front face, turned or not) runs it faster than its depth.
+        float lateralRun = abs(ddx(input.LensGame.z));
         if (depthLength > 1.0e-6)
         {
             float crossU = abs(depth.x * gu.y - depth.y * gu.x);
@@ -853,10 +856,14 @@ float2 LensUv(PixelInput input)
         }
 
         // A side wall of the art-mapped image reads the original art's place for its screen position, t of the way
-        // (u by its nearest repeat, so the blend never runs through the tile backwards).
+        // (u by its nearest repeat, so the blend never runs through the tile backwards). A side wall is a face whose
+        // depth runs across the screen faster than its camera-right coordinate: within a triangle both are
+        // interpolated alike, so their ratio is the face's own direction; a front face of a camera turned less than
+        // 45 degrees off a facing stays out, as it does at the facings (its depth does not change there).
         uint lens = Word(48u);
         uint info = Word(MaterialOffset + 16u);
-        if (alongX && depthLength > 1.0e-6 && LensHasArt(lens) && Word(info + 12u) == 1u)
+        if (alongX && depthLength > 1.0e-6 && abs(depth.x) > lateralRun && LensHasArt(lens) &&
+            Word(info + 12u) == 1u)
         {
             bool valid;
             float2 art = LensArtUv(lens, input.LensGame, valid);

@@ -94,7 +94,7 @@ public readonly ref struct NativeSceneDrawContext
     /// <summary>Gets the already resolved content rectangle in the complete visible surface's pixels.</summary>
     /// <remarks>
     ///     Use this value for screen projection rather than deriving another aspect from Frame dimensions.
-    ///     During inspection Frame describes the two-by-two query target; this rectangle still describes the visible scene.
+    ///     Frame is a two-by-two query target for click inspection and a full-size one for whole-frame inspection.
     /// </remarks>
     public SceneViewportFraming Framing
     {
@@ -107,8 +107,8 @@ public readonly ref struct NativeSceneDrawContext
 
     /// <summary>Gets the translation from visible-surface pixels to the currently bound target's pixels.</summary>
     /// <remarks>
-    ///     Zero for color; minus the original even derivative-quad origin for inspection. The bound viewport origin is
-    ///     Framing.X/Y plus this translation. Preserve its scissor, or intersect that translated rectangle with the target.
+    ///     Zero for color and whole-frame inspection; minus the even derivative-quad origin for click inspection.
+    ///     The viewport origin is Framing.X/Y plus this; keep its scissor or clip the translated rectangle to the target.
     /// </remarks>
     public Vector2 ViewportTranslation
     {

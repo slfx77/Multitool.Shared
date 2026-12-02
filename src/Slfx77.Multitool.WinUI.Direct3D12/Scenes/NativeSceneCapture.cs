@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
@@ -124,7 +125,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     public async Task<DecodedImage> CaptureAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeSceneCaptureRequest request, CancellationToken cancellationToken = default)
     {
-        var result = await CaptureCoreAsync(acquire, request, cancellationToken).ConfigureAwait(false);
+        var result = await CaptureCoreAsync(acquire, request, null, cancellationToken).ConfigureAwait(false);
         return result.Image;
     }
 
@@ -138,19 +139,61 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeSceneCaptureRequest request,
         CancellationToken cancellationToken = default)
     {
-        return CaptureCoreAsync(acquire, request, cancellationToken);
+        return CaptureCoreAsync(acquire, request, null, cancellationToken);
+    }
+
+    /// <summary>Captures the color frame as <see cref="CaptureWithReportAsync" /> does, then inspects the same frame.</summary>
+    /// <param name="acquire">Creates a fresh owned input.</param>
+    /// <param name="request">The unchanged color request; its target and readback limits also bound the inspection.</param>
+    /// <param name="cancellationToken">Cancellation during preparation, sampling, staging, recording and readback.</param>
+    /// <returns>The color result and the inspection image of the same frame, after successful retirement.</returns>
+    /// <exception cref="ObjectDisposedException">The owner has been disposed.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     The inspection target and depth exceed what the color target leaves of
+    ///     <see cref="NativeSceneCaptureRequest.MaximumTargetBytes" />, or the inspection readback and arrays exceed what
+    ///     the color readback leaves of <see cref="NativeSceneCaptureRequest.MaximumReadbackBytes" />, or the inspection
+    ///     copy of 16 bytes a pixel exceeds 2 GiB (beyond about 11,585 by 11,585 pixels).
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    ///     No hardware device is available, native retirement is uncertain,
+    ///     or the source cannot be rendered by the shared profile.
+    /// </exception>
+    /// <exception cref="OperationCanceledException">The capture was canceled; its resources have been retired.</exception>
+    /// <remarks>
+    ///     <para>
+    ///         The color frame is rendered and read back by the same commands as <see cref="CaptureWithReportAsync" />,
+    ///         before the inspection pass records. The pass then draws the frame again with the inspection shaders, at one
+    ///         sample a pixel, into a full-size integer target with its own depth and readback: one clear, then the color
+    ///         pass's draws in its order and framing over one shared depth buffer, without sky, hidden nodes, the screen
+    ///         background or the selection outline. <see cref="NativeSceneInspectionImage" /> states what each pixel means.
+    ///     </para>
+    ///     <para>
+    ///         The inspection storage is admitted before the color frame records and before any of it is allocated. It
+    ///         takes 16 bytes a pixel in the integer target, 4 in depth, 16 in the readback and 12 in the returned
+    ///         arrays, plus alignment, charged to the request's target and readback limits beside the color target and
+    ///         readback.
+    ///     </para>
+    /// </remarks>
+    public async Task<NativeSceneInspectionCaptureResult> CaptureWithInspectionAsync(
+        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeSceneCaptureRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var inspection = new StrongBox<NativeSceneInspectionImage?>();
+        var color = await CaptureCoreAsync(acquire, request, inspection, cancellationToken).ConfigureAwait(false);
+        return new NativeSceneInspectionCaptureResult(color, inspection.Value!);
     }
 
     /// <summary>Owns one complete capture attempt and its report under the existing serialization gate.</summary>
     /// <param name="acquire">Creates the owned source input.</param>
     /// <param name="request">The exact capture request.</param>
+    /// <param name="inspection">Receives the same frame's inspection image, or null for a color capture.</param>
     /// <param name="cancellationToken">The attempt lifetime.</param>
     /// <returns>Pixels and matching report only after successful native and source retirement.</returns>
     [SuppressMessage("Reliability", "CA2000", Justification =
         "The prepared scene transfers to _pending before native work. RetirePendingAsync releases it only after native retirement; failed source or preparation cleanup remains retained by _pending or _failedPreparation.")]
     private async Task<NativeSceneCaptureResult> CaptureCoreAsync(
         Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeSceneCaptureRequest request,
-        CancellationToken cancellationToken)
+        StrongBox<NativeSceneInspectionImage?>? inspection, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(acquire);
         ArgumentNullException.ThrowIfNull(request);
@@ -191,7 +234,8 @@ public sealed class NativeSceneCapture : IAsyncDisposable
                 NativeSceneTextureDeclarations.ValidateMatch(prepared.ApplicationTextures,
                     request.ApplicationTextureDigest);
                 NativeSceneDisplayBlends.ValidateMatch(prepared.DisplayBlends, request.DisplayBlendsDigest);
-                var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
+                var bgra = await InvokeAsync(() =>
+                        RenderNative(prepared, request, resources, inspection, cancellationToken))
                     .ConfigureAwait(false);
                 image = new DecodedImage(request.Width, request.Height, request.IgnoreOutputAlpha
                     ? NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, request.Width, request.Height,
@@ -326,12 +370,14 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     /// <param name="prepared">The borrowed prepared source.</param>
     /// <param name="request">The validated capture request.</param>
     /// <param name="resources">Retains every owner until the caller completes native and source cleanup.</param>
+    /// <param name="inspection">Receives the same frame's inspection image, recorded after the color readback, or null.</param>
     /// <param name="cancellationToken">Sampling, staging, recording and readback cancellation.</param>
     /// <returns>Tightly packed top-down display-encoded BGRA8; display-domain output must use opaque conversion.</returns>
     [SuppressMessage("Reliability", "CA2000", Justification =
-        "The resource-free renderer, target and readback transfer to NativeSceneCaptureResources.Own before native initialization. The caller retains that collection until GPU retirement and ordered native/source cleanup succeed, including failed-release retries.")]
+        "The resource-free renderer, target, readback and inspection targets transfer to NativeSceneCaptureResources.Own before native initialization. The caller retains that collection until GPU retirement and ordered native/source cleanup succeed, including failed-release retries.")]
     private byte[] RenderNative(PreparedScene prepared, NativeSceneCaptureRequest request,
-        NativeSceneCaptureResources resources, CancellationToken cancellationToken)
+        NativeSceneCaptureResources resources, StrongBox<NativeSceneInspectionImage?>? inspection,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var device = AcquireDevice();
@@ -356,8 +402,23 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes, prepared.ColorDomain,
             prepared.DisplayBlends is not null);
         readback.Initialize(target.CurrentTarget().Buffer, request.MaximumReadbackBytes);
+        // Inspection storage is admitted beside the color target and readback before the color frame records.
+        var frame = inspection is null
+            ? null
+            : resources.Own(new SceneInspectionFrameTargets(device, prepared.DepthFormat), 0);
+        frame?.Prepare((uint)request.Width, (uint)request.Height,
+            (ulong)request.MaximumTargetBytes - target.AllocationBytes,
+            (ulong)request.MaximumReadbackBytes - readback.AllocationBytes);
         renderer.RenderOffscreen(target, readback, cancellationToken);
-        return readback.Read(cancellationToken);
+        var bgra = readback.Read(cancellationToken);
+        if (frame is not null)
+        {
+            // The color bytes are already read, so the inspection pass cannot change them.
+            renderer.RenderOffscreenInspection(frame, cancellationToken);
+            inspection!.Value = frame.Read(prepared.Samples.Pose.Instances, cancellationToken);
+        }
+
+        return bgra;
     }
 
     /// <summary>Returns the retained device, creating and initializing it on first use.</summary>

@@ -199,6 +199,13 @@ the zero-to-one interval; all-zero is the clear sentinel. Respect the supplied
 face filter and translated viewport. Inspection uses the existing guarded
 recorder without advancing animation, camera or presentation counters.
 
+`NativeSceneCapture.CaptureWithInspectionAsync` also calls `RecordInspection`,
+once for each visible non-sky primitive of a whole frame. The bound target is the
+capture's full-size integer target, `Framing` is the color pass's framing,
+`ViewportTranslation` is zero and the face filter is `Both`. One depth buffer is
+shared by every draw rather than cleared for each node, so a route must write
+depth for every pixel it reports, as the stock and palette light entries do.
+
 Shader displacement is not admitted: CPU bounds, collision and candidate
 filtering still describe the supplied pose. Richer source materials, game
 extensions, full application adoption and rendering parity require their own

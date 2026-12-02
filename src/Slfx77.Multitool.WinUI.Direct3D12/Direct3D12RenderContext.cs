@@ -192,6 +192,7 @@ public sealed class Direct3D12RenderContext
             Direct3D12Surface => Format.B8G8R8A8_UNorm,
             Direct3D12OffscreenTarget => Format.B8G8R8A8_UNorm_SRgb,
             SceneInspectionTargets => Format.R32G32B32A32_UInt,
+            SceneInspectionFrameTargets => Format.R32G32B32A32_UInt,
             _ => throw new ArgumentException("The render target has no supported public color-target contract.",
                 nameof(target))
         };

@@ -43,6 +43,50 @@ renderer revision invalidates previously cached captures for every consumer.
 Picking retains center-sample raster identities and its authored hard alpha test.
 An antialiased fringe alone does not create a new inspection hit.
 
+## Whole-frame inspection capture
+
+`NativeSceneCapture.CaptureWithInspectionAsync` returns the color result of
+`CaptureWithReportAsync` together with a `NativeSceneInspectionImage` of the same
+frame. The color frame renders and reads back first, by the same commands, so its
+pixels are those of the color-only method for the same request. The inspection
+pass then draws the frame once more with the inspection shaders.
+
+Each inspection pixel is one sample at the pixel centre, drawn without
+multisampling, while the color image resolves four samples where the device
+supports them. At a silhouette the color can mix two surfaces where the
+inspection image names one. A pixel names the nearest surface whose coverage
+reaches its centre: an opaque surface, a masked texel at or above its cutoff, or
+a blended texel with alpha above zero (and at or above a declared blend cutoff).
+All draws share one depth buffer and follow the color pass's order and framing,
+including its depth clear after a declared background phase, so at equal depth
+the later draw wins. The click pass differs on purpose: it clears depth for each
+candidate node so that nodes behind others stay selectable, which over a whole
+frame would name the last node drawn rather than the nearest.
+
+Per pixel the image holds the instance word (the pose's draw instance plus one),
+the triangle word (the primitive's original triangle plus one) and the projected
+depth, in top-down arrays that belong to the caller, with a copy of the pose's
+instance table. All three are zero where nothing was drawn: the clear, letterbox
+bars, sky, a screen background, hidden nodes and discarded texels. A surface on
+the near plane also has depth zero, so coverage is read from the instance word.
+Under a view-depth offset the depth test uses the offset depth while the image
+keeps the projected one. Mapping nodes to placements or layers is the
+application's.
+
+The pass has its own full-size `R32G32B32A32_UInt` target, depth target and
+readback. They are admitted before the color frame records, against what the
+color target and color readback leave of the request's `MaximumTargetBytes` and
+`MaximumReadbackBytes`, and a refusal allocates none of them. The cost is 16
+bytes a pixel in the integer target, 4 in depth, 16 in the readback and 12 in the
+returned arrays, plus alignment. Which budget carries each part: the integer
+target, its depth target and their two descriptors (one render-target and one
+depth-stencil view) count against `MaximumTargetBytes`; the readback buffer and
+the three returned arrays count against `MaximumReadbackBytes`. The copy of the
+instance table is charged to neither: it has one entry per draw instance, a count
+the scene's geometry budget already bounds. Nothing of the pass is charged to
+`NativeSceneLimits.InspectionBytes`, which stays the click pass's allowance. The
+color path, including its BGRA readback, is unchanged.
+
 ## Acceptance
 
 Shared `a48c9a3` passes the locked Windows gallery build (31 existing warnings,

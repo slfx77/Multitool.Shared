@@ -672,6 +672,49 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         RenderTarget(target, default, readback, cancellationToken);
     }
 
+    /// <summary>Records one whole-frame inspection pass of the staged frame, and its copy, after the color frame.</summary>
+    /// <param name="targets">Prepared full-size integer, depth and readback owner on this renderer's device.</param>
+    /// <param name="cancellationToken">Checked before recording and between draws; cancellation faults this renderer.</param>
+    /// <remarks>Uses <see cref="Inspect" />'s guard and pipelines, but one depth buffer for the whole frame.</remarks>
+    internal void RenderOffscreenInspection(SceneInspectionFrameTargets targets, CancellationToken cancellationToken)
+    {
+        VerifyIdle();
+        if (!_initialized || _device is null || _orderDirty || !_geometry!.HasPose ||
+            _geometry.PoseVersion != _sampleRevision ||
+            (_hasCameraAffectedNormals && _uploadedPresentationVersion != _presentation!.Version))
+        {
+            throw new InvalidOperationException("Inspection requires an unchanged staged native frame.");
+        }
+
+        VerifySamples();
+        var steps = SceneInspectionFrameOrder.Create(_order, _pose, _presentation, cancellationToken);
+        _pipeline!.GetInspectionPipeline(false, false, _parameters.Wireframe);
+        if (_hasViewDepthOffsets)
+        {
+            _pipeline.GetInspectionPipeline(false, false, _parameters.Wireframe, true);
+        }
+
+        _operating = true;
+        try
+        {
+            _recording!.RecordTarget(targets, in _lastFrame, (Renderer: this, Targets: targets, Steps: steps,
+                    Token: cancellationToken), static (in context, state) => state.Targets.RecordPass(in context,
+                    state.Steps, state.Renderer._geometry!, state.Renderer._textures!,
+                    state.Renderer._pipeline!.RootSignature, state.Renderer._parameters.PreferredAspectRatio,
+                    state.Renderer, static (in frame, owner, index) => owner.Draw(in frame, index, true), state.Token),
+                false, cancellationToken);
+        }
+        catch
+        {
+            _faulted = true;
+            throw;
+        }
+        finally
+        {
+            _operating = false;
+        }
+    }
+
     /// <summary>Borrows the acknowledged authored draw order for synchronous inspection result resolution.</summary>
     /// <returns>The existing original-instance comparer, or null when the scene keeps ordinary ordering.</returns>
     /// <exception cref="InvalidOperationException">The renderer has no unchanged staged frame.</exception>

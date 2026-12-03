@@ -553,7 +553,7 @@ class ArchiveRootTests(unittest.TestCase):
         self.assertEqual(set(self.index) - set(before), {"nmt.windows-source"})
         self.assertEqual(set(before) - set(self.index), set())
         changed = sorted(name for name in before if json.dumps(before[name]) != json.dumps(self.index[name]))
-        self.assertEqual(changed, sorted(self.WINDOWS))
+        self.assertEqual(changed, sorted([*self.WINDOWS, "nmt.linux-archive"]))
         self.assertEqual(json.dumps(before["nmt.smoke-cli"]), json.dumps(self.index["nmt.smoke-cli"]))
         self.assertEqual(before["nmt.restore"]["runner"]["wrapper"], "C:/dev/Multitool/NeversoftMultitool/tools/scripts/build.ps1")
         self.assertEqual([app["key"] for app in TABLE["apps"] if chain.builds_archive(app)], ["nmt"])
@@ -682,16 +682,45 @@ class ArchiveRootTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.validate_table(broken)
 
-    def test_a_revision_keeps_the_windows_links_and_takes_out_only_its_linux_links(self):
+    def test_the_linux_archive_takes_the_same_allowlisted_paths(self):
+        app = next(row for row in TABLE["apps"] if row["key"] == "nmt")
+        prepare, check = (command["argv"] for command in self.index["nmt.linux-archive"]["commands"])
+        excluded = [prepare[index + 1] for index, part in enumerate(prepare) if part == "--app-exclude"]
+        included = [prepare[index + 1] for index, part in enumerate(prepare) if part == "--shared-include"]
+        self.assertEqual(excluded, [f"nmt={path}" for path in app["source_exclude"]])
+        self.assertEqual(included, [f"nmt={path}" for path in app["shared_include"]])
+        self.assertNotIn("--commit", prepare)
+        self.assertEqual(check[-4:], ["--table", "C:/dev/Multitool/Multitool.Shared/tools/validation/rehearsal-links.json",
+                                      "--app", "nmt"])
+        for key in ("awe", "otv", "bmt"):
+            prepare, check = (command["argv"] for command in self.index[f"{key}.linux-archive"]["commands"])
+            self.assertFalse({"--app-exclude", "--shared-include", "--commit", "--table"} & set(prepare + check), key)
+
+    def test_a_revision_reaches_the_windows_and_the_linux_archive(self):
         candidate = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
         revised = by_id(compose({**CONTEXT, "revisions": {"nmt": candidate}}))
         self.assertEqual(set(revised), set(self.index))
-        for name in ("nmt.windows-source", *self.WINDOWS, "nmt.smoke-cli", "otv.linux-phase", "awe.linux-archive"):
+        for name in ("nmt.windows-source", *self.WINDOWS, "nmt.smoke-cli", "nmt.linux-prepare", "nmt.linux-phase",
+                     "nmt.linux-export", "otv.linux-archive"):
             self.assertEqual(json.dumps(revised[name]), json.dumps(self.index[name]), name)
-        for name in ("nmt.linux-archive", "nmt.linux-prepare", "nmt.linux-phase", "nmt.linux-export"):
-            self.assertEqual(revised[name]["unavailable"],
-                             f"--revision nmt: the Linux links archive the live checkout's HEAD, not {candidate}", name)
-            self.assertEqual(chain.decide(revised[name], {}, {}, True)[0], "blocked", name)
+        prepare = revised["nmt.linux-archive"]["commands"][0]["argv"]
+        self.assertEqual(prepare[prepare.index("--commit") + 1], f"nmt={candidate}")
+        self.assertIsNone(revised["nmt.linux-archive"]["unavailable"])
+
+    def test_the_archive_check_holds_the_manifest_to_the_tables_allowlist(self):
+        app = next(row for row in TABLE["apps"] if row["key"] == "nmt")
+        source = {"baseCommit": "c" * 40, "submodules": [{"path": "shared/Multitool.Shared", "commit": SHARED}],
+                  "releaseAllowlist": {"applicationExcluded": list(app["source_exclude"]),
+                                       "sharedIncluded": list(app["shared_include"])}}
+        manifest = {"sources": {"nmt": source}, "archiveSha256": "d" * 64}
+        self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED, app), [])
+        self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED), [])
+        source["releaseAllowlist"]["sharedIncluded"] = source["releaseAllowlist"]["sharedIncluded"][1:]
+        self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED, app),
+                         ["the archive does not name the table's release allowlist of nmt"])
+        del source["releaseAllowlist"]
+        self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED, app),
+                         ["the archive does not name the table's release allowlist of nmt"])
 
     def test_the_record_names_a_revision(self):
         head = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
@@ -837,7 +866,7 @@ class DriverTests(unittest.TestCase):
     def test_the_plan_names_a_revision(self):
         candidate = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
         self.assertEqual(self.drive(FakeLauncher(), plan=True, revision=[f"nmt={candidate}"]), 0)
-        self.assertIn(f"Revisions           nmt builds {candidate}, not HEAD (its Linux links are not run)",
+        self.assertIn(f"Revisions           nmt builds {candidate}, not HEAD, on Windows and Linux",
                       self.output.getvalue())
 
     def test_a_held_gate_stops_the_chain_and_a_resume_continues_there(self):

@@ -14,7 +14,9 @@ against its git blob, and its Windows links build that folder. The pin identity 
 repository; the uncommitted build inputs of the live checkout are recorded and do not enter the build. With
 --revision KEY=COMMIT such an application builds that commit of its repository instead of HEAD (a candidate on a
 ref, with nothing checked out and no clone): the head, the committed lock files and the gitlinks are that commit's,
-and its Linux links, which archive the live checkout's HEAD, are not run. A run folder keeps its revisions.
+and its <key>.linux-archive takes the same commit. That link archives the same allowlisted paths as windows-source and
+source-archive (the table's source_exclude and shared_include, through prepare-linux-acceptance.py's --app-exclude
+and --shared-include), and check-archive confirms the manifest names them. A run folder keeps its revisions.
 
 --plan starts nothing and writes nothing: it prints every link in order with its command lines, working folder,
 gate, limit and expected outputs. Without --plan the driver reads the input facts (read-only git, file hashes,
@@ -269,10 +271,6 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
     chain_py = [*py, f"{tools}/rehearsal_chain.py"]
     delivery_py = [*py, f"{tools}/rehearsal_delivery.py"]
     linux_ready = bool(context.get("distribution")) and bool(context.get("user"))
-    # prepare-linux-acceptance.py archives the live checkout's HEAD, so an application built at --revision has no Linux
-    # links in this run.
-    revised = {key: f"--revision {key}: the Linux links archive the live checkout's HEAD, not {commit}"
-               for key, commit in context.get("revisions", {}).items()}
     links: list[dict] = []
 
     def add(link_id, kind, depends, inputs, *, entry, app=None, commands=(), runner=None, outputs=(), cwd="{attempt}",
@@ -303,9 +301,16 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
             prepare += ["--fixture", fixture]
         check = [*chain_py, "check-archive", "--manifest", f"{evidence}/source-manifest.json", "--label", app["label"],
                  "--head", f"{{fact:head:{key}}}", "--shared", context["shared_commit"]]
+        if builds_archive(app):
+            # The same committed, allowlisted source as its Windows links and its delivered source archive.
+            revision = context.get("revisions", {}).get(key)
+            prepare += [*(["--commit", f"{app['label']}={revision}"] if revision else []),
+                        *(part for path in app.get("source_exclude", []) for part in ("--app-exclude", f"{app['label']}={path}")),
+                        *(part for path in app.get("shared_include", []) for part in ("--shared-include", f"{app['label']}={path}"))]
+            check += ["--table", table_path, "--app", key]
         add(f"{key}.linux-archive", "linux-archive", ["preflight"], [f"head:{key}", f"pin:{key}", "tooling"], entry=app,
             app=key, commands=[{"argv": prepare}, {"argv": check}], label=label, uses_label=True,
-            label_links=label_links(key), unavailable=revised.get(key),
+            label_links=label_links(key),
             outputs=[{"path": f"{evidence}/source.tar"}, {"path": f"{evidence}/source-manifest.json"}])
 
     shared = table["shared"]
@@ -380,7 +385,7 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
         evidence = f"{linux_acceptance}/{label}"
         launcher = ["{pwsh}", "-NoProfile", "-NonInteractive", "-File", f"{tools}/run-linux-acceptance.ps1", "-Label", label,
                     "-Distribution", context.get("distribution") or "", "-User", context.get("user") or ""]
-        missing = revised.get(key) or (None if linux_ready else "--distribution and --user were not given")
+        missing = None if linux_ready else "--distribution and --user were not given"
         guest = {"argv": [*chain_py, "check-guest", "--environment", f"{evidence}/environment.log",
                           "--expected-sdk", context["sdk_version"]]}
         add(f"{key}.linux-prepare", "linux-prepare", [f"{key}.linux-archive"], [f"result:{key}.linux-archive"], entry=app,
@@ -1114,13 +1119,19 @@ def dry_run_arguments(console: str) -> list[str] | None:
     return [str(item) for item in arguments] if isinstance(arguments, list) else None
 
 
-def linux_archive_findings(manifest: dict, label: str, head: str, shared: str) -> list[str]:
+def linux_archive_findings(manifest: dict, label: str, head: str, shared: str, app: dict | None = None) -> list[str]:
+    """What is wrong with one Linux source archive; with `app` (an application built from its committed archive), the
+    manifest must also name the table's release allowlist."""
     source = manifest.get("sources", {}).get(label)
     if not source:
         return [f"the manifest has no source {label}"]
     findings = []
     if source.get("baseCommit") != head:
         findings.append(f"baseCommit {source.get('baseCommit')} is not HEAD {head}")
+    if app is not None:
+        allowlist = source.get("releaseAllowlist") or {}
+        if allowlist.get("applicationExcluded") != list(app.get("source_exclude", [])) or                 allowlist.get("sharedIncluded") != list(app.get("shared_include", [])):
+            findings.append(f"the archive does not name the table's release allowlist of {app['key']}")
     commits = [item.get("commit") for item in source.get("submodules", []) if str(item.get("path", SHARED)) == SHARED]
     if commits[:1] != [shared]:
         findings.append(f"the Shared submodule commit is {commits[:1]}, not S")
@@ -1608,7 +1619,7 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
              f"Build sources       {context.get('build_sources_root') or BUILD_SOURCES_ROOT}"
              + (f" ({', '.join(archived)}: the Windows links build the committed archive extracted there, not the live "
                 "checkout)" if archived else " (unused: every application builds its checkout)"),
-             *([f"Revisions           " + "; ".join(f"{key} builds {commit}, not HEAD (its Linux links are not run)"
+             *([f"Revisions           " + "; ".join(f"{key} builds {commit}, not HEAD, on Windows and Linux"
                                                    for key, commit in sorted(context["revisions"].items()))]
                if context.get("revisions") else []),
              f"SDK                 exact {context['sdk_version']} from {context['dotnet_root']}",
@@ -1999,7 +2010,14 @@ def command_check_locks(arguments) -> int:
 
 
 def command_check_archive(arguments) -> int:
-    findings = linux_archive_findings(read_json(Path(arguments.manifest), {}), arguments.label, arguments.head, arguments.shared)
+    app = None
+    if arguments.table and arguments.app:
+        app = next((row for row in load_table(Path(arguments.table))["apps"] if row["key"] == arguments.app), None)
+        if app is None:
+            print(f"ARCHIVE: the table has no application {arguments.app}", file=sys.stderr)
+            return 1
+    findings = linux_archive_findings(read_json(Path(arguments.manifest), {}), arguments.label, arguments.head, arguments.shared,
+                                      app)
     for finding in findings:
         print(f"ARCHIVE: {finding}", file=sys.stderr)
     return 1 if findings else 0
@@ -2050,7 +2068,7 @@ def driver_parser() -> argparse.ArgumentParser:
     parser.add_argument("--inventory-sha256", default="", help="Trusted SHA-256 of that set's inventory-provenance.json.")
     parser.add_argument("--revision", action="append", default=[], metavar="KEY=COMMIT",
                         help="An application marked windows_source builds this full commit id of its repository instead "
-                             "of HEAD; nothing is checked out, and its Linux links are not run.")
+                             "of HEAD, on Windows and Linux; nothing is checked out.")
     parser.add_argument("--only", default="", help="Comma-separated link ids or prefixes ending in '.', e.g. nmt.")
     parser.add_argument("--from", dest="start", default="")
     parser.add_argument("--through", default="")
@@ -2094,6 +2112,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = commands.add_parser("check-archive")
     for name in ("--manifest", "--label", "--head", "--shared"):
         sub.add_argument(name, required=True)
+    sub.add_argument("--table")
+    sub.add_argument("--app")
     sub.set_defaults(function=command_check_archive)
     sub = commands.add_parser("check-guest")
     sub.add_argument("--environment", required=True)

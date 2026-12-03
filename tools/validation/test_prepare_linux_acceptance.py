@@ -859,6 +859,83 @@ class SourceSnapshotTests(unittest.TestCase):
                 self.assertIn(b"--committed-app", run.stderr)
                 self.assertFalse((root / "TestOutput/linux-acceptance" / label).exists())
 
+    def committed(self, *arguments) -> tuple[dict, bytes]:
+        """Capture the application as committed nmt with an optional commit and release allowlist."""
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            result = SNAPSHOT.add_repository(archive, "nmt", self.application, WORKSPACE, None, True, True, *arguments)
+        return result, stream.getvalue()
+
+    def test_committed_app_captures_a_selected_commit_after_head_moved_on(self) -> None:
+        """A candidate on a ref is captured as committed; the later HEAD and the working tree are not read."""
+        candidate = self.git(self.application, "rev-parse", "HEAD").decode().strip()
+        self.write(self.application / "src/Example/Later.cs", "class Later {}\n")
+        self.git(self.application, "add", ".")
+        self.commit(self.application)
+        result, data = self.committed(candidate)
+        self.assertEqual((result["baseCommit"], result["selectedCommit"]), (candidate, candidate))
+        self.assertNotIn("src/Example/Later.cs", {entry["path"] for entry in result["files"]})
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertNotIn("nmt/src/Example/Later.cs", archive.getnames())
+        with self.assertRaises(ValueError):
+            self.committed("0" * 40)
+        with self.assertRaises(ValueError):
+            with tarfile.open(fileobj=io.BytesIO(), mode="w") as archive:
+                SNAPSHOT.add_repository(archive, "otv", self.application, WORKSPACE, None, True, False, candidate)
+
+    def test_release_allowlist_leaves_out_app_paths_and_keeps_only_included_shared_paths(self) -> None:
+        """The same rule as the Windows source archive: the application less its exclusions, Shared only as included."""
+        result, data = self.committed(None, ["src/Example/packages.lock.json"], ["src", "read me.txt"])
+        paths = {entry["path"] for entry in result["files"]}
+        prefix = SNAPSHOT.SHARED_SUBMODULE + "/"
+        shared = {path[len(prefix):] for path in paths if path.startswith(prefix)}
+        application = {path for path in paths if not path.startswith(prefix)}
+        self.assertEqual(application, {".gitignore", ".gitmodules", "src/Example/Example.csproj"})
+        self.assertEqual(shared, {self.shared_project, "read me.txt"})
+        self.assertIn({"path": "src/Example/packages.lock.json", "reason": "left out by the release allowlist"},
+                      result["excluded"])
+        self.assertIn({"path": "tools/run.sh", "reason": "left out by the release allowlist"},
+                      result["submodules"][0]["excluded"])
+        self.assertEqual(result["releaseAllowlist"], {"applicationExcluded": ["src/Example/packages.lock.json"],
+                                                      "sharedIncluded": ["src", "read me.txt"],
+                                                      "applicationFiles": 3, "sharedFiles": 2})
+        self.assertEqual(result["submodules"][0]["fileCount"], 2)
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            names = set(archive.getnames())
+        self.assertNotIn("nmt/src/Example/packages.lock.json", names)
+        self.assertNotIn(f"nmt/{prefix}tools/run.sh", names)
+        self.assertIn(f"nmt/{prefix}read me.txt", names)
+        plain, _ = self.committed()
+        self.assertNotIn("releaseAllowlist", plain)
+        self.assertIn("tools/run.sh", {path[len(prefix):] for path in (entry["path"] for entry in plain["files"])
+                                       if path.startswith(prefix)})
+
+    def test_commit_and_allowlist_cli_name_a_committed_app_and_portable_paths(self) -> None:
+        """The options reach the capture, and a bad selection is refused before anything is written."""
+        root = self.tooling_repository()
+        candidate = self.git(self.application, "rev-parse", "HEAD").decode().strip()
+        script = str(root / "tools/validation/prepare-linux-acceptance.py")
+        base = ["--source-only", "--apps", "otv", "nmt", "--committed-app", "nmt",
+                "--repository", f"otv={self.application}", "--repository", f"nmt={self.application}"]
+        run = subprocess.run([sys.executable, script, "--label", "allowlisted", *base, "--commit", f"nmt={candidate}",
+                              "--app-exclude", "nmt=src/Example/packages.lock.json", "--shared-include", "nmt=src"],
+                             capture_output=True)
+        self.assertEqual(0, run.returncode, run.stderr.decode(errors="replace"))
+        manifest = json.loads((root / "TestOutput/linux-acceptance/allowlisted/source-manifest.json").read_text())
+        self.assertEqual(manifest["sources"]["nmt"]["selectedCommit"], candidate)
+        self.assertEqual(manifest["sources"]["nmt"]["releaseAllowlist"]["sharedIncluded"], ["src"])
+        self.assertNotIn("releaseAllowlist", manifest["sources"]["otv"])
+        refused = [["--commit", f"otv={candidate}"], ["--commit", "nmt=abc123"],
+                   ["--commit", f"nmt={candidate}", "--commit", f"nmt={candidate}"],
+                   ["--app-exclude", "nmt=../outside"], ["--shared-include", "nmt=C:/absolute"],
+                   ["--app-exclude", "nmt=src\\Example"], ["--app-exclude", "src/Example"]]
+        for index, extra in enumerate(refused):
+            label = "refused-" + str(index)
+            with self.subTest(arguments=extra):
+                run = subprocess.run([sys.executable, script, "--label", label, *base, *extra], capture_output=True)
+                self.assertNotEqual(0, run.returncode)
+                self.assertFalse((root / "TestOutput/linux-acceptance" / label).exists())
+
     @unittest.skipIf(sys.platform == "win32", "The real Bash prepare harness runs in the Linux test pass.")
     def test_bash_prepare_public_config_and_package_phase_refusal(self) -> None:
         """Exercise actual source-only preparation, refusal and Full/serial flags with a non-SDK stub."""

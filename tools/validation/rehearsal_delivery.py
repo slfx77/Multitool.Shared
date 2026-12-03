@@ -865,6 +865,14 @@ def git_bytes(repository: str, *arguments: str, timeout: int = 600) -> bytes:
                           timeout=timeout, creationflags=NO_WINDOW).stdout
 
 
+def built_commit(tree: str, app: dict, context: dict) -> tuple[str, str]:
+    """(what is read, the commit it names now): the run's --revision of this application, else HEAD."""
+    revision = context.get("revisions", {}).get(app["key"])
+    if revision:
+        return f"--revision {revision}", git_bytes(tree, "rev-parse", "--verify", f"{revision}^{{commit}}").decode().strip()
+    return "HEAD", git_bytes(tree, "rev-parse", "HEAD").decode().strip()
+
+
 def tree_blobs(repository: str, commit: str) -> dict[str, tuple[str, str]]:
     """{path: (mode, blob id)} of every file of one commit (git ls-tree; a submodule's gitlink is not a file)."""
     result = {}
@@ -969,9 +977,9 @@ def command_source_archive(arguments) -> int:
     identity = identity_of(app, context, observations)
     root, delivery = Path(arguments.root), Path(context["delivery_root"])
     tree = f"{arguments.workspace}/{app['folder']}"
-    head = git_bytes(tree, "rev-parse", "HEAD").decode().strip()
+    read, head = built_commit(tree, app, context)
     if head != identity["commits"]["application"]:
-        print(f"SOURCE: {app['folder']} moved to {head} since the run started at {identity['commits']['application']}",
+        print(f"SOURCE: {app['folder']} {read} moved to {head} since the run started at {identity['commits']['application']}",
               file=sys.stderr)
         return 1
     results = []
@@ -1038,9 +1046,9 @@ def command_windows_source(arguments) -> int:
     failures, notes = [], []
     if app.get("windows_source") != "archive":
         failures.append(f"{app['key']}: the table does not build its Windows links from the committed archive")
-    head = git_bytes(tree, "rev-parse", "HEAD").decode().strip()
+    read, head = built_commit(tree, app, context)
     if head != commits["application"]:
-        failures.append(f"{app['folder']} moved to {head} since the run started at {commits['application']}")
+        failures.append(f"{app['folder']} {read} moved to {head} since the run started at {commits['application']}")
     if commits.get("shared") != context.get("shared_commit"):
         failures.append(f"the committed Shared gitlink is {commits.get('shared')}, not S {context.get('shared_commit')}")
     if root.name != windows_source_name(app, commits["application"]):

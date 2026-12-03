@@ -682,6 +682,25 @@ class ArchiveRootTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.validate_table(broken)
 
+    def test_a_revision_keeps_the_windows_links_and_takes_out_only_its_linux_links(self):
+        candidate = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
+        revised = by_id(compose({**CONTEXT, "revisions": {"nmt": candidate}}))
+        self.assertEqual(set(revised), set(self.index))
+        for name in ("nmt.windows-source", *self.WINDOWS, "nmt.smoke-cli", "otv.linux-phase", "awe.linux-archive"):
+            self.assertEqual(json.dumps(revised[name]), json.dumps(self.index[name]), name)
+        for name in ("nmt.linux-archive", "nmt.linux-prepare", "nmt.linux-phase", "nmt.linux-export"):
+            self.assertEqual(revised[name]["unavailable"],
+                             f"--revision nmt: the Linux links archive the live checkout's HEAD, not {candidate}", name)
+            self.assertEqual(chain.decide(revised[name], {}, {}, True)[0], "blocked", name)
+
+    def test_the_record_names_a_revision(self):
+        head = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
+        observations = {"trees": {"nmt": {"head": head, "revision": head, "gitlink": SHARED, "dirty_inputs": []}}}
+        text = chain.record_markdown(self.links, {}, observations, {**CONTEXT, "run_id": "reh-1", "now": "t"}, "end of chain")
+        self.assertIn(f"- nmt: its Windows links built the committed archive at {head} (given by --revision, not the "
+                      "checkout's HEAD) (with Shared S's allowlisted paths), extracted to "
+                      "C:/dev/Multitool/_rehearsal-sources-20261203/nmt-72ec6414d778, not the live checkout;", text)
+
 
 # ------------------------------------------------------------------------------------------- the driver
 
@@ -793,6 +812,33 @@ class DriverTests(unittest.TestCase):
         second = FakeLauncher()
         self.assertEqual(self.drive(second), 0)
         self.assertEqual(second.ran, [])
+
+    def test_a_revision_is_only_for_an_archive_build_with_a_full_commit_and_stays_with_its_run_folder(self):
+        candidate = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
+        context = chain.make_context(self.arguments(revision=[f"nmt={candidate}"]), TABLE, None)
+        self.assertEqual(context["revisions"], {"nmt": candidate})
+        self.assertEqual(chain.make_context(self.arguments(), TABLE, None)["revisions"], {})
+        refused = {f"otv={candidate}": "only an application marked windows_source builds a revision (nmt)",
+                   "nmt=72ec6414": "the commit must be a full 40-character commit id",
+                   f"zzz={candidate}": "only an application marked windows_source"}
+        for item, message in refused.items():
+            with self.assertRaises(SystemExit) as raised:
+                chain.make_context(self.arguments(revision=[item]), TABLE, None)
+            self.assertIn(message, str(raised.exception), item)
+        with self.assertRaises(SystemExit) as raised:
+            chain.make_context(self.arguments(revision=[f"nmt={candidate}", f"nmt={candidate}"]), TABLE, None)
+        self.assertIn("--revision nmt was given twice", str(raised.exception))
+        with self.assertRaises(SystemExit) as raised:
+            chain.make_context(self.arguments(), TABLE, context)
+        self.assertIn("This run folder belongs to the revisions {'nmt': '" + candidate + "'}", str(raised.exception))
+        self.assertEqual(chain.make_context(self.arguments(revision=[f"nmt={candidate}"]), TABLE, context)["revisions"],
+                         {"nmt": candidate})
+
+    def test_the_plan_names_a_revision(self):
+        candidate = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
+        self.assertEqual(self.drive(FakeLauncher(), plan=True, revision=[f"nmt={candidate}"]), 0)
+        self.assertIn(f"Revisions           nmt builds {candidate}, not HEAD (its Linux links are not run)",
+                      self.output.getvalue())
 
     def test_a_held_gate_stops_the_chain_and_a_resume_continues_there(self):
         self.assertEqual(self.drive(FakeLauncher({"awe.build": "held"})), 3)

@@ -5,13 +5,16 @@ Design: docs/chain-rehearsal.md (written as TestOutput/rehearsal-20261123/rehear
   python -I -B tools/validation/rehearsal_chain.py --run-root R --delivery-root D --shared-commit S
       --sdk-version 10.0.401 --dotnet-root C:/dev/tools/dotnet10.0.401 [--distribution X --user Y]
       [--session-id GUID] [--relink-materials M --inventory-sha256 H] [--build-sources-root B]
-      [--only a,b. | --from x --through y] [--wait-minutes N] [--plan]
+      [--revision KEY=COMMIT] [--only a,b. | --from x --through y] [--wait-minutes N] [--plan]
 
 An application whose table row says "windows_source": "archive" (NMT) does not build its live checkout on Windows:
 its <key>.windows-source link extracts the committed, allowlisted archives of its HEAD and of Shared S (the ones
 <key>.source-archive delivers) into B/<key>-<first 12 digits of HEAD>, outside every repository, checks every file
 against its git blob, and its Windows links build that folder. The pin identity is still checked on the producing
-repository; the uncommitted build inputs of the live checkout are recorded and do not enter the build.
+repository; the uncommitted build inputs of the live checkout are recorded and do not enter the build. With
+--revision KEY=COMMIT such an application builds that commit of its repository instead of HEAD (a candidate on a
+ref, with nothing checked out and no clone): the head, the committed lock files and the gitlinks are that commit's,
+and its Linux links, which archive the live checkout's HEAD, are not run. A run folder keeps its revisions.
 
 --plan starts nothing and writes nothing: it prints every link in order with its command lines, working folder,
 gate, limit and expected outputs. Without --plan the driver reads the input facts (read-only git, file hashes,
@@ -266,6 +269,10 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
     chain_py = [*py, f"{tools}/rehearsal_chain.py"]
     delivery_py = [*py, f"{tools}/rehearsal_delivery.py"]
     linux_ready = bool(context.get("distribution")) and bool(context.get("user"))
+    # prepare-linux-acceptance.py archives the live checkout's HEAD, so an application built at --revision has no Linux
+    # links in this run.
+    revised = {key: f"--revision {key}: the Linux links archive the live checkout's HEAD, not {commit}"
+               for key, commit in context.get("revisions", {}).items()}
     links: list[dict] = []
 
     def add(link_id, kind, depends, inputs, *, entry, app=None, commands=(), runner=None, outputs=(), cwd="{attempt}",
@@ -298,7 +305,7 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
                  "--head", f"{{fact:head:{key}}}", "--shared", context["shared_commit"]]
         add(f"{key}.linux-archive", "linux-archive", ["preflight"], [f"head:{key}", f"pin:{key}", "tooling"], entry=app,
             app=key, commands=[{"argv": prepare}, {"argv": check}], label=label, uses_label=True,
-            label_links=label_links(key),
+            label_links=label_links(key), unavailable=revised.get(key),
             outputs=[{"path": f"{evidence}/source.tar"}, {"path": f"{evidence}/source-manifest.json"}])
 
     shared = table["shared"]
@@ -373,7 +380,7 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
         evidence = f"{linux_acceptance}/{label}"
         launcher = ["{pwsh}", "-NoProfile", "-NonInteractive", "-File", f"{tools}/run-linux-acceptance.ps1", "-Label", label,
                     "-Distribution", context.get("distribution") or "", "-User", context.get("user") or ""]
-        missing = None if linux_ready else "--distribution and --user were not given"
+        missing = revised.get(key) or (None if linux_ready else "--distribution and --user were not given")
         guest = {"argv": [*chain_py, "check-guest", "--environment", f"{evidence}/environment.log",
                           "--expected-sdk", context["sdk_version"]]}
         add(f"{key}.linux-prepare", "linux-prepare", [f"{key}.linux-archive"], [f"result:{key}.linux-archive"], entry=app,
@@ -808,13 +815,16 @@ def archive_builds(links: list[dict], observations: dict) -> dict:
         head = str(tree.get("head", ""))
         result[key] = {"commit": head, "root": resolved_path(link["source_root"], {f"head12:{key}": head[:12]} if head else {}),
                        "uncommitted_build_inputs": len(tree.get("dirty_inputs") or [])}
+        if tree.get("revision"):
+            result[key]["revision"] = tree["revision"]
     return result
 
 
 def archive_build_lines(links: list[dict], observations: dict) -> list[str]:
     """What the result page says of each such application: which tree its Windows links built."""
-    return [f"- {key}: its Windows links built the committed archive at {item['commit'] or '(HEAD not read)'} (with Shared "
-            f"S's allowlisted paths), extracted to {item['root']}, not the live checkout; its "
+    return [f"- {key}: its Windows links built the committed archive at {item['commit'] or '(HEAD not read)'}"
+            + (" (given by --revision, not the checkout's HEAD)" if item.get("revision") else "")
+            + f" (with Shared S's allowlisted paths), extracted to {item['root']}, not the live checkout; its "
             f"{item['uncommitted_build_inputs']} uncommitted build inputs are recorded but did not enter the build."
             for key, item in sorted(archive_builds(links, observations).items())]
 
@@ -1155,8 +1165,20 @@ def manifest_lock_findings(root: Path, manifest: dict) -> list[str]:
     return findings
 
 
-def observe_tree(root: Path, entry: dict, table: dict, legacy=()) -> dict:
-    tree = {"root": str(root), "head": git(root, "rev-parse", "HEAD").decode().strip()}
+def observe_tree(root: Path, entry: dict, table: dict, legacy=(), revision: str | None = None) -> dict:
+    """The facts of one tree at HEAD, or at --revision's commit (an application marked windows_source only): then the
+    head, the committed lock files and the gitlinks are that commit's, and the live checkout is only recorded."""
+    ref = revision or "HEAD"
+    if revision:
+        try:
+            head = git(root, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}").decode().strip()
+        except subprocess.CalledProcessError:
+            raise SystemExit(f"--revision {revision} is not a commit of {root}") from None
+    else:
+        head = git(root, "rev-parse", "HEAD").decode().strip()
+    tree = {"root": str(root), "head": head}
+    if revision:
+        tree["revision"] = revision
     entries = parse_porcelain_z(git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all"))
     inputs = dirty_build_inputs(entries, entry["input_roots"], table.get("input_files", ()), table.get("input_suffixes", ()))
     status = dict((path, code) for code, path in entries)
@@ -1172,18 +1194,18 @@ def observe_tree(root: Path, entry: dict, table: dict, legacy=()) -> dict:
         except (OSError, ValueError):
             tree["illink"][name] = "unreadable"
         try:
-            tree["illink_head"][name] = illink_version(json.loads(git(root, "show", f"HEAD:{name}").decode("utf-8-sig")))
+            tree["illink_head"][name] = illink_version(json.loads(git(root, "show", f"{ref}:{name}").decode("utf-8-sig")))
         except (subprocess.CalledProcessError, ValueError):
             tree["illink_head"][name] = "not at HEAD"
     if (root / SHARED).exists():
-        tree["gitlink"] = parse_gitlink(git(root, "ls-tree", "HEAD", SHARED).decode())
+        tree["gitlink"] = parse_gitlink(git(root, "ls-tree", ref, SHARED).decode())
         module = root / SHARED
         tree["submodule_head"] = git(module, "rev-parse", "HEAD").decode().strip()
         tree["submodule_clean"] = not git(module, "status", "--porcelain=v1", "--untracked-files=all").strip()
     tree["legacy"] = []
     for item in legacy:
         path = root / item["path"]
-        tree["legacy"].append({"path": item["path"], "gitlink": parse_gitlink(git(root, "ls-tree", "HEAD", item["path"]).decode()),
+        tree["legacy"].append({"path": item["path"], "gitlink": parse_gitlink(git(root, "ls-tree", ref, item["path"]).decode()),
                                "head": git(path, "rev-parse", "HEAD").decode().strip(),
                                "clean": not git(path, "status", "--porcelain=v1", "--untracked-files=all").strip()})
     return tree
@@ -1269,7 +1291,8 @@ def observe(table: dict, context: dict, *, previous: dict | None = None) -> dict
     workspace = Path(context["workspace"])
     trees = {"shared": observe_tree(workspace / table["shared"]["folder"], table["shared"], table)}
     for app in table["apps"]:
-        trees[app["key"]] = observe_tree(workspace / app["folder"], app, table, app.get("legacy_submodules", []))
+        trees[app["key"]] = observe_tree(workspace / app["folder"], app, table, app.get("legacy_submodules", []),
+                                         context.get("revisions", {}).get(app["key"]))
     canonical = workspace / "Multitool.Shared"
     blobs = {}
     for line in git(canonical, "ls-tree", "-r", "HEAD", "--", *table["tooling"]).decode().splitlines():
@@ -1532,6 +1555,18 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
         raise SystemExit("--relink-materials and --inventory-sha256 go together.")
     if arguments.inventory_sha256 and not re.fullmatch(r"[0-9a-f]{64}", arguments.inventory_sha256):
         raise SystemExit("--inventory-sha256 must be 64 lower-case hex digits.")
+    revisions = {}
+    for item in getattr(arguments, "revision", None) or []:
+        key, _, commit = item.partition("=")
+        app = next((row for row in table["apps"] if row["key"] == key), None)
+        if app is None or not builds_archive(app):
+            raise SystemExit(f"--revision {item}: only an application marked windows_source builds a revision "
+                             f"({', '.join(row['key'] for row in table['apps'] if builds_archive(row)) or 'none'})")
+        if not COMMIT.match(commit):
+            raise SystemExit(f"--revision {item}: the commit must be a full 40-character commit id")
+        if key in revisions:
+            raise SystemExit(f"--revision {key} was given twice")
+        revisions[key] = commit
     run_root = normal(arguments.run_root)
     check_log_folder(run_root)
     context = {"workspace": normal(arguments.workspace), "run_root": run_root, "delivery_root": normal(arguments.delivery_root),
@@ -1539,7 +1574,7 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
                "dotnet_root": normal(arguments.dotnet_root), "distribution": arguments.distribution or "",
                "user": arguments.user or "", "session_id": arguments.session_id or "",
                "materials": normal(arguments.relink_materials) if arguments.relink_materials else "",
-               "inventory_sha256": arguments.inventory_sha256 or "",
+               "inventory_sha256": arguments.inventory_sha256 or "", "revisions": revisions,
                "date": arguments.date or datetime.now().strftime("%Y%m%d"),
                "toolchain_basis": table.get("toolchain", {}).get("basis", ""),
                "tools": {"python": Path(sys.executable).as_posix(), "pwsh": (shutil.which("pwsh") or "pwsh").replace("\\", "/"),
@@ -1548,6 +1583,9 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
         for name in ("workspace", "delivery_root", "shared_commit", "sdk_version", "dotnet_root"):
             if normal(stored.get(name, "")) != normal(context[name]):
                 raise SystemExit(f"This run folder belongs to {name} {stored.get(name)}; use a new run folder for {context[name]}.")
+        if stored.get("revisions", {}) != revisions:
+            raise SystemExit(f"This run folder belongs to the revisions {stored.get('revisions', {})}; use a new run folder "
+                             f"for {revisions}.")
         context["date"] = stored.get("date", context["date"])
     if not re.fullmatch(r"\d{8}", context["date"]):
         raise SystemExit(f"--date must be YYYYMMDD: {context['date']}")
@@ -1570,6 +1608,9 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
              f"Build sources       {context.get('build_sources_root') or BUILD_SOURCES_ROOT}"
              + (f" ({', '.join(archived)}: the Windows links build the committed archive extracted there, not the live "
                 "checkout)" if archived else " (unused: every application builds its checkout)"),
+             *([f"Revisions           " + "; ".join(f"{key} builds {commit}, not HEAD (its Linux links are not run)"
+                                                   for key, commit in sorted(context["revisions"].items()))]
+               if context.get("revisions") else []),
              f"SDK                 exact {context['sdk_version']} from {context['dotnet_root']}",
              f"Child environment   DOTNET_ROOT={environment['DOTNET_ROOT']}; DOTNET_MULTILEVEL_LOOKUP=0; "
              f"PATH={environment['PATH_PREPEND']};<inherited PATH>"
@@ -2007,6 +2048,9 @@ def driver_parser() -> argparse.ArgumentParser:
     parser.add_argument("--session-id", default="", help="MULTITOOL_BUILD_SESSION_ID for the build admission queue.")
     parser.add_argument("--relink-materials", default="", help="Folder of the native image material set.")
     parser.add_argument("--inventory-sha256", default="", help="Trusted SHA-256 of that set's inventory-provenance.json.")
+    parser.add_argument("--revision", action="append", default=[], metavar="KEY=COMMIT",
+                        help="An application marked windows_source builds this full commit id of its repository instead "
+                             "of HEAD; nothing is checked out, and its Linux links are not run.")
     parser.add_argument("--only", default="", help="Comma-separated link ids or prefixes ending in '.', e.g. nmt.")
     parser.add_argument("--from", dest="start", default="")
     parser.add_argument("--through", default="")

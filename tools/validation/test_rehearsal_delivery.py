@@ -655,6 +655,47 @@ class WindowsSourceTests(unittest.TestCase):
         self.assertEqual((self.root / "src" / "A.cs").read_bytes(), b"class A { int changed; }\n")
         self.assertTrue((self.root / "notes.txt").is_file())
 
+    def move_head_past_the_candidate(self) -> tuple[str, str]:
+        """A later commit on the application, with a new Shared stand-in commit as its gitlink; returns both ids."""
+        module = self.tree / "shared" / "Multitool.Shared"
+        (module / "docs" / "later.md").write_bytes(b"later\n")
+        self.git(module, "add", "--", "docs/later.md")
+        self.git(module, "commit", "-q", "-m", "later")
+        later_shared = self.git(module, "rev-parse", "HEAD")
+        (self.tree / "src" / "B.cs").write_bytes(b"class B {}\n")
+        self.git(self.tree, "add", "--", "src/B.cs")
+        self.git(self.tree, "update-index", "--cacheinfo", f"160000,{later_shared},shared/Multitool.Shared")
+        self.git(self.tree, "commit", "-q", "-m", "later")
+        return self.git(self.tree, "rev-parse", "HEAD"), later_shared
+
+    def test_a_revision_is_extracted_when_head_has_moved_past_it(self):
+        later, _ = self.move_head_past_the_candidate()
+        code, evidence, _ = self.windows_source("a1")
+        self.assertEqual(code, 1)
+        self.assertIn(f"NeversoftMultitool HEAD moved to {later} since the run started at {self.head}", evidence["failures"])
+        context = json.loads((self.run_root / "context.json").read_text(encoding="utf-8"))
+        (self.run_root / "context.json").write_text(json.dumps({**context, "revisions": {"nmt": self.head}}))
+        code, evidence, printed = self.windows_source("a2")
+        self.assertEqual((code, evidence["failures"]), (0, []), printed)
+        self.assertNotIn("src/B.cs", self.files())
+        manifest = json.loads(Path(self.root.as_posix() + ".manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["commits"], {"application": self.head, "shared": self.shared})
+
+    def test_the_driver_observes_a_revision_not_head(self):
+        spec = importlib.util.spec_from_file_location("rehearsal_chain_for_delivery_tests", HERE / "rehearsal_chain.py")
+        chain = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(chain)
+        later, later_shared = self.move_head_past_the_candidate()
+        entry = {"input_roots": ["src"]}
+        live = chain.observe_tree(self.tree, entry, {})
+        self.assertEqual((live["head"], live["gitlink"], "revision" in live), (later, later_shared, False))
+        revised = chain.observe_tree(self.tree, entry, {}, (), self.head)
+        self.assertEqual((revised["head"], revised["gitlink"], revised["revision"]), (self.head, self.shared, self.head))
+        self.assertEqual(revised["submodule_head"], later_shared)
+        with self.assertRaises(SystemExit) as raised:
+            chain.observe_tree(self.tree, entry, {}, (), "0" * 40)
+        self.assertIn(f"--revision {'0' * 40} is not a commit of", str(raised.exception))
+
     def test_the_checkout_must_select_the_sdk_the_build_folder_selects(self):
         (self.tree / "global.json").write_bytes(b'{"sdk": {"version": "10.0.404"}}\n')
         code, evidence, _ = self.windows_source("a1")

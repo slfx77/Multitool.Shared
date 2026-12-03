@@ -186,7 +186,8 @@
   "tooling_own": [
     "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
     "tools/validation/rehearsal_delivery.py", "tools/validation/export-linux-publish.sh", "tools/validation/rehearsal-links.json",
-    "tools/validation/test_rehearsal_chain.py", "tools/validation/test_build_log_warnings.py", "tools/validation/test_rehearsal_delivery.py"
+    "tools/validation/test_rehearsal_chain.py", "tools/validation/test_build_log_warnings.py", "tools/validation/test_rehearsal_delivery.py",
+    "tools/validation/prepare-linux-acceptance.py", "tools/validation/test_prepare_linux_acceptance.py"
   ],
   "toolchain": {
     "basis": "WORKING-STATE, November 24, 01:12: every session builds with the EXACT SDK 10.0.401 of C:/dev/tools/dotnet10.0.401 (DOTNET_ROOT, DOTNET_MULTILEVEL_LOOKUP=0, that folder first on PATH); the machine's own SDK moved to 10.0.404 and wrote implicit packages at 10.0.15 into lock files, which breaks locked restores; no lock file is committed with those versions."

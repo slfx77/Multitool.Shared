@@ -451,7 +451,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var listing = await _host.SelectEntryAsync("nowhere");
         _trace.Check("listing-entry-is-refused",
             !listing && _host.CurrentEntry?.Id == "fails" &&
-            status.Text.Contains("has no map or scene", StringComparison.Ordinal), Format($"status={status.Text}"));
+            status.Text == English.Format("World.NoViews", "Unlinked Place"), Format($"status={status.Text}"));
         var level = await _host.SelectEntryAsync("keep-l1");
         _trace.Check("child-level-opens", level && _host.CurrentEntry?.Id == "keep-l1");
         _trace.Check("town-reopens", await _host.SelectEntryAsync("town") && _host.Map.Document is not null);

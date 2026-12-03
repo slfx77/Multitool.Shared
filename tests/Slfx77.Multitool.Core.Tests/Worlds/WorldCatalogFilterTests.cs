@@ -216,6 +216,102 @@ public sealed class WorldCatalogFilterTests
         Assert.Equal("Place: " + reason, WorldCatalogFilter.FormatEntryLabel(entry, strings));
     }
 
+    /// <summary>
+    ///     An entry's name is its label, else its identity: the name its catalog caption shows, never its detail.
+    /// </summary>
+    /// <remarks>
+    ///     Control: the diagnostic label (<see cref="WorldCatalogFilter.FormatEntryLabel" />) still falls back to the
+    ///     detail for the same entries.
+    /// </remarks>
+    [Theory]
+    [InlineData("Region 58", "Region 58", "Region 58 (MAPTABLE.058), 6")]
+    [InlineData("", "region:58", "MAPTABLE.058, 6")]
+    [InlineData(" ", "region:58", "MAPTABLE.058, 6")]
+    [InlineData("\t", "region:58", "MAPTABLE.058, 6")]
+    public void EntryNamesAreTheCaptionNameAndNeverTheDetail(string label, string name, string diagnostic)
+    {
+        const string detail = "MAPTABLE.058";
+        var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        var counted = new WorldEntry("region:58", label, WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
+            { Detail = detail, ContentCount = 6 };
+        var uncounted = new WorldEntry("region:58", label, WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
+            { Detail = detail };
+        Assert.Equal(name, WorldCatalogFilter.GetEntryName(counted));
+        Assert.DoesNotContain(detail, WorldCatalogFilter.GetEntryName(counted), StringComparison.Ordinal);
+        Assert.Equal(WorldCatalogFilter.GetEntryName(counted) + ", 6",
+            WorldCatalogFilter.FormatEntryCaption(counted, strings));
+        Assert.Equal(WorldCatalogFilter.GetEntryName(uncounted),
+            WorldCatalogFilter.FormatEntryCaption(uncounted, strings));
+        Assert.Equal(diagnostic, WorldCatalogFilter.FormatEntryLabel(counted, strings));
+    }
+
+    /// <summary>
+    ///     An entry that offers no view is named in its status as its catalog row names it, followed by its stated
+    ///     reason; the source detail and the count stay out of the sentence.
+    /// </summary>
+    /// <remarks>
+    ///     The December 3 Daggerfall case put the whole diagnostic label, reason included, in the sentence's name.
+    ///     Control: the caption and the diagnostic label still carry their parts.
+    /// </remarks>
+    [Fact]
+    public void NoViewsStatusNamesTheEntryAndStatesItsReason()
+    {
+        const string reason = "its locations lie outside this install's world map";
+        var entry = new WorldEntry("region:58", "Region 58", WorldEntryKind.Other, "g", WorldCapabilities.None, 0)
+            { Detail = "MAPTABLE.058", ContentCount = 6, UnavailableReason = reason };
+        var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        var (key, arguments) = WorldCatalogFilter.GetNoViewsMessage(entry);
+        object?[] expected = ["Region 58", reason];
+        Assert.Equal("World.NoViewsReason", key);
+        Assert.Equal(expected, arguments);
+        var status = strings.Format(key, arguments);
+        Assert.Equal("Region 58 has no map or scene to show: " + reason, status);
+        Assert.DoesNotContain("MAPTABLE.058", status, StringComparison.Ordinal);
+        Assert.DoesNotContain("6", status, StringComparison.Ordinal);
+        Assert.Equal("Region 58, 6: no map linked", WorldCatalogFilter.FormatEntryCaption(entry, strings));
+        Assert.Equal("Region 58 (MAPTABLE.058), 6: " + reason, WorldCatalogFilter.FormatEntryLabel(entry, strings));
+    }
+
+    /// <summary>An entry that states no reason gets the plain sentence, with its name as the only argument.</summary>
+    /// <remarks>
+    ///     Control: a blank reason counts as none, as in the diagnostic label; a blank label names the identity.
+    /// </remarks>
+    [Theory]
+    [InlineData("Unlinked place", null, "Unlinked place")]
+    [InlineData("Unlinked place", "", "Unlinked place")]
+    [InlineData("Unlinked place", " ", "Unlinked place")]
+    [InlineData("", null, "id:9")]
+    [InlineData(" ", "\t", "id:9")]
+    public void NoViewsStatusWithoutAReasonNamesTheEntryOnly(string label, string? reason, string name)
+    {
+        var entry = new WorldEntry("id:9", label, WorldEntryKind.Other, "g", WorldCapabilities.None, 0)
+            { Detail = "UNLINKED", ContentCount = 3, UnavailableReason = reason };
+        var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        var (key, arguments) = WorldCatalogFilter.GetNoViewsMessage(entry);
+        Assert.Equal("World.NoViews", key);
+        Assert.Equal(name, Assert.Single(arguments));
+        Assert.Equal(name + " has no map or scene to show.", strings.Format(key, arguments));
+        Assert.EndsWith(": no map linked", WorldCatalogFilter.FormatEntryLabel(entry, strings),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     An entry without a name is called by its identity in the status, as in its row, never by its detail.
+    /// </summary>
+    /// <remarks>Control: the diagnostic label still falls back to the detail.</remarks>
+    [Fact]
+    public void NoViewsStatusOfAnUnnamedEntryNamesItsIdentity()
+    {
+        const string reason = "its locations lie outside this install's world map";
+        var entry = new WorldEntry("region:58", " ", WorldEntryKind.Other, "g", WorldCapabilities.None, 0)
+            { Detail = "MAPTABLE.058", ContentCount = 6, UnavailableReason = reason };
+        var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        var (key, arguments) = WorldCatalogFilter.GetNoViewsMessage(entry);
+        Assert.Equal("region:58 has no map or scene to show: " + reason, strings.Format(key, arguments));
+        Assert.Equal("region:58, 6: no map linked", WorldCatalogFilter.FormatEntryCaption(entry, strings));
+        Assert.Equal("MAPTABLE.058, 6: " + reason, WorldCatalogFilter.FormatEntryLabel(entry, strings));
+    }
+
     /// <summary>Group labels prefer their shared resource, then their label, then their identity.</summary>
     [Fact]
     public void GroupLabelsResolveResourcesFirst()

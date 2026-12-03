@@ -699,7 +699,12 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   follows the same order, and catalog order stands within each rank (November 24: Arena's
   "Random dungeon 1 of 14, 2 levels" was listed below the cities whose wilderness dungeons
   matched it through their detail, "... of grid chunk ... RANDOM1.MIF chunks"). Activation
-  (click or Enter) opens an entry; arrow keys only move the focus.
+  (click or Enter) opens an entry; arrow keys only move the focus. Every status sentence
+  that names an entry, and the thumbnail title, uses its row's name
+  (`WorldCatalogFilter.GetEntryName`: label, else identity; never its source detail or count),
+  as in "Loading Daggerfall City". A refused entry's sentence adds the reason when the entry
+  states one (`WorldCatalogFilter.GetNoViewsMessage`: `World.NoViewsReason` with a reason,
+  `World.NoViews` without).
 - The 2D/3D choice (`World.ViewMode`) appears only for entries offering both views.
   `TrySetMode` captures the place from the view still on screen (`WorldFocusTransfer`): from
   the map, the view center clamped into the entry's `DefaultFrame` (else the map bounds)

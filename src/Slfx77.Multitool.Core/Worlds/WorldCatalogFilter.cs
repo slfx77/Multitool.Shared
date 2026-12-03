@@ -168,13 +168,52 @@ public sealed class WorldCatalogFilter
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(strings);
-        var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
+        var name = GetEntryName(entry);
         var caption = entry.ContentCount is { } count
             ? strings.Format("World.Catalog.EntryCount", name, count)
             : name;
         return entry.Capabilities == WorldCapabilities.None
             ? strings.Format("World.Catalog.EntryUnavailable", caption)
             : caption;
+    }
+
+    /// <summary>Gets the name an entry's catalog row shows, for sentences that name the entry.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>
+    ///     The nonblank label, else the identity: the name <see cref="FormatEntryCaption" /> shows, without its
+    ///     count or unavailability marker.
+    /// </returns>
+    /// <remarks>
+    ///     Source details are never used: they stay out of GUI text since the concise catalog captions (d35be2e1),
+    ///     so a status line names an entry as the row the user chose does. <see cref="FormatEntryLabel" />, whose
+    ///     blank label falls back to the detail, is a diagnostic label, not this name.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The entry is null.</exception>
+    public static string GetEntryName(WorldEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
+    }
+
+    /// <summary>Chooses the status message for an entry that offers no view.</summary>
+    /// <param name="entry">An entry whose <see cref="WorldEntry.Capabilities" /> are none.</param>
+    /// <returns>
+    ///     The resource key and its arguments: "World.NoViews" with the entry's name (<see cref="GetEntryName" />),
+    ///     or "World.NoViewsReason" with the name and the entry's <see cref="WorldEntry.UnavailableReason" /> when it
+    ///     states one (a blank reason counts as none, as in <see cref="FormatEntryLabel" />). The arguments are source
+    ///     text, so a caller may keep them and format again after a language change.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The entry is null.</exception>
+    public static (string Key, object?[] Arguments) GetNoViewsMessage(WorldEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var name = GetEntryName(entry);
+        if (string.IsNullOrWhiteSpace(entry.UnavailableReason))
+        {
+            return ("World.NoViews", [name]);
+        }
+
+        return ("World.NoViewsReason", [name, entry.UnavailableReason]);
     }
 
     /// <summary>Formats a group for a catalog list.</summary>

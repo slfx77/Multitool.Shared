@@ -178,7 +178,7 @@ internal sealed class WorldSceneModelComposer
         }
 
         var entry = presentation.Entry;
-        var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
+        var name = WorldCatalogFilter.GetEntryName(entry);
         var composition = ModelSceneComposer.Compose(name, placements, scene.Units, null, entry.Id,
             cancellationToken);
         var map = WorldSceneCompositionMap.Create(composition, elementIds, selectable, cancellationToken);

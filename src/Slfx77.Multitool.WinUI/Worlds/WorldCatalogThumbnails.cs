@@ -352,7 +352,7 @@ internal sealed class WorldCatalogThumbnails : IDisposable
                 item = new WorldCatalogThumbnailItem
                 {
                     Reference = entry,
-                    DisplayName = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label,
+                    DisplayName = WorldCatalogFilter.GetEntryName(entry),
                     SupportsArtwork = provider.CanRender(entry)
                 };
                 item.SetStrings(_pane.Strings);

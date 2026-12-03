@@ -580,6 +580,7 @@
   "World.SceneLoading": "Preparing the 3D scene of {0}",
   "World.LoadFailed": "{0} could not be loaded: {1}",
   "World.NoViews": "{0} has no map or scene to show.",
+  "World.NoViewsReason": "{0} has no map or scene to show: {1}",
   "World.NoMap": "{0} has no 2D map.",
   "World.NoScene": "{0} has no 3D scene.",
   "World.NoScenePresenter": "No 3D view is available for {0}.",

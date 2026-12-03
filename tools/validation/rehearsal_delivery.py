@@ -18,6 +18,7 @@ Files are written only under the given application folder; an earlier file that 
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import gzip
 import hashlib
@@ -289,7 +290,8 @@ def archive_plan(app: dict, commits: dict, tree: str) -> list[dict]:
     result = [{"tag": "application", "repository": tree, "commit": commits["application"], "prefix": prefix,
                "file": f"source/{name}-{c8}.tar.gz", "exclude": list(app.get("source_exclude", []))},
               {"tag": "shared", "repository": f"{tree}/shared/Multitool.Shared", "commit": commits["shared"],
-               "prefix": f"{prefix}shared/Multitool.Shared/", "file": f"source/{name}-{c8}.shared-{commits['shared'][:8]}.tar.gz"}]
+               "prefix": f"{prefix}shared/Multitool.Shared/", "file": f"source/{name}-{c8}.shared-{commits['shared'][:8]}.tar.gz",
+               "include": list(app.get("shared_include", []))}]
     for legacy in app.get("legacy_submodules", []):
         tag = legacy["tag"]
         result.append({"tag": tag, "repository": f"{tree}/{legacy['path']}", "commit": commits[tag],
@@ -298,9 +300,44 @@ def archive_plan(app: dict, commits: dict, tree: str) -> list[dict]:
 
 
 def archive_pathspecs(item: dict) -> list[str]:
-    """The pathspec arguments after the commit: none, or the whole tree less each path the table leaves out."""
-    excluded = item.get("exclude") or []
-    return ["--", ".", *(f":(exclude){path}" for path in excluded)] if excluded else []
+    """The pathspec arguments after the commit: none, or the included paths (else the whole tree) less each path the
+    table leaves out."""
+    included, excluded = item.get("include") or [], item.get("exclude") or []
+    if not included and not excluded:
+        return []
+    return ["--", *(included or ["."]), *(f":(exclude){path}" for path in excluded)]
+
+
+def committed_list(text: str, name: str) -> list[str] | None:
+    """The tuple or list of strings a Python file assigns to `name` at module level, read with ast: the file never runs."""
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == name for target in node.targets):
+            try:
+                value = ast.literal_eval(node.value)
+            except ValueError:
+                return None
+            if isinstance(value, (tuple, list)) and all(isinstance(item, str) for item in value):
+                return list(value)
+            return None
+    return None
+
+
+def source_list_findings(app: dict, text: str) -> list[str]:
+    """The table's source lists against the lists of the application's own committed source archiver."""
+    lists, findings = app.get("source_lists") or {}, []
+    for key, name in (("source_exclude", lists.get("exclude")), ("shared_include", lists.get("shared_include"))):
+        if not name:
+            continue
+        committed = committed_list(text, name)
+        if committed is None:
+            findings.append(f"{lists['file']} assigns no list of strings to {name}")
+            continue
+        table_only = sorted(set(app.get(key, [])) - set(committed))
+        file_only = sorted(set(committed) - set(app.get(key, [])))
+        if table_only or file_only:
+            findings.append(f"{key} differs from {name} in {lists['file']}: only in the table {table_only}, "
+                            f"only in the file {file_only}")
+    return findings
 
 
 def required_parts(app: dict, commits: dict) -> list[str]:
@@ -336,9 +373,16 @@ def application_source_text(app: dict, identity: dict, table: dict) -> str:
                   "repository are not in its archive and are not offered with this delivery; the repository keeps "
                   "them, and tests that read them cannot run from the archive:", ""]
         lines += [f"- `{path}`" for path in excluded]
+    included = [path for item in archives for path in item.get("include") or []]
+    if included:
+        lines += ["", "## Shared paths", "",
+                  f"The Shared archive holds only the paths {name}'s own source archiver names as its build inputs "
+                  "(the rest of Shared is not part of this application's source):", ""]
+        lines += [f"- `{path}`" for path in included]
     lines += ["", "## Unpack", "", "All archives share the prefix "
               f"`{name}-{c8}/`; unpacked into one folder they give the tree a recursive checkout gives"
-              + (", less the paths left out above." if excluded else "."), "", "```",
+              + (", less the paths left out above" if excluded else "")
+              + (" and with only the Shared paths above." if included else "."), "", "```",
               f"mkdir {name}-src"]
     lines += [f"tar -xzf {item['file'].split('/', 1)[1]} -C {name}-src" for item in archives]
     lines += ["```", "", "## Build", "",
@@ -709,7 +753,20 @@ def command_source_archive(arguments) -> int:
         print(f"SOURCE: {app['folder']} moved to {head} since the run started at {identity['commits']['application']}",
               file=sys.stderr)
         return 1
-    results, failures = [], []
+    results, failures, notes = [], [], []
+    lists = app.get("source_lists")
+    if lists:
+        listed = subprocess.run(["git", "--no-optional-locks", "-C", tree, "show", f"{head}:{lists['file']}"],
+                                capture_output=True, timeout=600, creationflags=NO_WINDOW)
+        if listed.returncode == 0:
+            failures += source_list_findings(app, listed.stdout.decode("utf-8"))
+        else:
+            notes.append(f"{lists['file']} is not in {app['folder']} at {head[:8]}: the table's source lists ran unchecked")
+    if failures:
+        write_evidence(arguments.evidence, {"archives": [], "failures": failures, "notes": notes})
+        for failure in failures:
+            print(f"SOURCE: {failure}", file=sys.stderr)
+        return 1
     for item in archive_plan(app, identity["commits"], tree):
         out = root / item["file"]
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -740,7 +797,9 @@ def command_source_archive(arguments) -> int:
         if not row["same_bytes_twice"]:
             failures.append(f"{item['file']}: a second git archive of the same commit gave other bytes")
         print(f"SOURCE: {item['file']}: {summary['files']:,} files, {row['bytes']:,} bytes, commit {commit}")
-    write_evidence(arguments.evidence, {"archives": results, "failures": failures})
+    write_evidence(arguments.evidence, {"archives": results, "failures": failures, "notes": notes})
+    for note in notes:
+        print(f"SOURCE: note: {note}")
     for failure in failures:
         print(f"SOURCE: {failure}", file=sys.stderr)
     return 1 if failures else 0

@@ -145,6 +145,40 @@ class ArchiveTests(unittest.TestCase):
         awe = next(app for app in TABLE["apps"] if app["key"] == "awe")
         awe_text = delivery.application_source_text(awe, {"commits": commits, "sdk": {"windows": "10.0.401"}}, TABLE)
         self.assertNotIn("## Left out", awe_text)
+        self.assertNotIn("## Shared paths", awe_text)
+
+    def test_nmt_shared_archive_takes_only_nmts_own_inputs(self):
+        # Neversoft's note of December 2, 20:35: NMT's own archiver names its Shared inputs; the PSX validation PNG
+        # under docs/validation/images is not one of them.
+        nmt = next(app for app in TABLE["apps"] if app["key"] == "nmt")
+        commits = {"application": "faad7ac45f1b06814c53823acdd15a1eb1fce938", "shared": SHARED}
+        plan = delivery.archive_plan(nmt, commits, "C:/dev/Multitool/NeversoftMultitool")
+        self.assertEqual(plan[0].get("include") or [], [])
+        specs = delivery.archive_pathspecs(plan[1])
+        self.assertEqual(specs[0], "--")
+        self.assertNotIn(".", specs)
+        self.assertIn("src/Slfx77.Multitool.Core", specs)
+        self.assertNotIn("docs", specs)
+        self.assertFalse(any(spec.startswith("docs/validation") for spec in specs))
+        self.assertIn(":(exclude)tools/reverse-engineering/ps2/vu_disasm.py", delivery.archive_pathspecs(plan[0]))
+        text = delivery.application_source_text(nmt, {"commits": commits, "sdk": {"windows": "10.0.401"}}, TABLE)
+        self.assertIn("## Shared paths", text)
+        self.assertIn("- `third_party/Win2D`", text)
+        self.assertIn("less the paths left out above and with only the Shared paths above.", text)
+
+    def test_source_lists_are_read_from_the_committed_archiver_without_running_it(self):
+        nmt = next(app for app in TABLE["apps"] if app["key"] == "nmt")
+        exclusions = ", ".join(repr(path) for path in nmt["source_exclude"])
+        inputs = ", ".join(repr(path) for path in nmt["shared_include"])
+        same = f"import os\nAPP_EXCLUSIONS = ({exclusions},)\nSHARED_INPUTS = (\n    {inputs},\n)\nos.remove('never')\n"
+        self.assertEqual(delivery.source_list_findings(nmt, same), [])
+        fewer = same.replace(", 'tools/scripts/NOTICE.md'", "")
+        self.assertNotEqual(fewer, same)
+        findings = delivery.source_list_findings(nmt, fewer)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("only in the table ['tools/scripts/NOTICE.md']", findings[0])
+        self.assertIn("assigns no list of strings to SHARED_INPUTS", delivery.source_list_findings(nmt, "APP_EXCLUSIONS = ()\n")[1])
+        self.assertIsNone(delivery.committed_list("SHARED_INPUTS = tuple(sorted(x))\n", "SHARED_INPUTS"))
 
 
 class NoticeTests(unittest.TestCase):

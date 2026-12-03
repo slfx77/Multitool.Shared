@@ -7,6 +7,7 @@ using Xunit;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Exercises native descriptor heap ownership and range handles without submitting GPU work.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ShaderDescriptorHeapTests
 {
     private const string WindowsReason = "Native descriptor heap tests require Windows D3D12.";

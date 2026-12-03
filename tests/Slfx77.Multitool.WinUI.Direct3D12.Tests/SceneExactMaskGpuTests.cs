@@ -18,6 +18,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 ///     Texels pair horizontally into derivative quads (190, 200), (200, 210), (199, 201) and (250, 255), so each
 ///     smoothed pixel asserted here has a known alpha derivative; the (199, 201) partner is partial and not asserted.
 /// </remarks>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class SceneExactMaskGpuTests
 {
     private const string WindowsReason = "The exact mask regression requires Windows D3D12 and D3DCompiler.";

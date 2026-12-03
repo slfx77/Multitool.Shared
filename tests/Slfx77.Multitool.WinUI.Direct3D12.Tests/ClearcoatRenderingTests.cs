@@ -15,6 +15,7 @@ using ShaderResourceViewDimension = Vortice.Direct3D12.ShaderResourceViewDimensi
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Executes the production scene shader with independent linear coat maps and reads fenced Float32 pixels.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ClearcoatRenderingTests
 {
     private const string WindowsReason = "The clearcoat regression requires Windows D3D12 and D3DCompiler.";

@@ -16,6 +16,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 ///     Executes the production alpha partition in a fenced native color/depth fixture with deliberately adverse
 ///     triangle order.
 /// </summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class SceneBlendFragmentGpuTests
 {
     private const string WindowsReason =

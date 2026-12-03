@@ -8,6 +8,7 @@ using Xunit;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Checks dynamic pipeline publication and ownership without recording or submitting GPU work.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ShaderPipelineCacheTests
 {
     private const string WindowsReason = "Native pipeline cache tests require Windows D3D12 and D3DCompiler.";

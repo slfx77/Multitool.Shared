@@ -10,6 +10,7 @@ using Range = Vortice.Direct3D12.Range;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Executes custom pass sequences and checks borrowed native identity, subresources and abort behavior.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ShaderPassGpuTests
 {
     private const string WindowsReason = "Native pass recording requires Windows D3D12.";

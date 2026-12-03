@@ -9,6 +9,7 @@ using Range = Vortice.Direct3D12.Range;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Exercises caller-defined native graphics and compute pipelines without the stock scene ABI.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ShaderPipelineResourcesTests
 {
     private const string WindowsReason = "Native pipeline tests require Windows D3D12 and D3DCompiler.";

@@ -14,6 +14,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 ///     inspection, one at it blends, an animated base alpha crosses it, the split passes and four samples agree, and an
 ///     undeclared draw blends every texel whatever its cutoff lane holds.
 /// </summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class SceneBlendAlphaCutoffGpuTests
 {
     private const string WindowsReason = "The blend cutoff regression requires Windows D3D12 and D3DCompiler.";

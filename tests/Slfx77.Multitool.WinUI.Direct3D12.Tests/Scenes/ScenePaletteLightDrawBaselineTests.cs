@@ -9,6 +9,7 @@ using static Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.ScenePaletteLightTes
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 
 /// <summary>Pixel baselines on WARP for the existing palette-light pipeline with and without a depth scale.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ScenePaletteLightDrawBaselineTests
 {
     private const string NonLensSha256 = "6dd3b7b0ce68b15429c6df40c4a8e3348b28c8109b8afcccc2928fc4a27ca2a8";

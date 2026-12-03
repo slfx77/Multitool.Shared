@@ -10,6 +10,7 @@ using Range = Vortice.Direct3D12.Range;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Exercises the shared recorder against WARP queues with independently controlled fence progress.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class NativeFrameRecorderTests
 {
     private const string WindowsReason = "Native frame recording requires Windows D3D12.";

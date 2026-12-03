@@ -25,6 +25,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 ///     integer kinds see whole engine units. Pixels whose analytic input lies near a floor boundary are not special: the
 ///     comparison uses the GPU's own captured floats, so the CPU floors exactly what the GPU floored.
 /// </remarks>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ScenePaletteLightGpuTests
 {
     private const string WindowsReason = "The palette light route requires Windows D3D12 and D3DCompiler.";

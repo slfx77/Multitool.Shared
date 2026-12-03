@@ -31,6 +31,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 ///         renderer and are not run here.
 ///     </para>
 /// </remarks>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class SceneScreenBackgroundShaderGpuTests
 {
     private const string WindowsReason = "The screen background pass requires Windows D3D12 and D3DCompiler.";

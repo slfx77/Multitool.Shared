@@ -8,6 +8,7 @@ using Range = Vortice.Direct3D12.Range;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Checks independent native pipeline families retaining one explicitly owned root signature.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class ShaderSharedRootTests
 {
     private const string WindowsReason = "Shared-root tests require Windows D3D12 and D3DCompiler.";

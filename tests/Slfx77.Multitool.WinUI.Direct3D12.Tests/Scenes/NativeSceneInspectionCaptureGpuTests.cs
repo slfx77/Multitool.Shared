@@ -34,6 +34,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 ///         WorldViewerProbeSceneInspection.
 ///     </para>
 /// </remarks>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class NativeSceneInspectionCaptureGpuTests
 {
     private const string WindowsReason = "Inspection drawing requires Windows D3D12 and D3DCompiler.";

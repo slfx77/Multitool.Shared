@@ -14,6 +14,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 ///     light: normal policy 3 lights the back face as the front, with and without a normal map whose bitangent is not
 ///     reversed, while policy 0 keeps today's dark back face.
 /// </summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class SceneBackFaceLightingGpuTests
 {
     private const string WindowsReason = "The back-face lighting regression requires Windows D3D12 and D3DCompiler.";

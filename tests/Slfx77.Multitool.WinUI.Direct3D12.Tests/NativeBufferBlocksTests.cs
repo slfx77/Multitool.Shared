@@ -9,6 +9,7 @@ using MapRange = Vortice.Direct3D12.Range;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Exercises actual committed-buffer ownership, device charges and transfers on WARP.</summary>
+[Collection(Direct3D12DeviceTestGroup.Name)]
 public sealed class NativeBufferBlocksTests
 {
     private const string WindowsReason = "Native buffer tests require Windows D3D12 WARP.";

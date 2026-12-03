@@ -86,7 +86,8 @@ All additions are new types or init-only members; see "Compatibility" below.
   provider): a `MapViewRasterRequest` (area, pixel size, visible layers and categories,
   disabled filter) yields a `MapViewRaster` with an `IsComplete` flag for re-requests.
 - `MapGrid` describes the cell grid (origin, cell size, inverted rows for north-up maps
-  of +Y-north worlds, label threshold); `MapGridCell` names a cell.
+  of +Y-north worlds, label threshold, optional cell bounds of a finite world);
+  `MapGridCell` names a cell.
 - `MapLayer` gains `Markers`, `MarkerStyle`, `MarkerSource`, `ShapeSource`,
   `TileSource`, `ViewRasterSource`, `ExclusiveGroupId` (radio-style background choice)
   and `SupersedesLayerIds` (a rendered layer replacing object dots and flat water).
@@ -411,8 +412,10 @@ color at alpha 200 with a white outline; drawn footprints are one-DIP rotated ou
 (reddish when `ApproximateFootprint`) with a six-DIP center dot; labels are Segoe UI 10
 in dark pills. Outlines follow the footprint, else a circle on footprint layers, else the
 hit square. The grid is one cached path, white at alpha 40, labels "column,row" in
-Consolas 10 above the grid's label scale. Text layouts, grid geometry and shape path
-geometry are cached with the renderer, which retires with the document, device or canvas.
+Consolas 10 above the grid's label scale; which lines and labels are drawn is
+`MapGridDrawPlan`'s (see "Cell grid draw plan and cell bounds"). Text layouts, grid
+geometry and shape path geometry are cached with the renderer, which retires with the
+document, device or canvas.
 
 Shapes draw in document order through `MapShapeGeometryCache` (internal).
 `MapShapeBatchPlan` (internal, plain values) splits each layer's shape list once into
@@ -517,10 +520,11 @@ checkboxes such as "Map markers", "Initially disabled") bind to one map and foll
 ### Differences and remaining gaps
 
 - Kept from S1: exclusive thresholds, inclusive radii, up to 64 ranked hits.
-- Grid labels are drawn for every visible cell (the World tab labels only existing
-  cells), only on cells at least 24 DIPs wide, at most 1,024 per frame, inset by
-  50/4,096 of the cell. Lines are capped at 401 per axis around the view center where
-  the World tab clamps cells to -200..200.
+- Grid labels are drawn for every visible cell inside the grid's bounds (the World tab
+  labels only existing cells), only on cells at least 24 DIPs wide, at most 1,024 per
+  frame by a power-of-two stride, inset by 50/4,096 of the cell. Lines are drawn all or
+  nothing: none below 4 DIPs a cell or over 401 per axis, where the World tab clamps
+  cells to -200..200.
 - Until S3.8, every materialized marker uses the map-marker dot look; the World tab's
   object dots (opaque, no outline), small-footprint and missing-footprint circles, and
   actor dots arrive with marker sources. S1's mapping table lists "Diameter 4" for
@@ -1048,3 +1052,30 @@ program selects (`WorldScenePaletteLightStreams.Restore`), and names every place
 `WorldScenePlacementName.Format(instanceId, ordinal)`: "{InstanceId:X16}#{Ordinal}", the full occurrence identity a
 palette light route maps to its placement record (one instance id can be placed more than once). A composed document
 carrying restored streams needs a draw route factory. See [palette-light-tables.md](palette-light-tables.md).
+
+## Cell grid draw plan and cell bounds
+
+December 1, 2026, from BMT's Daggerfall world maps: at fit the retail-sized map drew a pale 536-DIP square (the 401-line
+cap kept 200 cells each side of the view center, at 1.341 DIPs a cell, so every device pixel of that block took one
+line's alpha), and the 28 x 25 world of the 1996 demos drew lines and labels over its empty margins, its labels stopping
+partway down where the 1,024-visit budget ran out. Both rules now live in Core, tested without a device, and the WinUI
+renderer and BMT's PNG export draw only what Core decides.
+
+- `MapGridDrawPlan.Build(grid, view, labels)` returns a `MapGridLayout` (the line range, a `MapGridLineState`, the label
+  stride and the label size that fits a cell's inset) and appends `MapGridLabel`s (cell and inset top-left anchor in
+  viewport DIPs) in row order.
+- Lines are all or nothing. The range is the visible area plus one cell each side, clipped to the grid's bounds. None is
+  drawn below `MinimumLineSpacing` (4 DIPs a cell: a one-DIP antialiased line lights up to two device pixels, so four is
+  the first spacing whose unlit gap is as wide as the line) or when an axis needs more than `MaximumLinesPerAxis` (401);
+  otherwise every unit line is drawn. The center clamp is gone: a partial grid is never drawn. On a view whose longer
+  side exceeds 1,592 DIPs the cap, not the spacing, sets where lines appear: at cells of about that side / 398 DIPs.
+- Labels keep their gates (strictly above `LabelMinimumScale`, cells at least 24 DIPs, measured text inside the inset),
+  but the candidates are the cells that intersect the viewport and lie inside the bounds. Over `MaximumLabels` (1,024)
+  the plan keeps the cells whose displayed column and row are multiples of the smallest sufficient power of two (floor
+  modulo), so labels spread over the whole view and zooming in only adds labels.
+- `MapGrid` takes an optional `cellBounds` (last constructor parameter), a `MapGridCellRange` in the grid's own
+  numbers, the numbers `TryGetCell` returns and views label, whatever the inversion; `CellBounds` and `Contains` expose
+  it. `TryGetCell` and `GetCellBounds` ignore it, so chunk layouts and cell inspection are unchanged. A grid without
+  bounds is unbounded, as before. The map preview's hover readout names a cell only when the grid contains it.
+- BMT's Daggerfall world map bounds its map-pixel grid to the world's W x H pixels (retail and the 1995 demos
+  1,000 x 500, the 1996 demos 28 x 25), so the PAK overlays' stored column at x = -1 gets no line, label or readout.

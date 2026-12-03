@@ -1282,7 +1282,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
     }
 
-    /// <summary>Resolves the status-line hover text: the host's lookup, else a marker label or the cell numbers.</summary>
+    /// <summary>
+    ///     Resolves the status-line hover text: the host's lookup, else a marker label or the cell numbers; a cell outside
+    ///     the grid's cell bounds names no coordinate.
+    /// </summary>
     /// <param name="hit">The best hit, or null.</param>
     /// <param name="point">The pointer's map position.</param>
     /// <returns>The text, or null for none.</returns>
@@ -1309,7 +1312,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             return _strings.Format("Map.Hover.Marker", marker.Label);
         }
 
-        return _document?.Grid is { } grid && grid.TryGetCell(point, out var cell)
+        return _document?.Grid is { } grid && grid.TryGetCell(point, out var cell) && grid.Contains(cell)
             ? _strings.Format("Map.Hover.Cell", cell.Column, cell.Row)
             : null;
     }

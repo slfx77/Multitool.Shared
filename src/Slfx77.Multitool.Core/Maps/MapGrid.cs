@@ -13,6 +13,12 @@ namespace Slfx77.Multitool.Core.Maps;
 ///     (Arena's MIF columns run east to west on a north-up, east-right map). The grid is descriptive: views draw lines,
 ///     labels and cursor cells from it, and scene
 ///     chunk sources use it as their chunk layout.
+///     <para>
+///         A grid is unbounded unless it is given <see cref="CellBounds" />, the cells of a finite world in the grid's own
+///         numbers. Views then draw lines and labels only for those cells (<see cref="MapGridDrawPlan" />) and a cursor
+///         readout may test <see cref="Contains" />; <see cref="TryGetCell" /> and <see cref="GetCellBounds" /> ignore the
+///         bounds, so chunk layouts and cell inspection are the same for a bounded grid.
+///     </para>
 /// </remarks>
 public sealed class MapGrid
 {
@@ -26,9 +32,15 @@ public sealed class MapGrid
     ///     disables labels.
     /// </param>
     /// <param name="invertColumns">Whether column numbers increase toward negative map X.</param>
-    /// <exception cref="ArgumentOutOfRangeException">A value is non-finite, nonpositive or negative.</exception>
+    /// <param name="cellBounds">
+    ///     The cells of a finite world in the grid's own numbers, outside which views draw no line or label; null for
+    ///     an unbounded grid.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A value is non-finite, nonpositive or negative, or the cell bounds are the uninitialized default value.
+    /// </exception>
     public MapGrid(MapPoint origin, double cellWidth, double cellHeight, bool invertRows = false,
-        double labelMinimumScale = 0, bool invertColumns = false)
+        double labelMinimumScale = 0, bool invertColumns = false, MapGridCellRange? cellBounds = null)
     {
         MapValidation.Point(origin, nameof(origin));
         if (!double.IsFinite(cellWidth) || cellWidth <= 0)
@@ -46,12 +58,18 @@ public sealed class MapGrid
             throw new ArgumentOutOfRangeException(nameof(labelMinimumScale));
         }
 
+        if (cellBounds is { ColumnCount: < 1 } or { RowCount: < 1 })
+        {
+            throw new ArgumentOutOfRangeException(nameof(cellBounds));
+        }
+
         Origin = origin;
         CellWidth = cellWidth;
         CellHeight = cellHeight;
         InvertRows = invertRows;
         InvertColumns = invertColumns;
         LabelMinimumScale = labelMinimumScale;
+        CellBounds = cellBounds;
     }
 
     /// <summary>Gets the map position of the cell corner at column zero and the row-zero boundary.</summary>
@@ -71,6 +89,17 @@ public sealed class MapGrid
 
     /// <summary>Gets the exclusive scale threshold above which views label cells.</summary>
     public double LabelMinimumScale { get; }
+
+    /// <summary>Gets the cells of a finite world in the grid's own numbers, or null for an unbounded grid.</summary>
+    public MapGridCellRange? CellBounds { get; }
+
+    /// <summary>Tests whether a cell lies inside the grid's cell bounds; every cell does on an unbounded grid.</summary>
+    /// <param name="cell">The cell, in the grid's own numbers.</param>
+    /// <returns>True when the grid is unbounded or its bounds contain the cell.</returns>
+    public bool Contains(MapGridCell cell)
+    {
+        return CellBounds is not { } bounds || bounds.Contains(cell);
+    }
 
     /// <summary>Finds the cell containing a map point; a point on a shared edge belongs to the higher-numbered cell.</summary>
     /// <param name="point">The map point.</param>

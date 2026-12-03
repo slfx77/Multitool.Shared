@@ -5,7 +5,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Maps;
 
-/// <summary>Checks grid cell lookup and bounds, including the inverted-row convention of north-up Gamebryo maps.</summary>
+/// <summary>
+///     Checks grid cell lookup and bounds, including the inverted-row convention of north-up Gamebryo maps, and the
+///     optional cell bounds of a finite world.
+/// </summary>
 public sealed class MapGridTests
 {
     /// <summary>
@@ -74,5 +77,48 @@ public sealed class MapGridTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapGrid(default, 1, 1, labelMinimumScale: -1));
         Assert.True(double.IsPositiveInfinity(
             new MapGrid(default, 1, 1, labelMinimumScale: double.PositiveInfinity).LabelMinimumScale));
+    }
+
+    /// <summary>
+    ///     Cell bounds are optional and in the grid's own numbers: an unbounded grid contains every cell; the bounds
+    ///     (0, 0, 28, 25) of a 28 x 25 world (the 1996 Daggerfall demos') contain (0, 0) and (27, 24) but not column -1,
+    ///     column 28 or row 25; a negative range ends where its counts say; empty and unrepresentable ranges, and the
+    ///     uninitialized default as a grid's bounds, are refused.
+    /// </summary>
+    /// <remarks>
+    ///     Control: the cell lookup and cell rectangles ignore the bounds, so a point over the stored overlay column at
+    ///     x = -1 still lies in cell (-1, 5) at (-1, 5, 1, 1); a bounded lookup would change chunk layouts and inspection.
+    ///     The largest representable range ends at column <see cref="int.MaxValue" />; one more column overflows.
+    /// </remarks>
+    [Fact]
+    public void CellBoundsAreOptionalAndInTheGridsOwnNumbers()
+    {
+        var unbounded = new MapGrid(default, 1, 1);
+        Assert.Null(unbounded.CellBounds);
+        Assert.True(unbounded.Contains(new MapGridCell(-1, 5)));
+        var world = new MapGridCellRange(0, 0, 28, 25);
+        var grid = new MapGrid(default, 1, 1, cellBounds: world);
+        Assert.Equal(world, grid.CellBounds);
+        Assert.Equal((27, 24), (world.LastColumn, world.LastRow));
+        Assert.True(grid.Contains(new MapGridCell(0, 0)));
+        Assert.True(grid.Contains(new MapGridCell(27, 24)));
+        Assert.False(grid.Contains(new MapGridCell(-1, 5)));
+        Assert.False(grid.Contains(new MapGridCell(28, 0)));
+        Assert.False(grid.Contains(new MapGridCell(0, 25)));
+        Assert.True(grid.TryGetCell(new MapPoint(-0.5, 5.5), out var overlay));
+        Assert.Equal(new MapGridCell(-1, 5), overlay);
+        Assert.Equal(new MapRectangle(-1, 5, 1, 1), grid.GetCellBounds(overlay));
+        var negative = new MapGridCellRange(-3, -2, 6, 4);
+        Assert.Equal((2, 1), (negative.LastColumn, negative.LastRow));
+        Assert.True(negative.Contains(new MapGridCell(-3, -2)));
+        Assert.False(negative.Contains(new MapGridCell(3, 0)));
+        Assert.Equal(int.MaxValue, new MapGridCellRange(int.MaxValue, 0, 1, 1).LastColumn);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MapGridCellRange(0, 0, 0, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MapGridCellRange(0, 0, 1, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MapGridCellRange(2, 0, int.MaxValue, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MapGridCellRange(0, 2, 1, int.MaxValue));
+        Assert.False(default(MapGridCellRange).Contains(default));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapGrid(default, 1, 1, cellBounds: default(MapGridCellRange)));
     }
 }

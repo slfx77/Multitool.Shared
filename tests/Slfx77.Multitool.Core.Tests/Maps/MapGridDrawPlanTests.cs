@@ -8,9 +8,10 @@ namespace Slfx77.Multitool.Core.Tests.Maps;
 
 /// <summary>
 ///     Checks the grid draw plan: unit lines all or nothing (none below four DIPs a cell or over 401 lines an axis, never
-///     a clamped block), lines and labels clipped to a grid's cell bounds in its own numbers, and labels on visible cells
-///     thinned by a power-of-two stride so the budget covers the whole view. Every expected number is worked out by
-///     hand from the stated rules; each case has a control a plausible wrong rule would fail.
+///     a clamped block), lines and labels clipped to a grid's cell bounds in its own numbers, labels on visible cells
+///     thinned by a power-of-two stride so the budget covers the whole view, and both decisions independent of the pan.
+///     Every expected number is worked out by hand from the stated rules; each case has a control a plausible wrong rule
+///     would fail.
 /// </summary>
 public sealed class MapGridDrawPlanTests
 {
@@ -34,6 +35,9 @@ public sealed class MapGridDrawPlanTests
 
     /// <summary>A north-up Gamebryo grid's displayed rows from the top of the view down.</summary>
     private static readonly int[] GamebryoRowsTopDown = [1, 0, -1, -2];
+
+    /// <summary>The padded line counts a 397.5-cell span takes as it pans across one cell.</summary>
+    private static readonly long[] CapBoundaryLineCounts = [401, 402];
 
     /// <summary>
     ///     An unbounded north-up Gamebryo grid (4,096-unit cells, inverted rows) at 81.92 DIPs a cell keeps today's
@@ -138,6 +142,64 @@ public sealed class MapGridDrawPlanTests
         var (narrow, _) = Plan(grid, 0, 0, 4.5, 1600, 600);
         Assert.Equal(MapGridLineState.Drawn, narrow.Lines);
         Assert.Equal((-179L, 179L, -68L, 68L), Lines(narrow));
+    }
+
+    /// <summary>
+    ///     The line cap depends on the zoom, not the pan: a 1,920-DIP view spanning 397.5 unit cells could need
+    ///     ceil(397.5) + 4 = 402 lines, so it draws none at any of 20 pans across one cell; at 396.5 cells it could need
+    ///     401 and draws them all at every pan.
+    /// </summary>
+    /// <remarks>
+    ///     Control: the padded range the plan reports at 397.5 cells holds 401 lines at some of those pans and 402 at
+    ///     others, so a cap on the current range would switch the whole grid on and off while the view pans.
+    /// </remarks>
+    [Fact]
+    public void LineCapDoesNotDependOnPan()
+    {
+        var grid = new MapGrid(default, 1, 1);
+        var capped = 1920 / 397.5;
+        var drawn = 1920 / 396.5;
+        var counts = new HashSet<long>();
+        for (var step = 0; step < 20; step++)
+        {
+            var x = step * .05;
+            var (over, _) = Plan(grid, x, 0, capped, 1920, 600);
+            Assert.Equal(MapGridLineState.OverLineCap, over.Lines);
+            counts.Add(over.LastColumnLine - over.FirstColumnLine + 1);
+            var (under, _) = Plan(grid, x, 0, drawn, 1920, 600);
+            Assert.Equal(MapGridLineState.Drawn, under.Lines);
+            Assert.True(under.LastColumnLine - under.FirstColumnLine + 1 <= MapGridDrawPlan.MaximumLinesPerAxis);
+        }
+
+        Assert.Equal(CapBoundaryLineCounts, counts.Order());
+    }
+
+    /// <summary>
+    ///     The label stride depends on the zoom, not the pan: a 945 x 945 view of 30-DIP unit cells spans 31.5 cells
+    ///     each way, so it could show ceil(31.5) + 1 = 33 x 33 = 1,089 cells, over the budget, and labels every second
+    ///     number at each of 16 pans across one cell.
+    /// </summary>
+    /// <remarks>
+    ///     Control: centered on (0, 0) the view shows 32 x 32 = 1,024 cells, within the budget, and centered on
+    ///     (0.5, 0.5) it shows 33 x 33 = 1,089, so a stride chosen from the current cells would drop three quarters of the
+    ///     labels and bring them back while the view pans.
+    /// </remarks>
+    [Fact]
+    public void LabelStrideDoesNotDependOnPan()
+    {
+        var grid = new MapGrid(default, 1, 1);
+        for (var column = 0; column < 4; column++)
+        {
+            for (var row = 0; row < 4; row++)
+            {
+                var (layout, labels) = Plan(grid, column * .25, row * .25, 30, 945, 945);
+                Assert.Equal(2, layout.LabelStride);
+                Assert.All(labels, static label => Assert.True(label.Cell.Column % 2 == 0 && label.Cell.Row % 2 == 0));
+            }
+        }
+
+        Assert.Equal(1024L, VisibleCells(grid, new MapViewportState(new MapPoint(0, 0), 30, 945, 945)));
+        Assert.Equal(1089L, VisibleCells(grid, new MapViewportState(new MapPoint(.5, .5), 30, 945, 945)));
     }
 
     /// <summary>
@@ -349,6 +411,21 @@ public sealed class MapGridDrawPlanTests
     {
         return (labels.Min(static label => label.Cell.Column), labels.Max(static label => label.Cell.Column),
             labels.Min(static label => label.Cell.Row), labels.Max(static label => label.Cell.Row));
+    }
+
+    /// <summary>Counts the cells of an unbounded upright grid that intersect the viewport, from its edges alone.</summary>
+    /// <param name="grid">The grid.</param>
+    /// <param name="view">The viewport.</param>
+    /// <returns>The visible columns times the visible rows.</returns>
+    private static long VisibleCells(MapGrid grid, MapViewportState view)
+    {
+        var topLeft = view.ToMap(new MapPoint(0, 0));
+        var bottomRight = view.ToMap(new MapPoint(view.ViewportWidth, view.ViewportHeight));
+        var columns = (long)Math.Ceiling((bottomRight.X - grid.Origin.X) / grid.CellWidth) -
+                      (long)Math.Floor((topLeft.X - grid.Origin.X) / grid.CellWidth);
+        var rows = (long)Math.Ceiling((bottomRight.Y - grid.Origin.Y) / grid.CellHeight) -
+                   (long)Math.Floor((topLeft.Y - grid.Origin.Y) / grid.CellHeight);
+        return columns * rows;
     }
 
     /// <summary>

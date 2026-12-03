@@ -523,8 +523,8 @@ checkboxes such as "Map markers", "Initially disabled") bind to one map and foll
 - Grid labels are drawn for every visible cell inside the grid's bounds (the World tab
   labels only existing cells), only on cells at least 24 DIPs wide, at most 1,024 per
   frame by a power-of-two stride, inset by 50/4,096 of the cell. Lines are drawn all or
-  nothing: none below 4 DIPs a cell or over 401 per axis, where the World tab clamps
-  cells to -200..200.
+  nothing: none below 4 DIPs a cell or when an axis could need over 401 lines, where the
+  World tab clamps cells to -200..200. Both decisions follow the zoom, never the pan.
 - Until S3.8, every materialized marker uses the map-marker dot look; the World tab's
   object dots (opaque, no outline), small-footprint and missing-footprint circles, and
   actor dots arrive with marker sources. S1's mapping table lists "Diameter 4" for
@@ -717,28 +717,6 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   I/O or event-history state, and allocates a transfer only when a place is carried. Missing
   ground does not reject a deliberate transfer: collision providers may report unknown or
   absent ground, including valid free-camera positions.
-- `LastSwitchTransfersFocus` (December 2026, for Mobile's d20 REQUEST-MODE, member 6) says
-  whether the last accepted view request was a solo switch, the only kind on which the
-  host carries a place as above. It is true after `TrySetMode` while split view is off
-  (the "2D map" and "3D scene" choices call it) and after `SelectEntryAsync` for the open
-  entry when split view is off afterwards. It is false after `TrySetMode` while split
-  view is shown (that leaves split view and carries nothing), after a pane is activated
-  by pointer or keyboard focus in split view, after `SelectEntryAsync` for the open entry
-  when it shows split view, and after `TrySetSplitView` (the "2D + 3D" choice). The host
-  sets it before raising `ModeChanged`, so a handler reads the value for the switch that
-  raised the event, and also on a request that leaves the active view unchanged and
-  raises no event. Refused requests, opening another entry (which raises `EntryChanged`,
-  not `ModeChanged`) and clearing the source leave it unchanged; it is false before the
-  first request. It means a solo switch, not that the camera or the map moved: nothing is
-  captured while the map has no presentation, when leaving a map not yet laid out or at
-  its home center with nothing selected, or when leaving a 3D view without a camera or
-  scene, or whose eye has no position in the map's frame; and the 3D view drops a carried
-  place its scene refuses and applies one only once it is ready. A `ModeChanged` handler
-  can thus tell a solo switch from a split-pane activation, which raises the same event.
-  The ControlGallery world viewer probe (`WorldViewerProbeSoloSwitch`) checks these
-  cases, activating panes by keyboard focus, except pointer activation and a
-  `SelectEntryAsync` that turns split view off; it also checks a switch from an unmoved
-  map, entry opens, refused requests and a request that changes nothing.
 - Selection is by element identity in both views. A 2D selection maps through the map
   presentation's `IWorldElementTargets`; a 3D pick reports the element of the picked
   placement. `SelectElement` and `NavigateToElement` act on the view shown (the map frames
@@ -1066,13 +1044,25 @@ renderer and BMT's PNG export draw only what Core decides.
   viewport DIPs) in row order.
 - Lines are all or nothing. The range is the visible area plus one cell each side, clipped to the grid's bounds. None is
   drawn below `MinimumLineSpacing` (4 DIPs a cell: a one-DIP antialiased line lights up to two device pixels, so four is
-  the first spacing whose unlit gap is as wide as the line) or when an axis needs more than `MaximumLinesPerAxis` (401);
-  otherwise every unit line is drawn. The center clamp is gone: a partial grid is never drawn. On a view whose longer
-  side exceeds 1,592 DIPs the cap, not the spacing, sets where lines appear: at cells of about that side / 398 DIPs.
+  the first spacing whose unlit gap is as wide as the line) or when an axis could need more than `MaximumLinesPerAxis`
+  (401) at this zoom; otherwise every unit line is drawn. The center clamp is gone: a partial grid is never drawn. On a
+  view whose longer side exceeds 1,588 DIPs the cap, not the spacing, sets where lines appear: at cells of at least that
+  side / 397 DIPs.
+- Neither all-or-nothing decision depends on the pan (December 2, Foundation, after an independent review of the
+  hand-over): where a view's edges fall inside a cell moves its padded range by one line and its visible cells by one,
+  so a count of the current range switched the whole grid, or three quarters of the labels, on and off as the view
+  panned by a fraction of a cell. Each axis decides with the largest count any pan gives at this zoom: a view spanning
+  `s` cells (its size in DIPs over the zoom and the cell size) could need `ceil(s) + 4` lines and show `ceil(s) + 1`
+  cells, or the bounds' own line and cell counts when those are smaller. The two edges are rounded separately, so where
+  `s` lies a rounding step short of a whole number a frame can show one cell more; that frame's own count then decides,
+  and neither limit is ever exceeded. A bounded grid therefore has one cap at one zoom: seen near its edge, it draws no
+  line where its middle would need more than 401.
 - Labels keep their gates (strictly above `LabelMinimumScale`, cells at least 24 DIPs, measured text inside the inset),
-  but the candidates are the cells that intersect the viewport and lie inside the bounds. Over `MaximumLabels` (1,024)
-  the plan keeps the cells whose displayed column and row are multiples of the smallest sufficient power of two (floor
-  modulo), so labels spread over the whole view and zooming in only adds labels.
+  but the candidates are the cells that intersect the viewport and lie inside the bounds. When the view could show more
+  than `MaximumLabels` (1,024) of them at this zoom, the plan keeps the cells whose displayed column and row are
+  multiples of a power of two (floor modulo): the smallest whose bound keeps every pan at this zoom within the budget,
+  a bounded axis counting no more aligned numbers than its bounds hold. Labels spread over the whole view, panning
+  changes the stride only in a frame whose edges round one cell wider, and zooming in only adds labels.
 - `MapGrid` takes an optional `cellBounds` (last constructor parameter), a `MapGridCellRange` in the grid's own
   numbers, the numbers `TryGetCell` returns and views label, whatever the inversion; `CellBounds` and `Contains` expose
   it. `TryGetCell` and `GetCellBounds` ignore it, so chunk layouts and cell inspection are unchanged. A grid without

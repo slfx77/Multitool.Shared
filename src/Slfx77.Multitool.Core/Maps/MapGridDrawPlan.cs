@@ -8,19 +8,30 @@ namespace Slfx77.Multitool.Core.Maps;
 ///         Lines. Along each axis the range is every edge of the visible area plus one cell of padding on each side,
 ///         intersected with the grid's <see cref="MapGrid.CellBounds" /> when it has them, so a bounded grid draws its
 ///         outer border and nothing beyond it. Lines are drawn all or nothing: none when neighboring lines would be closer
-///         than <see cref="MinimumLineSpacing" /> DIPs (they would read as a tint, not as cells), none when an axis needs
-///         more than <see cref="MaximumLinesPerAxis" /> lines, otherwise every unit line of the range. A partial grid is
-///         never drawn, so the edge of a capped block can never read as map content.
+///         than <see cref="MinimumLineSpacing" /> DIPs (they would read as a tint, not as cells), none when an axis could
+///         need more than <see cref="MaximumLinesPerAxis" /> lines, otherwise every unit line of the range. A partial grid
+///         is never drawn, so the edge of a capped block can never read as map content.
+///     </para>
+///     <para>
+///         Both all-or-nothing decisions, the line cap and the label stride, depend on the zoom and the view's size, never
+///         on where the view is panned. Where an axis's edges fall inside a cell changes its padded range by one line and
+///         its visible cells by one, so counting the current range would switch the whole grid, or three quarters of the
+///         labels, on and off while the user pans by a fraction of a cell. Each axis therefore decides with the largest
+///         count any pan can give at this zoom: for a view spanning <c>s</c> cells, <c>ceil(s) + 4</c> lines and
+///         <c>ceil(s) + 1</c> visible cells, or the bounds' own line and cell counts when those are smaller. The two
+///         edges are rounded separately, so where <c>s</c> lies a rounding step short of a whole number a frame can show
+///         one cell more than that; the frame's own count then decides, so neither limit is ever exceeded.
 ///     </para>
 ///     <para>
 ///         Labels. Planned strictly above <see cref="MapGrid.LabelMinimumScale" /> when both projected cell sides are at
 ///         least <see cref="MinimumLabeledCellSize" /> DIPs. The candidates are the cells that intersect the viewport and
-///         lie inside the cell bounds. When they number more than <see cref="MaximumLabels" />, only the cells whose
-///         displayed column and row are both multiples of the smallest sufficient power of two are kept (floor modulo,
-///         so negative numbers align too): the kept labels spread over the whole view instead of stopping partway down,
-///         and zooming in only adds labels. Labels are appended in row order (line index, then column index). The view
-///         measures each label's text and draws it only when it fits <see cref="MapGridLayout.LabelWidth" /> by
-///         <see cref="MapGridLayout.LabelHeight" />.
+///         lie inside the cell bounds. When they could number more than <see cref="MaximumLabels" /> at this zoom, only the
+///         cells whose displayed column and row are both multiples of a power of two are kept (floor modulo, so negative
+///         numbers align too): the smallest one whose bound keeps every pan at this zoom within the budget, a bounded
+///         axis counting no more aligned numbers than its bounds hold. The kept labels spread over the whole view instead
+///         of stopping partway down, and zooming in only adds labels. Labels are appended in row order (line index, then
+///         column index). The view measures each label's text and draws it only when it fits
+///         <see cref="MapGridLayout.LabelWidth" /> by <see cref="MapGridLayout.LabelHeight" />.
 ///     </para>
 /// </remarks>
 public static class MapGridDrawPlan
@@ -73,10 +84,13 @@ public static class MapGridDrawPlan
             rowBounds = (bounds.FirstRow, bounds.LastRow);
         }
 
-        if (!Axis.TryCreate(topLeft.X, bottomRight.X, grid.Origin.X, grid.CellWidth, grid.InvertColumns, columnBounds,
-                out var columns) ||
-            !Axis.TryCreate(topLeft.Y, bottomRight.Y, grid.Origin.Y, grid.CellHeight, grid.InvertRows, rowBounds,
-                out var rows))
+        // The spans in cells come from the view's size alone, so no pan can move them by a rounding step.
+        var columnSpan = view.ViewportWidth / (view.Scale * grid.CellWidth);
+        var rowSpan = view.ViewportHeight / (view.Scale * grid.CellHeight);
+        if (!Axis.TryCreate(topLeft.X, bottomRight.X, columnSpan, grid.Origin.X, grid.CellWidth, grid.InvertColumns,
+                columnBounds, out var columns) ||
+            !Axis.TryCreate(topLeft.Y, bottomRight.Y, rowSpan, grid.Origin.Y, grid.CellHeight, grid.InvertRows,
+                rowBounds, out var rows))
         {
             return new MapGridLayout(MapGridLineState.Unrepresentable, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -103,7 +117,7 @@ public static class MapGridDrawPlan
             labelWidth, labelHeight);
     }
 
-    /// <summary>Decides whether the lines of a nonempty range are drawn, before any range is limited.</summary>
+    /// <summary>Decides whether the lines of a nonempty range are drawn, by the most lines any pan gives.</summary>
     /// <param name="grid">The grid.</param>
     /// <param name="view">The viewport.</param>
     /// <param name="columns">The column axis.</param>
@@ -116,19 +130,22 @@ public static class MapGridDrawPlan
             return MapGridLineState.Unresolved;
         }
 
-        return columns.LineCount > MaximumLinesPerAxis || rows.LineCount > MaximumLinesPerAxis
+        return columns.MaximumLines > MaximumLinesPerAxis || rows.MaximumLines > MaximumLinesPerAxis
             ? MapGridLineState.OverLineCap
             : MapGridLineState.Drawn;
     }
 
-    /// <summary>Finds the smallest power of two whose aligned candidate cells number at most the label budget.</summary>
+    /// <summary>
+    ///     Finds the smallest power of two whose bound on the aligned candidate cells, at any pan at this zoom, stays
+    ///     within the label budget.
+    /// </summary>
     /// <param name="columns">The column axis.</param>
     /// <param name="rows">The row axis.</param>
     /// <returns>The stride, at least one.</returns>
     private static int Stride(Axis columns, Axis rows)
     {
         var stride = 1;
-        while (stride < MaximumStride && Exceeds(columns.CountAligned(stride), rows.CountAligned(stride)))
+        while (stride < MaximumStride && Exceeds(columns.MaximumAligned(stride), rows.MaximumAligned(stride)))
         {
             stride *= 2;
         }
@@ -137,10 +154,10 @@ public static class MapGridDrawPlan
     }
 
     /// <summary>Tests whether labeled columns times labeled rows exceeds the label budget, without overflow.</summary>
-    /// <param name="columns">The number of labeled columns.</param>
-    /// <param name="rows">The number of labeled rows.</param>
+    /// <param name="columns">The number of labeled columns, a whole number.</param>
+    /// <param name="rows">The number of labeled rows, a whole number.</param>
     /// <returns>True when <c>columns * rows</c> exceeds <see cref="MaximumLabels" />.</returns>
-    private static bool Exceeds(long columns, long rows)
+    private static bool Exceeds(double columns, double rows)
     {
         return columns > 0 && rows > 0 && columns > MaximumLabels / rows;
     }
@@ -200,13 +217,20 @@ public static class MapGridDrawPlan
         /// <param name="firstCell">The first visible cell index.</param>
         /// <param name="lastCell">The last visible cell index.</param>
         /// <param name="inverted">Whether numbers increase toward negative map coordinates.</param>
-        private Axis(long firstLine, long lastLine, long firstCell, long lastCell, bool inverted)
+        /// <param name="maximumLines">The most lines any pan gives at this zoom, within the bounds.</param>
+        /// <param name="maximumCells">The most visible cells any pan gives at this zoom, within the bounds.</param>
+        /// <param name="bounds">The first and last cell numbers of the bounds, or null when unbounded.</param>
+        private Axis(long firstLine, long lastLine, long firstCell, long lastCell, bool inverted, double maximumLines,
+            double maximumCells, (int First, int Last)? bounds)
         {
             FirstLine = firstLine;
             LastLine = lastLine;
             FirstCell = firstCell;
             LastCell = lastCell;
             Inverted = inverted;
+            MaximumLines = maximumLines;
+            MaximumCells = maximumCells;
+            Bounds = bounds;
         }
 
         /// <summary>Gets the first line index of the range.</summary>
@@ -230,19 +254,32 @@ public static class MapGridDrawPlan
         /// <summary>Gets whether at least one visible cell lies inside the bounds.</summary>
         internal bool HasCells => FirstCell <= LastCell;
 
-        /// <summary>Gets the number of lines in the range.</summary>
-        internal long LineCount => LastLine - FirstLine + 1;
+        /// <summary>
+        ///     Gets the most lines any pan gives at this zoom, or this frame's count where rounding makes it larger: the
+        ///     line cap's count.
+        /// </summary>
+        internal double MaximumLines { get; }
+
+        /// <summary>
+        ///     Gets the most visible cells any pan gives at this zoom, or this frame's count where rounding makes it
+        ///     larger: the label budget's count.
+        /// </summary>
+        private double MaximumCells { get; }
+
+        /// <summary>Gets the first and last cell numbers of the bounds, or null when unbounded.</summary>
+        private (int First, int Last)? Bounds { get; }
 
         /// <summary>Clips the padded visible range and the visible cells of one axis to the bounds.</summary>
         /// <param name="near">The map coordinate at one viewport edge.</param>
         /// <param name="far">The map coordinate at the other viewport edge.</param>
+        /// <param name="span">The viewport's extent in cells, from its size and the zoom only.</param>
         /// <param name="origin">The grid origin along the axis.</param>
         /// <param name="cell">The cell size along the axis.</param>
         /// <param name="inverted">Whether numbers increase toward negative map coordinates.</param>
         /// <param name="bounds">The first and last cell numbers of the bounds, or null when unbounded.</param>
         /// <param name="axis">The axis on success.</param>
         /// <returns>False when a padded line index does not fit a 32-bit cell number.</returns>
-        internal static bool TryCreate(double near, double far, double origin, double cell, bool inverted,
+        internal static bool TryCreate(double near, double far, double span, double origin, double cell, bool inverted,
             (int First, int Last)? bounds, out Axis axis)
         {
             axis = default;
@@ -258,6 +295,11 @@ public static class MapGridDrawPlan
             var lastLine = (long)high;
             var firstCell = firstLine + 1;
             var lastCell = lastLine - 2;
+            // A span of s cells covers ceil(s) or ceil(s) + 1 partial cells, depending on the pan; their edges and one
+            // padding line beyond each outer edge make three lines more than cells.
+            var visibleCells = Math.Ceiling(span) + 1;
+            var maximumLines = visibleCells + 3;
+            var maximumCells = visibleCells;
             if (bounds is { } range)
             {
                 // Number n is the cell between edges n and n + 1 upright, between -n - 1 and -n inverted.
@@ -267,9 +309,15 @@ public static class MapGridDrawPlan
                 lastLine = Math.Min(lastLine, lastEdge);
                 firstCell = Math.Max(firstCell, firstEdge);
                 lastCell = Math.Min(lastCell, lastEdge - 1);
+                maximumLines = Math.Min(maximumLines, lastEdge - firstEdge + 1);
+                maximumCells = Math.Min(maximumCells, lastEdge - firstEdge);
             }
 
-            axis = new Axis(firstLine, lastLine, firstCell, lastCell, inverted);
+            // Each edge is rounded on its own, so where the span lies a rounding step short of a whole number a frame can
+            // show one cell more than the bound; that frame's own count then decides, so neither limit is ever exceeded.
+            maximumLines = Math.Max(maximumLines, lastLine - firstLine + 1);
+            maximumCells = Math.Max(maximumCells, lastCell - firstCell + 1);
+            axis = new Axis(firstLine, lastLine, firstCell, lastCell, inverted, maximumLines, maximumCells, bounds);
             return true;
         }
 
@@ -294,6 +342,26 @@ public static class MapGridDrawPlan
             var low = Math.Min(Number(FirstCell), Number(LastCell));
             var high = Math.Max(Number(FirstCell), Number(LastCell));
             return FloorDiv(high, stride) - FloorDiv(low - 1, stride);
+        }
+
+        /// <summary>
+        ///     Gets a bound on the cells whose displayed number is a multiple of the stride that any pan shows at this
+        ///     zoom: at most <c>ceil(n / stride)</c> of any <c>n</c> consecutive numbers are, and on a bounded axis no
+        ///     more than the bounds' own numbers hold.
+        /// </summary>
+        /// <param name="stride">The positive stride.</param>
+        /// <returns>The bound; zero without visible cells.</returns>
+        internal double MaximumAligned(long stride)
+        {
+            if (!HasCells)
+            {
+                return 0;
+            }
+
+            var bound = Math.Ceiling(MaximumCells / stride);
+            return Bounds is { } numbers
+                ? Math.Min(bound, FloorDiv(numbers.Last, stride) - FloorDiv(numbers.First - 1L, stride))
+                : bound;
         }
 
         /// <summary>Gets the smallest visible cell index whose displayed number is a multiple of the stride.</summary>

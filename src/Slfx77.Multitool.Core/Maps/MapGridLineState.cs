@@ -16,11 +16,14 @@ public enum MapGridLineState
     Unresolved,
 
     /// <summary>
-    ///     An axis would need more than <see cref="MapGridDrawPlan.MaximumLinesPerAxis" /> lines, so no line is drawn.
+    ///     At this zoom an axis could need more than <see cref="MapGridDrawPlan.MaximumLinesPerAxis" /> lines, at some
+    ///     pan if not at this one, so no line is drawn.
     /// </summary>
     OverLineCap,
 
-    /// <summary>The view shows no part of the grid's cell bounds, so no line is drawn.</summary>
+    /// <summary>
+    ///     Not even the view's range padded by one cell each side reaches the grid's cell bounds, so no line is drawn.
+    /// </summary>
     OutsideBounds,
 
     /// <summary>

@@ -9,11 +9,15 @@
   check-publish   the pass conditions of one Windows publish (1.5): executable, notices, the product version's
                   commit, verify-build-pdb.ps1
   verify-export   the Linux publish copied from the guest has the guest's hashes and the acceptance's binary
+  windows-source  for an application whose Windows links build its committed source (table: windows_source):
+                  the same archives as source-archive, extracted outside every repository, every file checked
+                  against the git blob of its commit, and a manifest of the folder
 
 Programs come from a publish, texts from a commit, archives from a commit: nothing is copied from a working tree.
-Files are written only under the given application folder; an earlier file that is replaced is first moved to
-<delivery>/.superseded. Nothing is deleted, pushed or uploaded. Standard library only; git is used read-only
-(archive, show, ls-tree, rev-parse). Design: docs/chain-rehearsal.md.
+Files are written only under the given application folder (windows-source: the given build folder, its manifest
+beside it and the attempt folder); an earlier file that is replaced is first moved to <delivery>/.superseded.
+Nothing is deleted, pushed or uploaded. Standard library only; git is used read-only (archive, show, ls-tree,
+rev-parse). Design: docs/chain-rehearsal.md.
 """
 from __future__ import annotations
 
@@ -41,6 +45,10 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 REPARSE = 0x400
 NOTICE_PART = re.compile(r"^(licen[cs]e|notice|third|copying|distribution-notice)", re.IGNORECASE)
+BUILD_OUTPUTS = ("bin", "obj")
+BLOB_ID = re.compile(r"[0-9a-f]{40}")
+WALKED_UP = ("Directory.Build.props", "Directory.Build.targets", "Directory.Build.rsp", "Directory.Packages.props",
+             "Directory.Solution.props", "Directory.Solution.targets", "global.json", "NuGet.Config", "nuget.config")
 
 
 # ----------------------------------------------------------------------------------------- pure parts
@@ -340,6 +348,71 @@ def source_list_findings(app: dict, text: str) -> list[str]:
     return findings
 
 
+def git_blob_id(data: bytes) -> str:
+    """The id git gives these bytes as a blob (SHA-1 object format), as `git hash-object` prints it."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def windows_source_name(app: dict, head: str) -> str:
+    """The build folder of an application that builds its committed archive: <key>-<first 12 digits of the commit>."""
+    return f"{app['key']}-{head[:12]}"
+
+
+def pathspec_selects(path: str, include=(), exclude=()) -> bool:
+    """Whether the table's pathspecs of one archive select a path: under an included path (any path without one) and
+    under no excluded one. A pathspec is a path or a glob, as the table writes them."""
+    def under(patterns) -> bool:
+        return any(path == item or path.startswith(item.rstrip("/") + "/") or fnmatch.fnmatchcase(path, item)
+                   for item in patterns)
+    return (not include or under(include)) and not under(exclude or ())
+
+
+def archive_files(stream, item: dict, root_prefix: str) -> tuple[list[dict], list[str]]:
+    """The regular files of one planned archive, read without extracting: path in the build folder, path in its own
+    repository, bytes, part and commit. A member that is not a folder or a regular file, a name outside the prefix,
+    a name that is not portable or one the table's pathspecs do not select is a finding."""
+    rows, findings = [], []
+    with tarfile.open(fileobj=stream, mode="r:*") as archive:
+        for member in archive:
+            if member.isdir():
+                continue
+            if not member.isfile():
+                findings.append(f"{item['file']}: {member.name} is not a regular file")
+                continue
+            if not member.name.startswith(item["prefix"]) or not item["prefix"].startswith(root_prefix):
+                findings.append(f"{item['file']}: {member.name} is outside {item['prefix']}")
+                continue
+            inner = member.name[len(item["prefix"]):]
+            try:
+                portable_name(inner)
+            except ValueError:
+                findings.append(f"{item['file']}: not a portable path: {member.name!r}")
+                continue
+            if not pathspec_selects(inner, item.get("include") or (), item.get("exclude") or ()):
+                findings.append(f"{item['file']}: {inner} is not selected by the table's pathspecs")
+                continue
+            rows.append({"path": member.name[len(root_prefix):], "source_path": inner, "bytes": member.size,
+                         "part": item["tag"], "commit": item["commit"]})
+    return rows, findings
+
+
+def windows_source_manifest(app: dict, commits: dict, root: str, plan: list[dict], rows: list[dict]) -> dict:
+    """The build folder's manifest: every file with its bytes, git blob id and source commit, and the totals. It holds
+    nothing that changes from one attempt to the next, so the same folder always gives the same manifest."""
+    files = sorted(({"path": row["path"], "bytes": row["bytes"], "blob": row["blob"], "commit": row["commit"],
+                     "part": row["part"]} for row in rows), key=lambda row: row["path"])
+    parts = {}
+    for row in files:
+        total = parts.setdefault(row["part"], {"files": 0, "bytes": 0})
+        total["files"] += 1
+        total["bytes"] += row["bytes"]
+    return {"schema": 1, "application": app["name"], "key": app["key"], "root": root,
+            "commits": dict(sorted(commits.items())),
+            "parts": [{"part": item["tag"], "commit": item["commit"], "include": list(item.get("include") or []),
+                       "exclude": list(item.get("exclude") or [])} for item in plan],
+            "totals": {"files": len(files), "bytes": sum(row["bytes"] for row in files), "parts": parts}, "files": files}
+
+
 def required_parts(app: dict, commits: dict) -> list[str]:
     name = app["name"]
     parts = [f"{p['folder']}/{p['platform']}/{p['exe']}" for p in programs(app)]
@@ -561,6 +634,91 @@ def walk(root: Path, *, skip: tuple[str, ...] = ()) -> tuple[list[dict], list[st
     return entries, folders, links
 
 
+def file_blob_id(path: Path) -> str:
+    """git_blob_id of a file's bytes, read in pieces."""
+    path = Path(path)
+    digest = hashlib.sha1(b"blob %d\0" % path.stat().st_size)
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def files_under(root: Path) -> list[tuple[str, bool]]:
+    """(relative path, is a link) of every file under root, without hashing; a linked folder is listed, not entered."""
+    result = []
+    for current, names, files in os.walk(root):
+        base = Path(current)
+        kept = []
+        for name in sorted(names):
+            if is_link(base / name):
+                result.append(((base / name).relative_to(root).as_posix(), True))
+            else:
+                kept.append(name)
+        names[:] = kept
+        result += [((base / name).relative_to(root).as_posix(), is_link(base / name)) for name in sorted(files)]
+    return result
+
+
+def walked_up_findings(folder: Path, checkout: Path) -> list[str]:
+    """Files MSBuild, the SDK or NuGet look for in the folders above a build, in the folders above the build folder
+    that are not also above the producing checkout (a build of the checkout already sees the shared ones)."""
+    above = {str(path).casefold() for path in Path(checkout).resolve().parents}
+    findings = []
+    for parent in Path(folder).resolve().parents:
+        if str(parent).casefold() in above:
+            break
+        findings += [f"{parent / name} would be read by the build" for name in WALKED_UP if (parent / name).exists()]
+    return findings
+
+
+def is_build_output(relative: str) -> bool:
+    """A file the build writes: anything in a bin or obj folder."""
+    return any(part.casefold() in BUILD_OUTPUTS for part in relative.split("/")[:-1])
+
+
+def verify_build_tree(root: Path, rows: list[dict], blobs: dict[str, dict[str, tuple[str, str]]]) -> list[str]:
+    """Every row's file is in the folder and is, byte for byte, the blob its commit records for its path; every other
+    file lies in a bin or obj folder (what the build writes there). `blobs` is {part: {path: (mode, blob id)}} from
+    git ls-tree of each part's commit. Each row gets its blob id."""
+    findings, listed = [], {row["path"].casefold() for row in rows}
+    for row in rows:
+        recorded = blobs.get(row["part"], {}).get(row["source_path"])
+        if recorded is None or not BLOB_ID.fullmatch(recorded[1]):
+            findings.append(f"not a file of {row['part']} at {row['commit'][:12]}: {row['source_path']}")
+            continue
+        row["blob"] = recorded[1]
+        path = root.joinpath(*row["path"].split("/"))
+        if not path.is_file() or is_link(path):
+            findings.append(f"missing: {row['path']}")
+        elif path.stat().st_size != row["bytes"] or file_blob_id(path) != recorded[1]:
+            findings.append(f"not the git blob {recorded[1]}: {row['path']}")
+    for relative, linked in files_under(root):
+        if linked:
+            findings.append(f"a link or reparse point: {relative}")
+        elif relative.casefold() not in listed and not is_build_output(relative):
+            findings.append(f"not from the archives: {relative}")
+    return findings
+
+
+def extract_files(stream, item: dict, root_prefix: str, root: Path) -> int:
+    """Write the regular files of one archive under root. A file is created, never replaced; call only after
+    archive_files found nothing to refuse."""
+    count = 0
+    with tarfile.open(fileobj=stream, mode="r:*") as archive:
+        for member in archive:
+            if not member.isfile() or not member.name.startswith(item["prefix"]):
+                continue
+            relative = portable_name(member.name[len(root_prefix):])
+            path = root.joinpath(*relative.split("/"))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            reader = archive.extractfile(member)
+            with path.open("xb") as out:
+                shutil.copyfileobj(reader, out, 1 << 20)
+            count += 1
+    return count
+
+
 def move_aside(target: Path, delivery_root: Path, tag: str) -> Path | None:
     """Move an earlier output into <delivery>/.superseded with the same relative path; never delete, never replace."""
     target, delivery_root = Path(target), Path(delivery_root)
@@ -707,6 +865,69 @@ def git_bytes(repository: str, *arguments: str, timeout: int = 600) -> bytes:
                           timeout=timeout, creationflags=NO_WINDOW).stdout
 
 
+def tree_blobs(repository: str, commit: str) -> dict[str, tuple[str, str]]:
+    """{path: (mode, blob id)} of every file of one commit (git ls-tree; a submodule's gitlink is not a file)."""
+    result = {}
+    for record in git_bytes(repository, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
+        if not record:
+            continue
+        meta, name = record.split(b"\t", 1)
+        mode, kind, oid = meta.decode("ascii").split()
+        if kind == "blob":
+            result[name.decode("utf-8")] = (mode, oid)
+    return result
+
+
+def archive_command(item: dict) -> list[str]:
+    """The git archive of one planned archive, up to its output: tracked files only, line endings as committed."""
+    return ["git", "--no-optional-locks", "-C", item["repository"], "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+            "archive", "--format=tar.gz", f"--prefix={item['prefix']}"]
+
+
+def write_archive(item: dict, out: Path) -> tuple[dict, list[str]]:
+    """Write one planned archive, then read it back: the commit in its header, its members under the prefix, and the
+    same bytes from a second git archive. Used by source-archive and windows-source alike."""
+    base = archive_command(item)
+    subprocess.run([*base, "-o", str(out), item["commit"], *archive_pathspecs(item)], check=True, timeout=1800,
+                   creationflags=NO_WINDOW)
+    with out.open("rb") as stream:
+        commit = tar_commit_id(stream)
+    with out.open("rb") as stream:
+        summary = tar_member_summary(stream, item["prefix"])
+    digest = hashlib.sha256()
+    again = subprocess.Popen([*base, item["commit"], *archive_pathspecs(item)], stdout=subprocess.PIPE,
+                             creationflags=NO_WINDOW)
+    for chunk in iter(lambda: again.stdout.read(1 << 20), b""):
+        digest.update(chunk)
+    failures = []
+    if again.wait(timeout=1800) != 0:
+        failures.append(f"{item['file']}: the second git archive failed")
+    sha = file_sha256(out)
+    row = {**item, "bytes": out.stat().st_size, "sha256": sha, "commit_read": commit, **summary,
+           "same_bytes_twice": digest.hexdigest() == sha}
+    if commit != item["commit"]:
+        failures.append(f"{item['file']}: the archive holds commit {commit}, not {item['commit']}")
+    if summary["outside_prefix"]:
+        failures.append(f"{item['file']}: {len(summary['outside_prefix'])} members outside {item['prefix']}")
+    if not row["same_bytes_twice"]:
+        failures.append(f"{item['file']}: a second git archive of the same commit gave other bytes")
+    return row, failures
+
+
+def source_list_check(app: dict, tree: str, head: str) -> tuple[list[str], list[str]]:
+    """(failures, notes): the table's source lists against the application's committed archiver at head."""
+    failures, notes = [], []
+    lists = app.get("source_lists")
+    if lists:
+        listed = subprocess.run(["git", "--no-optional-locks", "-C", tree, "show", f"{head}:{lists['file']}"],
+                                capture_output=True, timeout=600, creationflags=NO_WINDOW)
+        if listed.returncode == 0:
+            failures += source_list_findings(app, listed.stdout.decode("utf-8"))
+        else:
+            notes.append(f"{lists['file']} is not in {app['folder']} at {head[:8]}: the table's source lists ran unchecked")
+    return failures, notes
+
+
 def committed_locks(tree: str, commit: str, project: str) -> dict:
     folder = project.rsplit("/", 1)[0]
     names = [name for name in git_bytes(tree, "ls-tree", "-r", "--name-only", commit, "--", folder).decode("utf-8").splitlines()
@@ -753,15 +974,8 @@ def command_source_archive(arguments) -> int:
         print(f"SOURCE: {app['folder']} moved to {head} since the run started at {identity['commits']['application']}",
               file=sys.stderr)
         return 1
-    results, failures, notes = [], [], []
-    lists = app.get("source_lists")
-    if lists:
-        listed = subprocess.run(["git", "--no-optional-locks", "-C", tree, "show", f"{head}:{lists['file']}"],
-                                capture_output=True, timeout=600, creationflags=NO_WINDOW)
-        if listed.returncode == 0:
-            failures += source_list_findings(app, listed.stdout.decode("utf-8"))
-        else:
-            notes.append(f"{lists['file']} is not in {app['folder']} at {head[:8]}: the table's source lists ran unchecked")
+    results = []
+    failures, notes = source_list_check(app, tree, head)
     if failures:
         write_evidence(arguments.evidence, {"archives": [], "failures": failures, "notes": notes})
         for failure in failures:
@@ -771,38 +985,133 @@ def command_source_archive(arguments) -> int:
         out = root / item["file"]
         out.parent.mkdir(parents=True, exist_ok=True)
         move_aside(out, delivery, arguments.tag)
-        base = ["git", "--no-optional-locks", "-C", item["repository"], "-c", "core.autocrlf=false", "-c", "core.eol=lf",
-                "archive", "--format=tar.gz", f"--prefix={item['prefix']}"]
-        subprocess.run([*base, "-o", str(out), item["commit"], *archive_pathspecs(item)], check=True, timeout=1800,
-                       creationflags=NO_WINDOW)
-        with out.open("rb") as stream:
-            commit = tar_commit_id(stream)
-        with out.open("rb") as stream:
-            summary = tar_member_summary(stream, item["prefix"])
-        digest = hashlib.sha256()
-        again = subprocess.Popen([*base, item["commit"], *archive_pathspecs(item)], stdout=subprocess.PIPE,
-                                 creationflags=NO_WINDOW)
-        for chunk in iter(lambda: again.stdout.read(1 << 20), b""):
-            digest.update(chunk)
-        if again.wait(timeout=1800) != 0:
-            failures.append(f"{item['file']}: the second git archive failed")
-        sha = file_sha256(out)
-        row = {**item, "bytes": out.stat().st_size, "sha256": sha, "commit_read": commit, **summary,
-               "same_bytes_twice": digest.hexdigest() == sha}
+        row, item_failures = write_archive(item, out)
         results.append(row)
-        if commit != item["commit"]:
-            failures.append(f"{item['file']}: the archive holds commit {commit}, not {item['commit']}")
-        if summary["outside_prefix"]:
-            failures.append(f"{item['file']}: {len(summary['outside_prefix'])} members outside {item['prefix']}")
-        if not row["same_bytes_twice"]:
-            failures.append(f"{item['file']}: a second git archive of the same commit gave other bytes")
-        print(f"SOURCE: {item['file']}: {summary['files']:,} files, {row['bytes']:,} bytes, commit {commit}")
+        failures += item_failures
+        print(f"SOURCE: {item['file']}: {row['files']:,} files, {row['bytes']:,} bytes, commit {row['commit_read']}")
     write_evidence(arguments.evidence, {"archives": results, "failures": failures, "notes": notes})
     for note in notes:
         print(f"SOURCE: note: {note}")
     for failure in failures:
         print(f"SOURCE: {failure}", file=sys.stderr)
     return 1 if failures else 0
+
+
+def write_if_different(path: Path, data: bytes) -> str:
+    """Replace a derived file whole (a temporary file, then a rename) unless it already holds these bytes."""
+    if path.is_file() and path.read_bytes() == data:
+        return "unchanged"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".partial")
+    with temporary.open("wb") as stream:
+        stream.write(data)
+    os.replace(temporary, path)
+    return "written"
+
+
+def finish_windows_source(arguments, evidence: dict, failures: list[str], notes: list[str]) -> int:
+    write_evidence(arguments.evidence, {**evidence, "failures": failures, "notes": notes})
+    for note in notes:
+        print(f"WINDOWS SOURCE: note: {note}")
+    for failure in failures:
+        print(f"WINDOWS SOURCE: {failure}", file=sys.stderr)
+    return 1 if failures else 0
+
+
+def command_windows_source(arguments) -> int:
+    """The build folder of an application whose Windows links build its committed source (table: windows_source).
+
+    The archives are source-archive's own (archive_plan, write_archive): the application commit less the table's
+    left-out paths, and Shared S with only the application's included paths. They are written into the attempt folder
+    and extracted into an absent or empty build folder; a folder already there is only checked. Every file must then
+    be the git blob its commit records for its path, and anything else in the folder must be a build output (bin or
+    obj). The manifest is written into the attempt folder and beside the build folder, where the later links read it.
+    """
+    table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
+    app = app_entry(table, arguments.app)
+    context, _, observations = run_data(arguments.run_root)
+    identity = identity_of(app, context, observations)
+    commits = identity["commits"]
+    tree = f"{arguments.workspace}/{app['folder']}"
+    root, stable, attempt = Path(arguments.root), Path(arguments.manifest), Path(arguments.attempt)
+    evidence = {"root": arguments.root, "manifest": arguments.manifest, "commits": commits, "archives": [], "action": None}
+    failures, notes = [], []
+    if app.get("windows_source") != "archive":
+        failures.append(f"{app['key']}: the table does not build its Windows links from the committed archive")
+    head = git_bytes(tree, "rev-parse", "HEAD").decode().strip()
+    if head != commits["application"]:
+        failures.append(f"{app['folder']} moved to {head} since the run started at {commits['application']}")
+    if commits.get("shared") != context.get("shared_commit"):
+        failures.append(f"the committed Shared gitlink is {commits.get('shared')}, not S {context.get('shared_commit')}")
+    if root.name != windows_source_name(app, commits["application"]):
+        failures.append(f"the build folder must be named {windows_source_name(app, commits['application'])}: {root}")
+    repositories = [f"{arguments.workspace}/Multitool.Shared", *(f"{arguments.workspace}/{item['folder']}" for item in table["apps"])]
+    failures += [f"location: {item}" for item in delivery_root_findings(arguments.root.replace("\\", "/"), repositories,
+                                                                        synced_folders()) + disk_findings(arguments.root)
+                 + walked_up_findings(root, Path(tree))]
+    if not failures:
+        failures, notes = source_list_check(app, tree, head)
+    if failures:
+        return finish_windows_source(arguments, evidence, failures, notes)
+    plan = archive_plan(app, commits, tree)
+    root_prefix = plan[0]["prefix"]
+    folder = attempt / "archives"
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for item in plan:
+        out = folder / item["file"].split("/", 1)[1]
+        row, item_failures = write_archive(item, out)
+        failures += item_failures
+        evidence["archives"].append({**{name: row[name] for name in ("tag", "file", "commit", "commit_read", "prefix", "bytes",
+                                                                    "sha256", "files", "same_bytes_twice")}, "written": out.as_posix()})
+        with out.open("rb") as stream:
+            files, findings = archive_files(stream, item, root_prefix)
+        rows += files
+        failures += findings
+        print(f"WINDOWS SOURCE: {out.name}: {row['files']:,} files, {row['bytes']:,} bytes, commit {row['commit_read']}, "
+              f"sha256 {row['sha256']}")
+    seen = set()
+    for row in rows:
+        if row["path"].casefold() in seen:
+            failures.append(f"two files of the archives differ only by case or repeat: {row['path']}")
+        seen.add(row["path"].casefold())
+    if failures:
+        return finish_windows_source(arguments, evidence, failures, notes)
+    blobs = {item["tag"]: tree_blobs(item["repository"], item["commit"]) for item in plan}
+    if root.exists() and not root.is_dir():
+        return finish_windows_source(arguments, evidence, [f"the build folder is not a folder: {root}"], notes)
+    if not root.exists() or not any(root.iterdir()):
+        root.mkdir(parents=True, exist_ok=True)
+        for item in plan:
+            with (folder / item["file"].split("/", 1)[1]).open("rb") as stream:
+                extract_files(stream, item, root_prefix, root)
+        evidence["action"] = "extracted into an empty folder"
+    else:
+        evidence["action"] = "the folder was already there: checked, nothing written into it"
+    findings = verify_build_tree(root, rows, blobs)
+    # The preflight reads the SDK each tree selects with `dotnet --version` in the checkout: that stands for the build
+    # folder only if the checkout's global.json is the committed one the folder holds.
+    selector = next((row for row in rows if row["path"] == "global.json" and row.get("blob")), None)
+    checkout_selector = Path(tree) / "global.json"
+    if selector is None:
+        findings.append("the archive holds no global.json at its root: nothing pins the SDK of the build folder")
+    elif not checkout_selector.is_file() or file_blob_id(checkout_selector) != selector["blob"]:
+        findings.append("global.json of the checkout is not the committed one: the preflight's SDK check does not stand "
+                        "for the build folder")
+    if findings:
+        if evidence["action"].startswith("the folder"):
+            findings.append(f"{root} is not empty and does not match the archives: it is left as it is (nothing here "
+                            "deletes; remove it by hand for a new extraction)")
+        return finish_windows_source(arguments, evidence, findings, notes)
+    manifest = windows_source_manifest(app, commits, arguments.root.replace("\\", "/"), plan, rows)
+    data = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    (attempt / "source-manifest.json").write_bytes(data)
+    evidence["manifest_beside"] = write_if_different(stable, data)
+    evidence["totals"] = manifest["totals"]
+    parts = ", ".join(f"{name} {total['files']:,}" for name, total in manifest["totals"]["parts"].items())
+    print(f"WINDOWS SOURCE: {root.name}: {manifest['totals']['files']:,} files ({parts}), {manifest['totals']['bytes']:,} bytes; "
+          f"each is the git blob of its commit; {evidence['action']}")
+    return finish_windows_source(arguments, evidence, failures, notes)
 
 
 def command_relink(arguments) -> int:
@@ -1056,6 +1365,7 @@ def main(argv: list[str] | None = None) -> int:
     app_command("relink", command_relink, extra=("--materials", "--inventory-sha256"))
     app_command("assemble", command_assemble)
     app_command("check", command_check, tag=False)
+    app_command("windows-source", command_windows_source, tag=False, extra=("--manifest", "--attempt"))
     sub = commands.add_parser("check-root")
     for option in ("--table", "--workspace", "--root", "--run-root"):
         sub.add_argument(option, required=True)

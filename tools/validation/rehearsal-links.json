@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "about": "Chain rehearsal table (design: docs/chain-rehearsal.md, sections 1.4, 1.5 and 1.9). Everything that differs between the applications is here; rehearsal_chain.py composes the 57 links from it. 'kinds' gives every link kind its gate, memory floor, time limit (wall-clock minutes), estimate ([low, high] minutes) and row 2 role; an application may override a limit or an estimate. --plan prints every composed link.",
+  "about": "Chain rehearsal table (design: docs/chain-rehearsal.md, sections 1.4, 1.5 and 1.9). Everything that differs between the applications is here; rehearsal_chain.py composes the 58 links from it. An application with \"windows_source\": \"archive\" builds its Windows links from the committed, allowlisted archive of its HEAD and Shared S (the one its source-archive link delivers), extracted by its windows-source link outside every repository, instead of its live checkout. 'kinds' gives every link kind its gate, memory floor, time limit (wall-clock minutes), estimate ([low, high] minutes) and row 2 role; an application may override a limit or an estimate. --plan prints every composed link.",
   "defaults": {
     "configuration": "Release",
     "admission_minutes": 2,
@@ -19,6 +19,7 @@
   "kinds": {
     "preflight":      {"gate": true,  "hold": false, "floor": "build", "limit": 15, "minutes": [2, 4], "row2": true},
     "linux-archive":  {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 3], "row2": true},
+    "windows-source": {"gate": true,  "hold": false, "floor": "build", "limit": 15, "minutes": [2, 5], "row2": true},
     "restore":        {"gate": true,  "hold": false, "floor": "build", "limit": 15, "row2": true,
                        "runner": {"action": "restore", "max_nodes": 2, "properties": ["Configuration=Release"],
                                   "build_args": ["--locked-mode", "--configfile", "NuGet.Config"]}},
@@ -102,6 +103,7 @@
       "solution": "NeversoftMultitool.slnx", "project": "src/NeversoftMultitool/NeversoftMultitool.csproj", "exe": "NeversoftMultitool",
       "version": "1.3.4",
       "gui_framework": "net10.0-windows10.0.19041.0", "properties": [], "cli_properties": [], "full": false, "extra": [],
+      "windows_source": "archive",
       "phase": "nmt", "corpus": true, "fixtures": [],
       "summary": {"file": "nmt-published-summary.json", "key": "BinarySha256"},
       "smoke": [

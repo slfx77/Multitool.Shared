@@ -1,17 +1,22 @@
 """Unit tests for the delivery folder: the manifest, the archives, the Linux tar and the checks of 2.7.
 
 The folder checks run on a small synthetic delivery made in a temporary directory; no git, no build, no process.
+WindowsSourceTests alone start git, on two small repositories it makes in a temporary directory (no network).
 """
 from __future__ import annotations
 
+import contextlib
 import gzip
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import shutil
 import struct
+import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -469,6 +474,211 @@ class PlacementTests(unittest.TestCase):
             (folder_target / "x.exe").write_bytes(b"MZ")
             aside = delivery.move_aside(folder_target, root, "a2")
             self.assertTrue((aside / "x.exe").is_file() and not folder_target.exists())
+
+
+class BuildFolderTests(unittest.TestCase):
+    """The parts of windows-source that need no git: blob ids, the archive's members and the folder check."""
+
+    def test_git_blob_ids(self):
+        self.assertEqual(delivery.git_blob_id(b""), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
+        self.assertEqual(delivery.git_blob_id(b"hello\n"), "ce013625030ba8dba906f756967f9e9ca394464a")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.txt"
+            path.write_bytes(b"hello\n")
+            self.assertEqual(delivery.file_blob_id(path), "ce013625030ba8dba906f756967f9e9ca394464a")
+        self.assertEqual(delivery.windows_source_name({"key": "nmt"}, "986df3c5db639e38947c6f597be6c0970c4ee2db"), "nmt-986df3c5db63")
+
+    def test_archive_members_that_are_refused(self):
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w", format=tarfile.PAX_FORMAT, pax_headers={"comment": COMMIT}) as archive:
+            for name, data in (("App-1/src/a.cs", b"a"), ("App-1/tools/skip/x.txt", b"x"), ("Other/b.cs", b"b")):
+                item = tarfile.TarInfo(name)
+                item.size = len(data)
+                archive.addfile(item, io.BytesIO(data))
+            link = tarfile.TarInfo("App-1/src/link")
+            link.type, link.linkname = tarfile.SYMTYPE, "a.cs"
+            archive.addfile(link)
+            folder = tarfile.TarInfo("App-1/src")
+            folder.type = tarfile.DIRTYPE
+            archive.addfile(folder)
+        item = {"tag": "application", "file": "source/App-1.tar.gz", "prefix": "App-1/", "commit": COMMIT, "exclude": ["tools/skip"]}
+        buffer.seek(0)
+        rows, findings = delivery.archive_files(buffer, item, "App-1/")
+        self.assertEqual(rows, [{"path": "src/a.cs", "source_path": "src/a.cs", "bytes": 1, "part": "application", "commit": COMMIT}])
+        self.assertEqual(findings, ["source/App-1.tar.gz: tools/skip/x.txt is not selected by the table's pathspecs",
+                                    "source/App-1.tar.gz: Other/b.cs is outside App-1/",
+                                    "source/App-1.tar.gz: App-1/src/link is not a regular file"])
+        self.assertTrue(delivery.pathspec_selects("src/Core/a.cs", ["src/Core"], []))
+        self.assertFalse(delivery.pathspec_selects("src/CoreX/a.cs", ["src/Core"], []))
+        self.assertFalse(delivery.pathspec_selects("tools/otmatch/functions1.csv", [], ["tools/otmatch/functions*.csv"]))
+
+    def test_the_folder_check_allows_build_outputs_only(self):
+        rows = [{"path": "src/a.cs", "source_path": "src/a.cs", "bytes": 2, "part": "application", "commit": COMMIT},
+                {"path": "shared/Multitool.Shared/b.cs", "source_path": "b.cs", "bytes": 2, "part": "shared", "commit": SHARED}]
+        blobs = {"application": {"src/a.cs": ("100644", delivery.git_blob_id(b"a\n"))},
+                 "shared": {"b.cs": ("100644", delivery.git_blob_id(b"b\n"))}}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "src").mkdir()
+            (root / "src" / "a.cs").write_bytes(b"a\n")
+            (root / "src" / "obj" / "Release").mkdir(parents=True)
+            (root / "src" / "obj" / "Release" / "x.dll").write_bytes(b"MZ")
+            (root / "bin").mkdir()
+            (root / "bin" / "y.dll").write_bytes(b"MZ")
+            (root / "stray.txt").write_bytes(b"?")
+            findings = delivery.verify_build_tree(root, rows, blobs)
+            self.assertEqual(findings, ["missing: shared/Multitool.Shared/b.cs", "not from the archives: stray.txt"])
+            self.assertEqual(rows[0]["blob"], delivery.git_blob_id(b"a\n"))
+            (root / "src" / "a.cs").write_bytes(b"A\n")
+            self.assertIn(f"not the git blob {delivery.git_blob_id(b'a' + bytes([10]))}: src/a.cs",
+                          delivery.verify_build_tree(root, rows, blobs))
+            self.assertIn("not a file of shared at 13a8342cd84d: b.cs", delivery.verify_build_tree(root, rows, {**blobs, "shared": {}}))
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not on PATH")
+class WindowsSourceTests(unittest.TestCase):
+    """windows-source on a small application repository whose commit holds a Shared stand-in as a gitlink at
+    shared/Multitool.Shared, with that repository checked out there (as a submodule is). The fixture's git runs with
+    an empty configuration of its own; the command under test runs git as the driver does."""
+
+    APP = {"key": "nmt", "label": "nmt", "name": "NeversoftMultitool", "folder": "NeversoftMultitool", "windows_source": "archive",
+           "source_exclude": ["tools/skip"], "shared_include": ["src/Core", "build/x.props"]}
+    SHARED_FILES = {"src/Core/C.cs": b"class C {}\n", "src/Other/O.cs": b"class O {}\n", "build/x.props": b"<Project />\r\n",
+                    "docs/n.md": b"# n\n"}
+    APP_FILES = {"README.md": b"readme\n", "global.json": b'{"sdk": {"version": "10.0.401"}}\n',
+                 "src/A.cs": b"class A {}\n", "src/packages.lock.json": b"{}\n",
+                 "tools/skip/x.txt": b"left out\n", "tools/keep.txt": b"kept\n",
+                 ".gitmodules": b'[submodule "Multitool.Shared"]\n\tpath = shared/Multitool.Shared\n'
+                                b"\turl = https://example.invalid/Multitool.Shared.git\n"}
+
+    def git(self, repository: Path, *arguments: str) -> str:
+        environment = {**os.environ, "GIT_CONFIG_GLOBAL": str(self.base / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1",
+                       "GIT_AUTHOR_NAME": "rehearsal-test", "GIT_AUTHOR_EMAIL": "rehearsal-test@example.invalid",
+                       "GIT_COMMITTER_NAME": "rehearsal-test", "GIT_COMMITTER_EMAIL": "rehearsal-test@example.invalid",
+                       "GIT_AUTHOR_DATE": "2026-12-03T00:00:00+00:00", "GIT_COMMITTER_DATE": "2026-12-03T00:00:00+00:00"}
+        return subprocess.run(["git", "-C", str(repository), *arguments], check=True, capture_output=True,
+                              env=environment).stdout.decode().strip()
+
+    def commit(self, repository: Path, files: dict[str, bytes], gitlink: str | None = None) -> str:
+        repository.mkdir(parents=True, exist_ok=True)
+        self.git(repository, "init", "-q")
+        for name, data in files.items():
+            (repository / name).parent.mkdir(parents=True, exist_ok=True)
+            (repository / name).write_bytes(data)
+        self.git(repository, "add", "--", *files)
+        if gitlink:
+            self.git(repository, "update-index", "--add", "--cacheinfo", f"160000,{gitlink},shared/Multitool.Shared")
+        self.git(repository, "commit", "-q", "-m", "fixture")
+        return self.git(repository, "rev-parse", "HEAD")
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.base = Path(self.temporary.name)
+        (self.base / "gitconfig").write_text("")
+        self.workspace = self.base / "workspace"
+        self.tree = self.workspace / "NeversoftMultitool"
+        self.shared = self.commit(self.tree / "shared" / "Multitool.Shared", self.SHARED_FILES)
+        self.head = self.commit(self.tree, self.APP_FILES, gitlink=self.shared)
+        self.table = self.base / "table.json"
+        self.table.write_text(json.dumps({"apps": [self.APP]}), encoding="utf-8")
+        self.run_root = self.base / "run"
+        self.run_root.mkdir()
+        (self.run_root / "context.json").write_text(json.dumps({"shared_commit": self.shared, "sdk_version": "10.0.401",
+                                                                "dotnet_root": "C:/sdk", "delivery_root": "C:/d"}))
+        (self.run_root / "observations.json").write_text(json.dumps({"trees": {"nmt": {"head": self.head, "gitlink": self.shared,
+                                                                                         "legacy": []}}}))
+        self.root = self.workspace / "_sources" / f"nmt-{self.head[:12]}"
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def windows_source(self, attempt: str, root: Path | None = None) -> tuple[int, dict, str]:
+        root = root or self.root
+        folder = self.run_root / "links" / "nmt.windows-source" / attempt
+        folder.mkdir(parents=True)
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+            code = delivery.main(["windows-source", "--table", str(self.table), "--app", "nmt", "--workspace", self.workspace.as_posix(),
+                                  "--root", root.as_posix(), "--run-root", str(self.run_root), "--manifest", root.as_posix() + ".manifest.json",
+                                  "--attempt", folder.as_posix(), "--evidence", (folder / "windows-source.json").as_posix()])
+        return code, json.loads((folder / "windows-source.json").read_text(encoding="utf-8")), printed.getvalue()
+
+    def files(self) -> set[str]:
+        return {path.relative_to(self.root).as_posix() for path in self.root.rglob("*") if path.is_file()}
+
+    def test_the_allowlisted_tree_is_extracted_and_every_file_is_its_git_blob(self):
+        code, evidence, printed = self.windows_source("a1")
+        self.assertEqual((code, evidence["failures"]), (0, []), printed)
+        self.assertEqual(evidence["action"], "extracted into an empty folder")
+        self.assertEqual(self.files(), {"README.md", ".gitmodules", "global.json", "src/A.cs", "src/packages.lock.json", "tools/keep.txt",
+                                        "shared/Multitool.Shared/src/Core/C.cs", "shared/Multitool.Shared/build/x.props"})
+        self.assertEqual((self.root / "shared/Multitool.Shared/build/x.props").read_bytes(), b"<Project />\r\n")
+        beside = Path(self.root.as_posix() + ".manifest.json")
+        attempt = self.run_root / "links" / "nmt.windows-source" / "a1"
+        self.assertEqual(beside.read_bytes(), (attempt / "source-manifest.json").read_bytes())
+        manifest = json.loads(beside.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["commits"], {"application": self.head, "shared": self.shared})
+        kept = sum(len(data) for name, data in self.APP_FILES.items() if not name.startswith("tools/skip/"))
+        self.assertEqual(manifest["totals"], {"files": 8, "bytes": kept + 24,
+                                              "parts": {"application": {"files": 6, "bytes": kept},
+                                                        "shared": {"files": 2, "bytes": 24}}})
+        for row in manifest["files"]:
+            repository, inner = ((self.tree / "shared" / "Multitool.Shared", row["path"][len("shared/Multitool.Shared/"):])
+                                 if row["part"] == "shared" else (self.tree, row["path"]))
+            self.assertEqual(row["blob"], self.git(repository, "rev-parse", f"{row['commit']}:{inner}"), row["path"])
+            self.assertEqual(row["commit"], self.shared if row["part"] == "shared" else self.head)
+        for archive in evidence["archives"]:
+            self.assertTrue(archive["same_bytes_twice"])
+            self.assertEqual(delivery.file_sha256(Path(archive["written"])), archive["sha256"])
+        self.assertEqual([Path(item["written"]).name for item in evidence["archives"]],
+                         [f"NeversoftMultitool-{self.head[:8]}.tar.gz", f"NeversoftMultitool-{self.head[:8]}.shared-{self.shared[:8]}.tar.gz"])
+
+    def test_a_folder_already_there_is_checked_and_never_rewritten(self):
+        self.assertEqual(self.windows_source("a1")[0], 0)
+        (self.root / "src" / "obj").mkdir()
+        (self.root / "src" / "obj" / "project.assets.json").write_text("{}")
+        (self.root / "bin").mkdir()
+        (self.root / "bin" / "x.dll").write_bytes(b"MZ")
+        code, evidence, printed = self.windows_source("a2")
+        self.assertEqual(code, 0, printed)
+        self.assertEqual((evidence["action"], evidence["manifest_beside"]),
+                         ("the folder was already there: checked, nothing written into it", "unchanged"))
+        (self.root / "src" / "A.cs").write_bytes(b"class A { int changed; }\n")
+        (self.root / "notes.txt").write_text("mine")
+        code, evidence, _ = self.windows_source("a3")
+        self.assertEqual(code, 1)
+        blob = self.git(self.tree, "rev-parse", f"{self.head}:src/A.cs")
+        self.assertIn(f"not the git blob {blob}: src/A.cs", evidence["failures"])
+        self.assertIn("not from the archives: notes.txt", evidence["failures"])
+        self.assertTrue(evidence["failures"][-1].endswith("is not empty and does not match the archives: it is left as it is "
+                                                          "(nothing here deletes; remove it by hand for a new extraction)"))
+        self.assertEqual((self.root / "src" / "A.cs").read_bytes(), b"class A { int changed; }\n")
+        self.assertTrue((self.root / "notes.txt").is_file())
+
+    def test_the_checkout_must_select_the_sdk_the_build_folder_selects(self):
+        (self.tree / "global.json").write_bytes(b'{"sdk": {"version": "10.0.404"}}\n')
+        code, evidence, _ = self.windows_source("a1")
+        self.assertEqual(code, 1)
+        self.assertEqual(evidence["failures"], ["global.json of the checkout is not the committed one: the preflight's SDK "
+                                                "check does not stand for the build folder"])
+        self.assertFalse(Path(self.root.as_posix() + ".manifest.json").exists())
+
+    def test_a_folder_for_another_commit_or_inside_a_repository_is_refused(self):
+        code, evidence, _ = self.windows_source("a1", self.workspace / "_sources" / "nmt-000000000000")
+        self.assertEqual(code, 1)
+        self.assertTrue(evidence["failures"][0].startswith(f"the build folder must be named nmt-{self.head[:12]}"))
+        inside = self.tree / "build-root" / f"nmt-{self.head[:12]}"
+        code, evidence, _ = self.windows_source("a2", inside)
+        self.assertEqual(code, 1)
+        self.assertIn(f"location: inside the repository {self.tree.as_posix()}", evidence["failures"])
+        self.assertTrue(any(item.startswith("location: under a folder with a .git") for item in evidence["failures"]))
+        self.assertFalse(inside.exists())
+        (self.workspace / "_sources").mkdir()
+        (self.workspace / "_sources" / "Directory.Build.props").write_text("<Project />")
+        code, evidence, _ = self.windows_source("a3")
+        self.assertEqual(code, 1)
+        self.assertTrue(any(item.endswith("Directory.Build.props would be read by the build") for item in evidence["failures"]))
+        self.assertFalse(self.root.exists())
 
 
 if __name__ == "__main__":

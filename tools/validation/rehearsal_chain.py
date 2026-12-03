@@ -1,11 +1,17 @@
-"""Chain rehearsal driver: compose the 57 links from rehearsal-links.json, run them through the gate, keep the record.
+"""Chain rehearsal driver: compose the 58 links from rehearsal-links.json, run them through the gate, keep the record.
 
 Design: docs/chain-rehearsal.md (written as TestOutput/rehearsal-20261123/rehearsal-design.md), Parts 1 and 4.
 
   python -I -B tools/validation/rehearsal_chain.py --run-root R --delivery-root D --shared-commit S
       --sdk-version 10.0.401 --dotnet-root C:/dev/tools/dotnet10.0.401 [--distribution X --user Y]
-      [--session-id GUID] [--relink-materials M --inventory-sha256 H] [--only a,b. | --from x --through y]
-      [--wait-minutes N] [--plan]
+      [--session-id GUID] [--relink-materials M --inventory-sha256 H] [--build-sources-root B]
+      [--only a,b. | --from x --through y] [--wait-minutes N] [--plan]
+
+An application whose table row says "windows_source": "archive" (NMT) does not build its live checkout on Windows:
+its <key>.windows-source link extracts the committed, allowlisted archives of its HEAD and of Shared S (the ones
+<key>.source-archive delivers) into B/<key>-<first 12 digits of HEAD>, outside every repository, checks every file
+against its git blob, and its Windows links build that folder. The pin identity is still checked on the producing
+repository; the uncommitted build inputs of the live checkout are recorded and do not enter the build.
 
 --plan starts nothing and writes nothing: it prints every link in order with its command lines, working folder,
 gate, limit and expected outputs. Without --plan the driver reads the input facts (read-only git, file hashes,
@@ -20,7 +26,8 @@ Exit codes: 0 every link that ran passed; 1 a link failed; 2 the preflight faile
 3 the gate was held (an SDK, test or application process runs); 4 not admitted (memory or a build slot);
 5 a link passed its time limit (left running for a person to look at).
 
-Internal subcommands, run by the links: preflight, check-locks, check-archive, check-guest, check-phase, check-json.
+Internal subcommands, run by the links: preflight, check-locks, check-archive, check-guest, check-phase, check-json,
+check-dry-runs.
 Nothing here builds, restores, publishes, clones, fetches, pushes, deletes, ends a process or changes a setting.
 """
 from __future__ import annotations
@@ -57,6 +64,8 @@ COMMIT = re.compile(r"^[0-9a-f]{40}$")
 SDK_VERSION = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 EXIT = {"pass": 0, "fail": 1, "preflight": 2, "held": 3, "not admitted": 4, "timeout": 5}
+BUILD_SOURCES_ROOT = "C:/dev/Multitool/_rehearsal-sources-20261203"
+LOCK_FILES = "*packages*.lock.json"
 
 
 def load_sibling(name: str):
@@ -102,6 +111,8 @@ def validate_table(table: dict) -> None:
             raise ValueError(f"Not a portable delivered name: {app['name']}")
         if app["profile"] not in ("Application", "Bethesda"):
             raise ValueError(f"{app['key']}: unknown runner profile {app['profile']}")
+        if app.get("windows_source", "checkout") not in ("checkout", "archive"):
+            raise ValueError(f"{app['key']}: windows_source is 'archive' or absent, not {app['windows_source']!r}")
         for seen, value in ((keys, app["key"]), (labels, app["label"]), (names, app["name"].casefold())):
             if value in seen:
                 raise ValueError(f"Duplicate table entry: {value}")
@@ -213,10 +224,22 @@ def windows_to_wsl_path(path: str) -> str:
     return f"/mnt/{match.group(1).lower()}/" + match.group(2).replace("\\", "/")
 
 
+def builds_archive(app: dict) -> bool:
+    """Whether an application's Windows links build its committed archive instead of its live checkout."""
+    return app.get("windows_source") == "archive"
+
+
+def windows_source_paths(context: dict, app: dict) -> tuple[str, str]:
+    """The folder the Windows links of such an application build, and its manifest beside it. The folder is named
+    after the first 12 digits of HEAD, which are read when the run starts."""
+    folder = f"{context.get('build_sources_root') or BUILD_SOURCES_ROOT}/{app['key']}-{{fact:head12:{app['key']}}}"
+    return folder, folder + ".manifest.json"
+
+
 def _runner(table: dict, context: dict, entry: dict, kind: str, *, project=None, framework=None, properties=(),
-            extra_args=(), full=False) -> dict:
+            extra_args=(), full=False, root=None) -> dict:
     spec, floor = table["kinds"][kind]["runner"], table["floors"]["build"]
-    root = f"{context['workspace']}/{entry['folder']}"
+    root = root or f"{context['workspace']}/{entry['folder']}"
     build_args = [*spec["build_args"], *extra_args, *logger_arguments()]
     properties = [*spec["properties"], *properties]
     parameters = {"Action": spec["action"], "AnalyzerProfile": "Full", "Isolated": True, "Full": full,
@@ -290,16 +313,37 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
 
     for app in table["apps"]:
         key, name = app["key"], app["name"]
-        root = f"{workspace}/{app['folder']}"
+        checkout = f"{workspace}/{app['folder']}"
+        root, first, marks, stamp = checkout, ["preflight"], {}, []
         full = bool(app.get("full"))
         source = [f"head:{key}", f"pin:{key}", f"dirty:{key}", "sdk", "tooling"]
-        consumer = {"argv": [*py, f"{tools}/check-shared-consumer.py", "--root", root,
+        # The consumer check reads the pin identity of the producing repository, whatever folder the build uses.
+        consumer = {"argv": [*py, f"{tools}/check-shared-consumer.py", "--root", checkout,
                              "--expected-commit", context["shared_commit"], "--out", "{attempt}/consumer.json"]}
-        add(f"{key}.restore", "restore", ["preflight"], [*source, f"locks:{key}"], entry=app, app=key,
-            runner=_runner(table, context, app, "restore", full=full), commands=[locks(key, root), consumer],
-            cwd=root, scope_root=root, scope_shared=True)
+        lock_check, restore_inputs = (lambda: locks(key, root)), [*source, f"locks:{key}"]
+        if builds_archive(app):
+            # The committed archive instead of the live checkout: the build folder is extracted outside every repository,
+            # the lock files are checked against its manifest, and the commit the SDK would read from .git is given.
+            root, manifest = windows_source_paths(context, app)
+            add(f"{key}.windows-source", "windows-source", ["preflight"], [f"head:{key}", f"pin:{key}", "tooling"], entry=app,
+                app=key, commands=[
+                    {"argv": [*delivery_py, "windows-source", "--table", table_path, "--app", key, "--workspace", workspace,
+                              "--root", root, "--run-root", run_root, "--manifest", manifest, "--attempt", "{attempt}",
+                              "--evidence", "{attempt}/windows-source.json"]},
+                    {"argv": [*chain_py, "check-dry-runs", "--context", f"{run_root}/context.json", "--app", key,
+                              "--attempt", "{attempt}"]}],
+                outputs=[{"path": manifest}, {"path": root, "listed_in": manifest}], source_root=root, manifest=manifest)
+            first, marks = [f"{key}.windows-source"], {"source_link": f"{key}.windows-source"}
+            stamp = [f"SourceRevisionId={{fact:head:{key}}}"]
+            source = [f"head:{key}", f"pin:{key}", f"result:{key}.windows-source", "sdk", "tooling"]
+            lock_check = lambda: {"argv": [*chain_py, "check-locks", "--root", root, "--manifest", manifest]}
+            restore_inputs = source
+        add(f"{key}.restore", "restore", first, restore_inputs, entry=app, app=key,
+            runner=_runner(table, context, app, "restore", full=full, root=root), commands=[lock_check(), consumer],
+            cwd=root, scope_root=root, scope_shared=True, **marks)
         add(f"{key}.build", "build", [f"{key}.restore"], [*source, f"result:{key}.restore"], entry=app, app=key,
-            runner=_runner(table, context, app, "build", full=full), cwd=root, scope_root=root, scope_shared=True)
+            runner=_runner(table, context, app, "build", full=full, root=root, properties=stamp), cwd=root, scope_root=root,
+            scope_shared=True, **marks)
         publishes = [("gui", f"{name}-GUI", app["gui_framework"], list(app.get("properties", [])), full, app["project"], [], None),
                      ("cli", f"{name}-CLI", "net10.0", [*app.get("properties", []), *app.get("cli_properties", [])], False,
                       app["project"], [], None)]
@@ -313,10 +357,10 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
                                "--evidence", "{attempt}/publish-check.json"]}
             add(f"{key}.publish-{publish_id}", f"publish-{publish_id}", [f"{key}.restore"], [*source, f"result:{key}.restore"],
                 entry=app, app=key, minutes=estimate, output=output, cwd=root, scope_root=root, scope_shared=True,
-                runner=_runner(table, context, app, "publish", project=project, framework=framework, properties=properties,
-                               full=publish_full, extra_args=["-o", output]),
-                commands=[locks(key, root), verify],
-                outputs=[{"path": output, "exclude": [sidecar, *added_texts]}])
+                runner=_runner(table, context, app, "publish", project=project, framework=framework,
+                               properties=[*properties, *stamp], full=publish_full, extra_args=["-o", output], root=root),
+                commands=[lock_check(), verify],
+                outputs=[{"path": output, "exclude": [sidecar, *added_texts]}], **marks)
         exe = f"{delivery}/{name}/{name}-CLI/win-x64/{app['exe']}.exe"
         place = lambda text: text.replace("{exe}", exe).replace("{tools}", tools)
         smoke = [{name_: (place(value) if isinstance(value, str) else [place(part) for part in value]
@@ -426,6 +470,17 @@ def substitute(value, mapping: dict):
     return PLACEHOLDER.sub(replace, value)
 
 
+def fact_mapping(facts: dict | None) -> dict:
+    return {f"fact:{name}": value for name, value in (facts or {}).items()}
+
+
+def resolved_path(text: str, facts: dict | None) -> str:
+    """A composed path with its {fact:...} placeholders filled in; one without a value stays as it is (and so names
+    nothing on disk)."""
+    mapping = fact_mapping(facts)
+    return PLACEHOLDER.sub(lambda match: str(mapping.get(match.group(1), match.group(0))), text)
+
+
 def gate_block(table: dict, context: dict, link: dict) -> dict:
     defaults = table["defaults"]
     return {"module": f"{context['workspace']}/{defaults['build_module']}", "lease_root": context["run_root"],
@@ -445,7 +500,8 @@ def link_spec(link: dict, *, attempt_dir: str, attempt: int, tools: dict, facts:
             "runner": None, "commands": [{**command, "cwd": cwd} for command in substitute(link["commands"], mapping)],
             "hold_slot": None, "environment": sdk_environment(context)}
     if link["runner"]:
-        spec["runner"] = {"wrapper": link["runner"]["wrapper"], "parameters": substitute(link["runner"]["parameters"], mapping)}
+        spec["runner"] = {"wrapper": substitute(link["runner"]["wrapper"], mapping),
+                          "parameters": substitute(link["runner"]["parameters"], mapping)}
     if link["hold_slot"]:
         gate = gate_block(table, context, link)
         spec["hold_slot"] = {"module": gate["module"], "lease_root": gate["probe_root"],
@@ -453,15 +509,17 @@ def link_spec(link: dict, *, attempt_dir: str, attempt: int, tools: dict, facts:
     return spec
 
 
-def dry_run_spec(link: dict, folder: str) -> dict:
+def dry_run_spec(link: dict, folder: str, facts: dict | None = None) -> dict:
     """The runner call of one link with -DryRun: no lock, no SDK, no environment change (Invoke-MultitoolBuild)."""
-    parameters = substitute(link["runner"]["parameters"], {"attempt": folder})
+    mapping = {"attempt": folder, **fact_mapping(facts)}
+    parameters = substitute(link["runner"]["parameters"], mapping)
     return {"link": link["id"], "attempt": 0, "cwd": None, "pwsh": None, "gate": None, "commands": [], "hold_slot": None,
-            "runner": {"wrapper": link["runner"]["wrapper"], "parameters": {**parameters, "DryRun": True}}, "environment": {}}
+            "runner": {"wrapper": substitute(link["runner"]["wrapper"], mapping), "parameters": {**parameters, "DryRun": True}},
+            "environment": {}}
 
 
-def expected_dotnet(link: dict, attempt_dir: str) -> list[str]:
-    return substitute(link["runner"]["dotnet"], {"attempt": attempt_dir})
+def expected_dotnet(link: dict, attempt_dir: str, facts: dict | None = None) -> list[str]:
+    return substitute(link["runner"]["dotnet"], {"attempt": attempt_dir, **fact_mapping(facts)})
 
 
 def sdk_environment(context: dict) -> dict:
@@ -716,7 +774,8 @@ def record_lines(links: list[dict], records: dict, eligibility: dict) -> list[st
 ROW2_CLAUSES = [
     ("recursive, no sibling dependency", "preflight pins; consumer receipts of the four restores; source-only-<phase>-final.json of the four phases"),
     ("locked", "five restores with --locked-mode and lock files unchanged; the guest's locked restores"),
-    ("Windows source builds", "shared.build and the four builds"),
+    ("Windows source builds", "shared.build and the four builds (an application marked windows_source builds the committed "
+                              "archive its <key>.windows-source link extracted)"),
     ("Linux source builds", "the four phases"),
     ("Windows publishes", "nine publishes with --no-restore"),
     ("recorded inputs", "one Shared commit, one SDK, committed build inputs in every tree"),
@@ -737,6 +796,29 @@ def toolchain_statement(context: dict, observations: dict) -> str:
             f"Trees select: {selected}. Guest: {guest}.")
 
 
+def archive_builds(links: list[dict], observations: dict) -> dict:
+    """{key: {commit, root, uncommitted build inputs}} of every application whose Windows links build its committed
+    archive, with the build folder named after the HEAD the run read."""
+    result = {}
+    for link in links:
+        if link["kind"] != "windows-source":
+            continue
+        key = link["app"]
+        tree = observations.get("trees", {}).get(key, {})
+        head = str(tree.get("head", ""))
+        result[key] = {"commit": head, "root": resolved_path(link["source_root"], {f"head12:{key}": head[:12]} if head else {}),
+                       "uncommitted_build_inputs": len(tree.get("dirty_inputs") or [])}
+    return result
+
+
+def archive_build_lines(links: list[dict], observations: dict) -> list[str]:
+    """What the result page says of each such application: which tree its Windows links built."""
+    return [f"- {key}: its Windows links built the committed archive at {item['commit'] or '(HEAD not read)'} (with Shared "
+            f"S's allowlisted paths), extracted to {item['root']}, not the live checkout; its "
+            f"{item['uncommitted_build_inputs']} uncommitted build inputs are recorded but did not enter the build."
+            for key, item in sorted(archive_builds(links, observations).items())]
+
+
 def record_document(links: list[dict], records: dict, observations: dict, context: dict, stop: str,
                     extra: dict | None = None) -> dict:
     eligibility = eligibility_of(observations)
@@ -745,6 +827,7 @@ def record_document(links: list[dict], records: dict, observations: dict, contex
                        "toolchain": {"dotnet_root": context.get("dotnet_root"), "environment": sdk_environment(context),
                                      "statement": toolchain_statement(context, observations),
                                      "basis": context.get("toolchain_basis", "")},
+                       "windows_builds_from_archive": archive_builds(links, observations),
                        "trees": observations.get("trees", {}), "sdk": observations.get("sdk", {}),
                        "sdk_root": observations.get("sdk_root", {}), "guest": observations.get("guest", {}),
                        "tools": observations.get("tools", {}), "tooling": observations.get("tooling", {})},
@@ -759,12 +842,16 @@ def record_markdown(links: list[dict], records: dict, observations: dict, contex
     lines = [f"# Chain rehearsal {context.get('run_id', '')}", "", f"Written {context.get('now', '')}. Stopped: {stop}.", "",
              "## Inputs", "", "| Tree | Commit | Pin | Build inputs |", "| --- | --- | --- | --- |",
              f"| Shared S | {context.get('shared_commit', '')} | | |"]
+    archived = archive_builds(links, observations)
     for tree, item in sorted(observations.get("trees", {}).items()):
         dirty = item.get("dirty_inputs") or []
         pin = item.get("gitlink") or ""
         pin_word = "" if tree == "shared" else ("pin S" if pin == context.get("shared_commit") else f"pin {pin[:8]}")
         lines.append(f"| {tree} | {item.get('head', '')} | {pin_word} | "
-                     + ("clean" if not dirty else f"{len(dirty)} uncommitted build inputs") + " |")
+                     + ("clean" if not dirty else f"{len(dirty)} uncommitted build inputs"
+                        + (" (recorded; not built)" if tree in archived else "")) + " |")
+    if archived:
+        lines += ["", *archive_build_lines(links, observations)]
     lines += ["", "SDK: " + toolchain_statement(context, observations), "", "## Links", "",
               *record_lines(links, records, eligibility), "", "## Warnings per rule", ""]
     for link in links:
@@ -914,6 +1001,15 @@ def facts_from_observations(observations: dict, context: dict) -> dict:
     for key, value in observations.get("bindings", {}).items():
         facts[f"binding:{key}"] = value
     facts["delivery_root"] = digest_of({"root": context["delivery_root"], "findings": observations.get("delivery_findings", [])})
+    return derived_facts(facts)
+
+
+def derived_facts(facts: dict) -> dict:
+    """Facts computed from others: head12:<key>, the first 12 digits of head:<key>, names a build folder."""
+    facts = dict(facts)
+    for name, value in list(facts.items()):
+        if name.startswith("head:"):
+            facts["head12:" + name[len("head:"):]] = str(value)[:12]
     return facts
 
 
@@ -949,6 +1045,7 @@ def preflight_findings(observations: dict, context: dict, dry_runs: dict | None 
     if tooling.get("dirty"):
         findings.append("uncommitted tooling: " + ", ".join(tooling["dirty"]))
     findings += [f"delivery root: {item}" for item in observations.get("delivery_findings", [])]
+    findings += [f"build sources root: {item}" for item in observations.get("build_sources_findings", [])]
     tools = observations.get("tools", {})
     if not str(tools.get("pwsh", "")).startswith(("7.", "8.", "9.")):
         findings.append(f"PowerShell 7 is required, found {tools.get('pwsh')}")
@@ -1039,8 +1136,23 @@ def file_sha256(path: Path) -> str:
 
 
 def lock_files(root: Path) -> dict[str, str]:
-    names = [item for item in git(root, "ls-files", "-z", "--", "*packages*.lock.json").decode("utf-8").split("\0") if item]
+    names = [item for item in git(root, "ls-files", "-z", "--", LOCK_FILES).decode("utf-8").split("\0") if item]
     return {name: (file_sha256(root / name) if (root / name).is_file() else "missing") for name in sorted(names)}
+
+
+def manifest_lock_findings(root: Path, manifest: dict) -> list[str]:
+    """The lock files of a build folder's manifest (LOCK_FILES, as git matches it: `*` crosses folders), each still the
+    git blob its commit records. A build folder is not a checkout, so its manifest stands for git ls-files."""
+    blob_of = load_sibling("rehearsal_delivery").file_blob_id
+    rows = [row for row in manifest.get("files", []) if fnmatch.fnmatchcase(row["path"].casefold(), LOCK_FILES)]
+    findings = [] if rows else ["the manifest lists no lock file"]
+    for row in rows:
+        path = Path(root).joinpath(*row["path"].split("/"))
+        if not path.is_file():
+            findings.append(f"missing: {row['path']}")
+        elif blob_of(path) != row["blob"]:
+            findings.append(f"not the committed blob {row['blob']}: {row['path']}")
+    return findings
 
 
 def observe_tree(root: Path, entry: dict, table: dict, legacy=()) -> dict:
@@ -1184,16 +1296,30 @@ def observe(table: dict, context: dict, *, previous: dict | None = None) -> dict
                      "sdks": sorted(item.name for item in sdk_folder.iterdir() if item.is_dir()) if sdk_folder.is_dir() else []},
         "sdk": {key: dotnet_version(Path(tree["root"]), context) for key, tree in trees.items()},
         "tools": tool_versions(context), "free_gb": available_memory_gb(),
-        "delivery_findings": delivery_findings(context, table)}
+        "delivery_findings": delivery_findings(context, table), "build_sources_findings": build_sources_findings(context, table)}
     return observe_files(table, context, observations)
 
 
-def delivery_findings(context: dict, table: dict) -> list[str]:
+def location_findings(root: str, context: dict, table: dict) -> list[str]:
+    """Why a folder the rehearsal writes may not be used: inside a repository (by name, or a .git on the way up),
+    a network or synced folder, a link on the way, a .nuget folder, not a fixed local disk."""
     delivery = load_sibling("rehearsal_delivery")
     workspace = context["workspace"]
     repositories = [f"{workspace}/Multitool.Shared", *(f"{workspace}/{app['folder']}" for app in table["apps"])]
-    return delivery.delivery_root_findings(context["delivery_root"], repositories, delivery.synced_folders()) + \
-        delivery.disk_findings(context["delivery_root"])
+    return delivery.delivery_root_findings(root, repositories, delivery.synced_folders()) + delivery.disk_findings(root)
+
+
+def delivery_findings(context: dict, table: dict) -> list[str]:
+    return location_findings(context["delivery_root"], context, table)
+
+
+def build_sources_findings(context: dict, table: dict) -> list[str]:
+    """The delivery root's refusal, for the folder the archive builds extract into: MSBuild looks up the folders for
+    Directory.Build.props, global.json and NuGet.Config, so no repository may hold it. Empty when no application
+    builds its archive."""
+    if not any(builds_archive(app) for app in table["apps"]):
+        return []
+    return location_findings(context.get("build_sources_root") or BUILD_SOURCES_ROOT, context, table)
 
 
 def folder_listing(path: Path, include: str | None = None, exclude=()) -> list[tuple[str, int, int]]:
@@ -1216,11 +1342,29 @@ def folder_listing(path: Path, include: str | None = None, exclude=()) -> list[t
     return entries
 
 
-def outputs_digest(link: dict) -> str:
+def listed_files(folder: Path, manifest: Path) -> list[tuple[str, int, int]]:
+    """(relative path, size, mtime) of the files a manifest lists that are in the folder; the build's own outputs
+    beside them do not count."""
+    document = read_json(manifest, {}) if manifest.is_file() else {}
+    entries = []
+    for row in document.get("files", []):
+        path = folder.joinpath(*row["path"].split("/"))
+        if path.is_file():
+            info = path.stat()
+            entries.append((row["path"], info.st_size, info.st_mtime_ns))
+    return entries
+
+
+def outputs_digest(link: dict, facts: dict | None = None) -> str:
     if not link["outputs"]:
         return ""
-    parts = [listing_digest(folder_listing(Path(item["path"]), item.get("include"), item.get("exclude", ())))
-             for item in link["outputs"]]
+    parts = []
+    for item in link["outputs"]:
+        path = Path(resolved_path(item["path"], facts))
+        if item.get("listed_in"):
+            parts.append(listing_digest(listed_files(path, Path(resolved_path(item["listed_in"], facts)))))
+        else:
+            parts.append(listing_digest(folder_listing(path, item.get("include"), item.get("exclude", ()))))
     return "" if not any(parts) else digest_of(parts)
 
 
@@ -1285,7 +1429,7 @@ def superseded_entries(delivery_root: Path) -> list[str]:
     return sorted(str(path) for path in root.rglob("*-before-a*") if path.exists())
 
 
-def warnings_for(link: dict, attempt_dir: Path) -> dict | None:
+def warnings_for(link: dict, attempt_dir: Path, facts: dict | None = None) -> dict | None:
     logs = load_sibling("build_log_warnings")
     paths = []
     if link["runner"]:
@@ -1297,7 +1441,7 @@ def warnings_for(link: dict, attempt_dir: Path) -> dict | None:
     if not paths:
         return None
     parsed = logs.combine([logs.parse_build_log(logs.read_text(path)) for path in paths])
-    root = link.get("scope_root")
+    root = resolved_path(link["scope_root"], facts) if link.get("scope_root") else link.get("scope_root")
     if link["kind"] == "linux-phase":
         root = logs.guest_root(parsed["events"], link["label"], link["guest_label"]) or f"/{link['label']}/{link['guest_label']}"
     result = logs.report(parsed, root or "", logs.SHARED_PREFIX if link.get("scope_shared", True) else None)
@@ -1375,8 +1519,9 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
     """The parameters of one rehearsal; a run folder keeps its Shared commit, SDK, delivery root and date."""
     def normal(path: str) -> str:
         return str(path).replace("\\", "/").rstrip("/")
-    for name in ("run_root", "delivery_root", "dotnet_root", "workspace"):
-        value = getattr(arguments, name)
+    sources = getattr(arguments, "build_sources_root", "") or BUILD_SOURCES_ROOT
+    for name in ("run_root", "delivery_root", "dotnet_root", "workspace", "build_sources_root"):
+        value = sources if name == "build_sources_root" else getattr(arguments, name)
         if not re.match(r"^[A-Za-z]:/", normal(value)) and not normal(value).startswith("/"):
             raise SystemExit(f"--{name.replace('_', '-')} must be an absolute path: {value}")
     if not COMMIT.match(arguments.shared_commit):
@@ -1390,7 +1535,7 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
     run_root = normal(arguments.run_root)
     check_log_folder(run_root)
     context = {"workspace": normal(arguments.workspace), "run_root": run_root, "delivery_root": normal(arguments.delivery_root),
-               "shared_commit": arguments.shared_commit, "sdk_version": arguments.sdk_version,
+               "build_sources_root": normal(sources), "shared_commit": arguments.shared_commit, "sdk_version": arguments.sdk_version,
                "dotnet_root": normal(arguments.dotnet_root), "distribution": arguments.distribution or "",
                "user": arguments.user or "", "session_id": arguments.session_id or "",
                "materials": normal(arguments.relink_materials) if arguments.relink_materials else "",
@@ -1416,10 +1561,15 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
     run = context["run_root"]
     busy = defaults["busy"].strip("^$()").replace(".*", "").split("|")
     environment = sdk_environment(context)
+    facts = derived_facts(facts) if facts else facts
+    archived = [app["key"] for app in table["apps"] if builds_archive(app)]
     lines = [f"Chain rehearsal plan, {context['run_id']} (nothing was started; nothing was written)", "",
              f"Shared commit S     {context['shared_commit']}",
              f"Run folder          {run}",
              f"Delivery folder     {context['delivery_root']}",
+             f"Build sources       {context.get('build_sources_root') or BUILD_SOURCES_ROOT}"
+             + (f" ({', '.join(archived)}: the Windows links build the committed archive extracted there, not the live "
+                "checkout)" if archived else " (unused: every application builds its checkout)"),
              f"SDK                 exact {context['sdk_version']} from {context['dotnet_root']}",
              f"Child environment   DOTNET_ROOT={environment['DOTNET_ROOT']}; DOTNET_MULTILEVEL_LOOKUP=0; "
              f"PATH={environment['PATH_PREPEND']};<inherited PATH>"
@@ -1461,10 +1611,18 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
                 fact = name[5:]
                 return str((facts or {}).get(fact) or f"<{fact} as read when the run starts>")
             return PLACEHOLDER.sub(replace, value)
+
+        def shown_value(value):
+            if isinstance(value, dict):
+                return {key: shown_value(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [shown_value(item) for item in value]
+            return shown(value) if isinstance(value, str) else value
         lo, hi = link["minutes"]
         total[0], total[1] = total[0] + lo, total[1] + hi
         group = ("preflight" if link["id"] == "preflight" else "Linux archives" if link["kind"] == "linux-archive"
-                 else "Windows" if link["kind"] in ("restore", "build", "smoke-cli") or link["kind"].startswith("publish-")
+                 else "Windows" if link["kind"] in ("windows-source", "restore", "build", "smoke-cli")
+                 or link["kind"].startswith("publish-")
                  else "Linux" if link["kind"].startswith("linux-") else "delivery")
         groups.setdefault(group, [0, 0])
         groups[group][0] += lo
@@ -1476,7 +1634,9 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
                       f"{defaults['admission_minutes']} min" if link["runner"] else
                       "the link's child holds the second slot while its commands run" if link["hold_slot"] else
                       "run-linux-acceptance.ps1 takes the second slot (module defaults) for the guest phase"
-                      if link["kind"] == "linux-phase" else "no second slot is taken (the preflight's dry runs take no lock)")
+                      if link["kind"] == "linux-phase" else
+                      "no second slot is taken (the dry runs after the extraction take no lock)" if link["kind"] == "windows-source"
+                      else "no second slot is taken (the preflight's dry runs take no lock)")
             lines.append(f"    gate     Invoke-RehearsalLink.ps1: no running {', '.join(busy)}; one build slot for the chain "
                          f"keyed by the run folder, admitted within {defaults['gate_timeout_seconds']} s at "
                          f"{link['min_free_gb']} GiB free physical memory and {link['min_commit_gb']} GiB commit headroom; "
@@ -1488,9 +1648,9 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
         step = 0
         if link["runner"]:
             step += 1
-            parameters = substitute(link["runner"]["parameters"], {"attempt": attempt_dir})
-            lines.append(f"    {step}.       pwsh: {pwsh_invocation(link['runner']['wrapper'], parameters)}")
-            lines.append(f"             dotnet {' '.join(expected_dotnet(link, attempt_dir))}")
+            parameters = shown_value(link["runner"]["parameters"])
+            lines.append(f"    {step}.       pwsh: {pwsh_invocation(shown(link['runner']['wrapper']), parameters)}")
+            lines.append(f"             dotnet {' '.join(shown_value(link['runner']['dotnet']))}")
         for command in link["commands"]:
             step += 1
             text = shell_line([shown(part) for part in command["argv"]])
@@ -1501,8 +1661,9 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
             lines.append(f"    logs     {attempt_dir}/console.log" + (", msbuild.log, warnings.log" if link["runner"] else ""))
         else:
             lines.append(f"    logs     {attempt_dir}/console.log")
-        outputs = [item["path"] + (f" (files {item['include']})" if item.get("include") else "")
-                   + (f" (not counting {', '.join(item['exclude'])})" if item.get("exclude") else "") for item in link["outputs"]]
+        outputs = [shown(item["path"]) + (f" (files {item['include']})" if item.get("include") else "")
+                   + (f" (not counting {', '.join(item['exclude'])})" if item.get("exclude") else "")
+                   + (f" (the files {shown(item['listed_in'])} lists)" if item.get("listed_in") else "") for item in link["outputs"]]
         lines.append(f"    outputs  {'; '.join(outputs) if outputs else 'none kept as outputs (evidence in the attempt folder)'}")
         action, reason = decisions[link["id"]]
         lines.append(f"    would    {action}" + (f": {reason}" if reason else ""))
@@ -1591,10 +1752,10 @@ def run_chain(arguments, *, table: dict | None = None, observe_fn=None, launch_f
                       selected).rstrip("\n"))
         return 0
     delivery = Path(context["delivery_root"])
-    refused = delivery_findings(context, table) if observe_fn is None else []
+    refused = [("DELIVERY ROOT", item) for item in delivery_findings(context, table)] +         [("BUILD SOURCES ROOT", item) for item in build_sources_findings(context, table)] if observe_fn is None else []
     if refused:
-        for finding in refused:
-            out(f"DELIVERY ROOT REFUSED: {finding}")
+        for which, finding in refused:
+            out(f"{which} REFUSED: {finding}")
         return EXIT["preflight"]
     run.mkdir(parents=True, exist_ok=True)
     (run / "gate").mkdir(exist_ok=True)
@@ -1613,7 +1774,7 @@ def run_chain(arguments, *, table: dict | None = None, observe_fn=None, launch_f
         for link in links:
             record = state["records"].get(link["id"])
             if record and record.get("status") == "pass":
-                present[link["id"]] = outputs_digest(link) == record.get("outputs", "")
+                present[link["id"]] = outputs_digest(link, facts) == record.get("outputs", "")
         after, stop, code, failed, left_running = None, "end of chain", EXIT["pass"], False, []
         wait_until = clock() + float(arguments.wait_minutes or 0) * 60.0
         interval = table["defaults"]["wait_interval_seconds"]
@@ -1659,8 +1820,8 @@ def run_chain(arguments, *, table: dict | None = None, observe_fn=None, launch_f
             if link.get("label"):
                 details["label"] = link["label"]
             if outcome in ("pass", "fail"):
-                details["warnings"] = warnings_for(link, attempt_dir)
-                details["outputs"] = outputs_digest(link) if outcome == "pass" else ""
+                details["warnings"] = warnings_for(link, attempt_dir, current)
+                details["outputs"] = outputs_digest(link, current) if outcome == "pass" else ""
             if outcome == "timeout":
                 left_running.append(f"{link['id']}: process {result.get('pid')} started {started}, limit {link['timeout_minutes']} min")
             records, attempts = apply_outcome(link, records, current, outcome, reason=why if outcome != "pass" else reason,
@@ -1702,6 +1863,49 @@ def run_chain(arguments, *, table: dict | None = None, observe_fn=None, launch_f
 
 # ------------------------------------------------------------------------------------ link subcommands
 
+def run_dry_runs(links: list[dict], context: dict, table: dict, attempt: Path, facts: dict | None = None) -> dict:
+    """Each runner link's -DryRun (no lock, no SDK) against its composed dotnet arguments: {link id: '' or the
+    difference}. The facts fill in a build folder named after HEAD."""
+    env = child_environment(context)
+    differences = {}
+    for link in links:
+        folder = f"{attempt.as_posix()}/dryrun/{link['id']}"
+        spec_path = attempt / "dryrun" / f"{link['id']}.json"
+        write_json(spec_path, dry_run_spec(link, folder, facts))
+        log = attempt / "dryrun" / f"{link['id']}.log"
+        result = run_logged([context["tools"]["pwsh"], "-NoProfile", "-NonInteractive", "-File", str(HERE / LINK_SCRIPT),
+                             "-SpecPath", str(spec_path), "-Child"], log, cwd=str(attempt), env=env,
+                            timeout_seconds=table["defaults"]["dry_run_timeout_seconds"])
+        printed = dry_run_arguments(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else None
+        difference = compare_dry_run(expected_dotnet(link, folder, facts), printed)
+        if result["timed_out"]:
+            difference = "the dry run did not end in time (left running)"
+        elif result["exit_code"] != 0 and not difference:
+            difference = f"the dry run ended with exit {result['exit_code']}"
+        differences[link["id"]] = difference
+    return differences
+
+
+def command_check_dry_runs(arguments) -> int:
+    """The windows-source link, after the extraction: the dry runs the preflight leaves to it, in the build folder."""
+    context = read_json(Path(arguments.context))
+    table = load_table(Path(arguments.table)) if arguments.table else load_table()
+    run = Path(context["run_root"])
+    state = read_json(run / "state.json", {"records": {}, "attempts": {}})
+    context["attempts"] = state.get("attempts", {})
+    links = compose_links(table, context, state.get("attempts", {}))
+    facts = facts_from_observations(read_json(run / "observations.json"), context)
+    chosen = [link for link in links if link["runner"] and link.get("source_link") == f"{arguments.app}.windows-source"]
+    if not chosen:
+        print(f"DRY RUN: no runner link of {arguments.app} builds an extracted folder", file=sys.stderr)
+        return 1
+    differences = run_dry_runs(chosen, context, table, Path(arguments.attempt), facts)
+    write_json(Path(arguments.attempt) / "dry-runs.json", differences)
+    for link_id, difference in differences.items():
+        print(f"DRY RUN: {link_id}: " + (f"differs: {difference}" if difference else "the runner prints the composed arguments"))
+    return 1 if any(differences.values()) else 0
+
+
 def command_preflight(arguments) -> int:
     """The preflight link: every dry run, the toolchain, the pins and the delivery root against what one rehearsal needs."""
     context = read_json(Path(arguments.context))
@@ -1712,27 +1916,14 @@ def command_preflight(arguments) -> int:
     links = compose_links(table, context, state.get("attempts", {}))
     observations = read_json(run / "observations.json")
     attempt = Path(arguments.attempt)
-    env = child_environment(context)
-    differences = {}
-    for link in links:
-        if not link["runner"]:
-            continue
-        folder = f"{attempt.as_posix()}/dryrun/{link['id']}"
-        spec_path = attempt / "dryrun" / f"{link['id']}.json"
-        write_json(spec_path, dry_run_spec(link, folder))
-        log = attempt / "dryrun" / f"{link['id']}.log"
-        result = run_logged([context["tools"]["pwsh"], "-NoProfile", "-NonInteractive", "-File", str(HERE / LINK_SCRIPT),
-                             "-SpecPath", str(spec_path), "-Child"], log, cwd=str(attempt), env=env,
-                            timeout_seconds=table["defaults"]["dry_run_timeout_seconds"])
-        printed = dry_run_arguments(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else None
-        difference = compare_dry_run(expected_dotnet(link, folder), printed)
-        if result["timed_out"]:
-            difference = "the dry run did not end in time (left running)"
-        elif result["exit_code"] != 0 and not difference:
-            difference = f"the dry run ended with exit {result['exit_code']}"
-        differences[link["id"]] = difference
+    # A link that builds an extracted archive has no folder yet: its dry run is in its <key>.windows-source link.
+    later = [link["id"] for link in links if link["runner"] and link.get("source_link")]
+    differences = run_dry_runs([link for link in links if link["runner"] and not link.get("source_link")], context, table,
+                               attempt)
     findings = preflight_findings(observations, context, differences)
     notes = lock_notes(observations)
+    if later:
+        print("Dry runs after the extraction of the build folder (in the windows-source links): " + ", ".join(later) + ".")
     write_json(attempt / "preflight.json", {"findings": findings, "notes": notes, "dry_runs": differences,
                                             "observations": observations})
     for finding in findings:
@@ -1748,6 +1939,16 @@ def command_preflight(arguments) -> int:
 
 
 def command_check_locks(arguments) -> int:
+    if arguments.manifest:
+        manifest = read_json(Path(arguments.manifest))
+        findings = manifest_lock_findings(Path(arguments.root), manifest) if manifest else [f"no manifest: {arguments.manifest}"]
+        for finding in findings:
+            print(f"LOCKS: {finding}", file=sys.stderr)
+        if findings:
+            print("Lock files changed during the link (or the build folder's manifest lists none).", file=sys.stderr)
+            return 1
+        print("Lock files unchanged: each is the committed blob the build folder's manifest records.")
+        return 0
     current = digest_of(lock_files(Path(arguments.root)))
     if current != arguments.expected:
         print("Lock files changed during the link.", file=sys.stderr)
@@ -1794,6 +1995,9 @@ def driver_parser() -> argparse.ArgumentParser:
     parser.add_argument("--run-root", required=True, help="The run folder (no space, semicolon or quote), e.g. "
                         "C:/dev/Multitool/Multitool.Shared/TestOutput/rehearsal-20261201/run-01")
     parser.add_argument("--delivery-root", required=True, help="The delivery folder, outside every repository.")
+    parser.add_argument("--build-sources-root", default=BUILD_SOURCES_ROOT,
+                        help="Where an application marked windows_source has its committed archive extracted for its "
+                             "Windows links, outside every repository (refused like --delivery-root).")
     parser.add_argument("--shared-commit", required=True, help="S: the one Shared commit every application pins.")
     parser.add_argument("--sdk-version", required=True, help="The exact SDK every tree must select, e.g. 10.0.401.")
     parser.add_argument("--dotnet-root", required=True, help="The folder of that SDK, e.g. C:/dev/tools/dotnet10.0.401.")
@@ -1814,7 +2018,7 @@ def driver_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    subcommands = {"preflight", "check-locks", "check-archive", "check-guest", "check-phase", "check-json"}
+    subcommands = {"preflight", "check-locks", "check-archive", "check-guest", "check-phase", "check-json", "check-dry-runs"}
     if not argv or argv[0] not in subcommands:
         arguments = driver_parser().parse_args(argv)
         try:
@@ -1833,8 +2037,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.set_defaults(function=command_preflight)
     sub = commands.add_parser("check-locks")
     sub.add_argument("--root", required=True)
-    sub.add_argument("--expected", required=True)
+    against = sub.add_mutually_exclusive_group(required=True)
+    against.add_argument("--expected", help="Digest of the checkout's tracked lock files when the run started.")
+    against.add_argument("--manifest", help="The manifest of a build folder extracted from the committed archive.")
     sub.set_defaults(function=command_check_locks)
+    sub = commands.add_parser("check-dry-runs")
+    sub.add_argument("--context", required=True)
+    sub.add_argument("--app", required=True)
+    sub.add_argument("--attempt", required=True)
+    sub.add_argument("--table")
+    sub.set_defaults(function=command_check_dry_runs)
     sub = commands.add_parser("check-archive")
     for name in ("--manifest", "--label", "--head", "--shared"):
         sub.add_argument(name, required=True)

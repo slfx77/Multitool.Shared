@@ -214,8 +214,10 @@ def shell_line(argv) -> str:
 # ---------------------------------------------------------------------------------------------- compose
 
 def linux_label(context: dict, app: dict, attempt: int) -> str:
-    """One label per application and attempt: a label is prepared once and each phase runs once per label."""
-    label = f"reh{context['date']}-{app['label']}-a{attempt}"
+    """Give each run, application and attempt its own source archive and guest paths."""
+    namespace = context.get("linux_namespace")
+    prefix = f"reh{context['date']}-{namespace}" if namespace else f"reh{context['date']}"
+    label = f"{prefix}-{app['label']}-a{attempt}"
     if not re.fullmatch(r"[A-Za-z0-9_-]+", label):
         raise ValueError(f"Not a portable validation label: {label}")
     return label
@@ -1598,6 +1600,11 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
             raise SystemExit(f"This run folder belongs to the revisions {stored.get('revisions', {})}; use a new run folder "
                              f"for {revisions}.")
         context["date"] = stored.get("date", context["date"])
+        # Earlier runs already refer to the original labels in their archive and guest receipts.
+        context["linux_namespace"] = stored.get("linux_namespace", "")
+    else:
+        # The global Linux acceptance directory also holds other runs made on the same day.
+        context["linux_namespace"] = digest_of(os.path.normcase(os.path.normpath(run_root)))[:16]
     if not re.fullmatch(r"\d{8}", context["date"]):
         raise SystemExit(f"--date must be YYYYMMDD: {context['date']}")
     context["run_id"] = f"reh-{context['date']}-{Path(run_root).name}"

@@ -869,6 +869,28 @@ class DriverTests(unittest.TestCase):
         self.assertIn(f"Revisions           nmt builds {candidate}, not HEAD, on Windows and Linux",
                       self.output.getvalue())
 
+    def test_same_day_run_folders_use_distinct_linux_labels(self):
+        arguments = self.arguments()
+        context = chain.make_context(arguments, TABLE, None)
+        other_root = Path(arguments.run_root).parent / "other" / Path(arguments.run_root).name
+        other = chain.make_context(self.arguments(run_root=str(other_root)), TABLE, None)
+        app = next(app for app in TABLE["apps"] if app["key"] == "nmt")
+        label = chain.linux_label(context, app, 1)
+        self.assertNotEqual(label, chain.linux_label(other, app, 1))
+        self.assertEqual(label, chain.linux_label(chain.make_context(arguments, TABLE, context), app, 1))
+
+        links = by_id(compose(context))
+        for name in ("linux-archive", "linux-prepare", "linux-phase", "linux-export"):
+            self.assertEqual(links[f"nmt.{name}"]["label"], label)
+
+    def test_resumed_legacy_run_keeps_its_linux_label(self):
+        arguments = self.arguments()
+        legacy = chain.make_context(arguments, TABLE, None)
+        del legacy["linux_namespace"]
+        resumed = chain.make_context(arguments, TABLE, legacy)
+        app = next(app for app in TABLE["apps"] if app["key"] == "nmt")
+        self.assertEqual(chain.linux_label(resumed, app, 2), "reh20261201-nmt-a2")
+
     def test_a_held_gate_stops_the_chain_and_a_resume_continues_there(self):
         self.assertEqual(self.drive(FakeLauncher({"awe.build": "held"})), 3)
         records = self.state()["records"]
@@ -924,9 +946,11 @@ class DriverTests(unittest.TestCase):
         resumed = FakeLauncher()
         self.assertEqual(self.drive(resumed), 0)
         self.assertEqual(resumed.ran[:3], ["awe.linux-archive", "awe.linux-prepare", "awe.linux-phase"])
-        self.assertEqual(self.state()["records"]["awe.linux-phase"]["label"], "reh20261201-awt-a2")
+        context = json.loads((Path(self.run_root) / "context.json").read_text(encoding="utf-8"))
+        app = next(app for app in TABLE["apps"] if app["key"] == "awe")
+        self.assertEqual(self.state()["records"]["awe.linux-phase"]["label"], chain.linux_label(context, app, 2))
         record = (Path(self.run_root) / "rehearsal-result.md").read_text(encoding="utf-8")
-        self.assertIn("Linux label reh20261201-awt-a1", record)
+        self.assertIn(f"Linux label {chain.linux_label(context, app, 1)}", record)
 
     def test_waiting_tries_the_gate_again(self):
         clock = FakeClock()

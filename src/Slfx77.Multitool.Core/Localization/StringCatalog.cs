@@ -54,19 +54,32 @@ public sealed class StringCatalog : IStringCatalog
         return PseudoLocalize ? Expand(text) : text;
     }
 
-    /// <summary>Resolves a message before formatting or expansion.</summary>
+    /// <summary>Tries application resources first, then the Foundation vocabulary, before formatting or expansion.</summary>
     private string Resolve(string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        var text = FindResource(_catalogs, key);
+        if (text is not null)
+        {
+            return text;
+        }
+
+        var shared = SharedStrings.Resources;
+        return ReferenceEquals(_catalogs, shared) ? key : FindResource(shared, key) ?? key;
+    }
+
+    /// <summary>Searches one resource owner's selected culture, its parents, then its English fallback.</summary>
+    private string? FindResource(IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> catalogs, string key)
+    {
         for (var culture = Culture; !culture.Equals(CultureInfo.InvariantCulture); culture = culture.Parent)
         {
-            if (_catalogs.TryGetValue(culture.Name, out var resources) && resources.TryGetValue(key, out var text))
+            if (catalogs.TryGetValue(culture.Name, out var resources) && resources.TryGetValue(key, out var text))
             {
                 return text;
             }
         }
 
-        return _catalogs["en-US"].GetValueOrDefault(key, key);
+        return catalogs["en-US"].GetValueOrDefault(key);
     }
 
     /// <summary>Expands final display text without modifying composite-format placeholders.</summary>

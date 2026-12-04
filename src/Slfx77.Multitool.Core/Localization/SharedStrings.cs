@@ -11,6 +11,9 @@ public static class SharedStrings
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> Catalogs =
         new(LoadCatalogs);
 
+    /// <summary>Embedded Foundation strings shared by application display catalogs.</summary>
+    internal static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Resources => Catalogs.Value;
+
     /// <summary>Creates a shared catalog with en-US fallback.</summary>
     /// <param name="culture">The display culture; defaults to the current UI culture.</param>
     /// <param name="pseudoLocalize">Whether to expand text for layout checks.</param>

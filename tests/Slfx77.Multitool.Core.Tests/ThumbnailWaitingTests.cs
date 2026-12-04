@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.UI.Dispatching;
 using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Images;
 using Xunit;
@@ -13,6 +14,48 @@ public sealed class ThumbnailWaitingTests
     private const string FailureMarker = "";
     private const string WaitingLine = "Thumbnail waiting to be drawn.";
     private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(10);
+
+    /// <summary>A window's application catalog keeps its own captions and resolves shared waiting help in place.</summary>
+    /// <param name="pseudo">Whether to exercise expanded display strings.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WaitingTileUsesFoundationTextWithAnApplicationCatalog(bool pseudo)
+    {
+        var culture = CultureInfo.GetCultureInfo("fr-CA");
+        var resources = new Dictionary<string, IReadOnlyDictionary<string, string>>
+        {
+            ["en-US"] = new Dictionary<string, string> { ["Asset.Caption"] = "Asset" },
+            ["fr"] = new Dictionary<string, string> { ["Asset.Caption"] = "Objet" }
+        };
+        var application = new StringCatalog(resources, culture, pseudo);
+        var shared = SharedStrings.Create(culture, pseudo);
+        using var dispatcher = new DispatcherQueue();
+        await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        loader.BeginContentSession((_, _, token) => BlockUntilCanceled(started, token),
+            TestContext.Current.CancellationToken);
+        var tile = Item(1);
+        tile.RefreshMetadata(application);
+        loader.Request(tile);
+        await started.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken);
+        Assert.True(tile.IsWaiting);
+        var expected = shared.GetString("Thumbnail.Waiting");
+        Assert.Contains(WaitingLine, expected, StringComparison.Ordinal);
+        Assert.EndsWith(expected, tile.PresentationMetadata, StringComparison.Ordinal);
+        Assert.Contains("Objet", application.GetString("Asset.Caption"), StringComparison.Ordinal);
+        Assert.Equal(shared.Format("Models.Thumbnail.IdleUnavailable", "Idle01"),
+            application.Format("Models.Thumbnail.IdleUnavailable", "Idle01"));
+
+        var overrides = new Dictionary<string, IReadOnlyDictionary<string, string>>(resources)
+        {
+            ["fr"] = new Dictionary<string, string> { ["Thumbnail.Waiting"] = "En attente" }
+        };
+        var localized = new StringCatalog(overrides, culture, pseudo);
+        tile.RefreshMetadata(localized);
+        Assert.Contains("En attente", tile.PresentationMetadata, StringComparison.Ordinal);
+        Assert.Equal(shared.GetString("Unknown.Asset.Key"), localized.GetString("Unknown.Asset.Key"));
+    }
 
     /// <summary>A requested tile shows the waiting marker and help text until its artwork is published.</summary>
     [Fact]

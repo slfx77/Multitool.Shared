@@ -43,4 +43,30 @@ internal static class DiskCacheFileLease
             }
         }
     }
+
+    /// <summary>Atomically replaces a flushed metadata record while its caller holds the owning lease.</summary>
+    /// <param name="pending">The flushed record beside its destination.</param>
+    /// <param name="path">The root configuration or shard state marker to replace.</param>
+    /// <param name="cancellationToken">Cancels a wait for temporary filesystem contention.</param>
+    public static void ReplaceMetadata(string pending, string path, CancellationToken cancellationToken)
+    {
+        var started = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            try
+            {
+                File.Move(pending, path, true);
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException &&
+                                          Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(2))
+            {
+                // A reader may hold the record for a few microseconds without delete sharing on some file systems.
+                if (cancellationToken.WaitHandle.WaitOne(10))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+            }
+        }
+    }
 }

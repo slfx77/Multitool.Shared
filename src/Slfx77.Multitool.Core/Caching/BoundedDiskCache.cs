@@ -348,9 +348,9 @@ internal sealed class BoundedDiskCache<T> where T : class
                 return value;
             }
 
-            var epoch = BeginMutation(shard);
+            var epoch = BeginMutation(shard, cancellationToken);
             Touch(shard, key.Value);
-            CommitMutation(shard, epoch);
+            CommitMutation(shard, epoch, cancellationToken);
             return value;
         }
         catch (Exception error) when (IsStorageFailure(error))
@@ -446,7 +446,7 @@ internal sealed class BoundedDiskCache<T> where T : class
 
             var snapshot = _codec.Snapshot(value);
             cancellationToken.ThrowIfCancellationRequested();
-            var epoch = BeginMutation(shard);
+            var epoch = BeginMutation(shard, cancellationToken);
             if (!_policy.RefuseWhenFull)
             {
                 Trim(shard, _codec, quota.ShardBytes - length, quota.ShardEntries - 1, null, cancellationToken);
@@ -460,7 +460,8 @@ internal sealed class BoundedDiskCache<T> where T : class
             pending = null;
             shard.Set(key.Value, new DiskCacheEntry(length, File.GetLastWriteTimeUtc(final).Ticks));
             Touch(shard, key.Value);
-            CommitMutation(shard, epoch);
+            // The entry has been published. Finish the clean marker even if the caller cancels now.
+            CommitMutation(shard, epoch, CancellationToken.None);
             return DiskCacheStoreResult.Stored;
         }
         catch (Exception error) when (IsStorageFailure(error))
@@ -735,10 +736,10 @@ internal sealed class BoundedDiskCache<T> where T : class
             return;
         }
 
-        var next = BeginMutation(shard);
+        var next = BeginMutation(shard, cancellationToken);
         Interlocked.Increment(ref _recoveryScans);
         ScanShard(shard, _codec, quota, null, cancellationToken);
-        CommitMutation(shard, next);
+        CommitMutation(shard, next, cancellationToken);
     }
 
     /// <summary>Rebuilds one shard catalog from a single listing and enforces the quota.</summary>
@@ -800,9 +801,9 @@ internal sealed class BoundedDiskCache<T> where T : class
             return;
         }
 
-        var epoch = BeginMutation(shard);
+        var epoch = BeginMutation(shard, cancellationToken);
         Trim(shard, _codec, quota.ShardBytes, quota.ShardEntries, null, cancellationToken);
-        CommitMutation(shard, epoch);
+        CommitMutation(shard, epoch, cancellationToken);
     }
 
     /// <summary>Visits every shard, removing the entries used longest ago until each fits the quota.</summary>
@@ -840,9 +841,9 @@ internal sealed class BoundedDiskCache<T> where T : class
 
             EnsureDirectory(shard.Directory, cancellationToken);
             using var lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
-            var epoch = BeginMutation(shard);
+            var epoch = BeginMutation(shard, cancellationToken);
             ScanShard(shard, codec, quota, count, cancellationToken);
-            CommitMutation(shard, epoch);
+            CommitMutation(shard, epoch, cancellationToken);
         }
     }
 
@@ -926,7 +927,7 @@ internal sealed class BoundedDiskCache<T> where T : class
 
             EnsureDirectory(shard.Directory, cancellationToken);
             using var lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
-            var epoch = BeginMutation(shard);
+            var epoch = BeginMutation(shard, cancellationToken);
             foreach (var path in Directory.EnumerateFiles(shard.Directory))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -948,7 +949,7 @@ internal sealed class BoundedDiskCache<T> where T : class
             }
 
             shard.Reset();
-            CommitMutation(shard, epoch);
+            CommitMutation(shard, epoch, cancellationToken);
         }
     }
 
@@ -968,10 +969,10 @@ internal sealed class BoundedDiskCache<T> where T : class
         }
         catch (Exception error) when (error is InvalidDataException or EndOfStreamException or FileNotFoundException)
         {
-            var epoch = BeginMutation(shard);
+            var epoch = BeginMutation(shard, cancellationToken);
             File.Delete(path);
             shard.Remove(key.Value);
-            CommitMutation(shard, epoch);
+            CommitMutation(shard, epoch, cancellationToken);
             return null;
         }
     }
@@ -1030,18 +1031,18 @@ internal sealed class BoundedDiskCache<T> where T : class
     }
 
     /// <summary>Marks a shard dirty before any destructive or publishing operation can occur.</summary>
-    private static Guid BeginMutation(DiskCacheShard shard)
+    private static Guid BeginMutation(DiskCacheShard shard, CancellationToken cancellationToken)
     {
         shard.Epoch = Guid.Empty;
         var epoch = Guid.NewGuid();
-        WriteState(shard, epoch, true);
+        WriteState(shard, epoch, true, cancellationToken);
         return epoch;
     }
 
     /// <summary>Publishes a clean token only after disk contents and local accounting agree.</summary>
-    private static void CommitMutation(DiskCacheShard shard, Guid epoch)
+    private static void CommitMutation(DiskCacheShard shard, Guid epoch, CancellationToken cancellationToken)
     {
-        WriteState(shard, epoch, false);
+        WriteState(shard, epoch, false, cancellationToken);
         shard.Epoch = epoch;
     }
 
@@ -1068,7 +1069,7 @@ internal sealed class BoundedDiskCache<T> where T : class
     }
 
     /// <summary>Flushes a fixed-size marker under the shard lease; incomplete writes are detected on recovery.</summary>
-    private static void WriteState(DiskCacheShard shard, Guid epoch, bool dirty)
+    private static void WriteState(DiskCacheShard shard, Guid epoch, bool dirty, CancellationToken cancellationToken)
     {
         Span<byte> bytes = stackalloc byte[25];
         "MTSTATE1"u8.CopyTo(bytes);
@@ -1084,7 +1085,7 @@ internal sealed class BoundedDiskCache<T> where T : class
             stream.Flush(true);
         }
 
-        File.Move(pending, path, true);
+        DiskCacheFileLease.ReplaceMetadata(pending, path, cancellationToken);
     }
 
     /// <summary>Recognizes only this format's fixed lowercase digest filenames and parses their digest.</summary>

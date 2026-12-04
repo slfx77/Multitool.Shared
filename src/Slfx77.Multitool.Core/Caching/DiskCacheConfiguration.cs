@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 
 namespace Slfx77.Multitool.Core.Caching;
 
@@ -134,23 +133,6 @@ internal static class DiskCacheConfiguration
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        var started = Stopwatch.GetTimestamp();
-        while (true)
-        {
-            try
-            {
-                File.Move(pending, path, true);
-                return;
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException &&
-                                          Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(2))
-            {
-                // A reader may hold the record for a few microseconds without delete sharing on some file systems.
-                if (cancellationToken.WaitHandle.WaitOne(10))
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                }
-            }
-        }
+        DiskCacheFileLease.ReplaceMetadata(pending, path, cancellationToken);
     }
 }

@@ -35,6 +35,29 @@ public sealed class AudioWaveformDiskCacheTests
         Assert.Null(reopened.LastError);
     }
 
+    /// <summary>A reader that denies marker replacement can cancel its wait and recover the original envelope.</summary>
+    [Fact]
+    public void HeldShardMarkerObservesCancellationAndPreservesWaveform()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The test exercises Windows delete sharing during rename.");
+        using var folder = new ThumbnailCacheTestDirectory();
+        var token = TestContext.Current.CancellationToken;
+        var key = Key("reader-without-delete-sharing");
+        var expected = Envelope(null);
+        Assert.True(new AudioWaveformDiskCache(folder.Root).TryStore(key, expected, token));
+        var reopened = new AudioWaveformDiskCache(folder.Root);
+        var marker = Path.Combine(Path.GetDirectoryName(Entry(folder.Root, key))!, ".state");
+
+        using (File.OpenRead(marker))
+        using (var canceled = CancellationTokenSource.CreateLinkedTokenSource(token))
+        {
+            canceled.CancelAfter(TimeSpan.FromMilliseconds(100));
+            Assert.ThrowsAny<OperationCanceledException>(() => reopened.TryRead(key, canceled.Token));
+        }
+
+        AssertEnvelope(expected, Assert.IsType<AudioWaveformEnvelope>(reopened.TryRead(key, token)));
+    }
+
     /// <summary>An empty successful decode is a cacheable result, including an initially unknown or wrong duration.</summary>
     /// <param name="declaredFrames">The decoder's initial length before an empty successful decode.</param>
     [Theory]

@@ -77,15 +77,19 @@ internal static class ModelGltfCoordinates
             establishedUnits, establishedBasis, null, basisDescription, [unitRow, basisRow]);
     }
 
-    /// <summary>
-    ///     Appends one coordinate parent per unique scene root while preserving every original node index and scene
-    ///     membership.
-    /// </summary>
+    /// <summary>Applies the coordinate graph with one wrapper per distinct source root.</summary>
+    internal static ModelDocument Apply(ModelDocument document, ModelGltfCoordinateResult plan,
+        CancellationToken cancellationToken = default) =>
+        Apply(document, plan, omitIdentitySkinnedRootParents: false, cancellationToken);
+
+    /// <summary>Applies the coordinate graph while preserving source node indices and scene membership.</summary>
     /// <param name="document">
     ///     The structurally valid source graph, with the same unit and basis declarations used for
     ///     planning.
     /// </param>
     /// <param name="plan">The supported metadata decision; its original declarations remain available for output extras.</param>
+    /// <param name="omitIdentitySkinnedRootParents">Keeps identity skinned roots parentless when the caller
+    /// does not require coordinate parent evidence.</param>
     /// <param name="cancellationToken">Cancels during graph validation, root mapping, and collection construction.</param>
     /// <returns>
     ///     A derived document whose source nodes and all payload objects remain unchanged, with units and basis markers
@@ -101,7 +105,7 @@ internal static class ModelGltfCoordinates
     ///     No scene receives another scene's roots. Original native/layer metadata is preserved for subsequent lowerers.
     /// </remarks>
     internal static ModelDocument Apply(ModelDocument document, ModelGltfCoordinateResult plan,
-        CancellationToken cancellationToken = default)
+        bool omitIdentitySkinnedRootParents, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(plan);
@@ -119,6 +123,7 @@ internal static class ModelGltfCoordinates
         }
 
         ValidateRoots(document, cancellationToken);
+        var keepSkinnedRoots = omitIdentitySkinnedRootParents && plan.RootTransform.IsIdentity;
         var wrappers = new Dictionary<int, int>();
         var nodes = new List<SceneNode>(document.Nodes);
         var scenes = new List<SceneDefinition>(document.Scenes.Count);
@@ -130,6 +135,12 @@ internal static class ModelGltfCoordinates
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var original = scene.RootNodeIndices[index];
+                if (keepSkinnedRoots &&
+                    document.Nodes[original] is { MeshIndex: not null, SkinIndex: not null, LocalTransform.IsIdentity: true })
+                {
+                    roots[index] = original;
+                    continue;
+                }
                 if (!wrappers.TryGetValue(original, out var wrapper))
                 {
                     wrapper = nodes.Count;

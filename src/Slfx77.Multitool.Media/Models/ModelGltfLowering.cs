@@ -70,7 +70,9 @@ internal static class ModelGltfLowering
                 derived = affine;
             }
 
-            derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
+            derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates,
+                omitIdentitySkinnedRootParents: plan.Granny2StaticDestination is null && plan.HierarchyProof is null,
+                token);
             derived = ModelGltfReflectedFaces.Apply(source, derived, plan.Draw, fidelity, token);
             var properties = ModelGltfPropertyChannels.Lower(plan, token);
             var visibility = ModelGltfVisibilityChannels.Lower(plan, token);

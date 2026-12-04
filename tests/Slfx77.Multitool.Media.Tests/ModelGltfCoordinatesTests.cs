@@ -339,6 +339,33 @@ public sealed class ModelGltfCoordinatesTests
         ], [0, 1, 2], skinInfluences: influences);
     }
 
+    /// <summary>Identity skinned roots stay direct only when no coordinate parent is required.</summary>
+    [Theory]
+    [InlineData(true, 1, false)]
+    [InlineData(false, 1, true)]
+    [InlineData(true, 2, true)]
+    public void KeepsIdentitySkinRootWhenCoordinatesPermit(bool omitParents, double scale, bool expectWrapper)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = new ModelDocument("fixture", "skin",
+            [new SceneDefinition("main", [0, 1]), new SceneDefinition("alternate", [1, 0])],
+            [new SceneNode("joint", Matrix4x4.Identity),
+                new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+            [new SceneMesh("mesh", [Triangle(new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]))])],
+            skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity], 0)]);
+        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: scale), token);
+        var converted = ModelGltfCoordinates.Apply(source, plan, omitParents, token);
+        var graph = RoundTrip(converted);
+        var root = expectWrapper ? 3 : 1;
+
+        Assert.Equal(expectWrapper ? 4 : 3, graph.LogicalNodes.Count);
+        Assert.Equal(new[] { 2, root }, graph.LogicalScenes[0].VisualChildren.Select(node => node.LogicalIndex));
+        Assert.Equal(new[] { root, 2 }, graph.LogicalScenes[1].VisualChildren.Select(node => node.LogicalIndex));
+        Assert.Equal(expectWrapper ? 3 : (int?)null, graph.LogicalNodes[1].VisualParent?.LogicalIndex);
+        Assert.Same(source.Skins[0], converted.Skins[0]);
+        Assert.Equal(0, Assert.Single(graph.LogicalSkins[0].Joints).LogicalIndex);
+    }
+
     /// <summary>Exercises the existing public builder and real GLB parser without creating a file or launching a process.</summary>
     /// <param name="document">The coordinate-converted legacy-compatible document.</param>
     /// <returns>The parsed output hierarchy, skin palettes, and accessors.</returns>

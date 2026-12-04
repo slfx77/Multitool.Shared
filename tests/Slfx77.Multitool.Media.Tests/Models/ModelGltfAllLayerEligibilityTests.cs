@@ -307,11 +307,13 @@ public sealed class ModelGltfAllLayerEligibilityTests
         return output.ToArray();
     }
 
-    /// <summary>Reads original root identities under the writer's coordinate wrappers.</summary>
+    /// <summary>Reads the original root identities after coordinate lowering.</summary>
     private static int[] Roots(ModelRoot graph, int scene)
     {
         return graph.LogicalScenes[scene].VisualChildren
-            .Select(wrapper => Assert.Single(wrapper.VisualChildren).LogicalIndex).ToArray();
+            .Select(node => node.Skin is not null && node.Mesh is not null
+                ? node.LogicalIndex
+                : Assert.Single(node.VisualChildren).LogicalIndex).ToArray();
     }
 
     /// <summary>Writes and independently reopens a real GLB through the public writer route.</summary>

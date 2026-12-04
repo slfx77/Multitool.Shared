@@ -198,6 +198,74 @@ public sealed class RegionalMapRasterTileSourceTests
         Assert.False(tiles.HasPendingCleanup);
     }
 
+    /// <summary>Retiring a source generation prevents publication while its linked callbacks are still queued.</summary>
+    /// <param name="pooled">Whether to borrow the final tile buffer from a pool.</param>
+    /// <returns>Completion after the source lease and any tile rental have been released.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RetiredGenerationCannotPublishWhileCancellationCallbacksArePending(bool pooled)
+    {
+        var deadline = TestContext.Current.CancellationToken;
+        using var generation = new CancellationTokenSource();
+        using var releaseCallback = new ManualResetEventSlim();
+        using var pool = new CountingPool();
+        var input = new GatedInput();
+        var source = new RampSource(2, 2, deadline);
+        await using var tiles = new RegionalMapRasterTileSource(2, 2, 1, source.RenderRegion, () => input, generation.Token);
+        var key = new MapTileKey(0, 0, 0);
+        async Task LoadAsync()
+        {
+            if (pooled)
+            {
+                using var lease = await tiles.LoadTileLeaseAsync(key, pool, deadline);
+            }
+            else
+            {
+                await tiles.LoadTileAsync(key, deadline);
+            }
+        }
+
+        var load = LoadAsync();
+        Task? cancel = null;
+        try
+        {
+            await input.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), deadline);
+            var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var registration = generation.Token.Register(() =>
+            {
+                entered.TrySetResult();
+                releaseCallback.Wait(TimeSpan.FromSeconds(10), deadline);
+            });
+            cancel = generation.CancelAsync();
+            try
+            {
+                await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), deadline);
+                input.Release.TrySetResult();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => load.WaitAsync(TimeSpan.FromSeconds(10), deadline));
+            }
+            finally
+            {
+                releaseCallback.Set();
+            }
+        }
+        finally
+        {
+            input.Release.TrySetResult();
+            releaseCallback.Set();
+            if (cancel is not null)
+            {
+                await cancel.WaitAsync(TimeSpan.FromSeconds(10), deadline);
+            }
+        }
+
+        Assert.True(input.Released);
+        if (pooled)
+        {
+            Assert.Equal(1, Assert.IsType<CountingRental>(pool.LastRental).Returns);
+        }
+    }
+
     /// <summary>
     ///     Preserves the original rendering and source-cleanup errors while an actual Shared input owner retries only its
     ///     failed prerequisite.

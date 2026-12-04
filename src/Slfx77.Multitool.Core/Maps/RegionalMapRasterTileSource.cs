@@ -268,7 +268,7 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
         token.ThrowIfCancellationRequested();
         var pixels = new byte[_tileBytes];
         var publish = await RenderAsync(key, pixels, token).ConfigureAwait(false);
-        token.ThrowIfCancellationRequested();
+        CheckPublication(cancellationToken);
         if (!publish)
         {
             return null;
@@ -299,7 +299,7 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
             rental = buffers.Rent(_tileBytes);
             var pixels = rental.Memory[.._tileBytes];
             var publish = await RenderAsync(key, pixels, token).ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
+            CheckPublication(cancellationToken);
             if (!publish)
             {
                 var cleanup = _retainedInputs.Own(new MediaInputOwner(new MapRasterBufferRetirement(rental)))!;
@@ -359,6 +359,16 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
             token.ThrowIfCancellationRequested();
         }, sourceLease).ConfigureAwait(false);
         return publish;
+    }
+
+    /// <summary>Checks the original cancellation signals before transferring a completed tile to its caller.</summary>
+    /// <param name="request">The viewport request that admitted this worker.</param>
+    private void CheckPublication(CancellationToken request)
+    {
+        // CancelAsync signals the parent before it dispatches callbacks to linked worker tokens.
+        request.ThrowIfCancellationRequested();
+        _sourceCancellation.ThrowIfCancellationRequested();
+        _stop.Token.ThrowIfCancellationRequested();
     }
 
     /// <summary>Preserves the original constructor's validation and zero-origin native-density tile grid.</summary>

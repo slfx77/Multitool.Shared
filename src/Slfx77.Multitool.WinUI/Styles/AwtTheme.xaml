@@ -34,4 +34,34 @@
         <Setter Property="Background" Value="{ThemeResource MultitoolSceneOverlayScrimBrush}" />
     </Style>
     <Style x:Key="CardBorderStyle" TargetType="Border" BasedOn="{StaticResource MultitoolCardBorderStyle}" />
+
+    <Style x:Key="MultitoolTabHeaderStackPanelStyle" TargetType="StackPanel">
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style x:Key="MultitoolTabSubtitleStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+    <Style x:Key="MultitoolIoSectionGridStyle" TargetType="Grid">
+        <Setter Property="Margin" Value="0,16,0,0" />
+        <Setter Property="RowSpacing" Value="8" />
+    </Style>
+    <Style x:Key="MultitoolIoLabelStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="MultitoolColumnHeaderGridStyle" TargetType="Grid">
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Background" Value="{ThemeResource SystemControlBackgroundListLowBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style x:Key="MultitoolListItemRowGridStyle" TargetType="Grid">
+        <Setter Property="Margin" Value="0,2" />
+    </Style>
+    <Style x:Key="MultitoolSelectButtonsPanelStyle" TargetType="StackPanel">
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="8" />
+    </Style>
 </ResourceDictionary>

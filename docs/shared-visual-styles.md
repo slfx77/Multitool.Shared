@@ -15,6 +15,10 @@ Applications do not need a second `XamlControlsResources` instance.
 | --- | --- |
 | `MultitoolCardBorderStyle` | Section containers; applications may retain their existing padding |
 | `MultitoolIoTextBoxStyle` | Workflow path fields, based on `DefaultTextBoxStyle` |
+| `MultitoolIoSectionGridStyle`, `MultitoolIoLabelStyle` | Spacing and label alignment for file input and output fields |
+| `MultitoolTabHeaderStackPanelStyle`, `MultitoolTabSubtitleStyle` | Tab headings and their theme-aware subtitles |
+| `MultitoolColumnHeaderGridStyle`, `MultitoolListItemRowGridStyle` | Column headers and row spacing for file listings |
+| `MultitoolSelectButtonsPanelStyle` | Horizontal button groups for checking and clearing selections |
 | `MultitoolContentDialogStyle` | Derived dialogs, based on `DefaultContentDialogStyle` |
 | `MultitoolColumnSplitterStyle` | Eight-pixel column gap, vertical native grip |
 | `MultitoolRowSplitterStyle` | Eight-pixel row gap, horizontal native grip |

@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Operations;
 
-/// <summary>Checks the actual export caption factory and retained renderer against an application-only catalog.</summary>
+/// <summary>Checks which catalog renders shared export captions and application-owned captions.</summary>
 public sealed class ExportStatusTextTests
 {
     /// <summary>
@@ -22,7 +22,7 @@ public sealed class ExportStatusTextTests
     [InlineData("completed")]
     [InlineData("recoverable")]
     [InlineData("faulted")]
-    public async Task RecoverableCaptionsUseSharedResourcesWithApplicationOnlyCatalog(string outcome)
+    public async Task RecoverableCaptionsUseSharedResourcesWithAnApplicationOverride(string outcome)
     {
         var operationCalls = 0;
         var captionCalls = 0;
@@ -48,7 +48,7 @@ public sealed class ExportStatusTextTests
         var terminal = captions.CreateRenderer(captions.Terminal(result, 2));
         var capturedCaptionCalls = captionCalls;
         var language = new DisplayLanguage(ApplicationCatalog, language: "en-US");
-        Assert.Equal("Operation.Export.Completed", language.GetString("Operation.Export.Completed"));
+        Assert.Equal("Application completed 2/2", language.Format("Operation.Export.Completed", 2, 2));
         Assert.Equal("Preparing to export 2 item(s)…", preparing(language.Catalog, language.IsPseudoLocalized));
         Assert.Equal("Exporting: 1 of 2 item(s) processed…", progress(language.Catalog, language.IsPseudoLocalized));
         var expected = outcome switch
@@ -95,17 +95,20 @@ public sealed class ExportStatusTextTests
         Assert.Equal("Export application 1,5 : scene{0}", render(language.Catalog, language.IsPseudoLocalized));
     }
 
-    /// <summary>Creates an app-only catalog like AWE's, deliberately excluding every shared export key.</summary>
+    /// <summary>Creates application captions and overrides one shared key to distinguish the two catalogs.</summary>
     /// <param name="culture">The current window's display culture.</param>
     /// <param name="pseudo">Whether the window selected pseudo-localization.</param>
-    /// <returns>An application catalog independent of Shared's common resources.</returns>
+    /// <returns>The application catalog for the selected display language.</returns>
     private static StringCatalog ApplicationCatalog(CultureInfo culture, bool pseudo)
     {
         return new StringCatalog(
             new Dictionary<string, IReadOnlyDictionary<string, string>>
             {
                 ["en-US"] = new Dictionary<string, string>
-                    { ["Application.Export"] = "Application export {0:0.0}: {1}" },
+                {
+                    ["Application.Export"] = "Application export {0:0.0}: {1}",
+                    ["Operation.Export.Completed"] = "Application completed {0}/{1}"
+                },
                 ["fr-FR"] = new Dictionary<string, string>
                     { ["Application.Export"] = "Export application {0:0.0} : {1}" }
             }, culture, pseudo);

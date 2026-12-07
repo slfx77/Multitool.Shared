@@ -369,7 +369,14 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
             state = PlaybackState.Ended;
         }
 
-        var capabilities = PlaybackCapabilities.Pause | PlaybackCapabilities.Stop | PlaybackCapabilities.Seek;
+        // A timeline has no end, so a transport would offer a typed absolute position for it, and no host shows
+        // that box. Only a clip, whose duration places the slider, declares seeking.
+        var capabilities = PlaybackCapabilities.Pause | PlaybackCapabilities.Stop;
+        if (_duration is not null)
+        {
+            capabilities |= PlaybackCapabilities.Seek;
+        }
+
         if (current.CanPlay)
         {
             capabilities |= PlaybackCapabilities.Play;

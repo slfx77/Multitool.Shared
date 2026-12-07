@@ -171,7 +171,8 @@ class TransmissionTests(unittest.TestCase):
         """Unsupported combinations are detected, while disabled source blending and absent ordinary transmission remain controls."""
         ordinary = {"transmissionFactor": 0.5, "lightingModel": "MetallicRoughness", "unlit": False, "alphaMode": "Opaque"}
         for change in ({"source": {}}, {"unlit": True}, {"lightingModel": "Lambert"}, {"alphaMode": "Blend"},
-                       {"alphaMode": "Additive"}, {"renderState": {"blend": {"enabled": True}}},
+                       {"alphaMode": "Additive"}, {"alphaMode": "Subtractive"},
+                       {"renderState": {"blend": {"enabled": True}}},
                        {"transmissionFactor": float("nan")}, {"transmissionFactor": 1.5}):
             with self.subTest(change=change):
                 self.assertIsNotNone(self.module["_ordinary_transmission_limitation"]({**ordinary, **change}))

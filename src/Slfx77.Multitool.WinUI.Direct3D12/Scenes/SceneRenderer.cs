@@ -232,7 +232,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
         }
 
-        _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes, drawSchedule);
+        _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes, drawSchedule, displayBlends);
         _hasViewDepthOffsets = pose.Instances.Any(instance =>
         {
             var material = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
@@ -1289,7 +1289,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var route = _attributeBuffers?.GetRoute(instanceIndex);
         var splitBlend = !inspection && NativeSceneDrawOrderAdmission.UsesSplitBlend(material, sky,
             _parameters.Wireframe, route);
-        var shaderAlphaMode = (float)alphaMode;
+        var shaderAlphaMode = SceneShaderConstants.CreateAlphaFlag(alphaMode);
         if (splitBlend)
         {
             shaderAlphaMode = opaqueBlend

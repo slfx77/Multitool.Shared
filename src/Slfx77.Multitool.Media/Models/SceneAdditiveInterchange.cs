@@ -9,6 +9,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>
 ///     Applications explicitly select this approximation for export. Native presentation retains
 ///     the original scene and artwork. Geometry, hierarchy, animation, skins and source diagnostics are unchanged.
+///     Subtractive materials pass through unchanged: standard alpha blending cannot remove light, so no brightness
+///     approximation is made. The glTF builder writes them as BLEND with their retained subtractive presentation record.
 /// </remarks>
 public static class SceneAdditiveInterchange
 {
@@ -29,8 +31,8 @@ public static class SceneAdditiveInterchange
     /// </exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested; the source remains unchanged.</exception>
     /// <remarks>
-    ///     Only additive alpha mode and its base texture image change. Alpha becomes max(R,G,B),
-    ///     ignoring authored alpha, at every authored mip level; no missing mips are generated. Factors,
+    ///     Only additive alpha mode and its base texture image change; Subtractive and every other mode stay as they are.
+    ///     Alpha becomes max(R,G,B), ignoring authored alpha, at every authored mip level; no missing mips are generated. Factors,
     ///     additional maps, samplers and coordinate sets retain their source values. Derived image and material
     ///     extras retain existing properties and add a recipe and exact source index under the reserved property.
     ///     Image labels are never identity keys. Decoder failures propagate without returning a partial scene.

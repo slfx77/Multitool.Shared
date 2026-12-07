@@ -155,6 +155,10 @@ class ClearcoatTests(unittest.TestCase):
             with self.assertRaises(module["PackageError"]):
                 module["_check_manifest"]({"packageVersion": 18, "constructionVersion": 2,
                                            "materials": [{**coat, **alteration}]})
+        self.assertIsNone(module["_clearcoat_limitation"](coat))
+        for mode in ("Blend", "Additive", "Subtractive"):
+            with self.subTest(alpha_mode=mode):
+                self.assertIsNotNone(module["_clearcoat_limitation"]({**coat, "alphaMode": mode}))
 
 
 if __name__ == "__main__":

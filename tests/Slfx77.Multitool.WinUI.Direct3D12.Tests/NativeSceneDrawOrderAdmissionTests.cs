@@ -29,6 +29,7 @@ public sealed class NativeSceneDrawOrderAdmissionTests
     [InlineData(SceneAlphaMode.Mask, true)]
     [InlineData(SceneAlphaMode.Blend, false)]
     [InlineData(SceneAlphaMode.Additive, false)]
+    [InlineData(SceneAlphaMode.Subtractive, false)]
     public void ViewDepthOffsetsRequireTheWorldDepthPass(SceneAlphaMode alphaMode, bool accepted)
     {
         var material = new SceneMaterial("offset", Vector4.One, alphaMode: alphaMode)
@@ -174,12 +175,13 @@ public sealed class NativeSceneDrawOrderAdmissionTests
         Assert.Contains("outside the opaque/masked world pass", failure.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>Ordered blend, additive, and transmissive surfaces cannot enter the opaque ordering policy.</summary>
+    /// <summary>Ordered blend, additive, subtractive and transmissive surfaces cannot enter the opaque ordering policy.</summary>
     /// <param name="alphaMode">The surface's alpha classification.</param>
     /// <param name="transmission">Whether an opaque-classified surface samples the prior opaque scene.</param>
     [Theory]
     [InlineData(SceneAlphaMode.Blend, false)]
     [InlineData(SceneAlphaMode.Additive, false)]
+    [InlineData(SceneAlphaMode.Subtractive, false)]
     [InlineData(SceneAlphaMode.Opaque, true)]
     public void NonopaquePassesRejectDeclaredOrdering(SceneAlphaMode alphaMode, bool transmission)
     {

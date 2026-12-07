@@ -23,7 +23,7 @@ TEXTURE_CHANNELS = ("Red", "Green", "Blue", "Alpha", "Zero", "One")
 WRAP_MODES = ("Repeat", "ClampToEdge", "MirroredRepeat")
 TEXTURE_FILTERS = ("Automatic", "Nearest", "Linear", "NearestMipmapNearest",
                    "LinearMipmapNearest", "NearestMipmapLinear", "LinearMipmapLinear")
-ALPHA_MODES = ("Opaque", "Mask", "Blend", "Additive")
+ALPHA_MODES = ("Opaque", "Mask", "Blend", "Additive", "Subtractive")
 LIGHTING_MODELS = ("Lambert", "MetallicRoughness", "Phong", "BlinnPhong")
 CULL_MODES = ("None", "Front", "Back", "FrontAndBack")
 FACE_WINDINGS = ("CounterClockwise", "Clockwise")

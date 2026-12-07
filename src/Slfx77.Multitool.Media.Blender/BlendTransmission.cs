@@ -88,10 +88,10 @@ internal static class BlendTransmission
                 "Ordinary transmission cannot also apply an enabled source blend equation; their combined closure is not implemented.";
         }
 
-        if (material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive)
+        if (material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive)
         {
             return
-                "Ordinary transmission with portable Blend/Additive alpha requires a combined closure that is not implemented.";
+                "Ordinary transmission with portable Blend/Additive/Subtractive alpha requires a combined closure that is not implemented.";
         }
 
         return null;

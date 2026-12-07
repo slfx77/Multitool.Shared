@@ -118,7 +118,7 @@ internal static class SceneScreenBackgroundPipeline
 
     /// <summary>
     ///     One target written as is: blending disabled, every channel written. Built explicitly, as the scene's own opaque
-    ///     state is (<c>ScenePipelineResources.CreateBlendDescription</c>), because Vortice's <c>BlendDescription.Opaque</c>
+    ///     state is (<c>SceneBlendStates.Create</c>), because Vortice's <c>BlendDescription.Opaque</c>
     ///     enables blending with One and Zero factors.
     /// </summary>
     /// <returns>The opaque blend description.</returns>

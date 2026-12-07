@@ -20,9 +20,27 @@ from .surface import (
 from .values import _enum, _optional_float, _progress, _set_prop
 
 
+SUBTRACTIVE_REFUSAL = ("Portable Subtractive alpha needs a negative emission term, which the portable blend graph "
+                       "cannot draw.")
+
+
 # ---------------------------------------------------------------------------
 # Material assembly
 # ---------------------------------------------------------------------------
+
+
+def _subtractive_limitation(entry):
+    """SUBTRACTIVE_REFUSAL for a Subtractive material the portable blend graph would draw, otherwise None.
+
+    Mirrors ``BlendSubtractive.Limitation`` in the C# writer, whose ``Message`` is the same text: a disabled render-state
+    blend draws opaque and an affine one draws its own display graph, so neither is refused.
+    """
+    if _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode") != "Subtractive":
+        return None
+    blend = (entry.get("renderState") or {}).get("blend")
+    if blend is not None and (not bool(blend.get("enabled", True)) or _compile_blend_state(blend)[0] == "Affine"):
+        return None
+    return SUBTRACTIVE_REFUSAL
 
 
 def _material_surface(g, ctx, entry, key):
@@ -48,7 +66,9 @@ def _material_blend(entry):
 
     An enabled affine render-state blend must carry its display record (``renderState.blend.display``, validated here
     so a package without one fails before any node exists); the record keeps it verbatim under ``display``, which
-    selects the display-space graph.
+    selects the display-space graph. A Subtractive material that falls back to the portable graph is refused with
+    SUBTRACTIVE_REFUSAL: that graph has no negative emission term. ``_build_material`` checks
+    ``_subtractive_limitation`` first, so an import names the material.
     """
     state = entry.get("renderState") or {}
     alpha_mode = _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode")
@@ -69,6 +89,8 @@ def _material_blend(entry):
             record["display"] = blend.get("display")
             return emission, transmission, record
         record["fallback"] = "alphaMode"
+    if alpha_mode == "Subtractive":
+        raise PackageError(SUBTRACTIVE_REFUSAL)
     portable = _portable_blend_terms(alpha_mode)
     record["source"] = record.get("source", "alphaMode")
     if portable is None:
@@ -80,7 +102,8 @@ def _material_blend(entry):
 def _build_material(ctx, index, key, culling):
     """Create one material variant: surface values, lighting, blend graph, alpha test and settings."""
     entry = ctx.manifest["materials"][index]
-    limitation = _ordinary_transmission_limitation(entry) or _clearcoat_limitation(entry)
+    limitation = (_ordinary_transmission_limitation(entry) or _clearcoat_limitation(entry)
+                  or _subtractive_limitation(entry))
     if limitation is not None:
         raise PackageError("Material %d: %s" % (index, limitation))
     name = str(entry.get("name") or ("material_%04d" % index))

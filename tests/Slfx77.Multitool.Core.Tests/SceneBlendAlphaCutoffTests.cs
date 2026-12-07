@@ -18,7 +18,7 @@ public sealed class SceneBlendAlphaCutoffTests
         Assert.Null(new SceneMaterial("blend", Vector4.One, alphaMode: SceneAlphaMode.Blend).BlendAlphaCutoff);
     }
 
-    /// <summary>Blend and Additive carry a cutoff at both ends of the unit range; Opaque and Mask refuse one.</summary>
+    /// <summary>Blend, Additive and Subtractive carry a cutoff at both ends of the unit range; Opaque and Mask refuse one.</summary>
     /// <param name="mode">The portable alpha mode.</param>
     /// <param name="cutoff">The declared cutoff.</param>
     /// <param name="accepted">Whether structural validation accepts the declaration.</param>
@@ -26,12 +26,14 @@ public sealed class SceneBlendAlphaCutoffTests
     [InlineData(SceneAlphaMode.Blend, 0f, true)]
     [InlineData(SceneAlphaMode.Blend, 1f, true)]
     [InlineData(SceneAlphaMode.Additive, .0627451f, true)]
+    [InlineData(SceneAlphaMode.Subtractive, .0627451f, true)]
     [InlineData(SceneAlphaMode.Opaque, .5f, false)]
     [InlineData(SceneAlphaMode.Mask, .5f, false)]
     [InlineData(SceneAlphaMode.Blend, -.0001f, false)]
     [InlineData(SceneAlphaMode.Blend, 1.0001f, false)]
     [InlineData(SceneAlphaMode.Blend, float.NaN, false)]
     [InlineData(SceneAlphaMode.Additive, float.PositiveInfinity, false)]
+    [InlineData(SceneAlphaMode.Subtractive, float.PositiveInfinity, false)]
     public void ValidationChecksTheCutoffBesideTheAlphaMode(SceneAlphaMode mode, float cutoff, bool accepted)
     {
         var material = new SceneMaterial("tested", Vector4.One, alphaMode: mode) { BlendAlphaCutoff = cutoff };
@@ -63,6 +65,20 @@ public sealed class SceneBlendAlphaCutoffTests
         Assert.DoesNotContain(summary.Issues, issue => issue.Feature == "render-state/alpha");
         Assert.Null(summary.Alpha.Mode);
         Assert.Same(state, summary.Material.RenderState);
+        SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A source pair of exact reverse subtraction and an exact GreaterEqual test derives Subtractive with that cutoff.</summary>
+    [Fact]
+    public void TheSummaryProjectsAnExactPairAsASubtractiveWithItsCutoff()
+    {
+        var state = new SceneRenderState(Subtract(), new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .25));
+
+        var summary = SceneMaterialSummary.Derive("tested", Source(), state);
+
+        Assert.Equal(SceneAlphaMode.Subtractive, summary.Material.AlphaMode);
+        Assert.Equal(.25f, summary.Material.BlendAlphaCutoff);
+        Assert.DoesNotContain(summary.Issues, issue => issue.Feature == "render-state/alpha");
         SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
     }
 

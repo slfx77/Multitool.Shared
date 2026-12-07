@@ -116,11 +116,18 @@ internal static class GlbAnimatedMaterialReader
     {
         var sourceAlpha = new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha);
         var inverseAlpha = new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha);
-        var destination = material.AlphaMode == SceneAlphaMode.Additive ? SceneBlendTerm.One : inverseAlpha;
-        var enabled = material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive;
-        var blend = new SceneBlendState(new SceneBlendEquation(enabled ? sourceAlpha : SceneBlendTerm.One,
-                enabled ? destination : SceneBlendTerm.Zero),
-            new SceneBlendEquation(SceneBlendTerm.One, enabled ? destination : SceneBlendTerm.Zero), enabled);
+        var subtractive = material.AlphaMode == SceneAlphaMode.Subtractive;
+        var destination = material.AlphaMode is SceneAlphaMode.Additive or SceneAlphaMode.Subtractive
+            ? SceneBlendTerm.One
+            : inverseAlpha;
+        var enabled = material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive;
+        var color = new SceneBlendEquation(enabled ? sourceAlpha : SceneBlendTerm.One,
+            enabled ? destination : SceneBlendTerm.Zero,
+            subtractive ? SceneBlendOperation.ReverseSubtract : SceneBlendOperation.Add);
+        var alpha = subtractive
+            ? new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One)
+            : new SceneBlendEquation(SceneBlendTerm.One, enabled ? destination : SceneBlendTerm.Zero);
+        var blend = new SceneBlendState(color, alpha, enabled);
         return new SceneRenderState(blend,
             new SceneAlphaTest(SceneCompareFunction.GreaterEqual, material.AlphaCutoff,
                 enabled: material.AlphaMode == SceneAlphaMode.Mask),

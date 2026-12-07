@@ -78,6 +78,10 @@ internal static class BlendMaterialFidelity
             {
                 recipes[index] = AddBlendRow(target, blend, !(material.Source?.Unlit ?? material.Unlit), rows);
                 AddBlendLightingRow(target, material, recipes[index], blend, rows);
+                if (BlendSubtractive.Limitation(material) is not null)
+                {
+                    rows.Add(AlphaModeRow(target, material));
+                }
             }
             else
             {
@@ -318,6 +322,10 @@ internal static class BlendMaterialFidelity
     }
 
     /// <summary>Describes the portable alpha-mode projection when no explicit framebuffer blend state takes precedence.</summary>
+    /// <remarks>
+    ///     An enabled blend that is not affine also falls back to the portable mode. Only a Subtractive material reports
+    ///     that fallback, because the writer refuses it (<see cref="BlendSubtractive" />).
+    /// </remarks>
     private static ModelFidelityRow AlphaModeRow(SceneElementRef target, SceneMaterial material)
     {
         return material.AlphaMode switch
@@ -329,6 +337,9 @@ internal static class BlendMaterialFidelity
             SceneAlphaMode.Additive => Row(target, "alphaMode", ModelFidelityOutcome.Exact,
                 BlendReasonCodes.AlphaAdditive,
                 "Portable additive: E = Sa*S, T = 1 in the emission plus transparent graph."),
+            SceneAlphaMode.Subtractive => Row(target, "alphaMode", ModelFidelityOutcome.Degraded,
+                BlendReasonCodes.AlphaSubtractiveUnsupported,
+                "Portable subtractive (no render-state blend, or one that is not affine): E = -Sa*S needs a negative emission term, which the portable graph cannot draw; the writer refuses it."),
             _ => Row(target, "alphaMode", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaOpaque,
                 "Portable opaque surface.")
         };

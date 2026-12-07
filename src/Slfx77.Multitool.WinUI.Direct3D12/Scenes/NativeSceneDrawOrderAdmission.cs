@@ -46,8 +46,8 @@ internal static class NativeSceneDrawOrderAdmission
                     var material = primitive.MaterialIndex is { } index ? document.Materials[index] : null;
                     var order = material?.RenderState?.DrawOrder;
                     var offset = material?.RenderState?.ViewDepthOffset;
-                    if (sky || material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive ||
-                        material?.TransmissionFactor > 0)
+                    if (sky || material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or
+                            SceneAlphaMode.Subtractive || material?.TransmissionFactor > 0)
                     {
                         if (order is not null || offset is not null)
                         {
@@ -129,11 +129,13 @@ internal static class NativeSceneDrawOrderAdmission
                     "Authored sphere scheduling admits rigid nontransmissive placements only.");
             }
 
-            var transparent = material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive;
+            var transparent = material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or
+                SceneAlphaMode.Subtractive;
             var hasEntry = cursor < schedule.Entries.Count && schedule.Entries[cursor].InstanceIndex == index;
             if (transparent != hasEntry)
             {
-                throw new ArgumentException("The schedule must cover every and only genuine Blend/Additive placement.");
+                throw new ArgumentException(
+                    "The schedule must cover every and only genuine Blend/Additive/Subtractive placement.");
             }
 
             if (hasEntry)
@@ -260,10 +262,12 @@ internal static class NativeSceneDrawOrderAdmission
 
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var material = primitive.MaterialIndex is { } ordinal ? pose.Document.Materials[ordinal] : null;
-            var transparent = material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive;
+            var transparent = material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or
+                SceneAlphaMode.Subtractive;
             if (transparent != (route.BlendSubmission == NativeSceneBlendSubmission.Complete))
             {
-                throw new NotSupportedException("Complete submission must match genuine Blend/Additive primitives.");
+                throw new NotSupportedException(
+                    "Complete submission must match genuine Blend/Additive/Subtractive primitives.");
             }
         }
     }

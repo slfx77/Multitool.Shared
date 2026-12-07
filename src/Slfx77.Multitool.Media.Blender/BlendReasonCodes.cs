@@ -236,6 +236,9 @@ internal static class BlendReasonCodes
     /// <summary>A portable additive material becomes the graph with unit transmission.</summary>
     public const string AlphaAdditive = "alpha-additive";
 
+    /// <summary>A portable subtractive material needs a negative emission term that the importer graph cannot draw.</summary>
+    public const string AlphaSubtractiveUnsupported = "alpha-subtractive-unsupported";
+
     /// <summary>The declared blend state is disabled, so the surface is opaque.</summary>
     public const string BlendDisabled = "blend-disabled";
 

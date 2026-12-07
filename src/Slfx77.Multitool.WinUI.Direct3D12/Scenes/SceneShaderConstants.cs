@@ -26,13 +26,17 @@ internal readonly struct SceneShaderConstants
     /// <summary>The draw bit that enables the blend cutoff carried in the flags' second lane.</summary>
     internal const uint BlendAlphaCutoffBit = 1u << 17;
 
+    /// <summary>The shader alpha lane for Subtractive, kept apart from the internal blend-fragment modes 4 and 5.</summary>
+    internal const float SubtractiveShaderMode = 6;
+
     /// <summary>Copies one coherent draw's matrix, material, explicit light and normal-admission flags.</summary>
     /// <param name="viewProjection">World-to-clip row-vector matrix, copied without transposition.</param>
     /// <param name="baseColor">Linear RGBA material factor multiplied by vertex color and sampled texture.</param>
     /// <param name="lightDirectionAndIntensity">Normalized direction toward the light in XYZ; explicit intensity in W.</param>
     /// <param name="ambientColor">Explicit linear RGB ambient contribution; the supplied W is ignored.</param>
     /// <param name="flags">
-    ///     Authored alpha mode 0/1/2/3 or internal blend-fragment mode 4 (opaque only)/5 (soft only),
+    ///     Authored alpha mode 0/1/2/3/6 (6 is Subtractive, see <see cref="CreateAlphaFlag" />) or internal
+    ///     blend-fragment mode 4 (opaque only)/5 (soft only),
     ///     mask cutoff (or blend cutoff under <see cref="BlendAlphaCutoffBit" />), unlit 0/1 and normal mode: authored
     ///     0, undefined 1, surface-derived 2, authored on both raster sides 3.
     /// </param>
@@ -156,16 +160,37 @@ internal readonly struct SceneShaderConstants
         };
     }
 
-    /// <summary>Selects the cutoff lane: a declared blend cutoff for Blend and Additive, otherwise the mask cutoff.</summary>
+    /// <summary>Selects the shader's alpha lane for one authored alpha mode.</summary>
+    /// <param name="mode">The material's authored alpha mode.</param>
+    /// <returns>
+    ///     <see cref="SubtractiveShaderMode" /> for Subtractive. Every other mode keeps its enum value, so its constants
+    ///     stay byte-identical.
+    /// </returns>
+    /// <remarks>
+    ///     Subtractive's enum value is 4, which the shader reserves for the opaque-only blend fragments. The shader treats
+    ///     6 as an ordinary blended mode. Time and space are constant.
+    /// </remarks>
+    internal static float CreateAlphaFlag(SceneAlphaMode mode)
+    {
+        return mode == SceneAlphaMode.Subtractive ? SubtractiveShaderMode : (float)mode;
+    }
+
+    /// <summary>
+    ///     Selects the cutoff lane: a declared blend cutoff for Blend, Additive and Subtractive, otherwise the mask cutoff.
+    /// </summary>
     /// <param name="material">The selected material, or null for the default surface.</param>
     /// <returns>The value the shader compares, unchanged from the mask cutoff for every undeclared draw.</returns>
     /// <remarks>
-    ///     The shader reads a blend cutoff only under <see cref="BlendAlphaCutoffBit" />; an undeclared Blend or
-    ///     Additive draw keeps the material's unused mask cutoff, so its constants stay byte-identical.
+    ///     The shader reads a blend cutoff only under <see cref="BlendAlphaCutoffBit" />; an undeclared Blend, Additive or
+    ///     Subtractive draw keeps the material's unused mask cutoff, so its constants stay byte-identical.
     /// </remarks>
     internal static float CreateCutoffFlag(SceneMaterial? material)
     {
-        if (material is { AlphaMode: SceneAlphaMode.Blend or SceneAlphaMode.Additive, BlendAlphaCutoff: { } cutoff })
+        if (material is
+            {
+                AlphaMode: SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive,
+                BlendAlphaCutoff: { } cutoff
+            })
         {
             return cutoff;
         }
@@ -186,7 +211,11 @@ internal readonly struct SceneShaderConstants
             bits |= ExactMaskEdgeBit;
         }
 
-        if (material is { AlphaMode: SceneAlphaMode.Blend or SceneAlphaMode.Additive, BlendAlphaCutoff: not null })
+        if (material is
+            {
+                AlphaMode: SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive,
+                BlendAlphaCutoff: not null
+            })
         {
             bits |= BlendAlphaCutoffBit;
         }

@@ -124,6 +124,76 @@ public sealed class SceneMaterialAlphaSummaryTests
         Assert.Contains("Unclamped", summary.Reason, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    ///     Source-alpha/ONE RGB under reverse subtraction, with a ZERO/ONE alpha equation that keeps destination alpha,
+    ///     matches the nonpremultiplied subtractive profile; final clamping holds the result at zero.
+    /// </summary>
+    /// <param name="alphaOperation">Addition or reverse subtraction of ZERO/ONE alpha; both give destination alpha.</param>
+    [Theory]
+    [InlineData(SceneBlendOperation.Add)]
+    [InlineData(SceneBlendOperation.ReverseSubtract)]
+    public void SubtractiveBlendMatchesSeparateAlphaSemantics(SceneBlendOperation alphaOperation)
+    {
+        var blend = SubtractiveBlend(new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One, alphaOperation));
+        var summary = Derive(blend);
+        Assert.Equal(SceneAlphaMode.Subtractive, summary.Mode);
+        Assert.True(summary.IsExact);
+        Assert.False(summary.RequiresConversion);
+        Assert.Null(summary.Cutoff);
+        Assert.Equal(new Vector4(.875f, .5f, .125f, .25f),
+            blend.Evaluate(new Vector4(.25f, .5f, .75f, .5f), new Vector4(1, .75f, .5f, .25f)));
+        Assert.Equal(new Vector4(0, 0, 0, .5f), blend.Evaluate(Vector4.One, new Vector4(.25f, .25f, .25f, .5f)));
+    }
+
+    /// <summary>Subtractive RGB with ONE/ONE alpha keeps its candidate but cannot claim the profile's kept alpha.</summary>
+    [Fact]
+    public void SubtractiveRgbDoesNotHideAnIncompatibleAlphaEquation()
+    {
+        var summary = Derive(SubtractiveBlend(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One)));
+        Assert.Equal(SceneAlphaMode.Subtractive, summary.Mode);
+        Assert.False(summary.IsExact);
+        Assert.True(summary.RequiresConversion);
+        Assert.Contains("separate alpha equation", summary.Reason, StringComparison.Ordinal);
+    }
+
+    /// <summary>Unclamped subtractive output keeps its own limitation instead of the additive text.</summary>
+    [Fact]
+    public void SubtractiveWithoutFinalClampingIsInexact()
+    {
+        var summary = Derive(new SceneBlendState(
+            new SceneBlendEquation(SourceAlpha(), SceneBlendTerm.One, SceneBlendOperation.ReverseSubtract, false),
+            new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One, clamp: false)));
+        Assert.Equal(SceneAlphaMode.Subtractive, summary.Mode);
+        Assert.False(summary.IsExact);
+        Assert.Contains("Unclamped subtractive", summary.Reason, StringComparison.Ordinal);
+        Assert.DoesNotContain("additive", summary.Reason, StringComparison.Ordinal);
+    }
+
+    /// <summary>ONE/ONE reverse subtraction is a subtractive candidate that cannot silently gain the alpha multiplier.</summary>
+    [Fact]
+    public void OneOneReverseSubtractionRequiresExplicitAlphaLowering()
+    {
+        var summary = Derive(new SceneBlendState(
+            new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.ReverseSubtract),
+            new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One)));
+        Assert.Equal(SceneAlphaMode.Subtractive, summary.Mode);
+        Assert.False(summary.IsExact);
+        Assert.True(summary.RequiresConversion);
+        Assert.Contains("ONE/ONE ignores source alpha", summary.Reason, StringComparison.Ordinal);
+        Assert.Contains("portable Subtractive profile", summary.Reason, StringComparison.Ordinal);
+    }
+
+    /// <summary>Forward subtraction takes the destination from the source, so it is not the subtractive profile.</summary>
+    [Fact]
+    public void ForwardSubtractionHasNoSubtractiveMode()
+    {
+        var summary = Derive(new SceneBlendState(
+            new SceneBlendEquation(SourceAlpha(), SceneBlendTerm.One, SceneBlendOperation.Subtract),
+            new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One)));
+        Assert.Null(summary.Mode);
+        Assert.False(summary.IsExact);
+    }
+
     /// <summary>A common mode does not preserve independently declared RGB and alpha clamping.</summary>
     [Fact]
     public void DifferentChannelClampDeclarationsAreExplicitlyInexact()
@@ -382,6 +452,15 @@ public sealed class SceneMaterialAlphaSummaryTests
     {
         return new SceneBlendState(new SceneBlendEquation(SourceAlpha(), InverseSourceAlpha(), clamp: clamp),
             new SceneBlendEquation(SceneBlendTerm.One, InverseSourceAlpha(), clamp: clamp));
+    }
+
+    /// <summary>Constructs source-alpha/ONE reverse subtraction for RGB beside the supplied alpha equation.</summary>
+    /// <param name="alpha">The separate alpha-channel equation.</param>
+    /// <returns>The subtractive RGB profile with that alpha equation.</returns>
+    private static SceneBlendState SubtractiveBlend(SceneBlendEquation alpha)
+    {
+        return new SceneBlendState(
+            new SceneBlendEquation(SourceAlpha(), SceneBlendTerm.One, SceneBlendOperation.ReverseSubtract), alpha);
     }
 
     /// <summary>Creates a factor equal to the source alpha in every used component.</summary>

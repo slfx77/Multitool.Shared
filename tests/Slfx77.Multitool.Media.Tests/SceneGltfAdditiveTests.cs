@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks additive semantics and source metadata in actual GLB output.</summary>
+/// <summary>Checks additive and subtractive semantics and source metadata in actual GLB output.</summary>
 public sealed class SceneGltfAdditiveTests
 {
     private static readonly Vector4 Color = new(.2f, .4f, .6f, .5f);
@@ -41,6 +41,40 @@ public sealed class SceneGltfAdditiveTests
         Assert.Equal("BLEND", policy["interchangeFallback"]!.GetValue<string>());
         Assert.Equal(extras, source.Materials[0].ExtrasJson);
         Assert.Equal(SceneAlphaMode.Additive, source.Materials[0].AlphaMode);
+    }
+
+    /// <summary>
+    ///     Both export intents record reverse subtraction that keeps destination alpha, with the same standard BLEND
+    ///     fallback and effect pass as Additive.
+    /// </summary>
+    /// <param name="intent">The existing graph export policy.</param>
+    [Theory]
+    [InlineData(GltfExportIntent.Interchange)]
+    [InlineData(GltfExportIntent.Viewer)]
+    public void SubtractivePolicyRoundTripsWithExplicitFallback(GltfExportIntent intent)
+    {
+        const string extras = "{\"source\":{\"mode\":6,\"label\":\"shadow\"}}";
+        var source = Document(SceneAlphaMode.Subtractive, extras);
+        var material = RoundTrip(source, intent).LogicalMaterials[0];
+        Assert.Equal(AlphaMode.BLEND, material.Alpha);
+        Assert.Equal(Color, material.FindChannel("BaseColor")!.Value.Color);
+        Assert.True(material.DoubleSided);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(extras)!["source"], material.Extras!["source"]));
+        var policy = material.Extras["multitoolMaterialPresentation"]!;
+        Assert.Equal(1, policy["version"]!.GetValue<int>());
+        Assert.Equal("subtractive", policy["alphaMode"]!.GetValue<string>());
+        Assert.Equal("source-alpha", policy["sourceColorFactor"]!.GetValue<string>());
+        Assert.Equal("one", policy["destinationColorFactor"]!.GetValue<string>());
+        Assert.Equal("reverse-subtract", policy["colorOperation"]!.GetValue<string>());
+        Assert.Equal("zero", policy["sourceAlphaFactor"]!.GetValue<string>());
+        Assert.Equal("one", policy["destinationAlphaFactor"]!.GetValue<string>());
+        Assert.Equal("add", policy["alphaOperation"]!.GetValue<string>());
+        Assert.True(policy["depthTest"]!.GetValue<bool>());
+        Assert.False(policy["depthWrite"]!.GetValue<bool>());
+        Assert.Equal("after-transparency", policy["renderPass"]!.GetValue<string>());
+        Assert.Equal("BLEND", policy["interchangeFallback"]!.GetValue<string>());
+        Assert.Equal(extras, source.Materials[0].ExtrasJson);
+        Assert.Equal(SceneAlphaMode.Subtractive, source.Materials[0].AlphaMode);
     }
 
     /// <summary>Even a null source-owned reserved value causes explicit failure instead of being replaced.</summary>

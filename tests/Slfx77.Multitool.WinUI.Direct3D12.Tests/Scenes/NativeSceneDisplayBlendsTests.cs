@@ -85,7 +85,6 @@ public sealed class NativeSceneDisplayBlendsTests
     [Theory]
     [InlineData("opaque")]
     [InlineData("mask")]
-    [InlineData("additive")]
     [InlineData("unknown mode")]
     [InlineData("transmission factor")]
     [InlineData("transmission texture")]
@@ -96,18 +95,48 @@ public sealed class NativeSceneDisplayBlendsTests
         {
             "opaque" => SceneAlphaMode.Opaque,
             "mask" => SceneAlphaMode.Mask,
-            "additive" => SceneAlphaMode.Additive,
             "unknown mode" => (SceneAlphaMode)99,
             _ => SceneAlphaMode.Blend
         };
-        var material = new SceneMaterial("same label", Vector4.One, alphaMode: alpha)
-        {
-            TransmissionFactor = kind == "transmission factor" ? .5f : 0,
-            TransmissionTexture = kind == "transmission texture" ? new SceneTextureBinding(0, 0) : null,
-            RenderState = kind == "view depth"
-                ? new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(1, 0, 0))
-                : null
-        };
+        var material = Material(alpha, kind);
+        var document = Document(material);
+        Assert.Throws<NotSupportedException>(() => new NativeSceneDisplayBlends(document, 0, [0]));
+        Assert.Same(material, document.Materials[0]);
+    }
+
+    /// <summary>Stock additive and subtractive surfaces join the declaration under the unchanged policy digest.</summary>
+    /// <param name="alpha">The admitted non-Blend stock policy of the first material.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Additive)]
+    [InlineData(SceneAlphaMode.Subtractive)]
+    public void AdditiveAndSubtractiveMaterialsAreAdmitted(SceneAlphaMode alpha)
+    {
+        var material = Material(alpha, "plain");
+        var document = Document(material);
+        var declaration = new NativeSceneDisplayBlends(document, 0, [0, 2]);
+        Assert.True(declaration.Contains(0));
+        Assert.True(declaration.Contains(2));
+        Assert.False(declaration.Contains(1));
+        Assert.Equal(new NativeSceneDisplayBlends(Document(), 0, [0, 2]).Digest, declaration.Digest);
+        declaration.ValidatePose(Pose(document), NativeSceneColorDomain.LinearLightSrgb, null,
+            TestContext.Current.CancellationToken);
+        Assert.Same(material, document.Materials[0]);
+        Assert.Equal(alpha, document.Materials[0].AlphaMode);
+    }
+
+    /// <summary>Additive and subtractive surfaces keep every refusal that applies to a Blend surface.</summary>
+    /// <param name="alpha">The admitted non-Blend stock policy of the first material.</param>
+    /// <param name="kind">An independent unsupported material property.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Additive, "transmission factor")]
+    [InlineData(SceneAlphaMode.Additive, "transmission texture")]
+    [InlineData(SceneAlphaMode.Additive, "view depth")]
+    [InlineData(SceneAlphaMode.Subtractive, "transmission factor")]
+    [InlineData(SceneAlphaMode.Subtractive, "transmission texture")]
+    [InlineData(SceneAlphaMode.Subtractive, "view depth")]
+    public void AdditiveAndSubtractiveKeepUnsupportedSemanticsRefused(SceneAlphaMode alpha, string kind)
+    {
+        var material = Material(alpha, kind);
         var document = Document(material);
         Assert.Throws<NotSupportedException>(() => new NativeSceneDisplayBlends(document, 0, [0]));
         Assert.Same(material, document.Materials[0]);
@@ -400,6 +429,22 @@ public sealed class NativeSceneDisplayBlendsTests
         replacement.DisplayBlends.ValidateBinding(second, 1);
         Assert.Throws<ArgumentException>(() => accepted.DisplayBlends.ValidateBinding(second, 1));
         Assert.Equal(0, routeCalls);
+    }
+
+    /// <summary>Creates the first material with one policy and at most one independently unsupported property.</summary>
+    /// <param name="alpha">The material alpha policy.</param>
+    /// <param name="kind">"transmission factor", "transmission texture" or "view depth"; any other text adds none.</param>
+    /// <returns>An immutable material sharing the label of the document's other blend material.</returns>
+    private static SceneMaterial Material(SceneAlphaMode alpha, string kind)
+    {
+        return new SceneMaterial("same label", Vector4.One, alphaMode: alpha)
+        {
+            TransmissionFactor = kind == "transmission factor" ? .5f : 0,
+            TransmissionTexture = kind == "transmission texture" ? new SceneTextureBinding(0, 0) : null,
+            RenderState = kind == "view depth"
+                ? new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(1, 0, 0))
+                : null
+        };
     }
 
     /// <summary>

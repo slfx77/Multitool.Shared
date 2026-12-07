@@ -16,8 +16,8 @@ namespace Slfx77.Multitool.Media.Models;
 ///     No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.
 ///     Sky, billboard and flipbook presentation is retained in versioned node extras; ordinary glTF viewers do not
 ///     implement these effects without interpreting that metadata.
-///     Additive surfaces retain explicit blend factors in material extras and use standard BLEND only
-///     as an interchange fallback, which does not reproduce their additive appearance.
+///     Additive and Subtractive surfaces retain explicit blend factors in material extras and use standard BLEND only
+///     as an interchange fallback, which does not reproduce their additive or subtractive appearance.
 ///     Matrix animation and constant post-TRS bases require Viewer or explicit InterchangeWithMatrixSidecar intent.
 ///     The latter retains a standard bind pose and ordinary channels, with exact matrices in embedded versioned protocols.
 /// </remarks>
@@ -591,7 +591,7 @@ public static class SceneGltfBuilder
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
                 SceneAlphaMode.Mask => AlphaMode.MASK,
-                SceneAlphaMode.Blend or SceneAlphaMode.Additive => AlphaMode.BLEND,
+                SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive => AlphaMode.BLEND,
                 _ => throw new InvalidDataException("Unsupported alpha mode.")
             };
             material.AlphaCutoff = source.AlphaCutoff;
@@ -1029,32 +1029,35 @@ public static class SceneGltfBuilder
         };
     }
 
-    /// <summary>Retains additive RGB blending explicitly while preserving every source material metadata entry.</summary>
+    /// <summary>Retains additive or subtractive RGB blending explicitly while preserving every source material metadata entry.</summary>
     /// <param name="material">The validated material with its exact source alpha policy.</param>
     /// <returns>Owned metadata, or null when an ordinary material has no source extras.</returns>
     /// <remarks>
-    ///     The version-1 multitoolMaterialPresentation record declares source-alpha/one RGB
+    ///     The version-1 multitoolMaterialPresentation record of an Additive surface declares source-alpha/one RGB
     ///     addition, one/one alpha addition, enabled depth testing, disabled depth writes and an effect
-    ///     pass after ordinary transparency. BLEND is the standard glTF fallback. The fallback alone
+    ///     pass after ordinary transparency. A Subtractive record differs in three fields: alphaMode
+    ///     subtractive, colorOperation reverse-subtract (destination minus source) and sourceAlphaFactor
+    ///     zero, so alpha keeps the destination. BLEND is the standard glTF fallback. The fallback alone
     ///     does not preserve the effect; compatible renderers must apply the recorded policy.
     /// </remarks>
-    /// <exception cref="InvalidDataException">Source extras already occupy the additive presentation key.</exception>
+    /// <exception cref="InvalidDataException">Source extras already occupy the presentation key.</exception>
     private static JsonObject? CreateMaterialExtras(SceneMaterial material)
     {
-        if (material.AlphaMode != SceneAlphaMode.Additive)
+        if (material.AlphaMode is not (SceneAlphaMode.Additive or SceneAlphaMode.Subtractive))
         {
             return material.ExtrasJson is null ? null : CloneExtras(material.ExtrasJson);
         }
 
+        var subtractive = material.AlphaMode == SceneAlphaMode.Subtractive;
         var extras = CloneExtras(material.ExtrasJson);
         AddReserved(extras, "multitoolMaterialPresentation", new JsonObject
         {
             ["version"] = 1,
-            ["alphaMode"] = "additive",
+            ["alphaMode"] = subtractive ? "subtractive" : "additive",
             ["sourceColorFactor"] = "source-alpha",
             ["destinationColorFactor"] = "one",
-            ["colorOperation"] = "add",
-            ["sourceAlphaFactor"] = "one",
+            ["colorOperation"] = subtractive ? "reverse-subtract" : "add",
+            ["sourceAlphaFactor"] = subtractive ? "zero" : "one",
             ["destinationAlphaFactor"] = "one",
             ["alphaOperation"] = "add",
             ["depthTest"] = true,

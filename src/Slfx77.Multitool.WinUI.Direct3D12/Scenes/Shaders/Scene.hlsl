@@ -25,7 +25,8 @@ cbuffer SceneConstants : register(b0)
     float4 LightDirectionAndIntensity;
     // XYZ: ambient irradiance; W: linear specular color red, packed into the unused lane.
     float4 AmbientColor;
-    // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff (mask, or blend under DrawBits bit 17),
+    // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive, 6 subtractive; 4/5 internal blend fragments),
+    // Y: cutoff (mask, or blend under DrawBits bit 17),
     // Z: unlit, W: normal policy (0 authored, 1 undefined, 2 flat current surface, 3 authored on both raster sides).
     // Inspection repurposes W as query-face policy (0 both, 1 front, 2 back), corrected for rigid winding by its caller.
     float4 Flags;
@@ -506,7 +507,7 @@ uint MaskSampleCoverage(float fraction, float2 position)
 #endif
 
 // An integer target preserves exact original instance/triangle identities and native raster depth.
-// Blended/additive fragments with no alpha contribute nothing to the visible scene and are not selectable.
+// Blended/additive/subtractive fragments with no alpha contribute nothing to the visible scene and are not selectable.
 // The caller clears depth between original nodes, retaining the nearest surviving triangle in each node.
 // View-distance adjustment is independent of geometry clipping and original hit coordinates.
 float RasterTestDepth(PixelInput input, uint sampleIndex = 0)

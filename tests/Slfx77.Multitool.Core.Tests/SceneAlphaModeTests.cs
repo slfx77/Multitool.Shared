@@ -4,10 +4,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks additive admission without broadening the alpha enum to undefined numeric policies.</summary>
+/// <summary>Checks additive and subtractive admission without broadening the alpha enum to undefined numeric policies.</summary>
 public sealed class SceneAlphaModeTests
 {
-    /// <summary>Existing numeric identities remain unchanged and the appended additive policy validates.</summary>
+    /// <summary>Existing numeric identities remain unchanged and the appended additive and subtractive policies validate.</summary>
     /// <param name="mode">The explicitly supported material policy.</param>
     /// <param name="identity">Its stable numeric value.</param>
     [Theory]
@@ -15,6 +15,7 @@ public sealed class SceneAlphaModeTests
     [InlineData(SceneAlphaMode.Mask, 1)]
     [InlineData(SceneAlphaMode.Blend, 2)]
     [InlineData(SceneAlphaMode.Additive, 3)]
+    [InlineData(SceneAlphaMode.Subtractive, 4)]
     public void DefinedPoliciesRetainTheirIdentity(SceneAlphaMode mode, int identity)
     {
         Assert.Equal(identity, (int)mode);
@@ -27,7 +28,7 @@ public sealed class SceneAlphaModeTests
     /// <param name="value">A numeric policy not defined by the portable contract.</param>
     [Theory]
     [InlineData(-1)]
-    [InlineData(4)]
+    [InlineData(5)]
     [InlineData(int.MaxValue)]
     public void UndefinedPoliciesRemainRejected(int value)
     {

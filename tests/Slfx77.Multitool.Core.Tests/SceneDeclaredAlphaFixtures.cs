@@ -31,6 +31,15 @@ internal static class SceneDeclaredAlphaFixtures
             new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One));
     }
 
+    /// <summary>SRC_ALPHA/ONE reverse subtraction with the portable Subtractive profile's ZERO/ONE alpha: exact Subtractive.</summary>
+    /// <returns>The blend state.</returns>
+    internal static SceneBlendState Subtract()
+    {
+        return new SceneBlendState(
+            new SceneBlendEquation(SourceAlpha, SceneBlendTerm.One, SceneBlendOperation.ReverseSubtract),
+            new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One));
+    }
+
     /// <summary>A lit source with no layers, whose derived ordinary fields are all defaults.</summary>
     /// <returns>The source.</returns>
     internal static SceneMaterialSource Source()

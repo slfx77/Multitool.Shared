@@ -40,6 +40,7 @@ public sealed class ScenePipelineVariantsTests
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(4)]
+    [InlineData(5)]
     public void ViewDepthRejectsNonOpaquePasses(int alpha)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -74,12 +75,13 @@ public sealed class ScenePipelineVariantsTests
         }
 
         Assert.Equal(ScenePipelineVariants.Count, slots.Count);
+        Assert.Equal(Enum.GetValues<SceneAlphaMode>().Length * 16, ScenePipelineVariants.Count);
     }
 
     /// <summary>Invalid source alpha modes fail before indexing the native ownership array.</summary>
     [Theory]
     [InlineData(-1)]
-    [InlineData(4)]
+    [InlineData(5)]
     [InlineData(int.MaxValue)]
     public void UndefinedAlphaModesAreRejected(int alphaMode)
     {

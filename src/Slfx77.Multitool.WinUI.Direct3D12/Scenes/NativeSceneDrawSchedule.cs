@@ -6,11 +6,12 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Immutable combined Blend/Additive scheduling for one exact static rigid selected scene.</summary>
+/// <summary>Immutable combined Blend/Additive/Subtractive scheduling for one exact static rigid selected scene.</summary>
 /// <remarks>
 ///     The application supplies authored spheres already placed in the camera's coordinate space. Shared does not infer
-///     source radius, opaque texture-bucket order or a blend equation. The declaration covers every genuine Blend/Additive
-///     instance and requires complete application routes; it never alters material alpha modes or source instance indices.
+///     source radius, opaque texture-bucket order or a blend equation. The declaration covers every genuine
+///     Blend/Additive/Subtractive instance and requires complete application routes; it never alters material alpha
+///     modes or source instance indices.
 /// </remarks>
 public sealed class NativeSceneDrawSchedule
 {
@@ -34,16 +35,17 @@ public sealed class NativeSceneDrawSchedule
     /// <summary>Also declares one complete camera-relative background mesh using the ordinary camera projection.</summary>
     /// <param name="document">Exact immutable document retained by the input and route.</param>
     /// <param name="sceneIndex">Original selected scene ordinal.</param>
-    /// <param name="entries">Every Blend/Additive placement, including background placements.</param>
+    /// <param name="entries">Every Blend/Additive/Subtractive placement, including background placements.</param>
     /// <param name="backgroundInstanceIndices">Every primitive of one sky placement, in effective source submission order.</param>
     /// <exception cref="ArgumentNullException">A required input is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scene or a background ordinal is invalid.</exception>
     /// <exception cref="ArgumentException">Both queues are empty or an ordinal is duplicated or invalid.</exception>
     /// <remarks>
-    ///     The background's opaque/masked draws precede its combined Blend/Additive draws. Within each of those passes,
-    ///     this list supplies the complete order; sphere distance and transparent-entry submission ordinals apply only to
-    ///     world draws. No ordering among multiple background placements is inferred. Admission requires identity world
-    ///     placement with only the existing camera-translation sky rule, complete application routes and static geometry.
+    ///     The background's opaque/masked draws precede its combined Blend/Additive/Subtractive draws. Within each of those
+    ///     passes, this list supplies the complete order; sphere distance and transparent-entry submission ordinals apply
+    ///     only to world draws. No ordering among multiple background placements is inferred. Admission requires identity
+    ///     world placement with only the existing camera-translation sky rule, complete application routes and static
+    ///     geometry.
     ///     After this phase, depth (and stencil when present) clears before world draws, preserving its color.
     ///     An empty list retains the original stock sky and world scheduling contracts.
     /// </remarks>

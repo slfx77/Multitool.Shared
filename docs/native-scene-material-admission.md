@@ -2,22 +2,28 @@
 
 ## Opt-in stock display-encoded blending
 
-`NativeSceneDisplayBlends` binds a copied set of `Blend` material ordinals to one
-exact immutable document and selected scene. Assign it to `NativeSceneInput` or
-`NativeScenePresentation`. World presenters use `DisplayBlendsFactory`, invoked
-against each actual composed document: chunk-local ordinals and declarations
-from another composition are not interchangeable. Every declared material must
-occur in the selected scene. Application draw routes may cover other primitives,
-but cannot cover these stock materials.
+`NativeSceneDisplayBlends` binds a copied set of `Blend`, `Additive` or
+`Subtractive` material ordinals to one exact immutable document and selected
+scene. Assign it to `NativeSceneInput` or `NativeScenePresentation`. World
+presenters use `DisplayBlendsFactory`, invoked against each actual composed
+document: chunk-local ordinals and declarations from another composition are not
+interchangeable. Every declared material must occur in the selected scene.
+Application draw routes may cover other primitives, but cannot cover these stock
+materials.
 
 This opt-in stays within `LinearLightSrgb`. Stock sampling, lighting, billboards,
-animation, sorting, opaque/soft fragment splitting, alpha factors and integer
-inspection retain their existing behavior. Only final source RGB is sRGB encoded
-in the stock color shader, then blended through a matching UNORM PSO/view over
-the same backing resource. The ordinary sRGB view is restored after each draw.
-Paired descriptors remain immutable during GPU use, including multisample
-targets; device admission checks both typed render/blend formats. The scene's
-ordinary sRGB resolve remains responsible for multisample presentation.
+animation, opaque/soft fragment splitting, alpha factors and integer inspection
+retain their existing behavior. Splitting still applies to `Blend` only. Sorting
+changes for opted-in `Additive` and `Subtractive` draws only: they join the
+back-to-front `Blend` pass and interleave with `Blend` draws by depth, as an
+ordering table does. `Additive` and `Subtractive` draws that are not opted in
+keep their separate depth-sorted pass after `Blend`. Only final source RGB is
+sRGB encoded in the stock color shader, then blended through a matching UNORM
+PSO/view over the same backing resource. The ordinary sRGB view is restored
+after each draw. Paired descriptors remain immutable during GPU use, including
+multisample targets; device admission checks both typed render/blend formats.
+The scene's ordinary sRGB resolve remains responsible for multisample
+presentation.
 
 The initial scope requires an opaque clear, no screen-background pass, no custom
 draw schedule, and no transmission or view-depth offset on opted-in materials.

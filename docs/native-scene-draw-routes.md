@@ -167,18 +167,19 @@ formats are rejected rather than replaced; capture identity includes depth.
 This selects D3D12 storage and bias units, not another GPU's exact interpolation
 or quantization rules.
 
-An optional `NativeSceneDrawSchedule` combines genuine Blend/Additive placements
-in decreasing `distance(eye, authoredPlacedSphereCenter) - authoredSphereRadius`
-order. Equal distances use the application's explicit effective submission order.
-The declaration is bound to the exact document, scene and original instance
-tuples, including hidden placements. It requires complete application coverage;
-each transparent primitive declares `NativeSceneBlendSubmission.Complete` and
-receives one Color callback instead of stock split blending. Inspection follows
-the same order while retaining original integer identities. Static scheduling
-rejects animation and presentation changes that invalidate its spheres. Opaque
-texture-bucket order is not inferred. Set the capture request's
-`DrawScheduleDigest` to the acquired declaration's digest. World factories may
-return null for compositions with no transparent placements.
+An optional `NativeSceneDrawSchedule` combines genuine Blend/Additive/Subtractive
+placements in decreasing
+`distance(eye, authoredPlacedSphereCenter) - authoredSphereRadius` order. Equal
+distances use the application's explicit effective submission order. The
+declaration is bound to the exact document, scene and original instance tuples,
+including hidden placements. It requires complete application coverage; each
+Blend, Additive or Subtractive primitive declares
+`NativeSceneBlendSubmission.Complete` and receives one Color callback instead of
+stock split blending. Inspection follows the same order while retaining original
+integer identities. Static scheduling rejects animation and presentation changes
+that invalidate its spheres. Opaque texture-bucket order is not inferred. Set the
+capture request's `DrawScheduleDigest` to the acquired declaration's digest.
+World factories may return null for compositions with no transparent placements.
 
 The schedule may also declare `BackgroundInstanceIndices`: every primitive of
 one static, identity-placed `IsSky` mesh, in effective source submission order.

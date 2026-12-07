@@ -7,10 +7,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Opts exact stock materials into blending display-encoded RGB within a linear-light scene.</summary>
 /// <remarks>
-///     The existing sampled material, vertex and texture alpha supplies the blend factor. This changes only the
-///     framebuffer RGB domain, not texture sampling, lighting, coverage, ordering or alpha arithmetic. It does not
-///     reproduce a game's integer framebuffer rounding. The declaration is bound to one immutable document and scene.
-///     Opaque backing and opaque capture output are required; application draw routes cannot cover these materials.
+///     Stock Blend, Additive and Subtractive materials can opt in. The existing sampled material, vertex and texture
+///     alpha supplies the blend factor. This changes the framebuffer RGB domain, not texture sampling, lighting,
+///     coverage or alpha arithmetic. Opted-in Additive and Subtractive draws share the depth-sorted Blend pass, so they
+///     interleave with opted-in Blend draws by depth; Blend draws keep their pass. It does not reproduce a game's
+///     integer framebuffer rounding. The declaration is bound to one immutable document and scene. Opaque backing and
+///     opaque capture output are required; application draw routes cannot cover these materials.
 /// </remarks>
 public sealed class NativeSceneDisplayBlends
 {
@@ -21,11 +23,19 @@ public sealed class NativeSceneDisplayBlends
     /// <summary>Copies a nonempty set of material ordinals for one exact scene.</summary>
     /// <param name="document">The immutable document whose material ordinals are supplied.</param>
     /// <param name="sceneIndex">The selected scene within that document.</param>
-    /// <param name="materialIndices">Distinct stock Blend materials, independent of their display names.</param>
+    /// <param name="materialIndices">
+    ///     Distinct stock Blend, Additive or Subtractive materials, independent of their display names.
+    /// </param>
     /// <exception cref="ArgumentNullException">A required input is absent.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A scene, count or material ordinal is invalid.</exception>
     /// <exception cref="ArgumentException">A material ordinal occurs more than once.</exception>
-    /// <exception cref="NotSupportedException">A material is not a nontransmissive stock Blend surface.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A material is not a nontransmissive stock Blend, Additive or Subtractive surface without a view-depth offset.
+    /// </exception>
+    /// <remarks>
+    ///     The digest keeps its version text. Declarations that were valid before hold only Blend materials, and those
+    ///     render as before. Additive and Subtractive members were refused before, so no earlier digest changes meaning.
+    /// </remarks>
     public NativeSceneDisplayBlends(ModelDocument document, int sceneIndex, IReadOnlyList<int> materialIndices)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -41,11 +51,12 @@ public sealed class NativeSceneDisplayBlends
             ArgumentOutOfRangeException.ThrowIfNegative(materialIndex);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(materialIndex, document.Materials.Count);
             var material = document.Materials[materialIndex];
-            if (material.AlphaMode != SceneAlphaMode.Blend || material.TransmissionFactor > 0 ||
+            if (material.AlphaMode is not (SceneAlphaMode.Blend or SceneAlphaMode.Additive or
+                    SceneAlphaMode.Subtractive) || material.TransmissionFactor > 0 ||
                 material.TransmissionTexture is not null || material.RenderState?.ViewDepthOffset is not null)
             {
                 throw new NotSupportedException(
-                    "Display-encoded blending requires stock Blend materials without transmission or view-depth offsets.");
+                    "Display-encoded blending requires stock Blend, Additive or Subtractive materials without transmission or view-depth offsets.");
             }
 
             _materials[index] = materialIndex;

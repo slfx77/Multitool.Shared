@@ -3,13 +3,15 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.ControlGallery.Rendering;
 
-/// <summary>Literal layered triangles whose center colors independently distinguish additive blend, order and depth policies.</summary>
+/// <summary>Literal layered triangles whose center colors independently distinguish additive and subtractive blend, order and depth policies.</summary>
 internal static class SceneAdditiveProbeInputs
 {
-    /// <summary>Creates six small scenes on a linear quarter-gray background with independently specified sRGB expectations.</summary>
-    /// <returns>Owned documents and expected gray bytes for source-alpha weighting, black/zero contribution, overlap, occlusion and pass order.</returns>
-    /// <remarks>Quarter, half, three-quarter and three-eighths linear gray encode to 137, 188, 225 and 165.
-    /// The sloping overlap is nearer at the center but has a farther bounds center, exposing accidental depth writes.</remarks>
+    /// <summary>Creates eight small scenes on a linear quarter-gray background with independently specified sRGB expectations.</summary>
+    /// <returns>Owned documents and expected gray bytes for source-alpha weighting, black/zero contribution, overlap, occlusion,
+    /// pass order and subtractive clamping.</returns>
+    /// <remarks>Quarter, half, three-quarter, three-eighths and one-eighth linear gray encode to 137, 188, 225, 165 and 99.
+    /// The sloping overlap is nearer at the center but has a farther bounds center, exposing accidental depth writes.
+    /// Subtractive takes source times alpha from the quarter-gray background, so a full white source clamps it to black.</remarks>
     internal static IEnumerable<(string Id, ModelDocument Document, int Expected)> Create()
     {
         yield return Case("additive-source-alpha", [Material(.5f, .5f)], [Triangle(0, .5f, .5f, .5f)], 188);
@@ -21,6 +23,10 @@ internal static class SceneAdditiveProbeInputs
             [Triangle(1, .7f, .7f, .7f), Triangle(0, .3f, .3f, .3f)], 137);
         yield return Case("additive-after-transparency", [Material(.25f, 1), Material(0, .5f, SceneAlphaMode.Blend)],
             [Triangle(0, .8f, .8f, .8f), Triangle(1, .2f, .2f, .2f)], 165);
+        yield return Case("subtractive-source-alpha", [Material(.25f, .5f, SceneAlphaMode.Subtractive)],
+            [Triangle(0, .5f, .5f, .5f)], 99);
+        yield return Case("subtractive-clamps-at-zero", [Material(1, 1, SceneAlphaMode.Subtractive)],
+            [Triangle(0, .5f, .5f, .5f)], 0);
     }
 
     /// <summary>Retains explicit unlit source color and alpha without textures or gamma conversion.</summary>

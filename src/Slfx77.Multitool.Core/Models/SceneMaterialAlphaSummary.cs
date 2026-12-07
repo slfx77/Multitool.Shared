@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Core.Models;
 /// <remarks>
 ///     Exactness applies only to alpha-summary algebra with source and destination components in [0,1].
 ///     It does not admit signed/HDR inputs, GPU rounding, color-space conversion, depth, ordering or a complete
-///     material. Opaque and Mask summarize visibility, not the alpha stored in a render target. Blend and
-///     Additive additionally require the portable profile's separate alpha equation. Source state is never changed.
+///     material. Opaque and Mask summarize visibility, not the alpha stored in a render target. Blend, Additive and
+///     Subtractive additionally require the portable profile's separate alpha equation. Source state is never changed.
 /// </remarks>
 public sealed class SceneMaterialAlphaSummary
 {
@@ -128,25 +128,36 @@ public sealed class SceneMaterialAlphaSummary
         SceneAlphaMode mode;
         bool expectedAlpha;
         var ignoresSourceAlpha = false;
-        if (MatchesEquation(blend.ColorEquation, 0, 3, 1, 0, 0, 0))
+        if (MatchesEquation(blend.ColorEquation, 0, 3, 1, 0, 0, 0, SceneBlendOperation.Add))
         {
             mode = SceneAlphaMode.Opaque;
-            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 0, 0);
+            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 0, 0, SceneBlendOperation.Add);
         }
-        else if (MatchesEquation(blend.ColorEquation, 0, 3, 0, 1, 1, -1))
+        else if (MatchesEquation(blend.ColorEquation, 0, 3, 0, 1, 1, -1, SceneBlendOperation.Add))
         {
             mode = SceneAlphaMode.Blend;
-            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 1, -1);
+            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 1, -1, SceneBlendOperation.Add);
         }
-        else if (MatchesEquation(blend.ColorEquation, 0, 3, 0, 1, 1, 0))
+        else if (MatchesEquation(blend.ColorEquation, 0, 3, 0, 1, 1, 0, SceneBlendOperation.Add))
         {
             mode = SceneAlphaMode.Additive;
-            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 1, 0);
+            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 1, 0, SceneBlendOperation.Add);
         }
-        else if (MatchesEquation(blend.ColorEquation, 0, 3, 1, 0, 1, 0))
+        else if (MatchesEquation(blend.ColorEquation, 0, 3, 1, 0, 1, 0, SceneBlendOperation.Add))
         {
             mode = SceneAlphaMode.Additive;
-            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 1, 0);
+            expectedAlpha = MatchesEquation(blend.AlphaEquation, 3, 1, 1, 0, 1, 0, SceneBlendOperation.Add);
+            ignoresSourceAlpha = true;
+        }
+        else if (MatchesEquation(blend.ColorEquation, 0, 3, 0, 1, 1, 0, SceneBlendOperation.ReverseSubtract))
+        {
+            mode = SceneAlphaMode.Subtractive;
+            expectedAlpha = KeepsDestinationAlpha(blend.AlphaEquation);
+        }
+        else if (MatchesEquation(blend.ColorEquation, 0, 3, 1, 0, 1, 0, SceneBlendOperation.ReverseSubtract))
+        {
+            mode = SceneAlphaMode.Subtractive;
+            expectedAlpha = KeepsDestinationAlpha(blend.AlphaEquation);
             ignoresSourceAlpha = true;
         }
         else
@@ -167,14 +178,18 @@ public sealed class SceneMaterialAlphaSummary
                 " RGB and alpha declare different final clamping; the portable mode cannot retain that distinction.";
         }
 
-        if (mode == SceneAlphaMode.Additive && (!blend.ColorEquation.Clamp || !blend.AlphaEquation.Clamp))
+        if (mode is SceneAlphaMode.Additive or SceneAlphaMode.Subtractive &&
+            (!blend.ColorEquation.Clamp || !blend.AlphaEquation.Clamp))
         {
-            issues += " Unclamped additive output can exceed [0,1]; the portable normalized profile cannot retain it.";
+            issues += mode == SceneAlphaMode.Additive
+                ? " Unclamped additive output can exceed [0,1]; the portable normalized profile cannot retain it."
+                : " Unclamped subtractive output can fall below zero; the portable normalized profile cannot retain it.";
         }
 
         if (ignoresSourceAlpha)
         {
-            issues += " ONE/ONE ignores source alpha in RGB. The portable Additive profile multiplies RGB by alpha; " +
+            issues += " ONE/ONE ignores source alpha in RGB. The portable " + mode +
+                      " profile multiplies RGB by alpha; " +
                       "premultiplied or alpha-independent input needs explicit lowering, whose availability is not established here.";
         }
 
@@ -184,7 +199,16 @@ public sealed class SceneMaterialAlphaSummary
                 : $"The recognized RGB candidate is {mode}.{issues}");
     }
 
-    /// <summary>Matches one additive equation over exactly its used output components.</summary>
+    /// <summary>Recognizes the subtractive alpha equation, which keeps destination alpha unchanged.</summary>
+    /// <param name="equation">The source alpha equation.</param>
+    /// <returns>True for ZERO/ONE with addition or reverse subtraction; both give exactly the destination alpha.</returns>
+    private static bool KeepsDestinationAlpha(SceneBlendEquation equation)
+    {
+        return MatchesEquation(equation, 3, 1, 0, 0, 1, 0, SceneBlendOperation.Add) ||
+               MatchesEquation(equation, 3, 1, 0, 0, 1, 0, SceneBlendOperation.ReverseSubtract);
+    }
+
+    /// <summary>Matches one equation with the given operation over exactly its used output components.</summary>
     /// <param name="equation">The source equation; unused components remain retained but do not affect this match.</param>
     /// <param name="firstComponent">The first RGB or alpha component to inspect.</param>
     /// <param name="componentCount">Three for RGB or one for alpha.</param>
@@ -192,11 +216,13 @@ public sealed class SceneMaterialAlphaSummary
     /// <param name="sourceAlphaScale">The expected source-factor multiplier of source alpha.</param>
     /// <param name="destinationConstant">The expected constant destination factor.</param>
     /// <param name="destinationAlphaScale">The expected destination-factor multiplier of source alpha.</param>
-    /// <returns>True when all used factors equal the declared profile without sampling or tolerances.</returns>
+    /// <param name="operation">The expected operation applied to the two factored terms.</param>
+    /// <returns>True when the operation and all used factors equal the declared profile without sampling or tolerances.</returns>
     private static bool MatchesEquation(SceneBlendEquation equation, int firstComponent, int componentCount,
-        double sourceConstant, double sourceAlphaScale, double destinationConstant, double destinationAlphaScale)
+        double sourceConstant, double sourceAlphaScale, double destinationConstant, double destinationAlphaScale,
+        SceneBlendOperation operation)
     {
-        return equation.Operation == SceneBlendOperation.Add &&
+        return equation.Operation == operation &&
                MatchesFactor(equation.SourceFactor, firstComponent, componentCount, sourceConstant, sourceAlphaScale) &&
                MatchesFactor(equation.DestinationFactor, firstComponent, componentCount, destinationConstant,
                    destinationAlphaScale);

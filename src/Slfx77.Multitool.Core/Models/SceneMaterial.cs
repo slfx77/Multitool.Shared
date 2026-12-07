@@ -43,8 +43,8 @@ public sealed class SceneMaterial
     public float AlphaCutoff { get; }
 
     /// <summary>
-    ///     The alpha test of a Blend or Additive surface: a fragment whose effective alpha is below it is discarded before
-    ///     blending, and a fragment at it blends. Null tests nothing, as before.
+    ///     The alpha test of a Blend, Additive or Subtractive surface: a fragment whose effective alpha is below it is
+    ///     discarded before blending, and a fragment at it blends. Null tests nothing, as before.
     /// </summary>
     /// <remarks>
     ///     Effective alpha is material times vertex times filtered base-texture alpha, the product a mask compares. It

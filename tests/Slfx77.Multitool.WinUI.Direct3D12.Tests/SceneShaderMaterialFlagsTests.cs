@@ -88,6 +88,57 @@ public sealed class SceneShaderMaterialFlagsTests
         Assert.Equal(5u, SceneShaderConstants.CreateDrawBits(5u, null));
     }
 
+    /// <summary>
+    ///     Every alpha mode except Subtractive keeps its enum value in the alpha lane; Subtractive takes a blended lane
+    ///     apart from the internal opaque-only and soft-only fragment modes.
+    /// </summary>
+    /// <param name="mode">The authored alpha mode.</param>
+    /// <param name="expected">The shader alpha lane.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Opaque, 0f)]
+    [InlineData(SceneAlphaMode.Mask, 1f)]
+    [InlineData(SceneAlphaMode.Blend, 2f)]
+    [InlineData(SceneAlphaMode.Additive, 3f)]
+    [InlineData(SceneAlphaMode.Subtractive, 6f)]
+    public void TheAlphaLaneKeepsEveryModeApartFromTheFragmentModes(SceneAlphaMode mode, float expected)
+    {
+        var flag = SceneShaderConstants.CreateAlphaFlag(mode);
+
+        Assert.Equal(expected, flag);
+        Assert.NotEqual(SceneBlendFragmentPolicy.OpaqueOnlyShaderMode, flag);
+        Assert.NotEqual(SceneBlendFragmentPolicy.SoftOnlyShaderMode, flag);
+    }
+
+    /// <summary>The Subtractive lane is its named constant and lies in the blended range the shader tests.</summary>
+    [Fact]
+    public void TheSubtractiveLaneIsABlendedMode()
+    {
+        var flag = SceneShaderConstants.CreateAlphaFlag(SceneAlphaMode.Subtractive);
+
+        Assert.Equal(SceneShaderConstants.SubtractiveShaderMode, flag);
+        Assert.True(flag >= 2f);
+    }
+
+    /// <summary>A Subtractive blend cutoff enters the cutoff lane and draw bits exactly as a Blend cutoff does.</summary>
+    [Fact]
+    public void ASubtractiveCutoffUsesTheBlendCutoffLanes()
+    {
+        const uint points = 0x7ffu;
+        var declared = new SceneMaterial("subtract", Vector4.One, alphaMode: SceneAlphaMode.Subtractive,
+            alphaCutoff: .75f)
+        {
+            BlendAlphaCutoff = 16f / 255
+        };
+        var undeclared = new SceneMaterial("subtract", Vector4.One, alphaMode: SceneAlphaMode.Subtractive,
+            alphaCutoff: .75f);
+
+        Assert.Equal(16f / 255, SceneShaderConstants.CreateCutoffFlag(declared));
+        Assert.Equal(points | SceneShaderConstants.BlendAlphaCutoffBit,
+            SceneShaderConstants.CreateDrawBits(points, declared));
+        Assert.Equal(.75f, SceneShaderConstants.CreateCutoffFlag(undeclared));
+        Assert.Equal(points, SceneShaderConstants.CreateDrawBits(points, undeclared));
+    }
+
     /// <summary>The draw bits occupy the lane that held the point mask, so the payload size is unchanged.</summary>
     [Fact]
     public void DrawBitsTravelInTheExistingLane()

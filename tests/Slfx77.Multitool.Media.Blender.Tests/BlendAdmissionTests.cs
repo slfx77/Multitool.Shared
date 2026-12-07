@@ -272,6 +272,16 @@ public sealed class BlendAdmissionTests
         Assert.Equal(reason, row.ReasonCode);
     }
 
+    /// <summary>A portable Subtractive material without render state gets one Degraded alpha-mode row naming the refusal.</summary>
+    [Fact]
+    public void PortableSubtractiveHasOneDegradedRow()
+    {
+        var plan = Plan(Single(materials: [new SceneMaterial("m", Vector4.One, alphaMode: SceneAlphaMode.Subtractive)]));
+        var row = Row(plan, SceneElementKind.Material, "alphaMode");
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal(BlendReasonCodes.AlphaSubtractiveUnsupported, row.ReasonCode);
+    }
+
     /// <summary>Every layer role has a row; parallax and environment roles are Degraded.</summary>
     /// <param name="role">A layer role.</param>
     [Theory]

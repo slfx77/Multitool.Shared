@@ -68,7 +68,7 @@ internal static class BlendClearcoat
         }
 
         if (material.RenderState?.Blend?.Enabled == true ||
-            material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive)
+            material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive)
         {
             return "Clearcoat combined with framebuffer blending requires a closure that is not implemented.";
         }

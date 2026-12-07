@@ -38,6 +38,18 @@ public sealed class SceneNativeAlphaRuleTests
         Assert.True(rule.IsExact);
     }
 
+    /// <summary>An exact subtractive blend keeps its mode under the same cutoff reading.</summary>
+    [Fact]
+    public void ExactSubtractiveBlendKeepsItsMode()
+    {
+        var rule = SceneNativeAlphaRule.Derive(new SceneRenderState(Subtract(),
+            new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .25)));
+
+        Assert.Equal(SceneAlphaMode.Subtractive, rule.Mode);
+        Assert.Equal(.25f, rule.Cutoff);
+        Assert.True(rule.IsExact);
+    }
+
     /// <summary>
     ///     A byte reference that no single represents, and every strict Greater test, take Core's conversion: the first
     ///     single at or above (strictly above for Greater) the reference, the same cutoff a mask draws.

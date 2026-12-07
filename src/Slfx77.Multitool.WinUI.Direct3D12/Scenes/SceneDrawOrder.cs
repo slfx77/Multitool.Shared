@@ -11,11 +11,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     priority zero and authored order. Native admission rejects conflicting sort rules at the same priority.
 ///     Transmissive
 ///     surfaces follow, then blended draws in decreasing
-///     camera depth of their referenced world-space bounds centers. Additive effects follow ordinary
-///     transparency in a separate depth-sorted pass, with source instance order as a
-///     deterministic tie-breaker. An explicit static schedule instead combines genuine Blend/Additive placements by
-///     decreasing authored sphere distance, with the application's effective submission ordinal breaking ties.
-///     Intersecting transparent triangles require a richer rendering extension.
+///     camera depth of their referenced world-space bounds centers. Display-blended Additive and Subtractive effects
+///     share that pass, so they interleave with blended draws by depth. Other Additive and Subtractive effects follow
+///     ordinary transparency in a separate depth-sorted pass. Source instance order is the
+///     deterministic tie-breaker. An explicit static schedule instead combines genuine Blend/Additive/Subtractive
+///     placements by decreasing authored sphere distance, with the application's effective submission ordinal breaking
+///     ties. Intersecting transparent triangles require a richer rendering extension.
 /// </remarks>
 internal sealed class SceneDrawOrder : IComparer<int>
 {
@@ -38,7 +39,14 @@ internal sealed class SceneDrawOrder : IComparer<int>
     /// <param name="pose">Borrowed workspace whose arrays and topology remain fixed.</param>
     /// <param name="presentation">Optional matching view layout supplying inherited background identity.</param>
     /// <param name="maximumBytes">Nonnegative numeric storage allowance, excluding array/object headers.</param>
-    /// <param name="drawSchedule">Optional complete static Blend/Additive queue, bound to this exact placement domain.</param>
+    /// <param name="drawSchedule">
+    ///     Optional complete static Blend/Additive/Subtractive queue, bound to this exact placement domain.
+    /// </param>
+    /// <param name="displayBlends">
+    ///     Optional stock display-blend materials for this exact document and scene. Their Additive and Subtractive draws
+    ///     join the depth-sorted Blend pass.
+    /// </param>
+    /// <exception cref="ArgumentException">The schedule or display-blend declaration belongs to another source scene.</exception>
     /// <exception cref="InvalidOperationException">The exact placement domain exceeds the storage allowance.</exception>
     /// <remarks>
     ///     Retained array payload is thirty-eight bytes per instance, plus nine bytes when any world opaque/masked
@@ -49,11 +57,13 @@ internal sealed class SceneDrawOrder : IComparer<int>
     ///     Native admission must establish uniform sort rules and the complete unchanged placement domain.
     /// </remarks>
     internal SceneDrawOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation = null,
-        long maximumBytes = 64L * 1024 * 1024, NativeSceneDrawSchedule? drawSchedule = null)
+        long maximumBytes = 64L * 1024 * 1024, NativeSceneDrawSchedule? drawSchedule = null,
+        NativeSceneDisplayBlends? displayBlends = null)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         NativeSceneDrawOrderAdmission.ValidateSchedule(pose, drawSchedule, CancellationToken.None);
+        displayBlends?.ValidateBinding(pose.Document, pose.SceneIndex);
         var hasAuthoredOrder = drawSchedule is not null || HasAuthoredOrder(pose, presentation);
         var bytesPerInstance = (hasAuthoredOrder ? 47L : 38L) + (drawSchedule is null ? 0 : 20);
         var declarationBytes = drawSchedule is null
@@ -106,17 +116,11 @@ internal sealed class SceneDrawOrder : IComparer<int>
             var material = primitive.MaterialIndex is { } materialIndex
                 ? pose.Document.Materials[materialIndex]
                 : null;
-            _passes[index] = material is not null
-                ? material.AlphaMode switch
-                {
-                    SceneAlphaMode.Blend => (byte)2,
-                    SceneAlphaMode.Additive => (byte)3,
-                    _ => material.TransmissionFactor > 0 ? (byte)1 : (byte)0
-                }
-                : (byte)0;
+            _passes[index] = SceneDrawPasses.Select(material,
+                displayBlends?.Contains(primitive.MaterialIndex) == true);
             if (IsApplicationScheduled(index))
             {
-                _passes[index] = 2;
+                _passes[index] = SceneDrawPasses.Blend;
             }
 
             _sky[index] |= presentation?.IsSky(instance.NodeIndex) == true;
@@ -274,7 +278,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
 
     /// <summary>Gets whether this original instance belongs to the complete application transparent queue.</summary>
     /// <param name="instanceIndex">Original instance ordinal from this admitted domain.</param>
-    /// <returns>True only for an explicitly scheduled genuine Blend/Additive placement.</returns>
+    /// <returns>True only for an explicitly scheduled genuine Blend/Additive/Subtractive placement.</returns>
     internal bool IsApplicationScheduled(int instanceIndex)
     {
         return _submissionOrdinals is not null &&
@@ -283,7 +287,9 @@ internal sealed class SceneDrawOrder : IComparer<int>
 
     /// <summary>Gets whether a visible world draw belongs after the immutable opaque snapshot.</summary>
     /// <param name="instanceIndex">Original instance index in this exact scene.</param>
-    /// <returns>True for world transmission, blended and additive draws; sky remains part of the background.</returns>
+    /// <returns>
+    ///     True for world transmission, blended, additive and subtractive draws; sky remains part of the background.
+    /// </returns>
     internal bool UsesOpaqueSnapshot(int instanceIndex)
     {
         return !_sky[instanceIndex] && _passes[instanceIndex] != 0;

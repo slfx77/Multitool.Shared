@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Checks the declared alpha members beside the portable alpha mode and cutoff.</summary>
 /// <remarks>
-///     A blend cutoff belongs to Blend and Additive materials and an exact mask edge to Mask materials; both default to
-///     today's behavior and neither is inferred from source render state. Time and space are constant.
+///     A blend cutoff belongs to Blend, Additive and Subtractive materials and an exact mask edge to Mask materials; both
+///     default to today's behavior and neither is inferred from source render state. Time and space are constant.
 /// </remarks>
 internal static class SceneMaterialAlphaValidation
 {
@@ -17,9 +17,10 @@ internal static class SceneMaterialAlphaValidation
         ArgumentNullException.ThrowIfNull(material);
         if (material.BlendAlphaCutoff is { } cutoff)
         {
-            if (material.AlphaMode is not (SceneAlphaMode.Blend or SceneAlphaMode.Additive))
+            if (material.AlphaMode is not (SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive))
             {
-                return "A blend alpha cutoff requires a Blend or Additive material; Opaque and Mask use the alpha cutoff.";
+                return
+                    "A blend alpha cutoff requires a Blend, Additive or Subtractive material; Opaque and Mask use the alpha cutoff.";
             }
 
             if (!float.IsFinite(cutoff) || cutoff is < 0 or > 1)

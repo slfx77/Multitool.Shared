@@ -125,7 +125,10 @@ from blender_import.material_channels import (
     _animation_material_default, _clearcoat_declared, _clearcoat_layer_projection, _clearcoat_limitation,
     _ordinary_transmission_limitation, _source_transmission_declared, _transmission_layer_projection,
 )
-from blender_import.materials import _build_material, _make_materials, _material_blend, _material_surface
+from blender_import.materials import (
+    SUBTRACTIVE_REFUSAL, _build_material, _make_materials, _material_blend, _material_surface,
+    _subtractive_limitation,
+)
 from blender_import.mesh_geometry import (
     ATTRIBUTE_COMPONENT_TYPES, ATTRIBUTE_DOMAINS, NORMAL_MODES, PRIMITIVE_PURPOSES, _PrimitiveGeometry,
     _activate_primary_color, _attribute_elements, _attribute_layout, _build_primitive_mesh,

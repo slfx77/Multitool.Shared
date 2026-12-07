@@ -704,6 +704,11 @@ internal static class ModelGltfMaterials
                 Block(rows, limitations, index, "material/alpha", "material.transmission-unimplemented",
                     "Legacy additive output requires the approved transmission path; no brightness-to-alpha fallback is selected by this stage.");
             }
+            else if (mode == SceneAlphaMode.Subtractive)
+            {
+                Block(rows, limitations, index, "material/alpha", "material.subtractive-unrepresented",
+                    "Legacy subtractive output removes light, which no glTF material can draw; no fallback is selected by this stage.");
+            }
             else
             {
                 Add(rows, index, "material/alpha", ModelFidelityOutcome.Exact, "material.ordinary-alpha-retained",
@@ -731,7 +736,8 @@ internal static class ModelGltfMaterials
                     "Blend state is undeclared; disabled blending is an explicit output assumption, not a verified engine default.");
             }
         }
-        else if (alpha.Mode is { } candidate && candidate != SceneAlphaMode.Additive && alpha.IsExact)
+        else if (alpha.Mode is { } candidate && candidate is not (SceneAlphaMode.Additive or SceneAlphaMode.Subtractive) &&
+                 alpha.IsExact)
         {
             mode = candidate;
             if (alpha.Cutoff is { } threshold)
@@ -744,7 +750,7 @@ internal static class ModelGltfMaterials
                 " Exactness is limited to the summary's normalized alpha algebra, not complete GPU rendering.");
         }
         else if (!complete && !alpha.RequiresConversion && alpha.Mode is { } incomplete &&
-                 incomplete != SceneAlphaMode.Additive)
+                 incomplete is not (SceneAlphaMode.Additive or SceneAlphaMode.Subtractive))
         {
             // Missing declarations alone may select an explicit degraded assumption; unsupported declared algebra may not.
             var completed =
@@ -776,6 +782,11 @@ internal static class ModelGltfMaterials
                 "material.framebuffer-alpha-unrepresented",
                 alpha.Reason +
                 " That separate equation only sets the alpha stored in the framebuffer, which no RGB term of this material reads. glTF has no framebuffer-alpha output, so the stored alpha (visible only to a later destination-alpha blend or an alpha-preserving capture) is not reproduced; the drawn RGB is unchanged.");
+        }
+        else if (alpha.Mode == SceneAlphaMode.Subtractive)
+        {
+            Block(rows, limitations, index, "material/alpha", "material.subtractive-unrepresented",
+                alpha.Reason + " Subtractive output removes light, which no glTF material can draw; no fallback is selected by this stage.");
         }
         else
         {

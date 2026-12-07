@@ -254,13 +254,13 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="firstSlot">First slot in the common owner, outside every other pipeline family's range.</param>
     /// <param name="vertexShader">Prepared ordinary scene vertex bytecode.</param>
     /// <param name="pixelShader">Prepared pixel-frequency or sample-frequency scene bytecode.</param>
-    /// <param name="displayBlend">Binds the matching UNORM target for encoded stock shader output.</param>
+    /// <param name="displayBlend">Binds the matching UNORM target for encoded stock shader output; Opaque is skipped.</param>
     private void CreateScenePipelineFamily(ID3D12PipelineState?[] pipelines, int firstSlot,
         byte[] vertexShader, byte[] pixelShader, bool displayBlend = false)
     {
-        for (var alpha = 0; alpha < 4; alpha++)
+        for (var alpha = 0; alpha <= (int)SceneAlphaMode.Subtractive; alpha++)
         {
-            if (displayBlend && alpha != (int)SceneAlphaMode.Mask && alpha != (int)SceneAlphaMode.Blend)
+            if (displayBlend && alpha == (int)SceneAlphaMode.Opaque)
             {
                 continue;
             }
@@ -403,7 +403,7 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Gets a borrowed precreated pipeline with explicit material alpha, sidedness and known outer winding.</summary>
-    /// <param name="alphaMode">Exactly Opaque, Mask, Blend or Additive.</param>
+    /// <param name="alphaMode">Exactly Opaque, Mask, Blend, Additive or Subtractive.</param>
     /// <param name="doubleSided">Whether source material permits back-face fragments.</param>
     /// <param name="flipWinding">Known common rigid outer reflection; never inferred from an arbitrary skin joint.</param>
     /// <param name="sky">Disables depth testing and writing for the camera-centered background pass.</param>
@@ -426,7 +426,8 @@ internal sealed class ScenePipelineResources : IDisposable
         if (displayBlend)
         {
             if (!_displayBlendInitialized || sampleTransmission || viewDepthOffset ||
-                alphaMode is not (SceneAlphaMode.Mask or SceneAlphaMode.Blend))
+                alphaMode is not (SceneAlphaMode.Mask or SceneAlphaMode.Blend or SceneAlphaMode.Additive or
+                    SceneAlphaMode.Subtractive))
             {
                 throw new InvalidOperationException("The requested stock display-blend pipeline is unavailable.");
             }
@@ -592,7 +593,7 @@ internal sealed class ScenePipelineResources : IDisposable
             RootSignature = _rootSignature,
             VertexShader = vertexShader,
             PixelShader = pixelShader,
-            BlendState = CreateBlendDescription(alphaMode, true),
+            BlendState = SceneBlendStates.Create(alphaMode, true),
             RasterizerState = new RasterizerDescription
             {
                 FillMode = wireframe ? FillMode.Wireframe : FillMode.Solid,
@@ -610,7 +611,8 @@ internal sealed class ScenePipelineResources : IDisposable
             DepthStencilState = new DepthStencilDescription
             {
                 DepthEnable = !sky,
-                DepthWriteMask = sky || alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive
+                DepthWriteMask = sky || alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive or
+                    SceneAlphaMode.Subtractive
                     ? DepthWriteMask.Zero
                     : DepthWriteMask.All,
                 DepthFunc = ComparisonFunction.LessEqual,
@@ -645,7 +647,7 @@ internal sealed class ScenePipelineResources : IDisposable
     {
         var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true,
             sampleCount: _sampleCount);
-        var blend = CreateBlendDescription(SceneAlphaMode.Blend);
+        var blend = SceneBlendStates.Create(SceneAlphaMode.Blend);
         blend.RenderTarget[0].DestinationBlendAlpha = Blend.Zero;
         description.BlendState = blend;
         var rasterizer = description.RasterizerState;
@@ -656,32 +658,6 @@ internal sealed class ScenePipelineResources : IDisposable
                 0));
         description.PrimitiveTopologyType = PrimitiveTopologyType.Line;
         return description;
-    }
-
-    /// <summary>
-    ///     Preserves standard transparency and the nonpremultiplied additive effect profile with explicit color and alpha
-    ///     factors.
-    /// </summary>
-    /// <param name="alphaMode">Validated source material alpha behavior.</param>
-    /// <param name="dualSourceCoverage">Uses the scene shader's independent coverage output, preserving snapshot alpha.</param>
-    /// <returns>One target: Blend attenuates the destination; Additive retains it in both RGB and alpha.</returns>
-    private static BlendDescription CreateBlendDescription(SceneAlphaMode alphaMode, bool dualSourceCoverage = false)
-    {
-        var result = new BlendDescription { AlphaToCoverageEnable = false, IndependentBlendEnable = false };
-        result.RenderTarget[0] = new RenderTargetBlendDescription
-        {
-            BlendEnable = alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive,
-            SourceBlend = dualSourceCoverage ? Blend.Source1Alpha : Blend.SourceAlpha,
-            DestinationBlend = alphaMode == SceneAlphaMode.Additive ? Blend.One :
-                dualSourceCoverage ? Blend.InverseSource1Alpha : Blend.InverseSourceAlpha,
-            BlendOperation = BlendOperation.Add,
-            SourceBlendAlpha = dualSourceCoverage ? Blend.Source1Alpha : Blend.One,
-            DestinationBlendAlpha = alphaMode == SceneAlphaMode.Additive ? Blend.One :
-                dualSourceCoverage ? Blend.InverseSource1Alpha : Blend.InverseSourceAlpha,
-            BlendOperationAlpha = BlendOperation.Add,
-            RenderTargetWriteMask = ColorWriteEnable.All
-        };
-        return result;
     }
 
     /// <summary>Rejects partial initialization, retirement and cross-thread use before exposing native handles.</summary>

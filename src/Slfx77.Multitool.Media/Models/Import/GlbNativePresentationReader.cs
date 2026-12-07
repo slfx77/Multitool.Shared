@@ -53,7 +53,10 @@ internal static class GlbNativePresentationReader
         return new SceneNodePresentation(sky, billboard, frame);
     }
 
-    /// <summary>Restores supported additive blending while retaining every independently decoded standard material channel.</summary>
+    /// <summary>
+    ///     Restores supported additive or subtractive blending while retaining every independently decoded standard
+    ///     material channel.
+    /// </summary>
     internal static SceneMaterial ReadMaterial(JsonElement material, SceneMaterial standard, GlbImportContext context)
     {
         context.Check();
@@ -65,11 +68,19 @@ internal static class GlbNativePresentationReader
         RequireFields(presentation, "version", "alphaMode", "sourceColorFactor", "destinationColorFactor",
             "colorOperation", "sourceAlphaFactor", "destinationAlphaFactor", "alphaOperation", "depthTest",
             "depthWrite", "renderPass", "interchangeFallback");
-        RequirePolicy(presentation, "alphaMode", "additive");
+        var mode = String(presentation, "alphaMode") switch
+        {
+            "additive" => SceneAlphaMode.Additive,
+            "subtractive" => SceneAlphaMode.Subtractive,
+            var value => throw new NotSupportedException(
+                $"Native GLB presentation policy 'alphaMode={value}' is not supported.")
+        };
+        var subtractive = mode == SceneAlphaMode.Subtractive;
+        var label = subtractive ? "subtractive" : "additive";
         RequirePolicy(presentation, "sourceColorFactor", "source-alpha");
         RequirePolicy(presentation, "destinationColorFactor", "one");
-        RequirePolicy(presentation, "colorOperation", "add");
-        RequirePolicy(presentation, "sourceAlphaFactor", "one");
+        RequirePolicy(presentation, "colorOperation", subtractive ? "reverse-subtract" : "add");
+        RequirePolicy(presentation, "sourceAlphaFactor", subtractive ? "zero" : "one");
         RequirePolicy(presentation, "destinationAlphaFactor", "one");
         RequirePolicy(presentation, "alphaOperation", "add");
         var depthTest = Boolean(presentation, "depthTest");
@@ -77,7 +88,7 @@ internal static class GlbNativePresentationReader
         if (!depthTest || depthWrite)
         {
             throw new NotSupportedException(
-                "Native GLB additive presentation requires depth testing and disabled depth writes.");
+                $"Native GLB {label} presentation requires depth testing and disabled depth writes.");
         }
 
         RequirePolicy(presentation, "renderPass", "after-transparency");
@@ -85,11 +96,11 @@ internal static class GlbNativePresentationReader
         if (standard.AlphaMode != SceneAlphaMode.Blend)
         {
             throw new InvalidDataException(
-                "Native GLB additive presentation requires its declared standard BLEND fallback.");
+                $"Native GLB {label} presentation requires its declared standard BLEND fallback.");
         }
 
         context.Budget.Add(checked(256L + 4L * (standard.ExtrasJson?.Length ?? 0)));
-        return new SceneMaterial(standard.Name, standard.BaseColor, standard.Texture, SceneAlphaMode.Additive,
+        return new SceneMaterial(standard.Name, standard.BaseColor, standard.Texture, mode,
             standard.AlphaCutoff, standard.DoubleSided, standard.Unlit, standard.ExtrasJson)
         {
             LightingModel = standard.LightingModel,
@@ -171,7 +182,10 @@ internal static class GlbNativePresentationReader
         return value.GetBoolean();
     }
 
-    /// <summary>Declines additive equations, pass orders or fallback policies that the shared material cannot represent.</summary>
+    /// <summary>
+    ///     Declines additive or subtractive equations, pass orders or fallback policies that the shared material cannot
+    ///     represent.
+    /// </summary>
     private static void RequirePolicy(JsonElement owner, string name, string expected)
     {
         var value = String(owner, name);

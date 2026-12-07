@@ -190,9 +190,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     ///     paired with its source.
     /// </exception>
     /// <exception cref="NotSupportedException">
-    ///     A material requires reader preparation or combines ordinary transmission with an unsupported closure, a node
-    ///     declares native parent arithmetic without a bounded conversion, or the planned direct editable-action route
-    ///     cannot be constructed for the source.
+    ///     A material requires reader preparation, combines ordinary transmission with an unsupported closure or has
+    ///     portable Subtractive alpha that no drawable render-state blend replaces; a node declares native parent
+    ///     arithmetic without a bounded conversion; or the planned direct editable-action route cannot be constructed
+    ///     for the source.
     /// </exception>
     /// <remarks>
     ///     Unresolved source-material requirements are rejected first. For prepared documents, an existing
@@ -270,6 +271,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             plan.NativeLayout, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
         BlendClearcoat.RequireSupported(plan.Document, cancellationToken);
+        BlendSubtractive.RequireSupported(plan.Document, cancellationToken);
         // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
         using var lease = await AcquireInverseLeaseAsync(plan, executable, cancellationToken).ConfigureAwait(false);
 

@@ -62,7 +62,8 @@ def _clearcoat_limitation(entry):
     if bool(values.get("unlit", False)) or values.get("lightingModel", "Lambert") != "MetallicRoughness":
         return "Clearcoat requires a lit metallic-roughness Principled surface."
     blend = (entry.get("renderState") or {}).get("blend")
-    if (blend is not None and bool(blend.get("enabled", True))) or entry.get("alphaMode") in ("Blend", "Additive"):
+    if ((blend is not None and bool(blend.get("enabled", True)))
+            or entry.get("alphaMode") in ("Blend", "Additive", "Subtractive")):
         return "Clearcoat combined with framebuffer blending is not implemented."
     return None
 
@@ -127,8 +128,9 @@ def _ordinary_transmission_limitation(entry):
     blend = state.get("blend")
     if blend is not None and bool(blend.get("enabled", True)):
         return "Ordinary transmission cannot also apply an enabled source blend equation; their combined closure is not implemented."
-    if _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode") in ("Blend", "Additive"):
-        return "Ordinary transmission with portable Blend/Additive alpha requires a combined closure that is not implemented."
+    if _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode") in ("Blend", "Additive", "Subtractive"):
+        return ("Ordinary transmission with portable Blend/Additive/Subtractive alpha requires a combined closure that "
+                "is not implemented.")
     return None
 
 

@@ -593,7 +593,7 @@ internal static class SceneDisplaySampler
         /// <summary>Plain area filtering: opaque images, data maps and images whose uses disagree.</summary>
         Plain,
 
-        /// <summary>Alpha-weighted color and plain alpha: images only blended or added.</summary>
+        /// <summary>Alpha-weighted color and plain alpha: images only blended, added or subtracted.</summary>
         Weighted,
 
         /// <summary>Alpha-weighted color and coverage-preserving alpha: images only alpha tested.</summary>
@@ -670,7 +670,7 @@ internal static class SceneDisplaySampler
                     // Coverage keeps the first material's target, but a texel visible to ANY mask use is immutable.
                     _hiddenAlpha = Math.Min(_hiddenAlpha, passing);
                     break;
-                case SceneAlphaMode.Blend or SceneAlphaMode.Additive:
+                case SceneAlphaMode.Blend or SceneAlphaMode.Additive or SceneAlphaMode.Subtractive:
                     _blended = true;
                     break;
                 default:

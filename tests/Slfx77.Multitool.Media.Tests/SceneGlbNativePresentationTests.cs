@@ -59,14 +59,17 @@ public sealed class SceneGlbNativePresentationTests
     }
 
     /// <summary>
-    ///     Additive decoding retains every standard scalar and all seven independently addressed image, sampler and UV
-    ///     bindings.
+    ///     Additive and subtractive decoding retain every standard scalar and all seven independently addressed image,
+    ///     sampler and UV bindings.
     /// </summary>
-    [Fact]
-    public void AdditivePolicyPreservesLitMapsSpecularRgbAndIndependentUvSets()
+    /// <param name="mode">The native effect policy under test.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Additive)]
+    [InlineData(SceneAlphaMode.Subtractive)]
+    public void NativePolicyPreservesLitMapsSpecularRgbAndIndependentUvSets(SceneAlphaMode mode)
     {
         var material = new SceneMaterial("lit effect", new Vector4(.2f, .4f, .6f, .8f), Binding(0, 0, 0),
-            SceneAlphaMode.Additive, doubleSided: true, unlit: false, extrasJson: SourceExtras)
+            mode, doubleSided: true, unlit: false, extrasJson: SourceExtras)
         {
             LightingModel = SceneLightingModel.MetallicRoughness,
             NormalTexture = Binding(1, 0, 0), NormalScale = .75f,
@@ -79,7 +82,7 @@ public sealed class SceneGlbNativePresentationTests
         var source = Document(material: material);
         var restored = Import(GlbImportFixture.Encode(source));
         var actual = restored.Materials[0];
-        Assert.Equal(SceneAlphaMode.Additive, actual.AlphaMode);
+        Assert.Equal(mode, actual.AlphaMode);
         Assert.Equal(material.Name, actual.Name);
         Assert.Equal(material.BaseColor, actual.BaseColor);
         Assert.Equal(material.AlphaCutoff, actual.AlphaCutoff);
@@ -122,7 +125,7 @@ public sealed class SceneGlbNativePresentationTests
 
         AssertSourceExtras(actual.ExtrasJson);
         var secondPass = Import(GlbImportFixture.Encode(restored));
-        Assert.Equal(SceneAlphaMode.Additive, secondPass.Materials[0].AlphaMode);
+        Assert.Equal(mode, secondPass.Materials[0].AlphaMode);
         Assert.Equal(material.EmissiveStrength, secondPass.Materials[0].EmissiveStrength);
         Assert.Equal(Period, secondPass.Nodes[0].Presentation!.Flipbook!.PeriodSeconds);
     }
@@ -164,6 +167,38 @@ public sealed class SceneGlbNativePresentationTests
     {
         var bytes = EditProtocol("materials", MaterialProtocol, metadata => metadata[field] = JsonNode.Parse(json));
         Assert.Throws<NotSupportedException>(() => Import(bytes));
+    }
+
+    /// <summary>
+    ///     A record that mixes the additive and subtractive equations, or names another mode, is declined instead of read
+    ///     as either effect.
+    /// </summary>
+    /// <param name="mode">The exported effect policy whose record is edited.</param>
+    /// <param name="field">The authored policy to change.</param>
+    /// <param name="json">A validly typed value belonging to the other effect or to no effect.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Subtractive, "colorOperation", "\"add\"")]
+    [InlineData(SceneAlphaMode.Subtractive, "sourceAlphaFactor", "\"one\"")]
+    [InlineData(SceneAlphaMode.Additive, "colorOperation", "\"reverse-subtract\"")]
+    [InlineData(SceneAlphaMode.Additive, "sourceAlphaFactor", "\"zero\"")]
+    [InlineData(SceneAlphaMode.Subtractive, "alphaMode", "\"multiply\"")]
+    [InlineData(SceneAlphaMode.Subtractive, "depthWrite", "true")]
+    public void MixedEffectPolicyFailsExplicitly(SceneAlphaMode mode, string field, string json)
+    {
+        var bytes = EditProtocol("materials", MaterialProtocol, metadata => metadata[field] = JsonNode.Parse(json),
+            mode);
+        Assert.Throws<NotSupportedException>(() => Import(bytes));
+    }
+
+    /// <summary>An effect record over a standard material that is not BLEND is malformed for either effect.</summary>
+    /// <param name="mode">The exported effect policy whose standard fallback is edited.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Additive)]
+    [InlineData(SceneAlphaMode.Subtractive)]
+    public void EffectRecordWithoutBlendFallbackFailsAsInvalidData(SceneAlphaMode mode)
+    {
+        var bytes = GlbImportFixture.Edit(Effect(mode), root => root["materials"]![0]!["alphaMode"] = "OPAQUE");
+        Assert.Throws<InvalidDataException>(() => Import(bytes));
     }
 
     /// <summary>Known flipbook fields reject invalid source identity, incomplete fields and invalid frame domains.</summary>
@@ -212,12 +247,25 @@ public sealed class SceneGlbNativePresentationTests
     }
 
     /// <summary>Mutates one exporter-authored protocol while preserving real binary geometry, textures and unrelated metadata.</summary>
-    private static byte[] EditProtocol(string collection, string protocol, Action<JsonObject> edit)
+    /// <param name="collection">The precise metadata owner.</param>
+    /// <param name="protocol">The recognized versioned record.</param>
+    /// <param name="edit">The change applied to the record.</param>
+    /// <param name="mode">The exported material's effect policy.</param>
+    /// <returns>The edited GLB.</returns>
+    private static byte[] EditProtocol(string collection, string protocol, Action<JsonObject> edit,
+        SceneAlphaMode mode = SceneAlphaMode.Additive)
     {
-        return GlbImportFixture.Edit(GlbImportFixture.Encode(Document(material:
-                new SceneMaterial("additive", Vector4.One, alphaMode: SceneAlphaMode.Additive,
-                    extrasJson: SourceExtras))),
+        return GlbImportFixture.Edit(Effect(mode),
             root => edit(root[collection]![0]!["extras"]![protocol]!.AsObject()));
+    }
+
+    /// <summary>Encodes the shared fixture with one unlit effect material.</summary>
+    /// <param name="mode">Additive or Subtractive.</param>
+    /// <returns>The exporter's GLB, carrying the material presentation record.</returns>
+    private static byte[] Effect(SceneAlphaMode mode)
+    {
+        return GlbImportFixture.Encode(Document(material:
+            new SceneMaterial("effect", Vector4.One, alphaMode: mode, extrasJson: SourceExtras)));
     }
 
     /// <summary>Checks opaque authored annotations separately from the restored rendering record.</summary>

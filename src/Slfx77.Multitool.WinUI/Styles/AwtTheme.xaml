@@ -34,6 +34,12 @@
         <Setter Property="Background" Value="{ThemeResource MultitoolSceneOverlayScrimBrush}" />
     </Style>
     <Style x:Key="CardBorderStyle" TargetType="Border" BasedOn="{StaticResource MultitoolCardBorderStyle}" />
+    <!-- The slim card a side pane's icon rail sits in (BMT's CollapsedPanelStripStyle): the shared card, padding 2,
+         stretched to its row. PanelRail sets its own 38-DIP width, top padding and outer corners on it. -->
+    <Style x:Key="MultitoolCollapsedPanelStripStyle" TargetType="Border" BasedOn="{StaticResource MultitoolCardBorderStyle}">
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
 
     <Style x:Key="MultitoolTabHeaderStackPanelStyle" TargetType="StackPanel">
         <Setter Property="VerticalAlignment" Value="Bottom" />

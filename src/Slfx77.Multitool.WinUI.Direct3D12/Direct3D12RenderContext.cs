@@ -43,6 +43,36 @@ public sealed class Direct3D12RenderContext
         }
     }
 
+    /// <summary>Gets the duration of the native present call of the last frame this adapter's device presented.</summary>
+    /// <exception cref="InvalidOperationException">Access is outside the device's creating thread.</exception>
+    /// <remarks>
+    ///     Diagnostic only, in milliseconds: read it right after Render returns. A renderer reports it to its viewport
+    ///     through <see cref="INativeViewportFrameDiagnostics" />; a vsynced present blocks by design.
+    /// </remarks>
+    public double LastPresentMilliseconds
+    {
+        get
+        {
+            _device.VerifyAccess();
+            return _device.LastPresentMilliseconds;
+        }
+    }
+
+    /// <summary>Gets the last recording's wait for its reused frame slot (the GPU fence) on this adapter's device.</summary>
+    /// <exception cref="InvalidOperationException">Access is outside the device's creating thread.</exception>
+    /// <remarks>
+    ///     Diagnostic only, in milliseconds: read it right after Render returns, since a later recording on the same
+    ///     device replaces it. A renderer reports it through <see cref="INativeViewportFrameDiagnostics" />.
+    /// </remarks>
+    public double LastFenceWaitMilliseconds
+    {
+        get
+        {
+            _device.VerifyAccess();
+            return _device.LastFrameFenceWaitMilliseconds;
+        }
+    }
+
     /// <summary>Creates a rendering adapter over an active lease supplied by the shared Direct3D12 graphics owner.</summary>
     /// <param name="graphics">Borrowed lease retained by the caller through rendering and GPU retirement.</param>
     /// <returns>An adapter borrowing the exact native lease and device.</returns>

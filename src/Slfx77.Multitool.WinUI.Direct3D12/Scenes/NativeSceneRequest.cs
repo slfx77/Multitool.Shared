@@ -151,8 +151,10 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
     /// <summary>Registers the complete unmounted native ownership graph without acquiring a device.</summary>
     /// <param name="appearance">Initial explicit camera and lighting settings.</param>
     /// <param name="limits">Independent native payload limits.</param>
+    /// <param name="frameStatistics">The view's frame statistics, kept across the viewports of successive requests.</param>
     /// <returns>The unconfigured viewport to which the controller attaches its internal lifecycle observers.</returns>
-    internal NativeViewport CreateViewport(NativeSceneAppearance appearance, NativeSceneLimits limits)
+    internal NativeViewport CreateViewport(NativeSceneAppearance appearance, NativeSceneLimits limits,
+        NativeViewportFrameStatistics frameStatistics)
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(IsRetiring, this);
@@ -162,7 +164,7 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
             throw new InvalidOperationException("An adopted source creates exactly one native viewport.");
         }
 
-        Viewport = new NativeViewport();
+        Viewport = new NativeViewport(frameStatistics);
         Playback = new ScenePlaybackRenderer(Prepared, appearance, limits, _token);
         return Viewport;
     }

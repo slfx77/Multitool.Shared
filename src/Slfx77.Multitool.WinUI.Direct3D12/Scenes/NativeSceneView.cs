@@ -6,6 +6,7 @@ using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Rendering;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -43,6 +44,14 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     ///     with a screen background then draws its source's <see cref="IScreenBackgroundSource.FirstFrame" />.
     /// </summary>
     public long? BackgroundFrame => CameraController.BackgroundFrame;
+
+    /// <summary>Gets the always-on timing of the frames this view presents, kept across scene replacements.</summary>
+    /// <remarks>
+    ///     The view's own camera input records pointer drags, wheel steps and movement keys that change the view; a host
+    ///     that moves the camera itself calls RecordInput before or as it does. Reading, resetting and recording input
+    ///     are safe from any thread; only the view's UI thread records frames.
+    /// </remarks>
+    public NativeViewportFrameStatistics FrameStatistics => CameraController.FrameStatistics;
 
     /// <summary>Drains owned source/native work before the owning window destroys its native handle.</summary>
     /// <returns>The shared active or successful shutdown, or an explicit attempt to release retained inputs after failure.</returns>
@@ -176,6 +185,20 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>
     public event EventHandler? StateChanged;
 
+    /// <summary>Raised on the owning UI thread once per adopted scene, after its first presented frame.</summary>
+    /// <remarks>
+    ///     Reports run in completion order with a 1-based ordinal that counts this view's adoptions only. Compiled
+    ///     shaders are shared by the process and pipelines by the window's device, so ordinal 1 is cold only for the
+    ///     first view to adopt on its device in a fresh process; the report's shader compilations and created pipelines
+    ///     tell a cold adoption from a warm one. A scene replaced or cleared before it presents is not reported.
+    ///     Observer failures are contained.
+    /// </remarks>
+    public event EventHandler<NativeSceneAdoptionTiming>? AdoptionTimed
+    {
+        add => CameraController.AdoptionTimed += value;
+        remove => CameraController.AdoptionTimed -= value;
+    }
+
     /// <summary>Borrows one owning-window graphics provider for every source opened in this view.</summary>
     /// <param name="graphics">Shared provider whose lifetime encloses this view and its retained failed owners.</param>
     public void Configure(Direct3D12Graphics graphics)
@@ -282,11 +305,13 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <param name="acquire">Transfers a fresh input only when preparation invokes the factory.</param>
     /// <param name="preparation">Independent sample and image allocation limits.</param>
     /// <param name="sourceCancellation">The candidate's source and selection lifetime.</param>
+    /// <param name="requestedTimestamp">The presenter's Stopwatch timestamp for the host's request, or zero.</param>
     /// <returns>The borrowed pending request, or null after cancellation or supersession.</returns>
     internal Task<NativeSceneRequest?> PrepareReplacementAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
-        NativeScenePreparationOptions preparation, CancellationToken sourceCancellation = default)
+        NativeScenePreparationOptions preparation, CancellationToken sourceCancellation = default,
+        long requestedTimestamp = 0)
     {
-        return CameraController.PrepareReplacementAsync(acquire, preparation, sourceCancellation);
+        return CameraController.PrepareReplacementAsync(acquire, preparation, sourceCancellation, requestedTimestamp);
     }
 
     /// <summary>Promotes the exact prepared candidate and retires the previous viewport before native attachment.</summary>

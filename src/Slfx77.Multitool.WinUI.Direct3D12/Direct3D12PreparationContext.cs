@@ -1,3 +1,4 @@
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12;
@@ -35,6 +36,26 @@ public readonly ref struct Direct3D12PreparationContext
         {
             VerifyActive();
             return _device!.Device;
+        }
+    }
+
+    /// <summary>Gets the borrowed library of root signatures and pipelines that lives as long as the native device.</summary>
+    /// <remarks>
+    ///     Pass it to <see cref="ShaderPipelineResources(ID3D12Device, int, ShaderPipelineLibrary)" /> so that a later
+    ///     owner on this device, such as the renderer of a later scene adoption, reuses identical objects an earlier
+    ///     owner created instead of creating them again. Do not dispose it; the device owner releases it after proving
+    ///     GPU retirement and before releasing the device. Null only if the device has no library.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     The context is default, expired, foreign to the current callback, or used
+    ///     on another thread.
+    /// </exception>
+    public ShaderPipelineLibrary? PipelineLibrary
+    {
+        get
+        {
+            VerifyActive();
+            return _device!.PipelineLibrary;
         }
     }
 

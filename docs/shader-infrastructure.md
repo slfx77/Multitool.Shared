@@ -34,10 +34,33 @@ No shader source, input layout, sample behavior or pass ordering changes here.
 Callers retain the owner before `Initialize`, supply its exact `RootSignature`
 object in each pipeline description, and choose unique bounded slots. Returned
 root/PSO handles are borrowed; never dispose aliases independently. Descriptions
-and bytecode are borrowed only during synchronous creation, not cached or
-rewritten. Applications retain responsibility for shader/vertex ABI compatibility,
-route identity and native capability admission. There is no mutable-description
-cache that could conflate shader permutations or devices.
+are read only during synchronous creation and never rewritten. Applications
+retain responsibility for shader/vertex ABI compatibility, route identity and
+native capability admission.
+
+Two caches sit beside these owners. Both keep memory only and write nothing to
+disk. `ShaderCompiler` keeps the bytecode of successful compilations for the
+process: at most 64 MiB, least recently used evicted first, and at most eight
+include variants per request key. A key holds the root's canonical name and the
+SHA-256 of its UTF-8 text, the entry point, profile, macros in order and flags.
+Before every hit the caller's provider loads again each include the kept
+compilation read; a different canonical name or text compiles again. Every
+answer is a new array, and failures are never kept.
+`ShaderCompiler.CacheStatistics` reports compilations, hits and what is kept.
+
+`ShaderPipelineLibrary` belongs to one device and its creating thread. It finds
+a root signature again by its exact serialized bytes and node mask, and a
+pipeline by its root, the exact bytes of every shader stage and every other
+description field, so permutations and devices cannot be conflated. A
+`ShaderPipelineResources` opts in by being created with the library and then
+borrows what the library returns. A description with a cached pipeline blob, or
+whose root signature the library did not create, is never kept. The library
+never evicts: it grows with the distinct descriptions created on its device
+until the device owner disposes it after GPU retirement, before the device.
+Its `Statistics` report kept roots, pipelines, hits and key bytes from any
+thread. The default scene pipelines, the screen background pass and the
+palette-light route use the device's library, so a later scene adoption on the
+same device reuses their roots and pipelines.
 
 Initialization and every native allocation have release actions registered in
 advance. Partial failure stays owned. Pre-cancellation allocates nothing;
@@ -292,7 +315,9 @@ BMT's flat source adapter, game macro/cache policy, exact inventory and atomic
 publication remain application responsibilities. Shared owns native compilation,
 include/blob lifetimes and the format-1 codec. Its `ReadOnlyMemory<byte>` lookup
 now reaches BMT's cache and native pipeline descriptions without cloning payloads.
-The array-returning uncached compiler remains deliberate for pack generation.
+The array-returning compiler remains deliberate for pack generation; since the
+process bytecode cache was added, a repeated identical request in one process
+returns the kept bytes instead of compiling again.
 Both applications' exact shader ABI, source override, error context and ownership
 rules remain required for subsequent renderer adoption.
 

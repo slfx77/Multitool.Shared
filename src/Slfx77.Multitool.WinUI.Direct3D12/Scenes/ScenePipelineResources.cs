@@ -560,6 +560,10 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Supplies the default scene layout to the common programmable pipeline owner.</summary>
+    /// <remarks>
+    ///     The owner borrows the device's pipeline library, so the root signature and every pipeline an earlier scene
+    ///     adoption on this device created from identical descriptions are reused, not created again.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">
     ///     Serialization fails or returns no signature; diagnostics are retained in
     ///     the exception.
@@ -568,7 +572,7 @@ internal sealed class ScenePipelineResources : IDisposable
     {
         _pipelineResources =
             new ShaderPipelineResources(_device.Device,
-                DisplayBlendFirstSlot + PipelineCount);
+                DisplayBlendFirstSlot + PipelineCount, _device.PipelineLibrary);
         _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
         _rootSignature = _pipelineResources.RootSignature;
     }

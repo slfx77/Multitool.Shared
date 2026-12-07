@@ -124,7 +124,8 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         var inspection = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.InspectionEntry,
             ScenePaletteLightPipelines.PixelProfile);
         _pipelines = new ShaderPipelineResources(device,
-            _signatures.Length * ScenePaletteLightPipelines.VariantsPerSignature * DepthFormats.Length);
+            _signatures.Length * ScenePaletteLightPipelines.VariantsPerSignature * DepthFormats.Length,
+            context.PipelineLibrary);
         _pipelines.Initialize(
             new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()));
         for (var index = 0; index < _signatures.Length; index++)

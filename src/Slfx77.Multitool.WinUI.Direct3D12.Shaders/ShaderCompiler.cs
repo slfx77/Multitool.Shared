@@ -8,12 +8,22 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 /// <summary>Compiles caller-provided HLSL with explicit flags and per-call include/blob ownership.</summary>
 /// <remarks>
 ///     Compilation uses Windows D3DCompiler. Bytecode-pack reading and fingerprinting remain portable.
-///     No global cache, logging, filesystem lookup, game selection or rendering fallback is imposed.
+///     Successful compilations are kept in process memory, never on disk. A later request with the same root text and
+///     canonical name, entry point, profile, macros and flags, whose includes load again with the same canonical names
+///     and text, receives a new copy of the kept bytes without running the native compiler, which would produce the
+///     same bytes from the same input. No logging, filesystem lookup, game selection or rendering fallback is imposed.
 /// </remarks>
 public static class ShaderCompiler
 {
     /// <summary>D3DCOMPILE_ENABLE_UNBOUNDED_DESCRIPTOR_TABLES, permitted for every BMT shader including nested headers.</summary>
     public const ShaderFlags AllowUnboundedDescriptorTables = (ShaderFlags)0x00100000;
+
+    /// <summary>Gets the process-wide bytecode kept from earlier successful compilations.</summary>
+    internal static ShaderBytecodeCache Bytecode { get; } = new(CompileNative);
+
+    /// <summary>Gets how many compilations ran, how many requests were answered from memory and what is kept now.</summary>
+    /// <remarks>Counts only grow; compare readings taken around an operation. Safe from any thread.</remarks>
+    public static ShaderBytecodeCacheStatistics CacheStatistics => Bytecode.Statistics;
 
     /// <summary>Describes the exact compiler API and flags used for shipped-pack compatibility.</summary>
     /// <param name="flags">The flags passed to compilation, with BMT's existing default.</param>
@@ -61,7 +71,12 @@ public static class ShaderCompiler
     /// <returns>Independently owned bytecode. All compiler blobs and include streams are released before return.</returns>
     /// <exception cref="PlatformNotSupportedException">The host is not Windows.</exception>
     /// <exception cref="InvalidOperationException">The native compiler fails or produces no bytecode.</exception>
-    public static unsafe byte[] CompileSource(ShaderSource source, string entryPoint, string profile,
+    /// <remarks>
+    ///     A request identical to an earlier successful one returns a new copy of the kept bytes. The provider is still
+    ///     asked, once per distinct request, for every include that compilation loaded, to prove that the canonical
+    ///     names and text are unchanged; any difference compiles again. Failures are never kept.
+    /// </remarks>
+    public static byte[] CompileSource(ShaderSource source, string entryPoint, string profile,
         IShaderSourceProvider? includes = null, IReadOnlyList<ShaderMacro>? macros = null,
         ShaderFlags flags = AllowUnboundedDescriptorTables, CancellationToken cancellationToken = default)
     {
@@ -76,7 +91,30 @@ public static class ShaderCompiler
             throw new PlatformNotSupportedException("HLSL compilation requires Windows D3DCompiler.");
         }
 
-        var definitions = macros?.ToArray() ?? [];
+        return Bytecode.GetOrCompile(source, entryPoint, profile, includes, macros?.ToArray() ?? [], flags,
+            cancellationToken);
+    }
+
+    /// <summary>Runs the native compiler once, with its own include callback and blob ownership.</summary>
+    /// <param name="source">Validated root text and canonical name.</param>
+    /// <param name="entryPoint">Exact shader entry point.</param>
+    /// <param name="profile">Native compiler profile.</param>
+    /// <param name="includes">The include provider, or null to disallow includes.</param>
+    /// <param name="definitions">Definitions in caller order.</param>
+    /// <param name="flags">Exact compile flags.</param>
+    /// <param name="cancellationToken">Checked after the native call; it cannot interrupt the native compiler.</param>
+    /// <returns>Independently owned bytecode. All compiler blobs and include streams are released before return.</returns>
+    /// <exception cref="PlatformNotSupportedException">The host is not Windows.</exception>
+    /// <exception cref="InvalidOperationException">The native compiler fails or produces no bytecode.</exception>
+    private static unsafe byte[] CompileNative(ShaderSource source, string entryPoint, string profile,
+        IShaderSourceProvider? includes, ShaderMacro[] definitions, ShaderFlags flags,
+        CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            throw new PlatformNotSupportedException("HLSL compilation requires Windows D3DCompiler.");
+        }
+
         using var include = new ShaderIncludeResolver(includes, source.Name);
         Blob? bytecode = null;
         Blob? errors = null;

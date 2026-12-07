@@ -15,6 +15,7 @@ namespace Slfx77.Multitool.WinUI.Rendering;
 /// </remarks>
 public sealed class NativeViewport : ContentControl, IDisposable
 {
+    private readonly NativeViewportFrameTimer _frameTimer;
     private readonly PresentationActivity _presentation;
     private bool _disposed;
     private bool _failed;
@@ -29,7 +30,20 @@ public sealed class NativeViewport : ContentControl, IDisposable
 
     /// <summary>Creates the actual native SwapChainPanel without acquiring a device.</summary>
     public NativeViewport()
+        : this(new NativeViewportFrameStatistics())
     {
+    }
+
+    /// <summary>Creates the actual native SwapChainPanel, recording its frames into caller-owned statistics.</summary>
+    /// <param name="frameStatistics">
+    ///     Statistics kept across the viewports that successively replace one another in a host; only one of them may
+    ///     present at a time.
+    /// </param>
+    /// <exception cref="ArgumentNullException">The statistics are null.</exception>
+    public NativeViewport(NativeViewportFrameStatistics frameStatistics)
+    {
+        ArgumentNullException.ThrowIfNull(frameStatistics);
+        _frameTimer = new NativeViewportFrameTimer(frameStatistics);
         Panel = new SwapChainPanel { IsTabStop = false };
         IsTabStop = true;
         AutomationProperties.SetAutomationId(this, "NativeViewport.Input");
@@ -57,6 +71,10 @@ public sealed class NativeViewport : ContentControl, IDisposable
 
     /// <summary>Gets whether the current scene/surface has actually presented.</summary>
     public bool HasPresentedFrame => Session?.HasPresentedFrame == true;
+
+    /// <summary>Gets the always-on timing of the frames this viewport presents.</summary>
+    /// <remarks>Read it, or record input into it, from any thread; only this viewport's UI thread records frames.</remarks>
+    public NativeViewportFrameStatistics FrameStatistics => _frameTimer.Statistics;
 
     /// <summary>Detaches native callbacks, then drains the renderer/surface/device ownership graph.</summary>
     /// <remarks>If retirement is uncertain Session remains reachable and a later Dispose retries it.</remarks>
@@ -97,6 +115,13 @@ public sealed class NativeViewport : ContentControl, IDisposable
 
     /// <summary>Raised after a completed renderer callback, for application animation/status reporting.</summary>
     public event EventHandler? FrameCompleted;
+
+    /// <summary>Raised on the owning UI thread after each presented frame has been recorded in FrameStatistics.</summary>
+    /// <remarks>
+    ///     Raised inside the composition callback after FrameCompleted and StateChanged; keep observers short.
+    ///     Observer failures are contained and never fail the native frame.
+    /// </remarks>
+    public event EventHandler<NativeViewportFrameTiming>? FrameTimed;
 
     /// <summary>Raised when hidden/unmounted presentation stops, for pending input/capture cancellation.</summary>
     public event EventHandler? PresentationSuspended;
@@ -419,6 +444,7 @@ public sealed class NativeViewport : ContentControl, IDisposable
         }
 
         _lastTimestamp = Stopwatch.GetTimestamp();
+        _frameTimer.Request(_lastTimestamp);
         CompositionTarget.Rendering += OnRendering;
         _renderLoopAttached = true;
     }
@@ -443,6 +469,9 @@ public sealed class NativeViewport : ContentControl, IDisposable
         var session = Session;
         if (!IsPresentationActive)
         {
+            // A hidden viewport demands no frame, so the next frame's interval starts from this tick, not the hiding.
+            _frameTimer.Request(Stopwatch.GetTimestamp());
+
             // A visibility-only departure settles through the shared attachment. Keep the subscription
             // until then so a reentrant hide/show cannot strand a still-active scene without a wake-up.
             if (_disposed || !IsMounted || !_requestedActive || !_reportedActive)
@@ -468,11 +497,17 @@ public sealed class NativeViewport : ContentControl, IDisposable
                 return;
             }
 
+            var reasons = NativeViewportFrameTimer.Reasons(_invalidated, session.RequiresContinuousFrames);
             _invalidated = false;
             var now = Stopwatch.GetTimestamp();
             var delta = (float)Stopwatch.GetElapsedTime(_lastTimestamp, now).TotalSeconds;
             _lastTimestamp = now;
-            session.Render(now, delta);
+            _frameTimer.Begin(now);
+            var presented = session.Render(now, delta);
+            // Renderer diagnostics are copied before observers run, since they may record another device frame.
+            var frame = presented
+                ? _frameTimer.Presented(session.Generation, reasons, now, Stopwatch.GetTimestamp(), _renderer)
+                : default;
             if (_disposed)
             {
                 return;
@@ -480,6 +515,12 @@ public sealed class NativeViewport : ContentControl, IDisposable
 
             FrameCompleted?.Invoke(this, EventArgs.Empty);
             StateChanged?.Invoke(this, EventArgs.Empty);
+            if (presented)
+            {
+                NativeViewportFrameTimer.Raise(this, FrameTimed,
+                    _frameTimer.Complete(in frame, Stopwatch.GetTimestamp()));
+            }
+
             if (!_invalidated &&
                 (session.State != NativeViewportRenderState.Ready || !session.RequiresContinuousFrames))
             {

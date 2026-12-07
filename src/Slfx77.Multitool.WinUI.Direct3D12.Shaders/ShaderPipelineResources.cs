@@ -13,11 +13,16 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 ///     All access is on the creating thread. This class neither submits work nor proves GPU retirement: callers must
 ///     drain every recorded/submitted user, or establish device removal, before disposal. Handles returned here are
 ///     borrowed and must not be disposed separately. Layouts, shader stages, formats and render state are application
-///     declarations; no scene ABI, fallback shader, permutation cache or implicit command binding is imposed.
+///     declarations; no scene ABI, fallback shader or implicit command binding is imposed. Given a
+///     <see cref="ShaderPipelineLibrary" />, the root signature and every pipeline the library keeps are borrowed from it,
+///     so an identical earlier owner's objects are reused instead of created again, and disposal leaves them to the
+///     library. Without one, this owner creates and releases every native object itself.
 /// </remarks>
 public sealed class ShaderPipelineResources : IDisposable
 {
+    private readonly bool[] _borrowed;
     private readonly ID3D12Device _device;
+    private readonly ShaderPipelineLibrary? _library;
     private readonly ID3D12PipelineState?[] _pipelines;
     private readonly bool[] _published;
     private readonly RetiredResourceDisposal _resources = new();
@@ -25,6 +30,7 @@ public sealed class ShaderPipelineResources : IDisposable
     private int _dependentFamilies;
     private bool _initializationAttempted;
     private bool _initialized;
+    private bool _rootBorrowed;
     private ID3D12RootSignature? _rootSignature;
     private ShaderPipelineResources? _sharedRootOwner;
     private bool _stopping;
@@ -34,14 +40,36 @@ public sealed class ShaderPipelineResources : IDisposable
     /// <param name="capacity">Maximum graphics-plus-compute allocations, from zero through 65,536; zero owns only a root.</param>
     /// <exception cref="ArgumentNullException">The borrowed device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The explicit allocation capacity is outside the supported range.</exception>
-    public ShaderPipelineResources(ID3D12Device device, int capacity)
+    public ShaderPipelineResources(ID3D12Device device, int capacity) : this(device, capacity, null)
+    {
+    }
+
+    /// <summary>Registers every release slot, borrowing native objects from a device library when one is given.</summary>
+    /// <param name="device">Borrowed device whose lifetime encloses this owner and all submitted uses.</param>
+    /// <param name="capacity">Maximum graphics-plus-compute allocations, from zero through 65,536; zero owns only a root.</param>
+    /// <param name="library">
+    ///     Borrowed library of the exact same device object, outliving this owner; null creates and releases every
+    ///     native object here.
+    /// </param>
+    /// <exception cref="ArgumentNullException">The borrowed device is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The explicit allocation capacity is outside the supported range.</exception>
+    /// <exception cref="ArgumentException">The library belongs to another device object.</exception>
+    public ShaderPipelineResources(ID3D12Device device, int capacity, ShaderPipelineLibrary? library)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentOutOfRangeException.ThrowIfNegative(capacity);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(capacity, 65536);
+        if (library is not null && !ReferenceEquals(library.Device, device))
+        {
+            throw new ArgumentException("A pipeline library must belong to the exact same borrowed device object.",
+                nameof(library));
+        }
+
         _device = device;
+        _library = library;
         _pipelines = new ID3D12PipelineState?[capacity];
         _published = new bool[capacity];
+        _borrowed = new bool[capacity];
         for (var index = 0; index < capacity; index++)
         {
             var slot = index;
@@ -121,7 +149,16 @@ public sealed class ShaderPipelineResources : IDisposable
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            _rootSignature = _device.CreateRootSignature(nodeMask, signature);
+            if (_library is not null)
+            {
+                _rootSignature = _library.GetOrCreateRootSignature(nodeMask, signature);
+                _rootBorrowed = true;
+            }
+            else
+            {
+                _rootSignature = _device.CreateRootSignature(nodeMask, signature);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
         }
         finally
@@ -218,7 +255,16 @@ public sealed class ShaderPipelineResources : IDisposable
     {
         ArgumentNullException.ThrowIfNull(description);
         VerifyAvailableSlot(slot, description.RootSignature, cancellationToken);
-        _pipelines[slot] = _device.CreateGraphicsPipelineState(description);
+        if (_library is not null && _library.TryGetOrCreateGraphics(description, out var shared))
+        {
+            _pipelines[slot] = shared;
+            _borrowed[slot] = true;
+        }
+        else
+        {
+            _pipelines[slot] = _device.CreateGraphicsPipelineState(description);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _published[slot] = true;
         return _pipelines[slot]!;
@@ -241,7 +287,16 @@ public sealed class ShaderPipelineResources : IDisposable
     {
         ArgumentNullException.ThrowIfNull(description);
         VerifyAvailableSlot(slot, description.RootSignature, cancellationToken);
-        _pipelines[slot] = _device.CreateComputePipelineState(description);
+        if (_library is not null && _library.TryGetOrCreateCompute(description, out var shared))
+        {
+            _pipelines[slot] = shared;
+            _borrowed[slot] = true;
+        }
+        else
+        {
+            _pipelines[slot] = _device.CreateComputePipelineState(description);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _published[slot] = true;
         return _pipelines[slot]!;
@@ -329,14 +384,21 @@ public sealed class ShaderPipelineResources : IDisposable
 
     /// <summary>Releases an already-retired pipeline, retaining its slot if native release throws.</summary>
     /// <param name="slot">A release slot registered before any native allocation.</param>
+    /// <remarks>A pipeline borrowed from the library is only forgotten; the library releases it.</remarks>
     private void ReleasePipeline(int slot)
     {
-        _pipelines[slot]?.Dispose();
+        if (!_borrowed[slot])
+        {
+            _pipelines[slot]?.Dispose();
+        }
+
         _pipelines[slot] = null;
+        _borrowed[slot] = false;
         _published[slot] = false;
     }
 
     /// <summary>Releases the root or its dependency only after every dependent pipeline/family has released ownership.</summary>
+    /// <remarks>A root borrowed from the library is only forgotten; the library releases it.</remarks>
     private void ReleaseRootSignature()
     {
         if (_dependentFamilies != 0)
@@ -349,11 +411,12 @@ public sealed class ShaderPipelineResources : IDisposable
             _sharedRootOwner._dependentFamilies--;
             _sharedRootOwner = null;
         }
-        else
+        else if (!_rootBorrowed)
         {
             _rootSignature?.Dispose();
         }
 
         _rootSignature = null;
+        _rootBorrowed = false;
     }
 }

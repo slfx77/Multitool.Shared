@@ -147,7 +147,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
             SceneScreenBackgroundPipeline.VertexEntry, SceneScreenBackgroundPipeline.VertexProfile);
         var pixelShader = SceneShaderCompiler.Compile(SceneScreenBackgroundPipeline.ResourceName, source,
             SceneScreenBackgroundPipeline.PixelEntry, SceneScreenBackgroundPipeline.PixelProfile);
-        _pipelines = new ShaderPipelineResources(_device.Device, 1);
+        _pipelines = new ShaderPipelineResources(_device.Device, 1, _device.PipelineLibrary);
         _pipelines.Initialize(
             new VersionedRootSignatureDescription(SceneScreenBackgroundPipeline.CreateRootDescription()));
         _pipeline = _pipelines.CreateGraphics(0, SceneScreenBackgroundPipeline.CreatePipelineDescription(

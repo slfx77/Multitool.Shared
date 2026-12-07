@@ -166,6 +166,12 @@ public sealed class ShaderCompilerTests
     ///     Overlapping native include callbacks keep their own parent identities and produce each caller's expected
     ///     program.
     /// </summary>
+    /// <remarks>
+    ///     Each concurrent root differs from its baseline, and from the other, only by a comment that is new in every run,
+    ///     so neither request is answered from the process bytecode cache and both reach the native compiler; the
+    ///     comment leaves the program unchanged. Near miss: with the baseline roots, both requests would be cache hits
+    ///     whose include reloads meet at the barrier outside the native compiler.
+    /// </remarks>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public async Task ConcurrentCompilationsKeepIndependentIncludeCallbacks()
     {
@@ -178,13 +184,16 @@ public sealed class ShaderCompilerTests
             ShaderCompiler.Compile(baselineRight, "root-alias", "main", "ps_5_1", cancellationToken: token);
         Assert.False(expectedLeft.AsSpan().SequenceEqual(expectedRight));
         using var callbacks = new Barrier(2);
-        using var left = CreateNestedProvider("0.25", () => WaitForPeer(callbacks, token));
-        using var right = CreateNestedProvider("0.75", () => WaitForPeer(callbacks, token));
+        using var left = CreateNestedProvider("0.25", () => WaitForPeer(callbacks, token), UncachedRoot());
+        using var right = CreateNestedProvider("0.75", () => WaitForPeer(callbacks, token), UncachedRoot());
+        var before = ShaderCompiler.CacheStatistics;
         var leftTask = Task.Factory.StartNew(() => ShaderCompiler.Compile(left, "root-alias", "main", "ps_5_1",
             cancellationToken: token), token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         var rightTask = Task.Factory.StartNew(() => ShaderCompiler.Compile(right, "root-alias", "main", "ps_5_1",
             cancellationToken: token), token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         var results = await Task.WhenAll(leftTask, rightTask);
+        Assert.True(ShaderCompiler.CacheStatistics.Compilations - before.Compilations >= 2,
+            "Both concurrent requests must run the native compiler.");
         Assert.Equal(expectedLeft, results[0]);
         Assert.Equal(expectedRight, results[1]);
         Assert.Equal(baselineLeft.Calls, left.Calls);
@@ -236,15 +245,20 @@ public sealed class ShaderCompilerTests
 
     /// <summary>Creates a virtual source tree whose canonical include names deliberately differ from directive operands.</summary>
     /// <param name="value">An invariant scalar HLSL literal distinguishing the compiled program.</param>
-    /// <param name="onOuterInclude">Optional concurrency gate executed inside the actual native include callback.</param>
+    /// <param name="onOuterInclude">
+    ///     Optional concurrency gate executed whenever the outer include is loaded: inside the actual native include
+    ///     callback when the request compiles, and while a request answered from the bytecode cache reloads its includes.
+    /// </param>
+    /// <param name="rootSource">The root text, or null for <see cref="RootSource" />.</param>
     /// <returns>A caller-owned provider with no filesystem dependencies.</returns>
-    private static ShaderCompilerSourceProvider CreateNestedProvider(string value, Action? onOuterInclude = null)
+    private static ShaderCompilerSourceProvider CreateNestedProvider(string value, Action? onOuterInclude = null,
+        string? rootSource = null)
     {
         return new ShaderCompilerSourceProvider((name, parent) =>
         {
             if (name == "root-alias" && parent is null)
             {
-                return new ShaderSource("virtual/root.hlsl", RootSource);
+                return new ShaderSource("virtual/root.hlsl", rootSource ?? RootSource);
             }
 
             if (name == "outer.hlsli" && parent == "virtual/root.hlsl")
@@ -262,6 +276,13 @@ public sealed class ShaderCompilerTests
 
             throw new FileNotFoundException("The canonical include parent was not preserved: " + parent, name);
         });
+    }
+
+    /// <summary>Gives the root a trailing comment never compiled before, so the request misses the bytecode cache.</summary>
+    /// <returns>The root text with the same program and a unique comment.</returns>
+    private static string UncachedRoot()
+    {
+        return RootSource + "\n// concurrent " + Guid.NewGuid().ToString("N");
     }
 
     /// <summary>

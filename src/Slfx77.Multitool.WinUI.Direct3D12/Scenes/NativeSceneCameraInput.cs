@@ -53,12 +53,14 @@ public sealed class NativeSceneCameraInput : IDisposable
     private NativeSceneCameraGesture? _gesture;
     private int _installing;
     private CameraMotionState? _motion;
+    private long _motionInputTimestamp;
     private DispatcherQueueTimer? _motionTimer;
     private long _motionTimestamp;
     private bool _notificationQueued;
     private Exception? _observedCameraFailure;
     private float _perspectiveFieldOfView = MathF.PI / 3;
     private int _platformCallbackDepth;
+    private long _publishedCameras;
     private bool _releaseRequested;
     private bool _releasingCapture;
     private bool _retiringSubscriptions;
@@ -1112,6 +1114,8 @@ public sealed class NativeSceneCameraInput : IDisposable
         }
 
         args.Handled = true;
+        var arrival = Stopwatch.GetTimestamp();
+        var published = _publishedCameras;
         try
         {
             var point = args.GetCurrentPoint(gesture.Domain.Panel);
@@ -1183,6 +1187,22 @@ public sealed class NativeSceneCameraInput : IDisposable
         catch (Exception failure)
         {
             FailGesture(failure, gesture.Binding);
+        }
+        finally
+        {
+            RecordInputArrival(arrival, published);
+        }
+    }
+
+    /// <summary>Reports a routed event's arrival to the view's frame statistics once the event published a camera.</summary>
+    /// <param name="arrival">Stopwatch timestamp taken as the event arrived.</param>
+    /// <param name="published">The published-camera count before the event was handled.</param>
+    /// <remarks>An event that changed nothing is not recorded, so it cannot pair with a later, unrelated frame.</remarks>
+    private void RecordInputArrival(long arrival, long published)
+    {
+        if (_publishedCameras != published)
+        {
+            _controller.FrameStatistics.RecordInput(arrival);
         }
     }
 
@@ -1262,6 +1282,7 @@ public sealed class NativeSceneCameraInput : IDisposable
 
         if (_controller.TrySetCamera(this, domain, binding, candidate))
         {
+            _publishedCameras++;
             _state = candidate;
             if (candidate.Lens.IsPerspective)
             {
@@ -1286,6 +1307,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         _heldKeys.Clear();
         _motionTimestamp = 0;
+        _motionInputTimestamp = 0;
         _motionTimer?.Stop();
     }
 
@@ -1347,6 +1369,8 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="binding">Original input generation.</param>
     private void OnKeyDown(object sender, KeyRoutedEventArgs args, NativeSceneCameraInputDomain domain, long binding)
     {
+        var arrival = Stopwatch.GetTimestamp();
+        var published = _publishedCameras;
         try
         {
             if (!ReferenceEquals(sender, domain.Viewport) || !IsBindingCurrent(domain, binding) ||
@@ -1386,12 +1410,21 @@ public sealed class NativeSceneCameraInput : IDisposable
             }
 
             args.Handled = true;
-            _heldKeys.Add(args.Key);
+            var pressed = _heldKeys.Add(args.Key);
             RefreshMotionTimer(domain, binding);
+            if (pressed && _motionTimer?.IsRunning == true)
+            {
+                // The movement tick that first moves the camera reports this press as its input.
+                _motionInputTimestamp = arrival;
+            }
         }
         catch (Exception failure)
         {
             FailGesture(failure, binding);
+        }
+        finally
+        {
+            RecordInputArrival(arrival, published);
         }
     }
 
@@ -1443,7 +1476,13 @@ public sealed class NativeSceneCameraInput : IDisposable
             var now = Stopwatch.GetTimestamp();
             var elapsed = (float)Stopwatch.GetElapsedTime(_motionTimestamp, now).TotalSeconds;
             _motionTimestamp = now;
+            var published = _publishedCameras;
             AdvanceMotion(domain, binding, HeldMotionInput(), elapsed);
+            if (_motionInputTimestamp != 0 && _publishedCameras != published)
+            {
+                _controller.FrameStatistics.RecordInput(_motionInputTimestamp);
+                _motionInputTimestamp = 0;
+            }
         }
         catch (Exception failure)
         {
@@ -1622,6 +1661,8 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void OnPointerWheel(object sender, PointerRoutedEventArgs args)
     {
         var binding = _binding;
+        var arrival = Stopwatch.GetTimestamp();
+        var published = _publishedCameras;
         try
         {
             if (!Admit(sender, out var domain) || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse ||
@@ -1665,6 +1706,10 @@ public sealed class NativeSceneCameraInput : IDisposable
         catch (Exception failure)
         {
             FailGesture(failure, binding);
+        }
+        finally
+        {
+            RecordInputArrival(arrival, published);
         }
     }
 

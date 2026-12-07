@@ -17,6 +17,16 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrame.cs" Link="Rendering/NativeViewportFrame.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRetirement.cs" Link="Rendering/NativeViewportRetirement.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRenderState.cs" Link="Rendering/NativeViewportRenderState.cs" />
+    <!-- Drive the exact frame statistics, ring and timer with injected timestamps, without a panel or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameStatistics.cs" Link="Rendering/NativeViewportFrameStatistics.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameStatisticsSnapshot.cs" Link="Rendering/NativeViewportFrameStatisticsSnapshot.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameTiming.cs" Link="Rendering/NativeViewportFrameTiming.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameReasons.cs" Link="Rendering/NativeViewportFrameReasons.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameWindow.cs" Link="Rendering/NativeViewportFrameWindow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameTimer.cs" Link="Rendering/NativeViewportFrameTimer.cs" />
+    <!-- Turn adoption marks into phases without a view, dispatcher or device. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAdoptionTiming.cs" Link="Scenes/NativeSceneAdoptionTiming.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAdoptionMarks.cs" Link="Scenes/NativeSceneAdoptionMarks.cs" />
     <!-- Test the actual clock and time conversion without a substitute native view or graphics backend. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackClock.cs" Link="Scenes/ScenePlaybackClock.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationClip.cs" Link="Scenes/NativeSceneAnimationClip.cs" />

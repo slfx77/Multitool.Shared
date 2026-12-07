@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Microsoft.UI.Xaml;
@@ -313,6 +314,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         bool selectingScene, (CancellationToken Token, ScopedWindowWorkflowServices? Status) request,
         Action? committing = null)
     {
+        // The view's adoption timing starts here, so it includes this presenter's own admission work.
+        var requested = Stopwatch.GetTimestamp();
         var cancellationToken = request.Token;
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(prepare);
@@ -347,7 +350,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                 admitted.ColorDomain, admitted.DrawSchedule, admitted.DepthFormat, admitted.ApplicationTextures,
                 admitted.DisplayBlends, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
-            cancellationToken);
+            cancellationToken, requested);
         var committed = false;
         var previousVisibility = _view.Visibility;
         try

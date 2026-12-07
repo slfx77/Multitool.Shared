@@ -12,7 +12,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     Its prepared source stays borrowed until the controller retires the entire session. All methods
 ///     and property reads are serialized on the creating UI thread; no render thread is introduced.
 /// </remarks>
-internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
+internal sealed class ScenePlaybackRenderer : INativeViewportRenderer, INativeViewportFrameDiagnostics
 {
     private readonly ScenePlaybackClock _clock = new(Stopwatch.Frequency);
     private readonly PreparedScene _prepared;
@@ -23,6 +23,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     private float _cameraAspect = 1;
     private bool _cameraDirty;
     private long _cameraRevision;
+    private Direct3D12Device? _device;
     private bool _disposed;
     private bool _operating;
     private SceneAnimationLayer[] _timelineLayers = [];
@@ -97,6 +98,25 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <summary>Gets the number of completed actual native Present calls.</summary>
     internal long PresentedFrames => _renderer.PresentedFrames;
 
+    /// <summary>Gets the Stopwatch timestamp at which native initialization began, or zero before it.</summary>
+    internal long InitializationStartedTimestamp { get; private set; }
+
+    /// <summary>Gets the Stopwatch timestamp at which native initialization succeeded, or zero before it.</summary>
+    /// <remarks>The span covers shader compilation, pipeline states, buffers and texture uploads.</remarks>
+    internal long InitializationCompletedTimestamp { get; private set; }
+
+    /// <summary>Gets the shader compilations and cache hits and the pipelines created and reused by initialization.</summary>
+    internal NativeSceneResourceCounts InitializationCounts { get; private set; }
+
+    /// <summary>Gets the duration of the last native present call on this renderer's device, or NaN before initialization.</summary>
+    public double LastPresentMilliseconds => _device?.LastPresentMilliseconds ?? double.NaN;
+
+    /// <summary>Gets the last recording's frame-slot wait on this renderer's device, or NaN before initialization.</summary>
+    public double LastFenceWaitMilliseconds => _device?.LastFrameFenceWaitMilliseconds ?? double.NaN;
+
+    /// <summary>Gets the scene draws submitted by the last render.</summary>
+    public int LastDrawCount => _renderer.LastDrawCount;
+
     /// <summary>Whether the acknowledged native scene requires tested-depth ordering while retaining posed hit coordinates.</summary>
     internal bool UsesRasterInspectionDepth
     {
@@ -124,10 +144,16 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         _sourceCancellation.ThrowIfCancellationRequested();
+        var device = (graphics as Direct3D12GraphicsLease)?.Device;
+        var counts = NativeSceneResourceCounts.Read(device?.PipelineLibrary);
         _operating = true;
+        InitializationStartedTimestamp = Stopwatch.GetTimestamp();
         try
         {
             _renderer.Initialize(graphics);
+            InitializationCompletedTimestamp = Stopwatch.GetTimestamp();
+            _device = device;
+            InitializationCounts = NativeSceneResourceCounts.Read(device?.PipelineLibrary).Since(counts);
         }
         finally
         {

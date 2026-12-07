@@ -120,5 +120,7 @@
     <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />
+    <!-- An adoption's shader and pipeline counts read only the shared compiler and a pipeline library; the renderer that takes them needs a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneResourceCounts.cs" Link="Scenes/NativeSceneResourceCounts.cs" />
   </ItemGroup>
 </Project>

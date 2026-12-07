@@ -21,9 +21,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class NativeSceneController : IAsyncDisposable
 {
     private readonly PresentationActivity _activity;
+    private readonly NativeSceneAdoptionTimer _adoptions;
     private readonly Dictionary<NativeSceneRequest, CancellationTokenRegistration> _cancellations = [];
     private readonly HashSet<Exception> _cleanupFailures = new(ReferenceEqualityComparer.Instance);
     private readonly object _clickAuthority = new();
+    private readonly NativeViewportFrameStatistics _frameStatistics = new();
     private readonly ContentControl _host;
     private readonly HashSet<Task> _operations = [];
     private readonly Dictionary<NativeSceneRequest, HashSet<Exception>> _requestCleanupFailures = [];
@@ -64,6 +66,17 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         _host = host;
         _activity = new PresentationActivity(host, StopOnDeparture, WakePresentation);
+        _adoptions = new NativeSceneAdoptionTimer(host);
+    }
+
+    /// <summary>Gets the frame statistics shared by the viewports of every request; readable from any thread.</summary>
+    internal NativeViewportFrameStatistics FrameStatistics => _frameStatistics;
+
+    /// <summary>Raised on the owning UI thread after each adopted request's first presented frame.</summary>
+    internal event EventHandler<NativeSceneAdoptionTiming>? AdoptionTimed
+    {
+        add => _adoptions.Timed += value;
+        remove => _adoptions.Timed -= value;
     }
 
     /// <summary>Copies current complete source/sample identity and acknowledges only the matching actual native frame.</summary>
@@ -866,6 +879,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         var preparationTail = _preparationTail;
         _pendingPreparation = null;
         _requests.Add(request);
+        _adoptions.Requested(request, 0);
         _current = request;
         _cameraCommand++;
         SetInspectionSource(request);
@@ -880,12 +894,16 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <param name="acquire">Creates a fresh owned input only after any older pending preparation drains.</param>
     /// <param name="options">Explicit CPU/image budgets; rest framing uses the same bounded sample.</param>
     /// <param name="sourceCancellation">The replacement source lifetime, independent of the current source.</param>
+    /// <param name="requestedTimestamp">
+    ///     The presenter's Stopwatch timestamp for the host's request, which starts the adoption timing; zero starts it
+    ///     here.
+    /// </param>
     /// <returns>The still-pending prepared request, or null after cancellation or supersession and complete cleanup.</returns>
     /// <exception cref="NativeSceneCapabilityException">CPU scene admission requires unsupported behavior.</exception>
     /// <remarks>Returned requests remain controller-owned. Commit or abort them; neither operation transfers source ownership.</remarks>
     internal Task<NativeSceneRequest?> PrepareReplacementAsync(
         Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeScenePreparationOptions options,
-        CancellationToken sourceCancellation)
+        CancellationToken sourceCancellation, long requestedTimestamp = 0)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(acquire);
@@ -900,6 +918,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         var predecessor = _preparationTail;
         var completion = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
         _requests.Add(request);
+        _adoptions.Requested(request, requestedTimestamp);
         _pendingPreparation = request;
         _preparationTail = completion.Task;
         _cancellations.Add(request, request.Token.Register(() => QueueSourceCancellation(request)));
@@ -1224,8 +1243,10 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 return null;
             }
 
+            _adoptions.PreparationStarted(request);
             var adopted = await request.PrepareAsync(acquire, options, true);
             VerifyAccess();
+            _adoptions.Prepared(request);
             if (!adopted || !IsPendingPreparation(request))
             {
                 await RetireRequestAsync(request);
@@ -1271,6 +1292,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 return false;
             }
 
+            _adoptions.CommitStarted(request);
             var previous = _current;
             _pendingPreparation = null;
             _current = request;
@@ -1357,8 +1379,10 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 return false;
             }
 
+            _adoptions.PreparationStarted(request);
             var adopted = await request.PrepareAsync(acquire, preparation);
             VerifyAccess();
+            _adoptions.Prepared(request);
             if (!adopted || !IsCurrent(request))
             {
                 await RetireRequestAsync(request);
@@ -1417,11 +1441,13 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private bool MountPreparedRequest(NativeSceneRequest request, NativeSceneAppearance appearance,
         NativeSceneLimits limits)
     {
-        var viewport = request.CreateViewport(appearance, limits);
+        _adoptions.Mounted(request);
+        var viewport = request.CreateViewport(appearance, limits, _frameStatistics);
         StartBackgroundFrame(request.Playback!, appearance);
         AutomationProperties.SetAutomationId(viewport.Panel, "NativeSceneView.Viewport");
         viewport.StateChanged += OnViewportStateChanged;
         viewport.FrameCompleted += OnViewportStateChanged;
+        viewport.FrameTimed += OnViewportFrameTimed;
         viewport.PresentationSuspended += OnViewportSuspended;
         viewport.Failed += OnViewportFailed;
         viewport.SetPresentationActive(_active);
@@ -1460,6 +1486,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         VerifyAccess();
         var failures = new List<Exception>();
+        _adoptions.Forget(request);
         if (ReferenceEquals(_pendingPreparation, request))
         {
             _pendingPreparation = null;
@@ -1513,6 +1540,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
             {
                 viewport.StateChanged -= OnViewportStateChanged;
                 viewport.FrameCompleted -= OnViewportStateChanged;
+                viewport.FrameTimed -= OnViewportFrameTimed;
                 viewport.PresentationSuspended -= OnViewportSuspended;
                 viewport.Failed -= OnViewportFailed;
             }
@@ -1708,6 +1736,17 @@ internal sealed class NativeSceneController : IAsyncDisposable
         {
             RefreshInspection();
             QueueState();
+        }
+    }
+
+    /// <summary>Completes the current request's adoption timing at its first presented frame.</summary>
+    /// <param name="sender">The exact inner viewport.</param>
+    /// <param name="timing">The recorded frame.</param>
+    private void OnViewportFrameTimed(object? sender, NativeViewportFrameTiming timing)
+    {
+        if (_current is { } request && ReferenceEquals(sender, request.Viewport))
+        {
+            _adoptions.Presented(request, timing.PresentTimestamp);
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Lifetime;
@@ -25,6 +26,11 @@ internal sealed class Direct3D12Device : IDisposable
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _notifyingSubmission;
+
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Initialize registers the library in _resources at stage 1, after the recorder's pending releases and before the device at stage 2. Dispose drains _resources only after EstablishRetirement proves GPU retirement, and retains a failed release for retry.")]
+    private ShaderPipelineLibrary? _pipelineLibrary;
+
     private NativeFrameRecorder? _recorder;
     private IDirect3D12RenderTarget? _recordingSurface;
     private bool _releasingResources;
@@ -74,6 +80,22 @@ internal sealed class Direct3D12Device : IDisposable
 
     /// <summary>Gets the allocator/upload slot retired before the current recording began.</summary>
     internal int FrameSlotIndex => _recorder?.FrameIndex ?? 0;
+
+    /// <summary>Gets the duration of the last successful native swap-chain Present call, in milliseconds.</summary>
+    /// <remarks>Diagnostic only; written and read on the device thread.</remarks>
+    internal double LastPresentMilliseconds { get; private set; }
+
+    /// <summary>Gets the last recording's wait for its reused frame slot, in milliseconds.</summary>
+    /// <remarks>Diagnostic only; an offscreen recording replaces the value of the preceding presented frame.</remarks>
+    internal double LastFrameFenceWaitMilliseconds => _recorder?.LastFrameFenceWaitMilliseconds ?? 0;
+
+    /// <summary>Gets the device-lifetime library of root signatures and pipelines, or null before the device exists.</summary>
+    /// <remarks>
+    ///     Owners on this device that pass it to <see cref="ShaderPipelineResources" /> reuse what an earlier owner,
+    ///     such as the renderer of an earlier scene adoption, already created. The library is released with the device,
+    ///     after GPU retirement is proven and before the device itself.
+    /// </remarks>
+    internal ShaderPipelineLibrary? PipelineLibrary => _pipelineLibrary;
 
     /// <summary>Retains all native objects if GPU retirement is uncertain, then releases recorder prerequisites by stage.</summary>
     public void Dispose()
@@ -205,6 +227,8 @@ internal sealed class Direct3D12Device : IDisposable
             throw new InvalidOperationException("Native rendering requires a supported hardware D3D12 adapter.");
         }
 
+        _pipelineLibrary = new ShaderPipelineLibrary(Device);
+        _resources.Add(_pipelineLibrary, "shader pipeline library", 1);
         Queue = Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct));
         _resources.Add(Queue, "direct queue", 1);
         _fence = Device.CreateFence<ID3D12Fence>();
@@ -436,7 +460,9 @@ internal sealed class Direct3D12Device : IDisposable
     internal void Present(Direct3D12Surface surface)
     {
         EndFrame(surface);
+        var started = Stopwatch.GetTimestamp();
         surface.Present();
+        LastPresentMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 
     /// <summary>Returns retirement proof only from a completed native fence or an observed device removal.</summary>

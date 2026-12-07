@@ -1,9 +1,11 @@
 using Windows.Media.Playback;
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Localization;
@@ -16,6 +18,14 @@ namespace Slfx77.Multitool.WinUI.Playback;
 [GeneratedWinRTExposedType]
 public sealed partial class NativeAudioWaveform : UserControl, IDisposable
 {
+    /// <summary>The stock slider's track brushes for every visual state of the pinned SDK template.</summary>
+    private static readonly string[] SeekTrackBrushKeys =
+    [
+        "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTrackFillPressed", "SliderTrackFillDisabled",
+        "SliderTrackValueFill", "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed",
+        "SliderTrackValueFillDisabled"
+    ];
+
     private readonly NativeWaveformDrawing _drawing;
     private readonly TextBlock _hoverTime = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly Func<bool> _isActive;
@@ -51,6 +61,13 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         _plot.Children.Add(_position);
         // Center the stock slider within the waveform, including taller multichannel plots.
         _position.VerticalAlignment = VerticalAlignment.Center;
+        // The played layer and marker already show progress. An opaque track would cover a one-channel zero line,
+        // where a quiet sound is drawn. The stock template, thumb, automation peer and gestures stay.
+        foreach (var key in SeekTrackBrushKeys)
+        {
+            _position.Resources[key] = new SolidColorBrush(Colors.Transparent);
+        }
+
         var panel = new StackPanel { Spacing = 4, Margin = new Thickness(12, 0, 12, 0) };
         panel.Children.Add(_plot);
         var captions = new Grid { ColumnSpacing = 8 };

@@ -90,6 +90,61 @@ public sealed class BrowserViewSettingsTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
+    /// <summary>Include subfolders is on when nothing is stored, and reading it creates no file.</summary>
+    [Fact]
+    public async Task IncludeSubfoldersDefaultsOnWhenAbsent()
+    {
+        var settings = new BrowserViewSettings(new WorkflowSettingsStore(StoragePath), "Files");
+        Assert.True(await settings.LoadIncludeSubfoldersAsync());
+        Assert.False(Directory.Exists(_directory));
+    }
+
+    /// <summary>Only the exact text "false" turns Include subfolders off; other values keep it on and stay untouched.</summary>
+    /// <param name="stored">The stored value.</param>
+    /// <param name="expected">The choice it gives.</param>
+    [Theory]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("False", true)]
+    [InlineData("0", true)]
+    [InlineData("", true)]
+    public async Task IncludeSubfoldersOffOnlyForExactFalse(string stored, bool expected)
+    {
+        var store = new WorkflowSettingsStore(StoragePath);
+        store.Set("Browser.Files.Recursive", stored);
+        var before = File.ReadAllBytes(StoragePath);
+        Assert.Equal(expected, await new BrowserViewSettings(store, "Files").LoadIncludeSubfoldersAsync());
+        Assert.Equal(before, File.ReadAllBytes(StoragePath));
+    }
+
+    /// <summary>The choice survives a fresh store, is written as true or false, and leaves the view mode alone.</summary>
+    [Fact]
+    public async Task IncludeSubfoldersRoundTrips()
+    {
+        var store = new WorkflowSettingsStore(StoragePath);
+        var settings = new BrowserViewSettings(store, "Files");
+        await settings.SaveAsync(BrowserViewMode.List);
+        await settings.SaveIncludeSubfoldersAsync(false);
+        var reopened = new BrowserViewSettings(new WorkflowSettingsStore(StoragePath), "Files");
+        Assert.False(await reopened.LoadIncludeSubfoldersAsync());
+        Assert.Equal(BrowserViewMode.List, await reopened.LoadAsync(BrowserViewMode.Thumbnails));
+        Assert.Equal("false", store.Load()["Browser.Files.Recursive"]);
+        await settings.SaveIncludeSubfoldersAsync(true);
+        Assert.True(await reopened.LoadIncludeSubfoldersAsync());
+        Assert.Equal("true", store.Load()["Browser.Files.Recursive"]);
+        Assert.Equal("list", store.Load()["Browser.Files.ViewMode"]);
+    }
+
+    /// <summary>BMT's gallery id reads the key BMT already stores, so its saved choice carries over.</summary>
+    [Fact]
+    public async Task AssetsImagesIdUsesBmtRecursiveKey()
+    {
+        var store = new WorkflowSettingsStore(StoragePath);
+        store.Set("Browser.Assets.Images.Recursive", "false");
+        Assert.False(await new BrowserViewSettings(store, "Assets.Images").LoadIncludeSubfoldersAsync());
+        Assert.True(await new BrowserViewSettings(store, "Files").LoadIncludeSubfoldersAsync());
+    }
+
     /// <summary>Undefined modes never reach workflow storage.</summary>
     [Fact]
     public void InvalidModesAreRejectedBeforeIo()

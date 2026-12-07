@@ -49,6 +49,13 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <remarks>Language changes refresh this label without replacing artwork, source identity or selection.</remarks>
     public DocumentText? DisplayNameText { get; init; }
 
+    /// <summary>
+    ///     A stable automation identifier for the tile's row and thumbnail, unique within the gallery; empty by default,
+    ///     which leaves the tile without one.
+    /// </summary>
+    /// <remarks>Two tiles may share a display name (bits.psx in two folders); UI checks find them by this key.</remarks>
+    public virtual string AutomationKey => string.Empty;
+
     /// <summary>Format-owned metadata displayed below the tile.</summary>
     public abstract string Caption { get; }
 

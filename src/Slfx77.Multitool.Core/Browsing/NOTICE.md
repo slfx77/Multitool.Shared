@@ -28,3 +28,35 @@ A subsequent shared guard rejects a canceled nonmatching snapshot before it can
 replace the current pending attempt. Matching joiners still wait for their actual
 load and source cleanup. One new regression and an added cleanup-join assertion
 cover this hardening; it adds no imported source.
+
+# Folder listing and level provenance
+
+`BrowserFolderListing.cs` and `BrowserLevels.cs` lift owned BethesdaMultitool
+asset-browser rules into Shared, generic over the application's own node type.
+Donor checkpoint: `dc6b24118fc05b3f768d87e2b67883809d8a8b8c`; the three donor
+blobs are identical at `85415798c5278ae2dd779280adba3cd381a6b29e`. They originated
+with `slfx77`, and BethesdaMultitool is itself 0BSD. These SHA-256 values describe
+immutable Git blobs:
+
+| Donor path | Lifted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/Core/AssetBrowse/AssetGalleryProjection.cs` | `Listing` and `IsMember` (folder scope only) | `64456e6d2d914d03874b2e283d478666d4afc7ef3cdecd09d508780326b9807f` |
+| `src/BethesdaMultitool/Core/AssetBrowse/AssetGalleryRecursion.cs` | `AppliesTo`, and `Parse` as `BrowserViewSettings.LoadIncludeSubfoldersAsync` | `4f97faa3b00888697ceddb2e3d2550a8696e0fc522ff091f476216bf421d5a82` |
+| `src/BethesdaMultitool/Core/AssetBrowse/ExploreLevels.cs` | `Level` and the parent branch of `Offer` | `f86165b51d63945e487873cc8ebba5e3dd399fe42b0873b6610c674a2998271e` |
+
+The extraction replaces `AssetNode`, its kind and its parent with delegates,
+and adds a cancellation token to the listing. Listing order, the rule that only
+folders are traversed, and the on-unless-"false" setting are preserved. Two
+corrections apply to every host: with subfolders included, a file directly in a
+level that is not itself a folder (an archive entered in place) is listed by
+`IsListed`, as `Listing` lists it, where `IsMember` refused it; and `Offer` returns
+nothing at the opened root even when the root has a parent.
+BMT's actor scopes, export checks and `LeaveContainer` stay in BMT. The setting
+key `Browser.<id>.Recursive` gives BMT's existing key for the id `Assets.Images`.
+
+`BrowserLocation.cs`, `BrowserActivator.cs`, `BrowserActivation.cs`,
+`BrowserActivationOutcome.cs`, `BrowserUpOffer.cs` and `PreviewSurfaceSwitch.cs`
+are newly authored over existing Shared contracts (`LatestOnlyJob`), following
+the behaviour of BMT's Up one level and double-click and of the hand-written
+preview switches in BMT, AWE and OTV. They copy no application code and use the
+repository's 0BSD terms.

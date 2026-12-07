@@ -58,6 +58,7 @@
             <Grid x:Name="ThumbnailContentRoot" Background="Transparent"
                   PointerEntered="OnTilePointerEntered" PointerExited="OnTilePointerExited"
                   PointerCanceled="OnTilePointerExited" PointerCaptureLost="OnTilePointerExited"
+                  AutomationProperties.AutomationId="{x:Bind AutomationKey}"
                   AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
                   AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
                   ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
@@ -114,6 +115,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ListTemplate" x:DataType="images:ThumbnailTile">
             <Grid Padding="8,6" MinHeight="48" ColumnSpacing="12"
+                  AutomationProperties.AutomationId="{x:Bind AutomationKey}"
                   AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
                   AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
                   ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">

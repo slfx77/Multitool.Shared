@@ -368,7 +368,7 @@ internal sealed class TableState : IDisposable
         for (var index = 0; index < _header.ColumnDefinitions.Count - 1; index++)
         {
             var column = _header.ColumnDefinitions[index];
-            if (column.MinWidth <= 0)
+            if (column.MinWidth <= 0 && !IsCollapsed(column))
             {
                 var declaredWidth = column.Width.IsAbsolute ? column.Width.Value : 0;
                 column.MinWidth = declaredWidth is > 0 and <= 40 ? 28 : 44;
@@ -399,7 +399,7 @@ internal sealed class TableState : IDisposable
         }
 
         var lastColumn = _header.ColumnDefinitions[^1];
-        if (lastColumn.MinWidth <= 0)
+        if (lastColumn.MinWidth <= 0 && !IsCollapsed(lastColumn))
         {
             lastColumn.MinWidth = 44;
         }
@@ -697,7 +697,9 @@ internal sealed class TableState : IDisposable
         }
 
         var widths = _header.ColumnDefinitions.Select(column => column.ActualWidth).ToArray();
-        if (widths.Length < 2 || widths.Any(width => width <= 0))
+        // A collapsed column (MaxWidth 0) is copied into the rows at zero width; any other column must be laid out.
+        if (widths.Length < 2 ||
+            _header.ColumnDefinitions.Where((column, index) => !IsCollapsed(column) && widths[index] <= 0).Any())
         {
             return;
         }
@@ -842,8 +844,9 @@ internal sealed class TableState : IDisposable
             return false;
         }
 
-        var minimum = _header.ColumnDefinitions.Sum(MinimumColumnWidth);
-        minimum += _header.ColumnSpacing * (_header.ColumnDefinitions.Count - 1);
+        var headerColumns = _header.ColumnDefinitions;
+        var minimum = headerColumns.Sum(MinimumColumnWidth);
+        minimum += _header.ColumnSpacing * (headerColumns.Count - 1);
         double? leading = null;
         double? trailing = null;
         if (_host.IsLoaded && _gallery.IsLoaded && _listView.IsLoaded && _listView.XamlRoot is { } root &&
@@ -857,7 +860,8 @@ internal sealed class TableState : IDisposable
                 // Require its loaded current container, connected ancestry and visible geometry instead.
                 if (row.ActualWidth <= 0 || row.ActualHeight <= 0 || row.Visibility != Visibility.Visible ||
                     !ReferenceEquals(row.XamlRoot, root) ||
-                    row.ColumnDefinitions.Any(column => column.ActualWidth <= 0) ||
+                    row.ColumnDefinitions.Where((column, index) =>
+                        !IsCollapsed(headerColumns[index]) && column.ActualWidth <= 0).Any() ||
                     FindAncestor(row, element => element is GridViewItem) is not GridViewItem
                     {
                         IsLoaded: true
@@ -895,6 +899,14 @@ internal sealed class TableState : IDisposable
 
         return _gallery.UpdateTableLayout(_header, minimum, leading, trailing);
     }
+
+    /// <summary>
+    ///     Whether the view collapsed a header column by setting its MaxWidth to zero, for example a column that shows
+    ///     only in some listings. Rows get it at zero width, and it gets no minimum.
+    /// </summary>
+    /// <param name="column">A header column.</param>
+    /// <returns>True when the column is collapsed.</returns>
+    private static bool IsCollapsed(ColumnDefinition column) => column.MaxWidth <= 0;
 
     /// <summary>Reserves fixed or automatic column content while keeping star columns at their authored minimum.</summary>
     /// <param name="column">A retained caller-owned header column whose GridLength must not be changed.</param>

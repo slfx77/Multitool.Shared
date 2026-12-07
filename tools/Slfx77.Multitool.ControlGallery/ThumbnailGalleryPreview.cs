@@ -19,6 +19,7 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
     private const int DeclinedStride = 19;
 
     private readonly ThumbnailGallery _gallery = new();
+    private readonly BrowserLocationBar _locationBar = new();
     private readonly BrowserFilterToolbar _toolbar = new();
     private readonly BrowserFilterController<GalleryThumbnailItem> _filter = new(
         static item => new[] { item.DisplayName, item.Metadata });
@@ -31,6 +32,7 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
     private IReadOnlyList<GalleryThumbnailItem> _previous = [];
     private CancellationTokenSource? _source;
     private int _generation;
+    private int _upRequests;
     private bool _disposed;
     private Task? _disposeTask;
 
@@ -40,6 +42,7 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
     {
         _localization = localization;
         View = new Grid { Padding = new Thickness(24), RowSpacing = 12, Visibility = Visibility.Collapsed };
+        View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         View.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -61,10 +64,13 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         topRow.Children.Add(_toolbar);
         Grid.SetColumn(actions, 1);
         topRow.Children.Add(actions);
+        ConfigureLocation();
+        View.Children.Add(_locationBar);
+        Grid.SetRow(topRow, 1);
         View.Children.Add(topRow);
-        Grid.SetRow(_gallery, 1);
+        Grid.SetRow(_gallery, 2);
         View.Children.Add(_gallery);
-        Grid.SetRow(_state, 2);
+        Grid.SetRow(_state, 3);
         AutomationProperties.SetAutomationId(_state, "Gallery.Thumbnails.State");
         View.Children.Add(_state);
         _gallery.ItemsView.ItemsSource = _filter.VisibleItems;
@@ -87,6 +93,36 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         button.Click += handler;
         return button;
     }
+
+    /// <summary>
+    ///     Shows the shared location row one level below a fixture root, with its Include subfolders box, and counts
+    ///     Up requests from the button and Alt+Up while focus is in this page.
+    /// </summary>
+    private void ConfigureLocation()
+    {
+        _locationBar.Initialize(_localization);
+        // Synthetic source data, like the fixture's tile names: a folder one level below the root.
+        _locationBar.Location = "Root/Folder";
+        _locationBar.UpDestination = "Root";
+        _locationBar.IncludeSubfoldersVisible = true;
+        _locationBar.AcceleratorScope = View;
+        _locationBar.UpRequested += OnUpRequested;
+        _locationBar.IncludeSubfoldersChanged += OnIncludeSubfoldersChanged;
+    }
+
+    /// <summary>Counts one Up request and publishes it in the invariant state text.</summary>
+    /// <param name="sender">The shared location row.</param>
+    /// <param name="args">Unused.</param>
+    private void OnUpRequested(object? sender, EventArgs args)
+    {
+        _upRequests++;
+        Inspect();
+    }
+
+    /// <summary>Publishes the person's Include subfolders choice in the invariant state text.</summary>
+    /// <param name="sender">The shared location row.</param>
+    /// <param name="args">Unused.</param>
+    private void OnIncludeSubfoldersChanged(object? sender, EventArgs args) => Inspect();
 
     /// <summary>Binds a detached fixture checkbox before its first opening and observes explicit changes.</summary>
     /// <param name="filter">The retained native checkbox.</param>
@@ -224,7 +260,7 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         var declined = _items.Where(item => item.IsDeclined).ToArray();
         var declinedRealized = declined.Where(item => item.IsRealized).ToArray();
         var declinedHelp = declinedRealized.Length > 0 && declinedRealized.All(ExposesDeclineReason);
-        _state.Text = string.Create(CultureInfo.InvariantCulture, $"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode};visible={_filter.VisibleItems.Count};validOnly={_validOnly.IsChecked == true};evenOnly={_evenOnly.IsChecked == true};declined={declined.Length};declinedRealized={declinedRealized.Length};declinedHelp={declinedHelp}");
+        _state.Text = string.Create(CultureInfo.InvariantCulture, $"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode};visible={_filter.VisibleItems.Count};validOnly={_validOnly.IsChecked == true};evenOnly={_evenOnly.IsChecked == true};declined={declined.Length};declinedRealized={declinedRealized.Length};declinedHelp={declinedHelp};upRequests={_upRequests};includeSubfolders={_locationBar.IncludeSubfolders}");
     }
 
     /// <summary>Reads a declined tile's help text through its native container's automation peer and checks its glyph.</summary>
@@ -246,6 +282,8 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         _disposed = true;
         View.Loaded -= OnLoaded;
         _toolbar.SearchChanged -= OnSearchChanged;
+        _locationBar.UpRequested -= OnUpRequested;
+        _locationBar.IncludeSubfoldersChanged -= OnIncludeSubfoldersChanged;
         _validOnly.Checked -= OnFilterChanged;
         _validOnly.Unchecked -= OnFilterChanged;
         _evenOnly.Checked -= OnFilterChanged;

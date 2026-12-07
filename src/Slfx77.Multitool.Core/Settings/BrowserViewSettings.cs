@@ -2,10 +2,14 @@ using Slfx77.Multitool.Core.Browsing;
 
 namespace Slfx77.Multitool.Core.Settings;
 
-/// <summary>Stores each browser's last explicitly selected layout in the existing workflow settings file.</summary>
+/// <summary>
+///     Stores each browser's last explicitly selected layout and Include subfolders choice in the existing workflow
+///     settings file.
+/// </summary>
 public sealed class BrowserViewSettings
 {
     private readonly string _key;
+    private readonly string _recursiveKey;
     private readonly WorkflowSettingsStore _store;
 
     /// <summary>Creates a browser-scoped setting without touching disk.</summary>
@@ -27,6 +31,7 @@ public sealed class BrowserViewSettings
 
         _store = store;
         _key = "Browser." + browserId + ".ViewMode";
+        _recursiveKey = "Browser." + browserId + ".Recursive";
     }
 
     /// <summary>Reads a saved layout off the calling thread, preserving the caller's default for absent or future values.</summary>
@@ -57,6 +62,29 @@ public sealed class BrowserViewSettings
     {
         Validate(mode);
         return Task.Run(() => _store.Set(_key, mode == BrowserViewMode.List ? "list" : "thumbnails"));
+    }
+
+    /// <summary>
+    ///     Reads the browser's Include subfolders choice off the calling thread: on unless the store holds exactly
+    ///     "false", so an absent value or any other spelling keeps the default without being written back.
+    /// </summary>
+    /// <returns>Whether the browser lists the files of subfolders below the level it shows.</returns>
+    /// <remarks>The key is <c>Browser.&lt;id&gt;.Recursive</c>; BMT's id <c>Assets.Images</c> gives the key BMT already stores.</remarks>
+    /// <exception cref="IOException">The workflow store cannot be read.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The workflow store is malformed.</exception>
+    public Task<bool> LoadIncludeSubfoldersAsync()
+    {
+        return Task.Run(() => !(_store.Load().TryGetValue(_recursiveKey, out var value) &&
+                                string.Equals(value, "false", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Writes an explicit Include subfolders choice off the calling thread, retaining other workflow options.</summary>
+    /// <param name="include">The chosen value, written as "true" or "false". Callers serialize writes in user order.</param>
+    /// <returns>Completion of the atomic workflow update.</returns>
+    /// <exception cref="IOException">The workflow store cannot be written or its bounded lock wait expires.</exception>
+    public Task SaveIncludeSubfoldersAsync(bool include)
+    {
+        return Task.Run(() => _store.Set(_recursiveKey, include ? "true" : "false"));
     }
 
     /// <summary>Rejects undefined enum values before scheduling file work.</summary>

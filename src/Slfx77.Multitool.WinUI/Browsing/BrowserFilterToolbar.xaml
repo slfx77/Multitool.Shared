@@ -23,6 +23,17 @@
               RowSpacing="8" VerticalAlignment="Center">
             <browsing:BrowserViewSelector x:Name="ViewSelector"
                                           HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <StackPanel x:Name="SelectionCommands" Orientation="Horizontal" Spacing="4"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed">
+                <Button x:Name="SelectAllButton" MinWidth="0" Width="36" Height="32" Padding="0"
+                        Click="OnSelectAllClick" AutomationProperties.AutomationId="Browser.SelectAll">
+                    <FontIcon Glyph="&#xE8B3;" FontSize="16" />
+                </Button>
+                <Button x:Name="SelectNoneButton" MinWidth="0" Width="36" Height="32" Padding="0"
+                        Click="OnSelectNoneClick" AutomationProperties.AutomationId="Browser.SelectNone">
+                    <FontIcon Glyph="&#xE8E6;" FontSize="16" />
+                </Button>
+            </StackPanel>
             <DropDownButton x:Name="FiltersButton"
                             HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
                             AutomationProperties.AutomationId="Browser.Filters">

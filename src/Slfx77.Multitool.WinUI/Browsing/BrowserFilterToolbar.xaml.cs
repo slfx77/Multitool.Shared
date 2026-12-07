@@ -104,6 +104,22 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         }
     }
 
+    /// <summary>Whether Select all and Clear selection are shown beside the view buttons; hidden by default.</summary>
+    /// <remarks>
+    ///     The application decides what each command covers, such as the rows left by the current search, and
+    ///     answers <see cref="SelectAllRequested" /> and <see cref="SelectNoneRequested" />.
+    /// </remarks>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed and a new value is assigned.</exception>
+    public bool SelectionCommandsVisible
+    {
+        get => SelectionCommands.Visibility == Visibility.Visible;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            SelectionCommands.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
     /// <summary>Disables input immediately and drains all accepted view-setting writes once.</summary>
     /// <returns>The retained shutdown task, including any prior preference-write failure.</returns>
     public ValueTask DisposeAsync()
@@ -116,6 +132,12 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
 
     /// <summary>Forwards recoverable workflow-setting failures from the existing shared view selector.</summary>
     public event EventHandler<Exception>? SettingsFailed;
+
+    /// <summary>Forwards the Select all command; the application checks the items it considers current.</summary>
+    public event RoutedEventHandler? SelectAllRequested;
+
+    /// <summary>Forwards the Clear selection command; the application clears its own checks.</summary>
+    public event RoutedEventHandler? SelectNoneRequested;
 
     /// <summary>Connects live search, filter and action captions once for a native list without thumbnail view controls.</summary>
     /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
@@ -153,7 +175,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <param name="availableSize">The parent allocation, including any toolbar padding and border.</param>
     /// <returns>The native grid's desired size after optional command wrapping.</returns>
     /// <remarks>
-    ///     Measures the three retained command groups at their current natural widths, including live
+    ///     Measures the retained command groups at their current natural widths, including live
     ///     translations and text scaling. Search keeps at least 160 effective pixels on a shared row;
     ///     narrower panes give it the full row. Native grid rows retain commands that no longer fit.
     ///     No controls, queries, selection, focus, or event subscriptions are replaced during reflow.
@@ -193,7 +215,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <summary>Assigns whole command groups to native rows without reparenting focused or open controls.</summary>
     /// <param name="availableWidth">The available command-row width; infinity keeps a single compact row.</param>
     /// <remarks>
-    ///     Leading margins position the three groups independently, so a long caption on a later row
+    ///     Leading margins position the groups independently, so a long caption on a later row
     ///     cannot widen an earlier row's columns. Existing desired widths include their prior margins;
     ///     removing those margins before calculating prevents feedback across measure passes. The grid
     ///     determines each row's natural height and inherits flow direction, themes and native focus.
@@ -270,6 +292,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Bind(ActionsButton, AutomationProperties.NameProperty, "Browser.Actions", localization);
         Bind(ActionsButton, ToolTipService.ToolTipProperty, "Browser.Actions", localization);
         Bind(ActionsHeading, TextBlock.TextProperty, "Browser.Actions", localization);
+        Bind(SelectAllButton, AutomationProperties.NameProperty, "Selection.All", localization);
+        Bind(SelectAllButton, ToolTipService.ToolTipProperty, "Selection.All", localization);
+        Bind(SelectNoneButton, AutomationProperties.NameProperty, "Selection.None", localization);
+        Bind(SelectNoneButton, ToolTipService.ToolTipProperty, "Selection.None", localization);
         DisplayLocalization.SetContext(FiltersHost, localization);
         DisplayLocalization.SetContext(ActionsHost, localization);
         if (Filters is { } filters)
@@ -303,6 +329,24 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         if (!_disposed)
         {
             SearchChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Forwards one Select all click with the toolbar as sender.</summary>
+    private void OnSelectAllClick(object sender, RoutedEventArgs args)
+    {
+        if (!_disposed)
+        {
+            SelectAllRequested?.Invoke(this, args);
+        }
+    }
+
+    /// <summary>Forwards one Clear selection click with the toolbar as sender.</summary>
+    private void OnSelectNoneClick(object sender, RoutedEventArgs args)
+    {
+        if (!_disposed)
+        {
+            SelectNoneRequested?.Invoke(this, args);
         }
     }
 
@@ -362,6 +406,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
 
         SearchChanged = null;
         SettingsFailed = null;
+        SelectAllRequested = null;
+        SelectNoneRequested = null;
         _localization = null;
         await ViewSelector.DisposeAsync();
     }

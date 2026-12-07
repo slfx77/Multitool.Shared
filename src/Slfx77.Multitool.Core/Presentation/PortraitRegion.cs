@@ -26,7 +26,7 @@ public sealed class PortraitRegion
     /// <param name="faceAnchor">The resolved face point in document coordinates.</param>
     /// <param name="bounds">The complete region's world-axis bounds.</param>
     /// <param name="framingCorners">Eight newly allocated corners owned exclusively by this region.</param>
-    private PortraitRegion(Vector3 faceAnchor, Bounds3 bounds, Vector3[] framingCorners)
+    internal PortraitRegion(Vector3 faceAnchor, Bounds3 bounds, Vector3[] framingCorners)
         : this(faceAnchor, bounds)
     {
         _framingCorners = framingCorners;

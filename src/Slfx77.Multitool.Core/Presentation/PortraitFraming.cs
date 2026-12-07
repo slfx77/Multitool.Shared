@@ -19,6 +19,9 @@ public static class PortraitFraming
     /// </summary>
     public const string RecipeVersion = "orthographic-character-right-30-10-object-lower-left-isometric-v1";
 
+    /// <summary>The crop height per unit of the region's farthest extent from the face, padding included.</summary>
+    internal const double CropScale = 2.2;
+
     /// <summary>Centers a resolved face and contains its region while retaining full composed-actor depth.</summary>
     /// <param name="fullActorBounds">Bounds of the complete posed actor and resolved equipment in document coordinates.</param>
     /// <param name="facing">Nonzero direction from the actor toward its front; its length is immaterial.</param>
@@ -136,7 +139,7 @@ public static class PortraitFraming
             halfHeight = Math.Max(halfHeight, Math.Abs(RelativeDot(corner, region.FaceAnchor, pose.Up)));
         }
 
-        return CameraMath.Scalar(2.2 * Math.Max(halfHeight, halfWidth / aspect));
+        return CameraMath.Scalar(CropScale * Math.Max(halfHeight, halfWidth / aspect));
     }
 
     /// <summary>Checks the actual Float32 drawing transform rather than accepting only analytic fitting arithmetic.</summary>

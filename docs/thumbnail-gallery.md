@@ -220,8 +220,9 @@ OTV rounds `96*scale`; its existing producer refuses edges above 1024. A stored
 thumbnail hit can still require source/palette preparation and hashing; a miss
 adds decode/fit and O(p*p) output. Existing limits are 64 MiB encoded input,
 8 MiB MIDI and 16M decoded pixels; synchronous preparation can allocate before
-post-render checks. Shared queues at most 512 requests and caches non-image
-results, not a second general image cache. OTV uses 1024 entries/32 MiB;
+post-render checks. Shared queues at most 512 requests and, since December 7,
+2026, caches every completed result per source, fitted artwork included, within
+each loader's entry and byte limits; it is memory only. OTV uses 1024 entries/32 MiB;
 BMT Assets 2048/64 MiB; actor loaders 512/32 MiB; the separate actor route also
 caches rendered results at 512/32 MiB. Realized bitmap storage is separate,
 O(realized tiles*p*p). These limits do not bound all provider/native allocations

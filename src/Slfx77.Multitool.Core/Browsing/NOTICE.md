@@ -60,3 +60,27 @@ are newly authored over existing Shared contracts (`LatestOnlyJob`), following
 the behaviour of BMT's Up one level and double-click and of the hand-written
 preview switches in BMT, AWE and OTV. They copy no application code and use the
 repository's 0BSD terms.
+
+# Lazy tile collection provenance
+
+`LazyTileCollection.cs` lifts the owned BethesdaMultitool asset-gallery items
+source into Shared, generic over the application's own node type. Donor
+checkpoint: `6aef65c9450a343d1a00b0a0bd387ec45e047b52`; the donor file was last
+changed in `59183bf79754c971d22d4936ab85eceb4648e18d`. It originated with
+`slfx77`, and BethesdaMultitool is itself 0BSD. This SHA-256 value describes an
+immutable Git blob:
+
+| Donor path | Lifted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/Core/AssetBrowse/LazyTileCollection.cs` | the whole class | `8aa4a2af6d4f1072882b1d849782ca53c581089c227372fe1a47dbc7900e931c` |
+
+The extraction replaces `AssetNode` with a second type parameter, makes the
+class and its members public, and adds `NodeAt` and `RowOf`, which read the
+published order without making a tile. Row lookups compare nodes by reference
+with an explicit loop, where the donor's `Array.IndexOf` relied on `AssetNode`
+not overriding equality. Publication, the lazy indexer, the complete
+enumerator, the remembered rows, the creating-thread check and every refusal are
+preserved. BMT's gallery request and order index (`AssetGalleryRequest.cs`,
+`AssetGalleryOrderIndex.cs`) stay in BMT: each host orders its own nodes and
+publishes the result.
+`Core.Tests/LazyTileCollectionTests.cs` is newly authored for the generic form.

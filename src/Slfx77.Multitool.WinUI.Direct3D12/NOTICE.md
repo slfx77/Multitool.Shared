@@ -118,3 +118,15 @@ AWE commit `8c5c9a2dd45faf17176f762845cba089cb3e0fd7`. It queries the existing
 complete native pose through Shared's attributed triangle intersection helper.
 The adapter reports ground/ceiling support only, without claiming authored game
 collision or horizontal wall resolution.
+
+`NativeScenePreview.MoveCommandsOntoPicture` and `NativeSceneOverlayStage.SetCorner`
+place the wireframe toggle over the viewport's top right corner as BMT's viewer
+does: the `WireframeToggle` element (`Margin="8" HorizontalAlignment="Right"
+VerticalAlignment="Top"`, over the `NativeViewport`) of
+`src/BethesdaMultitool/App/Controls/BethesdaSceneViewer/BethesdaSceneViewerControl.xaml`
+at BMT commit `0c4be2d72d50a0c49d68a56a9bee7ffd36dc234a`. Shared places its
+existing toggle and the Overlays button there, below its own Statistics strip
+(Core's `Presentation/SceneOverlayCornerLayout.cs`), and only for a host that
+asks; BMT's markup, its Checked/Unchecked handlers and its renderer-state
+visibility are not copied. BMT is Zero-Clause BSD and the donor's path history
+names the owner, slfx77.

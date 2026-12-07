@@ -75,5 +75,7 @@
     <Compile Include="../../src/Slfx77.Multitool.Media/Images/PixelBuffers.cs" Link="PooledTiles/PixelBuffers.cs" />
     <!-- Parse the world catalog's row template markup without XAML or a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Worlds/WorldCatalogRowMarkup.cs" Link="Worlds/WorldCatalogRowMarkup.cs" />
+    <!-- Pin which sections of the scene render pane show for its content, without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/SceneRenderPaneSections.cs" Link="Rendering/SceneRenderPaneSections.cs" />
   </ItemGroup>
 </Project>

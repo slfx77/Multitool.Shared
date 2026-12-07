@@ -72,3 +72,19 @@ front detection, +Z-up erection, bounds-center pivots, minimum-arc modes and rad
 sky normalization are not substituted for AWE's different authored convention.
 This addition records implementation provenance; it does not change imported
 dependency licenses or expand the preceding scoped ownership decisions.
+
+## On-picture scene commands
+
+`SceneOverlayCornerLayout.cs` places a scene preview's on-picture commands as
+BethesdaMultitool places its viewer's wireframe toggle: over the viewport's top
+right corner with an 8 DIP margin. The donor is the `WireframeToggle` element
+(`Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top"`) of
+`src/BethesdaMultitool/App/Controls/BethesdaSceneViewer/BethesdaSceneViewerControl.xaml`
+at BethesdaMultitool commit `0c4be2d72d50a0c49d68a56a9bee7ffd36dc234a`. The
+offset below the Statistics strip and the limit above the controls help strip
+are Shared's own, because BethesdaMultitool's viewer has no such strips.
+
+BethesdaMultitool is Zero-Clause BSD and the donor file's path history names the
+owner, slfx77, so this adaptation carries the repository's 0BSD identifier. Only
+the placement rule is taken; no markup or code is copied, and the tests work
+their values from the rule.

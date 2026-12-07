@@ -29,6 +29,18 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <see cref="DiagnosticControls" /> stays bound by the presenter but is not placed; a host that wants the notes
 ///     summary on screen places it in its own layout. This composition owns no session or presentation lifecycle. Its
 ///     presenter retires the exposed controls.
+///     <para>
+///         A host that wants the picture first, as BethesdaMultitool lays its preview out, opts in (owner request,
+///         December 7, 2026; nothing changes for a host that makes none of these calls).
+///         <see cref="MoveCommandsOntoPicture" /> places the wireframe toggle and the Overlays button over the
+///         viewport's top right corner, below the Statistics strip; <see cref="DetachCameraControls" /> and
+///         <see cref="NativeSceneRenderControls.DetachCaptureCommand" /> give the camera commands and the Save image
+///         command to the host, which shows them elsewhere, for instance in a
+///         <see cref="SceneRenderPane" />. After the first of these calls the row above the viewport takes room only
+///         while one of the commands left in it is shown, so a preview whose view mode and scene selectors are hidden
+///         has nothing above its picture. Keyboard focus then goes from the row, while it shows, to the Statistics
+///         chevron, the wireframe toggle, the Overlays button, the viewport, the help chevron and the rows below.
+///     </para>
 /// </remarks>
 public sealed class NativeScenePreview : UserControl
 {
@@ -47,7 +59,12 @@ public sealed class NativeScenePreview : UserControl
         nameof(ShowControlsHelp), typeof(bool), typeof(NativeScenePreview),
         new PropertyMetadata(true, OnOverlayVisibilityChanged));
 
+    private readonly ResponsiveCommandPanel _commands = new() { Margin = new Thickness(0, 0, 0, 8) };
     private bool _changingOverlays;
+    private ResponsiveCommandPanel? _corner;
+    private bool _showsMap;
+    private bool _watchesCommandRow;
+    private FrameworkElement? _wireframe;
 
     /// <summary>Creates the retained native layout without opening a source or allocating a graphics device.</summary>
     public NativeScenePreview()
@@ -58,18 +75,17 @@ public sealed class NativeScenePreview : UserControl
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var commands = new ResponsiveCommandPanel { Margin = new Thickness(0, 0, 0, 8) };
         ViewMode.Items.Add(SceneModeItem);
         ViewMode.Items.Add(MapModeItem);
         ViewMode.SelectedIndex = 0;
-        commands.Children.Add(ViewMode);
-        commands.Children.Add(SceneSelector);
-        commands.Children.Add(CameraControls);
+        _commands.Children.Add(ViewMode);
+        _commands.Children.Add(SceneSelector);
+        _commands.Children.Add(CameraControls);
         RenderControls.VerticalAlignment = VerticalAlignment.Top;
-        commands.Children.Add(RenderControls);
+        _commands.Children.Add(RenderControls);
         Overlay = new NativeSceneOverlayStage(View, Map, SetOverlayVisibility);
         Overlay.OptionsButton.VerticalAlignment = VerticalAlignment.Top;
-        commands.Children.Add(Overlay.OptionsButton);
+        _commands.Children.Add(Overlay.OptionsButton);
         AnimationControls.Margin = new Thickness(0, 8, 0, 0);
         AnimationControls.Visibility = Visibility.Collapsed;
         InspectionControls.Margin = new Thickness(0, 8, 0, 0);
@@ -87,7 +103,7 @@ public sealed class NativeScenePreview : UserControl
         messages.Children.Add(MapMessage);
         messages.Children.Add(SceneSelectionMessage);
         Grid.SetRow(messages, 4);
-        layout.Children.Add(commands);
+        layout.Children.Add(_commands);
         layout.Children.Add(Overlay);
         layout.Children.Add(AnimationControls);
         layout.Children.Add(InspectionControls);
@@ -152,8 +168,8 @@ public sealed class NativeScenePreview : UserControl
     ///     Gets or sets whether the controls help strip over the bottom of the viewport is shown; true by default.
     /// </summary>
     /// <remarks>
-    ///     A viewer preference: hiding the strip leaves the Overlays button in the command row, changes nothing drawn
-    ///     and never resizes the viewport.
+    ///     A viewer preference: hiding the strip leaves the Overlays button where it is, changes nothing drawn and
+    ///     never resizes the viewport.
     /// </remarks>
     public bool ShowControlsHelp
     {
@@ -183,11 +199,21 @@ public sealed class NativeScenePreview : UserControl
     ///     (.Statistics with .Caption, .Values and .Expand, .ControlsHelp with .Text and .Expand, and .Overlays with
     ///     .Statistics and .ControlsHelp); source state is unaffected.
     /// </summary>
+    /// <remarks>
+    ///     After <see cref="MoveCommandsOntoPicture" /> the prefix also stands before .Corner, the on-picture commands,
+    ///     and before .Wireframe, the toggle there, which is "SceneRender.Wireframe" while it lies in the command row.
+    /// </remarks>
     public string AutomationPrefix
     {
         get => (string)GetValue(AutomationPrefixProperty);
         set => SetValue(AutomationPrefixProperty, value);
     }
+
+    /// <summary>
+    ///     Gets whether <see cref="MoveCommandsOntoPicture" /> placed the wireframe toggle and the Overlays button over
+    ///     the viewport.
+    /// </summary>
+    public bool CommandsOnPicture => _corner is not null;
 
     /// <summary>
     ///     Raised once after <see cref="ShowStatistics" />, <see cref="ShowControlsHelp" /> or both changed.
@@ -198,20 +224,129 @@ public sealed class NativeScenePreview : UserControl
     /// </remarks>
     public event EventHandler? OverlayVisibilityChanged;
 
+    /// <summary>
+    ///     Moves the wireframe toggle and the Overlays button out of the row above the viewport and onto the picture:
+    ///     over the viewport's top right corner, below the Statistics strip.
+    /// </summary>
+    /// <remarks>
+    ///     One way; repeated calls change nothing. The toggle and the button keep their owners, captions and state; the
+    ///     toggle's automation identifier becomes the prefix with .Wireframe, and both lie in a panel identified by the
+    ///     prefix with .Corner, which is hidden while the map shows. From this call on the row above the viewport takes
+    ///     room only while one of the commands left in it is shown. Call it on the owning UI thread, at any time before
+    ///     or after a source is shown.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     The host already took the wireframe toggle with
+    ///     <see cref="NativeSceneRenderControls.DetachWireframeToggle" /> and placed it in its own layout.
+    /// </exception>
+    public void MoveCommandsOntoPicture()
+    {
+        if (_corner is not null)
+        {
+            return;
+        }
+
+        var wireframe = RenderControls.DetachWireframeToggle();
+        if (wireframe.Parent is not null)
+        {
+            throw new InvalidOperationException(
+                "The wireframe toggle already lies in the host's layout and cannot move onto the picture.");
+        }
+
+        _commands.Children.Remove(Overlay.OptionsButton);
+        var corner = new ResponsiveCommandPanel
+        {
+            Visibility = _showsMap ? Visibility.Collapsed : Visibility.Visible
+        };
+        corner.Children.Add(wireframe);
+        corner.Children.Add(Overlay.OptionsButton);
+        _wireframe = wireframe;
+        _corner = corner;
+        Overlay.SetCorner(corner);
+        ApplyAutomationPrefix();
+        WatchCommandRow();
+    }
+
+    /// <summary>
+    ///     Moves the camera commands out of the row above the viewport, for a host that places them elsewhere, such as
+    ///     a render pane beside the preview.
+    /// </summary>
+    /// <returns><see cref="CameraControls" />; repeated calls return the same control.</returns>
+    /// <remarks>
+    ///     The presenter keeps the control bound, localized and disposed, and the preview still hides it while the map
+    ///     shows. Place the returned control once; it is not returned to this preview. From this call on the row above
+    ///     the viewport takes room only while one of the commands left in it is shown. A host that does not call this
+    ///     keeps the camera commands above the picture.
+    /// </remarks>
+    public FrameworkElement DetachCameraControls()
+    {
+        _commands.Children.Remove(CameraControls);
+        WatchCommandRow();
+        return CameraControls;
+    }
+
     /// <summary>Switches retained native controls without replacing the scene, map or their owners.</summary>
     /// <param name="showMap">True presents the map and its inspector; false presents the existing scene controls.</param>
     /// <param name="hasAnimation">Whether this adopted scene has implemented animation controls.</param>
     internal void SetMapMode(bool showMap, bool hasAnimation)
     {
+        _showsMap = showMap;
         View.Visibility = showMap ? Visibility.Collapsed : Visibility.Visible;
         CameraControls.Visibility = showMap ? Visibility.Collapsed : Visibility.Visible;
-        RenderControls.Visibility = showMap ? Visibility.Collapsed : Visibility.Visible;
+        // Render controls whose commands the host took show nothing and take no room in the row.
+        RenderControls.Visibility =
+            showMap || !RenderControls.HoldsCommands ? Visibility.Collapsed : Visibility.Visible;
         Overlay.OptionsButton.Visibility = CameraControls.Visibility;
+        if (_corner is not null)
+        {
+            _corner.Visibility = CameraControls.Visibility;
+        }
+
         AnimationControls.Visibility = !showMap && hasAnimation ? Visibility.Visible : Visibility.Collapsed;
         InspectionControls.Visibility = showMap ? Visibility.Collapsed : Visibility.Visible;
         Map.Visibility = showMap ? Visibility.Visible : Visibility.Collapsed;
         Map.InspectionPanel.Visibility = Map.Visibility;
         Overlay.SetMapMode(showMap);
+    }
+
+    /// <summary>
+    ///     Starts showing the row above the viewport only while it holds a shown command; the first call that takes a
+    ///     command out of the row starts it, so a host that takes none keeps the row as it always was.
+    /// </summary>
+    private void WatchCommandRow()
+    {
+        if (!_watchesCommandRow)
+        {
+            _watchesCommandRow = true;
+            // Every command the row can hold; one that was moved elsewhere is ignored when the row is read.
+            foreach (var command in new UIElement[]
+                         { ViewMode, SceneSelector, CameraControls, RenderControls, Overlay.OptionsButton })
+            {
+                command.RegisterPropertyChangedCallback(VisibilityProperty, OnCommandVisibilityChanged);
+            }
+        }
+
+        ApplyCommandRowVisibility();
+    }
+
+    /// <summary>Shows or collapses the row above the viewport when one of its commands shows or hides.</summary>
+    /// <param name="sender">The command.</param>
+    /// <param name="property">Its visibility property.</param>
+    private void OnCommandVisibilityChanged(DependencyObject sender, DependencyProperty property)
+    {
+        ApplyCommandRowVisibility();
+    }
+
+    /// <summary>Collapses the row above the viewport, with its margin, while none of its commands is shown.</summary>
+    private void ApplyCommandRowVisibility()
+    {
+        var shown = false;
+        foreach (var command in _commands.Children)
+        {
+            shown |= command.Visibility == Visibility.Visible;
+        }
+
+        _commands.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Updates only automation identities when the host assigns its workflow prefix.</summary>
@@ -331,5 +466,10 @@ public sealed class NativeScenePreview : UserControl
         AutomationProperties.SetAutomationId(Overlay.OptionsButton, prefix + ".Overlays");
         AutomationProperties.SetAutomationId(Overlay.StatisticsItem, prefix + ".Overlays.Statistics");
         AutomationProperties.SetAutomationId(Overlay.ControlsHelpItem, prefix + ".Overlays.ControlsHelp");
+        if (_corner is not null && _wireframe is not null)
+        {
+            AutomationProperties.SetAutomationId(_corner, prefix + ".Corner");
+            AutomationProperties.SetAutomationId(_wireframe, prefix + ".Wireframe");
+        }
     }
 }

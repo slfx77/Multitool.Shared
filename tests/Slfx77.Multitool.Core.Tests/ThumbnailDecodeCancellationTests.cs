@@ -63,7 +63,8 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.Null(recycled.Thumbnail);
         Assert.Equal(recycled.NoArtworkGlyph, recycled.PlaceholderGlyph);
         Assert.Equal(1, dispatcher.Enqueued);
-        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
+        // Only the sibling's artwork is cached: the canceled decode left nothing behind.
+        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>Retiring the source still cancels a running decode whose tile stays realized, and nothing is cached.</summary>
@@ -100,7 +101,7 @@ public sealed class ThumbnailDecodeCancellationTests
 
     /// <summary>
     ///     A decoder that ignores its token keeps the worker until it returns, and its result is then discarded: nothing
-    ///     is published or cached, so the tile decodes again when it is realized again.
+    ///     is published or cached, so the tile decodes again when it is realized again. Only that second result is cached.
     /// </summary>
     [Fact]
     public async Task IgnoredTokenCostsTheWholeDecodeAndItsResult()
@@ -139,7 +140,7 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(2, Volatile.Read(ref decodes));
         Assert.Equal(1, dispatcher.Enqueued);
-        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(1, 8, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>
@@ -185,7 +186,7 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(2, Volatile.Read(ref decodes));
         Assert.Equal(1, dispatcher.Enqueued);
-        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>Resetting a tile cancels its superseded running decode; that result is discarded and a fresh decode publishes.</summary>
@@ -224,7 +225,8 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(1d, item.ThumbnailWidth);
         Assert.Equal(2, Volatile.Read(ref decodes));
-        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
+        // The superseded three-pixel result was discarded; the one-pixel result that was published is the one kept.
+        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>

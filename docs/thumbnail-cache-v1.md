@@ -5,7 +5,7 @@
 This is the initial portable implementation for **TB3** in the accepted
 [browser additions](browser-thumbnail-waveform-scope.md). It does not complete
 List/Thumbnail presentation, application adoption, actor portraits or waveforms.
-The shared native thumbnail worker, bounded non-image result cache and
+The shared native thumbnail worker, bounded per-source memory cache and
 source-publication checks remain the owners of scheduling and visible results.
 
 ## Interface and ownership
@@ -89,15 +89,24 @@ Full, some is Nearly full.
 no filename string, record object or ordered-set node; use order is sorted only
 when entries are removed (estimated 60 to 90 bytes per entry against about 284
 before; not measured). Scans read sizes and times from the directory listing.
-The loader does not retain positive RGBA results in its session cache. Publication
-holds converted pixels only until the UI accepts or discards them; a realized tile
-owns its native bitmap and releases it when it scrolls off. A request after recycle
-calls the producer again: saved thumbnails may be read from disk; Off always
+Since December 7, 2026 the loader keeps positive RGBA results in its session cache
+(the rule of October 28, 2026, which kept none, is withdrawn). Every result that
+was not canceled is kept there: fitted artwork, negative and declined results and
+their diagnostics, within the source's bounded cache (1,024 entries / 32 MiB by
+default, per loader; one artwork entry is charged its pixel bytes, and a single
+result larger than the whole byte limit is shown but not kept). Publication holds
+converted pixels only until the UI accepts or discards them; a realized tile owns
+its native bitmap and releases it when it scrolls off. A request after recycle is
+served from the session cache without calling the producer. The producer runs
+again only for a reference the limits evicted or could not hold, and after the
+source is replaced: saved thumbnails may then be read from disk; Off always
 regenerates artwork, and Full regenerates artwork that could not be saved while
-existing saved entries remain readable. Only results without artwork, including
-negative and declined results and their diagnostics, remain in the source's bounded
-cache (1,024 entries / 32 MiB by default, per loader). Source retirement releases
-that cache; Clear and Off leave those non-image results and realized bitmaps alone.
+existing saved entries remain readable. Source retirement releases the session
+cache; Clear and Off leave it and realized bitmaps alone, so they do not change a
+tile whose thumbnail is still in memory. The session cache is memory only and is
+never written to disk. An application that also keeps a disk cache therefore
+holds a recently shown thumbnail twice, on disk and in memory, up to its loader's
+byte limit.
 
 ## Storage and failure behavior
 

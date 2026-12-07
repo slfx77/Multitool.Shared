@@ -37,3 +37,21 @@ history names the owner, slfx77. These adaptations therefore carry the
 repository's 0BSD identifier and need no separate permission notice. The
 input imports no third-party code, and its tests describe the behavior without
 copying the donor's test suite.
+
+## Scene render pane
+
+`SceneRenderPane.cs` and `SceneRenderPaneSections.cs` follow the Render section
+of BethesdaMultitool's model viewer pane: a level-3 semibold heading, the
+capture command stretched to the pane's width beneath it, then the output
+settings. The donor is the "Render PNG" block of
+`src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml`
+(`NifViewerRenderSectionHeader`, `NifViewerCaptureNativePngButton` and the
+settings after them) at BethesdaMultitool commit
+`d043841be54f65c27a3552c56b64ae280ef35e68`. The pane adds a Camera section, the
+rule that a section without shown content collapses with its heading, and the
+reason shown when the viewer cannot save its picture; those are Shared's own.
+
+BethesdaMultitool is Zero-Clause BSD and the donor file's path history names the
+owner, slfx77, so the pane carries the repository's 0BSD identifier. Only the
+arrangement is taken: no markup, caption or handler is copied, the pane holds no
+Bethesda render setting, and its content comes from the hosting application.

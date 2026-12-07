@@ -48,10 +48,16 @@ One storage action runs at a time; a limit committed meanwhile replaces any
 earlier pending one, and a Clear pressed during a limit change runs after it.
 Starting an action discards a measurement still running. Clear removes saved
 thumbnails and the application's registered companion stores and keeps the limit;
-pictures on screen, previews and bounded non-image results stay. The loader does
-not retain successful RGBA buffers: a tile releases its native bitmap when it
-scrolls off. A recycled tile reads a saved thumbnail when available; with Off,
-or when Full prevented saving it, the producer generates it again. Open folder
+pictures on screen, previews and the loaders' bounded memory caches stay. Since
+December 7, 2026 a loader keeps successful thumbnails in memory as well as
+negative and declined results, within its entry and byte limits (1,024 entries /
+32 MiB per loader by default): a tile releases its native bitmap when it scrolls
+off, and a recycled tile is shown again from memory without a decode or a disk
+read. Clear and Off therefore do not change a tile whose thumbnail is still in
+memory; they take effect for it once the limits evict it or its source is
+replaced or closed. A tile no longer in memory reads a saved thumbnail when
+available; with Off, or when Full prevented saving it, the producer generates it
+again. Nothing held in memory is written to disk by the loader. Open folder
 creates the folder if needed and opens it in File
 Explorer (`Launcher.LaunchFolderPathAsync` on Windows 10 1903 and later, else
 `explorer.exe` with the folder as its only argument). Automation identifiers: `Settings.ThumbnailCache`,

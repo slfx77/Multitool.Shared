@@ -14,6 +14,8 @@ namespace Slfx77.Multitool.WinUI.Images;
 ///     Each decode receives its own token, linked to the source session's: recycling or resetting its tile cancels it
 ///     while it runs. A canceled decode is neither cached nor published, even when the decoder ignored the token and
 ///     returned normally.
+///     Every other result, artwork included, is kept in memory within the source's entry and byte limits, so a tile
+///     realized again shows its picture without another decode. Nothing here is written to disk.
 /// </remarks>
 public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
@@ -45,9 +47,11 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="dispatcher">The owning UI dispatcher used only for completed thumbnail publication.</param>
     /// <param name="cellPixels">Positive decoded thumbnail extent.</param>
     /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
-    /// <param name="maximumCacheEntries">Positive non-image result limit per source, including negative and declined results.</param>
+    /// <param name="maximumCacheEntries">
+    ///     Positive resident result limit per source: artwork, negative and declined results each count as one.
+    /// </param>
     /// <param name="maximumCacheBytes">
-    ///     Positive estimated diagnostic/metadata byte limit per source, independent of the disk
+    ///     Positive estimated pixel, diagnostic and metadata byte limit per source, independent of the disk
     ///     cache.
     /// </param>
     /// <param name="decoderOwner">
@@ -129,7 +133,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         return new ValueTask(_disposal);
     }
 
-    /// <summary>Releases the current worker and all cached non-image results once.</summary>
+    /// <summary>Releases the current worker and all cached results, artwork included, once.</summary>
     public void Dispose()
     {
         ThrowIfSynchronousRetirementReentry();
@@ -167,7 +171,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         }, cancellationToken);
     }
 
-    /// <summary>Publishes a source with image results and a bounded cache of results without artwork.</summary>
+    /// <summary>Publishes a source whose results, artwork included, are kept in a bounded memory cache.</summary>
     /// <param name="decode">
     ///     Returns fitted pixels and messages, including messages from a persistent image-cache hit; null is
     ///     a negative result and <see cref="ThumbnailContent.Declined" /> a deliberate refusal with its reason. Its token
@@ -176,9 +180,12 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="cancellationToken">The source snapshot's retirement token.</param>
     /// <remarks>
     ///     Pixels and messages are published under the same source and realization checks; producers never dispatch
-    ///     UI updates. Only results without artwork are cached. A realized tile owns its native bitmap; after recycling,
-    ///     a new request calls the producer again, which may read saved pixels from disk. A declined result is cached
-    ///     and published as a failure is, but its tile shows its declined glyph and reason instead of the failure marker.
+    ///     UI updates. Every result is cached, artwork included, within the loader's entry and byte limits. A realized
+    ///     tile owns its native bitmap; after recycling, a new request is served from the cached pixels without calling
+    ///     the producer. The producer runs again only for a reference the limits evicted, or whose single result is
+    ///     larger than the whole byte limit and so was never kept. The cache belongs to this source: replacing or
+    ///     clearing the source releases it. A declined result is cached and published as a failure is, but its tile
+    ///     shows its declined glyph and reason instead of the failure marker.
     /// </remarks>
     public void BeginContentSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
         CancellationToken cancellationToken = default)
@@ -357,10 +364,11 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="item">The realized source occurrence requesting artwork.</param>
     /// <remarks>
     ///     Expected data and external-decoder failures retain a null cache result until eviction or source refresh, and a
-    ///     declined result is retained the same way. Image results are published without retaining their RGBA buffers
-    ///     in the session cache. Cancellation never publishes a failure marker. A decode its tile
-    ///     canceled is neither cached nor published and a failure it raised is obsolete; a tile realized again meanwhile
-    ///     is queued again. Unexpected faults remain observable through the worker.
+    ///     declined result is retained the same way. Image results keep their fitted RGBA buffers in the session cache
+    ///     under the same limits, so a cache hit publishes artwork without decoding. Cancellation never publishes a
+    ///     failure marker. A decode its tile canceled is neither cached nor published and a failure it raised is
+    ///     obsolete; a tile realized again meanwhile is queued again. Unexpected faults remain observable through the
+    ///     worker.
     /// </remarks>
     private void Work(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
     {
@@ -384,10 +392,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
                 session.Token.ThrowIfCancellationRequested();
                 // A decoder that ignored or outran its tile's cancellation still produced nothing that tile wants.
                 decode.ThrowIfCanceled();
-                if (content?.Image is null)
-                {
-                    session.Cache.Set(item.Reference, content);
-                }
+                session.Cache.Set(item.Reference, content);
             }
 
             if (content?.Image is { } fitted)

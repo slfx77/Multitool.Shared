@@ -12,7 +12,7 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Exercises exact loader cache and worker ownership with only the native presentation boundary substituted.</summary>
 public sealed class ThumbnailLoaderCacheTests
 {
-    /// <summary>Pixels stay on realized tiles; negative and diagnostic entries report real charges, hits and evictions.</summary>
+    /// <summary>Positive, negative and diagnostic entries report real charges, hits and least-recent evictions.</summary>
     [Fact]
     public async Task StatisticsAndTrimmingUseRealPositiveNegativeAndDiagnosticEntries()
     {
@@ -35,19 +35,19 @@ public sealed class ThumbnailLoaderCacheTests
         await RequestAsync(loader, dispatcher, 1);
         await RequestAsync(loader, dispatcher, 2);
         await RequestAsync(loader, dispatcher, 3);
-        Assert.Equal(new CacheStatistics(2, diagnostic.EstimatedCacheBytes + 1, 2, 4, 0), loader.CacheStatistics);
-        Assert.Equal(4, decoded);
+        Assert.Equal(new CacheStatistics(3, diagnostic.EstimatedCacheBytes + 9, 3, 3, 0), loader.CacheStatistics);
+        Assert.Equal(3, decoded);
 
         var submitted = dispatcher.Enqueued;
         loader.Request(first);
         Assert.Equal(submitted, dispatcher.Enqueued);
-        Assert.Equal(1,
+        Assert.Equal(9,
             await Task.Run(() => loader.TrimCacheToBytes(diagnostic.EstimatedCacheBytes),
                 TestContext.Current.CancellationToken));
-        Assert.Equal(new CacheStatistics(1, diagnostic.EstimatedCacheBytes, 2, 4, 1), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(1, diagnostic.EstimatedCacheBytes, 3, 3, 2), loader.CacheStatistics);
         Assert.Equal(submitted, dispatcher.Enqueued);
         Assert.Same(image, first.Thumbnail);
-        Assert.Equal(4, decoded);
+        Assert.Equal(3, decoded);
         Assert.Equal(0, loader.TrimCacheToBytes(long.MaxValue));
         Assert.Throws<ArgumentOutOfRangeException>(() => loader.TrimCacheToBytes(-1));
     }
@@ -85,6 +85,22 @@ public sealed class ThumbnailLoaderCacheTests
         await RequestAsync(loader, dispatcher, 1);
         await RequestAsync(loader, dispatcher, 2);
         Assert.Equal(new CacheStatistics(1, 1, 0, 2, 1), loader.CacheStatistics);
+    }
+
+    /// <summary>Both configured bounds limit retained artwork as they limit negative entries.</summary>
+    /// <param name="maximumEntries">The source cache's entry limit.</param>
+    /// <param name="maximumBytes">The source cache's byte limit.</param>
+    [Theory]
+    [InlineData(1, 32)]
+    [InlineData(10, 7)]
+    public async Task ConfiguredEntryAndByteBudgetsLimitRetainedArtwork(int maximumEntries, long maximumBytes)
+    {
+        using var dispatcher = new DispatcherQueue();
+        await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1, maximumEntries, maximumBytes);
+        loader.BeginContentSession((_, _, _) => Image(1), TestContext.Current.CancellationToken);
+        await RequestAsync(loader, dispatcher, 1);
+        await RequestAsync(loader, dispatcher, 2);
+        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 1), loader.CacheStatistics);
     }
 
     /// <summary>Invalid limits fail at construction before any source worker starts.</summary>
@@ -132,9 +148,9 @@ public sealed class ThumbnailLoaderCacheTests
         {
             var token = await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             var submitted = dispatcher.Enqueued;
-            Assert.Equal(diagnostic.EstimatedCacheBytes,
+            Assert.Equal(diagnostic.EstimatedCacheBytes + 8,
                 await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
-            Assert.Equal(new CacheStatistics(0, 0, 0, 3, 1), loader.CacheStatistics);
+            Assert.Equal(new CacheStatistics(0, 0, 0, 3, 2), loader.CacheStatistics);
             Assert.False(token.IsCancellationRequested);
             Assert.Equal(submitted, dispatcher.Enqueued);
             Assert.Same(bitmap, first.Thumbnail);
@@ -145,7 +161,7 @@ public sealed class ThumbnailLoaderCacheTests
         }
 
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(new CacheStatistics(1, diagnostic.EstimatedCacheBytes, 0, 3, 1), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(1, diagnostic.EstimatedCacheBytes, 0, 3, 2), loader.CacheStatistics);
     }
 
     /// <summary>A detached but blocked worker keeps its real payload visible and trimmable until its drain succeeds.</summary>
@@ -216,16 +232,16 @@ public sealed class ThumbnailLoaderCacheTests
         loader.Request(item);
         await dispatcher.WaitForPendingAsync(TestContext.Current.CancellationToken);
         loader.BeginContentSession((_, _, _) => Image(1), TestContext.Current.CancellationToken);
-        Assert.Equal(new CacheStatistics(0, 0, 0, 1, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 1, 1), loader.CacheStatistics);
         loader.Request(item);
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         Assert.Null(item.Thumbnail);
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(1d, item.ThumbnailWidth);
-        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 1), loader.CacheStatistics);
         await loader.DisposeAsync();
-        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 2), loader.CacheStatistics);
     }
 
     /// <summary>The self-disposal guard leaves failed retirement observable and does not silently retry it.</summary>
@@ -278,7 +294,7 @@ public sealed class ThumbnailLoaderCacheTests
         }
 
         Assert.False(source.IsAlive);
-        Assert.Equal(new CacheStatistics(0, 0, 0, 1, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 1, 1), loader.CacheStatistics);
         GC.KeepAlive(loader);
     }
 

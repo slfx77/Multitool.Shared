@@ -142,6 +142,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.SceneViewProbeWindow(arguments[2], arguments[3], arguments.Length == 5)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-selection-probe"
                 ? new Rendering.SceneSelectionProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-scene-picture-layout-probe"
+                ? new Rendering.SceneSelectionProbeWindow(arguments[2], pictureLayoutOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-visibility-probe"
                 ? new Rendering.NativeViewportLifecycleProbeWindow(arguments[2], visibilityOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-lifecycle-probe"

@@ -151,3 +151,78 @@ ExpandCollapse pattern on the chevrons: screen readers learn the state from the
 switched name, as with the map legend and the collapsible panels. The [callable
 review](complexity/scene-preview-overlays-20261019.json) is written from the
 qualified tree after the gate.
+
+## Picture-first layout (December 7, 2026)
+
+At the owner's request (December 7, 2026: "The entire interface (shared?) should be
+updated to replicate BMT's") a host may lay the preview out as BethesdaMultitool lays
+out its viewer: nothing fixed above the picture, the wireframe toggle on the picture,
+and Save image and the camera commands in a Render pane beside it. For a host that
+opts in, this request overrides the October 18 rule quoted above ("The controls
+shouldn't be an overlay over the render at all") and the gallery README's "buttons
+remain outside the scene viewport": two buttons then lie over the render. Nothing
+changes for a host that makes none of the calls below. AWE and every other existing
+host keep the layout of the sections above, identities included, until they opt in.
+
+The calls, each one way and safe to repeat, in any order:
+
+- `NativeScenePreview.MoveCommandsOntoPicture()` moves the wireframe toggle and the
+  Overlays button out of the command row into a `ResponsiveCommandPanel` that the
+  overlay stage lays over the viewport's top right corner. The panel lies below the
+  Statistics strip, not on it: its top is 8 DIP below the strip's shown height (8 DIP
+  below the viewport's top edge while the strip is hidden), so it moves down when the
+  strip expands and never covers the counts or the strip's chevron. Its right edge is
+  8 DIP inside the viewport's. It ends 8 DIP above the controls help strip and is cut
+  off rather than laid over a strip when the strips leave it no room
+  (`Core/Presentation/SceneOverlayCornerLayout`). It is measured after the strips and
+  never changes the stage's desired size, the viewport's size or the camera aspect;
+  captures read the native frame without it. In map mode it is hidden with the camera
+  commands. `CommandsOnPicture` says whether the call was made.
+- `NativeScenePreview.DetachCameraControls()` takes the camera commands out of the row
+  and returns them (`CameraControls`). `NativeSceneRenderControls.DetachCaptureCommand()`
+  does the same for Save image and its status line, as before. The presenter keeps
+  both bound, localized and disposed. `NativeSceneRenderControls.DetachWireframeToggle()`
+  is the call `MoveCommandsOntoPicture` makes; a host with its own place for the
+  toggle may call it instead, and must then not call `MoveCommandsOntoPicture`.
+- `SceneRenderPane` (in `Slfx77.Multitool.WinUI/Rendering`, so a viewer that does not
+  use the Direct3D 12 preview can host it too) shows what the host gives it under
+  three headings: `Capture`, `Camera` and `Output`, the host's own export settings. A
+  section without content, or whose content is collapsed, is collapsed with its
+  heading. `UnavailableReason`, the host's own translated text, replaces the capture
+  content while the shown viewer cannot save its picture.
+
+After the first of these calls the command row takes room only while one of the
+commands left in it is shown: with the view mode and scene selectors hidden and the
+render controls emptied, the row and its 8 DIP margin collapse and the picture starts
+at the preview's top edge. A host that leaves the camera or Save image commands in the
+row keeps the row.
+
+`NativeSceneRenderControls.WireframeChanged` is raised after `Wireframe` changed
+value, whether the user pressed the toggle or the host set the view's wireframe. A
+host with 3D surfaces the Shared toggle does not reach (a web viewer, a world viewer)
+applies the value to them from this event. While the native preview is hidden its
+toggle is hidden with it, so such a host keeps a wireframe control of its own on those
+surfaces and sets the value on the native view when that view is shown again.
+
+Tab and reading order with the commands on the picture: the command row while it
+shows, the Statistics chevron, the wireframe toggle, the Overlays button, the
+viewport, the help chevron, then the rows below. The on-picture panel has no
+background, so only its two buttons take input from the viewport.
+
+Automation identities: the panel is `<prefix>.Corner`; on the picture the toggle is
+`<prefix>.Wireframe` (it is `SceneRender.Wireframe` while it lies in the row); the
+Overlays button stays `<prefix>.Overlays`. The pane is `SceneRender.Pane` with
+`SceneRender.Pane.Capture`, `SceneRender.Pane.Camera` and `SceneRender.Pane.Output`,
+each heading with `.Heading`, and `SceneRender.Unavailable` for the reason; a window
+with more than one pane gives each its own `AutomationPrefix`. The headings are the
+shared texts `SceneRender.Section.Capture`, `SceneRender.Section.Camera` and
+`SceneRender.Section.Output`. Panels have no automation peer, so `<prefix>.Corner` and
+the pane's section identities are read in process, as the probe reads them, while the
+buttons and the headings are visible to UI Automation.
+
+The placement is lifted from BethesdaMultitool; the NOTICE files beside the code name
+the donor files and commits. The ControlGallery's `--native-scene-selection-probe`
+ends with this layout, and `--native-scene-picture-layout-probe` shows it alone and
+stays open for a screenshot (see its README). Not checked: the keyboard focus walk,
+popups and pointer input with the commands on the picture, and a viewport so small
+that the strips leave the commands no room.

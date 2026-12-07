@@ -10,7 +10,6 @@ using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Images;
-using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.WinUI.Workflows;
@@ -26,9 +25,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
 {
     private readonly SplitButton _capture = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
     private readonly MenuFlyout _captureMenu = new();
-    private readonly ResponsiveCommandPanel _commands = new();
     private readonly MenuFlyoutItem _copyCommand = new();
-    private readonly StackPanel _panel = new() { Spacing = 8 };
+    private readonly NativeSceneRenderCommandSlots _slots;
 
     private readonly TextBlock _status = new()
         { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
@@ -41,7 +39,6 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
 
     private Task _captureTask = Task.CompletedTask;
     private bool _commandCopied;
-    private StackPanel? _detachedCapture;
     private bool _disposed;
     private ModelDocument? _document;
     private string? _error;
@@ -60,11 +57,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <summary>Creates stock rendering and capture controls without acquiring graphics, a source or a playback clock.</summary>
     public NativeSceneRenderControls()
     {
-        _commands.Children.Add(_toggle);
-        _commands.Children.Add(_capture);
-        _panel.Children.Add(_commands);
-        _panel.Children.Add(_status);
-        Content = _panel;
+        _slots = new NativeSceneRenderCommandSlots(this, _toggle, _capture, _status);
+        Content = _slots.Root;
         AutomationProperties.SetAutomationId(_toggle, "SceneRender.Wireframe");
         AutomationProperties.SetAutomationId(_status, "SceneRender.Status");
         AutomationProperties.SetAutomationId(_capture, "SceneRender.SaveImage");
@@ -82,28 +76,40 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <returns>The panel that now holds both; repeated calls return the same panel.</returns>
     /// <remarks>
     ///     This control keeps their captions, availability and status current, and still owns the capture job.
-    ///     The wireframe toggle stays here. Place the returned panel once; it is not returned to this control.
+    ///     The wireframe toggle stays here unless <see cref="DetachWireframeToggle" /> takes it. Place the returned
+    ///     panel once; it is not returned to this control.
     /// </remarks>
     public FrameworkElement DetachCaptureCommand()
     {
         VerifyAccess();
-        if (_detachedCapture is not null)
-        {
-            return _detachedCapture;
-        }
+        return _slots.DetachCapture();
+    }
 
-        _commands.Children.Remove(_capture);
-        _panel.Children.Remove(_status);
-        _capture.HorizontalAlignment = HorizontalAlignment.Stretch;
-        _detachedCapture = new StackPanel { Spacing = 8 };
-        _detachedCapture.Children.Add(_capture);
-        _detachedCapture.Children.Add(_status);
-        return _detachedCapture;
+    /// <summary>Moves the wireframe toggle out of this control, for a host that places it elsewhere, such as over the picture.</summary>
+    /// <returns>The toggle; repeated calls return the same element.</returns>
+    /// <remarks>
+    ///     This control keeps the toggle current, applies it to the bound view and raises <see cref="WireframeChanged" />.
+    ///     Place the returned element once. A control that has given both commands away collapses itself.
+    /// </remarks>
+    public FrameworkElement DetachWireframeToggle()
+    {
+        VerifyAccess();
+        return _slots.DetachToggle();
     }
 
     /// <summary>Gets the last observed wireframe setting, retained across clear and language changes.</summary>
     /// <remarks>Use this value in the next source's initial appearance before binding its controls.</remarks>
     public bool Wireframe { get; private set; }
+
+    /// <summary>Occurs on the UI thread after <see cref="Wireframe" /> changed value.</summary>
+    /// <remarks>
+    ///     Raised when the bound view reports another setting: a press of the toggle, a host's call on the view, or a
+    ///     newly bound view whose setting differs. Clearing a binding raises nothing.
+    /// </remarks>
+    public event EventHandler? WireframeChanged;
+
+    /// <summary>Gets whether this control still shows a command of its own; false once a host has taken both.</summary>
+    internal bool HoldsCommands => _slots.HoldsCommands;
 
     /// <summary>Revokes capture requests and drains the native picker and PNG write before borrowed window services retire.</summary>
     /// <returns>The single outstanding capture task, if any; repeated calls observe the same retirement.</returns>
@@ -283,8 +289,19 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
                snapshot.State is NativeSceneViewState.Prepared or NativeSceneViewState.Presented;
     }
 
-    /// <summary>Reflects actual rendering state without generating a user command or losing an unbound preference.</summary>
+    /// <summary>Reflects actual rendering state, then tells the host when the wireframe setting changed.</summary>
     private void RefreshState()
+    {
+        var wireframe = Wireframe;
+        ReflectState();
+        if (Wireframe != wireframe && !_disposed)
+        {
+            WireframeChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Reflects actual rendering state without generating a user command or losing an unbound preference.</summary>
+    private void ReflectState()
     {
         var generation = _generation;
         var snapshot = _view?.Snapshot;

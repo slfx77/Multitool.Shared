@@ -10,10 +10,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>The Overlays button at the end of a scene preview's command row: one menu item per overlay strip.</summary>
 /// <remarks>
-///     The button lies in the command row above the viewport, in the app's theme, never over the render; the preview
-///     hides it with the camera and render controls in map mode. Each item reports a change of its checked state,
-///     however it was made (a click, the keyboard or the automation Toggle pattern), with the other strip unchanged;
-///     <see cref="SetChecked" /> follows the preview's state without reporting. Use on the owning UI thread.
+///     The button lies in the command row above the viewport, in the app's theme, and not over the render unless the
+///     host moved the preview's commands onto the picture (<see cref="NativeScenePreview.MoveCommandsOntoPicture" />):
+///     it then lies over the viewport's top right corner, after the wireframe toggle and below the Statistics strip.
+///     The preview hides it with the camera and render controls in map mode. Each item reports a change of its
+///     checked state, however it was made (a click, the keyboard or the automation Toggle pattern), with the other
+///     strip unchanged; <see cref="SetChecked" /> follows the preview's state without reporting. Use on the owning UI
+///     thread.
 /// </remarks>
 internal sealed class NativeSceneOverlayOptions
 {

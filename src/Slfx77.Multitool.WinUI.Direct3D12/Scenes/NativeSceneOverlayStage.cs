@@ -27,6 +27,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         (<see cref="NativeSceneOverlayStrip" />).
 ///     </para>
 ///     <para>
+///         A preview that moved its commands onto the picture gives the stage their panel (<see cref="SetCorner" />).
+///         It becomes the second child, after the Statistics strip and before the viewport, with Canvas.ZIndex 1, and
+///         lies over the viewport's top right corner below the Statistics strip
+///         (<see cref="SceneOverlayCornerLayout" />): it moves down when that strip expands, up when it hides, and is
+///         cut off before it would reach the controls help strip. The panel is measured after the strips and never
+///         changes the stage's desired size; the preview shows and hides it. A stage that was given no panel is laid
+///         out exactly as before.
+///     </para>
+///     <para>
 ///         The stage measures as its viewport, and as the map in map mode, so no strip, expansion or toggle changes the
 ///         viewport's size or the camera aspect. Each strip is measured at the stage's width basis and at
 ///         <see cref="SceneOverlayStripLayout.MaximumExpandedShare" /> of its height basis, the expanded cap, so a size
@@ -59,6 +68,7 @@ internal sealed class NativeSceneOverlayStage : Panel
     private readonly MapPreviewControl? _map;
     private readonly NativeSceneView _view;
     private Size? _arranged;
+    private FrameworkElement? _corner;
     private Size _available;
     private Size _basis;
     private string? _helpKey;
@@ -145,7 +155,8 @@ internal sealed class NativeSceneOverlayStage : Panel
     internal TextBlock ControlsHelpText { get; } = new();
 
     /// <summary>
-    ///     Gets the Overlays button and its menu, which the preview places at the end of its command row.
+    ///     Gets the Overlays button and its menu, which the preview places at the end of its command row, or over the
+    ///     viewport's corner once its commands moved onto the picture.
     /// </summary>
     internal NativeSceneOverlayOptions Options { get; }
 
@@ -306,9 +317,33 @@ internal sealed class NativeSceneOverlayStage : Panel
         ApplyState();
     }
 
-    /// <summary>Measures the viewport and the map, then each strip at the width basis and the expanded cap.</summary>
+    /// <summary>
+    ///     Places the preview's on-picture commands over the viewport's top right corner, below the Statistics strip.
+    /// </summary>
+    /// <param name="corner">The commands' panel, without a parent; the preview shows and hides it.</param>
+    /// <exception cref="ArgumentNullException">The panel is null.</exception>
+    /// <exception cref="InvalidOperationException">The stage already holds on-picture commands.</exception>
+    internal void SetCorner(FrameworkElement corner)
+    {
+        ArgumentNullException.ThrowIfNull(corner);
+        if (_corner is not null)
+        {
+            throw new InvalidOperationException("This overlay stage already holds its on-picture commands.");
+        }
+
+        _corner = corner;
+        Canvas.SetZIndex(corner, 1);
+        // After the Statistics strip and before the viewport, so keyboard focus still follows the screen downwards.
+        Children.Insert(1, corner);
+        InvalidateMeasure();
+    }
+
+    /// <summary>
+    ///     Measures the viewport and the map, then each strip at the width basis and the expanded cap, then the
+    ///     on-picture commands at the width they may take.
+    /// </summary>
     /// <param name="availableSize">The host's constraint.</param>
-    /// <returns>The viewport's desired size, or the map's in map mode; never the strips'.</returns>
+    /// <returns>The viewport's desired size, or the map's in map mode; never the strips' or the commands'.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
         _view.Measure(availableSize);
@@ -320,12 +355,13 @@ internal sealed class NativeSceneOverlayStage : Panel
         var strip = new Size(_basis.Width, SceneOverlayStripLayout.ExpandedHeightLimit(_basis.Height));
         StatisticsStrip.Measure(strip);
         ControlsHelpStrip.Measure(strip);
+        _corner?.Measure(new Size(SceneOverlayCornerLayout.AvailableWidth(_basis.Width), double.PositiveInfinity));
         return desired;
     }
 
     /// <summary>
-    ///     Arranges the viewport and the map over the whole stage and the strips along its top and bottom edges, then
-    ///     corrects a basis an unbounded measure guessed.
+    ///     Arranges the viewport and the map over the whole stage, the strips along its top and bottom edges and the
+    ///     on-picture commands between them at the right edge, then corrects a basis an unbounded measure guessed.
     /// </summary>
     /// <param name="finalSize">The stage's size.</param>
     /// <returns>The same size.</returns>
@@ -338,6 +374,17 @@ internal sealed class NativeSceneOverlayStage : Panel
         StatisticsStrip.Arrange(new Rect(0, 0, finalSize.Width, top));
         var bottom = Math.Min(ControlsHelpStrip.LayoutHeight, finalSize.Height);
         ControlsHelpStrip.Arrange(new Rect(0, finalSize.Height - bottom, finalSize.Width, bottom));
+        if (_corner is { } corner)
+        {
+            // A collapsed strip keeps the height it last showed at, so only a shown strip moves or limits the commands.
+            var above = StatisticsStrip.Visibility == Visibility.Visible ? top : 0;
+            var below = ControlsHelpStrip.Visibility == Visibility.Visible ? bottom : 0;
+            var width = SceneOverlayCornerLayout.Width(finalSize.Width, corner.DesiredSize.Width);
+            corner.Arrange(new Rect(SceneOverlayCornerLayout.Left(finalSize.Width, width),
+                SceneOverlayCornerLayout.Top(above), width,
+                SceneOverlayCornerLayout.Height(finalSize.Height, above, below, corner.DesiredSize.Height)));
+        }
+
         var moved = SceneOverlayStripLayout.NeedsRemeasure(_available.Width, _basis.Width, finalSize.Width) ||
                     SceneOverlayStripLayout.NeedsRemeasure(_available.Height, _basis.Height, finalSize.Height);
         _arranged = finalSize;

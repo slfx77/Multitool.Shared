@@ -42,6 +42,14 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 ///     in the one check that measures it without a height limit; ruler text blocks beside it give every expectation
 ///     about the strips' text independently of the strips. The launcher must retain a process deadline if native
 ///     shutdown cannot drain.
+///     <para>
+///         The overlay stage ends with the picture-first layout (owner request, December 7, 2026): the host's opt-in
+///         calls move the wireframe toggle and the Overlays button onto the picture and the Save image and camera
+///         commands into a render pane beside the preview, and <see cref="ScenePictureLayoutChecks" /> checks the
+///         result. Up to that point the preview is the default layout, so every earlier check also shows that a host
+///         which opts into nothing is unchanged. The picture-layout route runs only that last part and leaves the
+///         window open for a screenshot; its report is written when the window is closed.
+///     </para>
 /// </remarks>
 internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
 {
@@ -55,6 +63,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     private const string Shown = "shown";
     private const string Hidden = "hidden";
     private const string Expanded = "expanded";
+    private const string Picture = "picture";
     private const string OverlayName = "probe-model.nif";
     private const string SelectedPartName = "duplicate";
     private const string DetailsId = "SceneInspection.ShowDetails";
@@ -71,6 +80,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     private const double ViewportMinimum = 160;
     private const double ScrollHostHeight = 700;
     private const double WideHostWidth = 640;
+    private const double PaneWidth = 280;
     private const double Tolerance = 0.5;
     private const double StripPadding = 8;
     private const double StripVerticalPadding = 4;
@@ -100,7 +110,8 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         "The H key, pointer input on the strips and chevrons, and Enter or Space on a focused chevron",
         "The chevrons' expansion state through an ExpandCollapse pattern (screen readers hear the switched name)",
         "Right-to-left, fractional display scales and text scales other than the machine's",
-        "High contrast unless the system runs it"];
+        "High contrast unless the system runs it",
+        "With the commands on the picture: the keyboard focus walk, popups, pointer input and commands that strips leave no room for"];
     private static readonly string[] Languages = ["en-US", DisplayLanguage.PseudoLanguage];
     private static readonly (double Width, double Height)[] Sizes = [(LargeSide, LargeSide), (SmallWidth, SmallHeight)];
     private static readonly double[] ScanWidths = [NarrowestWidth, NarrowSide, SmallWidth, LargeSide, 600, 1000, 1600];
@@ -141,13 +152,16 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     private readonly Canvas _rulers = new() { IsHitTestVisible = false, Opacity = 0 };
     private readonly TextBlock _ruler = new() { TextTrimming = TextTrimming.None };
     private readonly NativeScenePreview _preview = new() { AutomationPrefix = Prefix };
+    private readonly SceneRenderPane _pane = new() { VerticalAlignment = VerticalAlignment.Top };
+    private readonly ScenePictureLayoutChecks _picture;
+    private readonly bool _pictureLayoutOnly;
     private readonly DisplayLanguage _language = new(GalleryStrings.Create);
     private readonly LocalizationController _localization;
     private readonly BrowserSession _browser = new();
     private readonly Direct3D12Graphics _graphics = new();
     private readonly NativeScenePresenter _presenter;
     private readonly WindowLifetime _lifetime;
-    private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(180));
+    private readonly CancellationTokenSource _shutdown;
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
     private readonly List<string> _expectedDiagnostics = [];
@@ -168,23 +182,41 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Reserves one new JSON report and mounts the same native presenter composition used by consumers.</summary>
     /// <param name="reportPath">A fresh report path whose parent directory already exists.</param>
-    internal SceneSelectionProbeWindow(string reportPath)
+    /// <param name="pictureLayoutOnly">
+    ///     True shows one fixture in the picture-first layout with its render pane, checks only that layout and leaves
+    ///     the window open for a screenshot; the report is written when the window is closed.
+    /// </param>
+    internal SceneSelectionProbeWindow(string reportPath, bool pictureLayoutOnly = false)
     {
+        _pictureLayoutOnly = pictureLayoutOnly;
+        // A window held open for a screenshot has no run deadline; its launcher closes it.
+        _shutdown = pictureLayoutOnly
+            ? new CancellationTokenSource()
+            : new CancellationTokenSource(TimeSpan.FromSeconds(180));
         _reportPath = Path.GetFullPath(reportPath);
         File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read).Dispose();
         _localization = new LocalizationController(_language);
         var services = new WindowWorkflowServices(this, _localization, _ => { }, (_, _) => { }, OnWorkflowFailure);
         _presenter = new NativeScenePresenter(_preview, _graphics, services);
+        // The pane's headings follow the window's language through the owner assigned here, as under an application shell.
+        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_pane, _localization);
+        _picture = new ScenePictureLayoutChecks(_preview, _pane, Prefix, _language, CheckOverlay, SettleAsync,
+            SetStageSizeAsync);
         _rulers.Children.Add(_ruler);
         AutomationProperties.SetAccessibilityView(_rulers, AccessibilityView.Raw);
         _host.Content = _preview;
         UseFixedHost();
         var layout = new Grid();
+        // The pane's column is empty, and so without width, until the picture layout gives the pane its content.
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(_pane, 1);
         layout.Children.Add(_rulers);
         layout.Children.Add(_host);
+        layout.Children.Add(_pane);
         _root.Content = layout;
         Content = _root;
-        Title = "Native scene selection probe";
+        Title = pictureLayoutOnly ? "Native scene picture layout" : "Native scene selection probe";
         AppWindow.Resize(new SizeInt32(1400, 1400));
         _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
         _root.Loaded += OnLoaded;
@@ -321,9 +353,74 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     private async void OnLoaded(object sender, RoutedEventArgs args)
     {
         _root.Loaded -= OnLoaded;
-        _run = RunAsync();
+        _run = _pictureLayoutOnly ? RunPictureLayoutAsync() : RunAsync();
         await _run;
-        await _lifetime.CloseAsync();
+        // The picture-layout route stays open for a screenshot; closing the window writes its report.
+        if (!_pictureLayoutOnly)
+        {
+            await _lifetime.CloseAsync();
+        }
+    }
+
+    /// <summary>
+    ///     Runs the picture-layout route: checks the picture-first layout and leaves it on screen with the single-scene
+    ///     fixture, the stage 420 x 420, in English.
+    /// </summary>
+    /// <returns>Completion of the checks; the window stays open until it is closed.</returns>
+    private async Task RunPictureLayoutAsync()
+    {
+        try
+        {
+            await _browser.ReplaceAsync(new FolderAssetSource(Path.GetTempPath()), _shutdown.Token);
+            await CheckPictureLayoutAsync();
+            _completed = true;
+            if (_overlayFailures.Count != 0)
+            {
+                _failures.Add("Native scene picture-layout checks failed: " + string.Join(", ", _overlayFailures));
+            }
+        }
+        catch (Exception failure)
+        {
+            ReportFailure(failure);
+        }
+    }
+
+    /// <summary>
+    ///     Checks the default layout once more, makes the host's opt-in calls and checks the picture-first layout: the
+    ///     commands' places and identities, the render pane, the corner below the Statistics strip, the controls over
+    ///     the viewport under the new rule, the row above the picture with and without selectors, map mode and the
+    ///     wireframe event.
+    /// </summary>
+    /// <returns>
+    ///     Completion with the single-scene fixture shown, the stage 420 x 420, in English. The opt-in is one way: the
+    ///     preview keeps the picture-first layout for whatever runs afterwards.
+    /// </returns>
+    private async Task CheckPictureLayoutAsync()
+    {
+        _language.SetLanguage(Languages[0]);
+        await SettleAsync();
+        _picture.CheckDefaultLayout();
+        _pane.Width = PaneWidth;
+        _pane.Margin = new Thickness(16, 0, 0, 0);
+        _picture.MoveOntoPicture();
+        var several = CreateOverlayDocument();
+        await ShowAsync(several, OverlayCoordinates);
+        await WaitForShownAsync(several, 1);
+        await SetStageSizeAsync(LargeSide, LargeSide);
+        await StabilizeAsync(Help());
+        _picture.CheckCommands();
+        CheckOverlayIdentities(Picture);
+        await _picture.CheckPaneAsync();
+        await _picture.CheckCornerAsync();
+        await CheckControlsOutsideAsync(Picture);
+        await _picture.CheckRowAsync(true, "with-selectors");
+        await _picture.CheckMapAsync();
+        await _picture.CheckWireframeChangedAsync();
+        var single = CreateAnimatedDocument();
+        await ShowAsync(single);
+        await WaitForShownAsync(single, 0);
+        await SetStageSizeAsync(LargeSide, LargeSide);
+        await _picture.CheckRowAsync(false, "without-selectors");
     }
 
     /// <summary>Exercises scene changes through the actual native selector and waits for acknowledged frames.</summary>
@@ -400,8 +497,8 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     ///     statistics, the unplaced diagnostic control, the idle help and inspection row, the controls outside the
     ///     viewport, the visibility event, the viewport's size, the native capture, contrast, the unbounded measure,
     ///     the one-line height, the chevron rule, expansion and its cap, hit testing, popups, focus, the tab order, the
-    ///     authored camera's help, map mode and the selected state with its details flyout; then the error state and
-    ///     the animated fixture.
+    ///     authored camera's help, map mode and the selected state with its details flyout; then the error state, the
+    ///     animated fixture and, last because the host's opt-in is one way, the picture-first layout.
     /// </summary>
     /// <param name="replacement">The presented replacement document, shown again at scene 1 when the stage ends.</param>
     /// <returns>Completion after every overlay check was recorded and the replacement presents again.</returns>
@@ -429,6 +526,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             await CheckSelectedStateAsync();
             await CheckErrorStateAsync();
             await CheckAnimatedStateAsync(animated);
+            await CheckPictureLayoutAsync();
         }
         finally
         {
@@ -548,10 +646,12 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
 
     /// <summary>
     ///     Checks the strips' identities and names: both strips are named groups, their texts and chevrons carry their
-    ///     identities, the Overlays button is the last command, its items carry theirs, every name is non-empty in the
-    ///     current language and no element of the v1 controls strip remains.
+    ///     identities, the Overlays button is the last command (of the row above the viewport, or of the panel over the
+    ///     viewport's corner once the host moved the commands onto the picture), its items carry theirs, every name is
+    ///     non-empty in the current language and no element of the v1 controls strip remains.
     /// </summary>
-    private void CheckOverlayIdentities()
+    /// <param name="state">A suffix for the check's name, or null for the default layout's check.</param>
+    private void CheckOverlayIdentities(string? state = null)
     {
         var overlay = _preview.Overlay;
         var strings = Strings();
@@ -595,7 +695,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         var childOrder = statisticsIndex >= 0 && statisticsIndex < viewIndex && viewIndex < helpIndex;
         var peerOrder = PeerOrder(overlay.StatisticsStrip, StagePeerIds);
         var peersInOrder = peerOrder[0] >= 0 && peerOrder[0] < peerOrder[1] && peerOrder[1] < peerOrder[2];
-        CheckOverlay("overlay-elements-identified-and-named",
+        CheckOverlay("overlay-elements-identified-and-named" + (state is null ? "" : "-" + state),
             Array.TrueForAll(identities, static entry => entry.Found) && statisticsGroup && helpGroup && lastCommand &&
             statisticsItem == Prefix + ".Overlays.Statistics" && helpItem == Prefix + ".Overlays.ControlsHelp" &&
             named && noControls && childOrder && peersInOrder,
@@ -681,8 +781,11 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <summary>
     ///     Checks at 420 x 420 and 320 x 240 in English that no shown control under the preview other than the
     ///     chevrons, and outside the view, shares area with the stage, and that no shown scroll viewer lies in it.
+    ///     Once the host moved the commands onto the picture, the wireframe toggle and the Overlays button are the two
+    ///     controls admitted over the stage, and only where the rule puts them: below the Statistics strip, 8 DIP
+    ///     inside the viewport's right edge and apart from both strips.
     /// </summary>
-    /// <param name="state">The state: typical, selected, error or animated.</param>
+    /// <param name="state">The state: typical, selected, error, animated or picture.</param>
     /// <returns>Completion at 420 x 420.</returns>
     private async Task CheckControlsOutsideAsync(string state)
     {
@@ -703,17 +806,23 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>
-    ///     Lists the shown controls that share area with the stage and the shown scroll viewers inside it.
+    ///     Lists the shown controls that share area with the stage and the shown scroll viewers inside it, and reads
+    ///     the on-picture commands against their rule.
     /// </summary>
-    /// <returns>Whether there are none, with the stage's bounds and each offender.</returns>
+    /// <returns>
+    ///     Whether there are none and the on-picture commands, absent in the default layout, lie where the rule puts
+    ///     them, with the stage's bounds, each offender and the commands' record.
+    /// </returns>
     private (bool Clear, JsonObject Detail) ReadControlsOutside()
     {
         var overlay = _preview.Overlay;
         var stage = BoundsInPreview(overlay);
         UIElement[] chevrons = [overlay.StatisticsStrip.Chevron, overlay.ControlsHelpStrip.Chevron];
+        var (cornerHolds, corner) = _picture.ReadCorner();
         var over = Descendants(_preview).OfType<Control>()
             .Where(control => !ReferenceEquals(control, _preview) && IsShown(control) && !IsWithin(control, _preview.View) &&
                               !Array.Exists(chevrons, chevron => IsWithin(control, chevron)) &&
+                              !_picture.IsOnPictureCommand(control) &&
                               Intersects(BoundsInPreview(control), stage))
             .ToArray();
         var scrollers = Descendants(overlay).OfType<ScrollViewer>()
@@ -727,10 +836,10 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             });
         }
 
-        return (over.Length == 0 && scrollers == 0, new JsonObject
+        return (over.Length == 0 && scrollers == 0 && cornerHolds, new JsonObject
         {
             ["stageX"] = stage.X, ["stageY"] = stage.Y, ["stageWidth"] = stage.Width, ["stageHeight"] = stage.Height,
-            ["controlsOverStage"] = offenders, ["scrollViewersInStage"] = scrollers
+            ["controlsOverStage"] = offenders, ["scrollViewersInStage"] = scrollers, ["onPictureCommands"] = corner
         });
     }
 
@@ -2549,7 +2658,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <returns>Whether each command stop's row child comes at or after the previous one's.</returns>
     private bool CommandsInRowOrder(List<DependencyObject?> elements)
     {
-        if (VisualTreeHelper.GetParent(_preview.CameraControls) is not Panel commands)
+        if (CommandRow() is not { } commands)
         {
             return false;
         }
@@ -3580,13 +3689,27 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
                !string.IsNullOrWhiteSpace(name) && peer.GetName() == name;
     }
 
-    /// <summary>Tests whether an element is the last child of the command row that holds the camera controls.</summary>
+    /// <summary>
+    ///     Tests whether an element ends the preview's commands: the last child of the command row, or, once the host
+    ///     moved the commands onto the picture, the last child of the panel over the viewport's corner.
+    /// </summary>
     /// <param name="element">The element.</param>
-    /// <returns>True when it is the row's last command.</returns>
+    /// <returns>True when it is the last command of the row or of the corner.</returns>
     private bool IsLastCommand(UIElement element)
     {
-        return VisualTreeHelper.GetParent(_preview.CameraControls) is Panel commands && commands.Children.Count > 0 &&
+        var commands = _preview.CommandsOnPicture ? FindById<Panel>(_preview, Prefix + ".Corner") : CommandRow();
+        return commands is not null && commands.Children.Count > 0 &&
                ReferenceEquals(commands.Children[commands.Children.Count - 1], element);
+    }
+
+    /// <summary>Gets the command row above the viewport.</summary>
+    /// <returns>
+    ///     The panel that holds the scene selector, which no host takes out of the row, or null before the preview is
+    ///     mounted.
+    /// </returns>
+    private Panel? CommandRow()
+    {
+        return VisualTreeHelper.GetParent(_preview.SceneSelector) as Panel;
     }
 
     /// <summary>Tests whether a strip is hidden: collapsed, its chevron not shown.</summary>
@@ -3630,7 +3753,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             return FocusStop.StripText;
         }
 
-        if (VisualTreeHelper.GetParent(_preview.CameraControls) is Panel commands && IsWithin(stop, commands))
+        if (CommandRow() is { } commands && IsWithin(stop, commands))
         {
             return FocusStop.Command;
         }
@@ -3890,7 +4013,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="first">The first rectangle.</param>
     /// <param name="second">The second rectangle.</param>
     /// <returns>True when they share area.</returns>
-    private static bool Intersects(Rect first, Rect second)
+    internal static bool Intersects(Rect first, Rect second)
     {
         return first.Width > 0 && first.Height > 0 && second.Width > 0 && second.Height > 0 &&
                first.X < second.X + second.Width && second.X < first.X + first.Width &&
@@ -3900,7 +4023,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <summary>Tests whether an element and its visual ancestors are visible and it has a size.</summary>
     /// <param name="element">The element.</param>
     /// <returns>True when it is shown.</returns>
-    private static bool IsShown(FrameworkElement element)
+    internal static bool IsShown(FrameworkElement element)
     {
         if (element.ActualWidth <= 0 || element.ActualHeight <= 0) return false;
         for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
@@ -3915,7 +4038,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="element">The element.</param>
     /// <param name="ancestor">The subtree's root.</param>
     /// <returns>True when the element is the root or below it.</returns>
-    private static bool IsWithin(DependencyObject element, DependencyObject ancestor)
+    internal static bool IsWithin(DependencyObject element, DependencyObject ancestor)
     {
         for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
         {
@@ -4021,7 +4144,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="root">The subtree's root.</param>
     /// <param name="automationId">The identity.</param>
     /// <returns>The element, or null.</returns>
-    private static T? FindById<T>(DependencyObject root, string automationId) where T : DependencyObject
+    internal static T? FindById<T>(DependencyObject root, string automationId) where T : DependencyObject
     {
         var pending = new Stack<DependencyObject>();
         pending.Push(root);
@@ -4038,7 +4161,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <summary>Polls a condition on the UI thread for at most ten seconds.</summary>
     /// <param name="condition">The condition.</param>
     /// <returns>Whether it held in time.</returns>
-    private static async Task<bool> WaitUntilAsync(Func<bool> condition)
+    internal static async Task<bool> WaitUntilAsync(Func<bool> condition)
     {
         var elapsed = Stopwatch.StartNew();
         while (elapsed.Elapsed < TimeSpan.FromSeconds(10))
@@ -4379,7 +4502,11 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         await disposal;
         try
         {
-            if (_completed) Check("window-disposal-cancels-and-drains-held-preparation", cancellationObserved && _completedHolds == 2);
+            // The picture-layout route holds no preparation; only the full run arms one before the window closes.
+            if (_completed && !_pictureLayoutOnly)
+            {
+                Check("window-disposal-cancels-and-drains-held-preparation", cancellationObserved && _completedHolds == 2);
+            }
             Check("native-leases-retire-before-graphics", _preview.View.Snapshot.State == NativeSceneViewState.Disposed && _graphics.LeaseCount == 0);
         }
         catch (Exception failure) { ReportFailure(failure); }
@@ -4399,7 +4526,8 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         Closed -= OnClosed;
         File.WriteAllText(_reportPath, JsonSerializer.Serialize(new
         {
-            probe = "native-scene-selection", completed = _completed, released = _released,
+            probe = "native-scene-selection", route = _pictureLayoutOnly ? "picture-layout" : "full",
+            completed = _completed, released = _released,
             graphicsReleased = _graphicsReleased, windowClosed = true,
             passed = _completed && _released && _failures.Count == 0,
             checks = _checks, preparations = _preparations, completedHolds = _completedHolds,

@@ -2,6 +2,9 @@
 Set-StrictMode -Version Latest
 # Production callers share this fixed pool. Tests replace it only inside their module instance.
 $script:MultitoolBuildMutexPrefix = 'Global\Multitool.Build.v1'
+# Machine-wide build slots. Three since December 7, 2026 (64 GiB of memory); a copy that still counts two shares
+# slots one and two with this one, so mixed copies never exceed three builds.
+$script:MultitoolBuildSlotCount = 3
 $script:MultitoolBuildQueueDirectory = [IO.Path]::Combine(
     [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData), 'Multitool', 'BuildAdmission')
 
@@ -300,7 +303,7 @@ function Remove-MultitoolBuildRequest {
 
 function Enter-MultitoolBuildSlot {
     <#
-    .SYNOPSIS Queues before checkout exclusion, then acquires one of the unchanged two machine-wide slots.
+    .SYNOPSIS Queues before checkout exclusion, then acquires one of the machine-wide slots.
     .DESCRIPTION Known root sessions alternate with one pass per distinct session over a pending turn.
     Dead/expired tickets are removed. One deadline covers queue, checkout, slots and memory admission;
     external memory/file calls retain their existing external duration. Release on the acquiring thread.
@@ -356,8 +359,8 @@ function Enter-MultitoolBuildSlot {
                     Write-MultitoolBuildQueue $lease.QueuePath $state
                 }
                 $candidates = @(Get-MultitoolBuildCandidates $state)
-                for ($i = 0; $i -lt 2 -and $null -eq $lease.Slot; $i++) {
-                    $index = 1 + (($PID + $i) % 2)
+                for ($i = 0; $i -lt $script:MultitoolBuildSlotCount -and $null -eq $lease.Slot; $i++) {
+                    $index = 1 + (($PID + $i) % $script:MultitoolBuildSlotCount)
                     $slot = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.slot$index")
                     $slotHeld = $false
                     try {
@@ -750,7 +753,7 @@ function Invoke-MultitoolBuild {
         [ValidateSet('Development', 'Full', 'Fast')][string]$AnalyzerProfile,
         [switch]$SkipAnalyzers, [Nullable[bool]]$CompilerParallel = $null,
         [ValidateRange(0, 64)][int]$MaxNodes = 0,
-        [ValidateSet(2)][int]$MaxConcurrentBuilds = 2,
+        [ValidateSet(2, 3)][int]$MaxConcurrentBuilds = 3,
         [ValidateRange(0, 1024)][double]$CompilerHeapCapGB = 0,
         [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 0 } else { 4 }),
         [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4,
@@ -792,7 +795,7 @@ function Invoke-MultitoolBuild {
         $plan = Get-MultitoolBuildPlan @parameters
         $memoryStatus = Get-MultitoolBuildMemoryStatus $lease $MinFreeGB $MinCommitHeadroomGB
         $sessionStatus = if ($session) { $session } else { 'anonymous (FIFO, no bypass)' }
-        Write-Host "Build slot $($lease.SlotIndex)/2; session $sessionStatus; $memoryStatus."
+        Write-Host "Build slot $($lease.SlotIndex)/$script:MultitoolBuildSlotCount; session $sessionStatus; $memoryStatus."
         if ($session) { $plan.Environment['MULTITOOL_BUILD_SESSION_ID'] = $session }
         foreach ($entry in $plan.Environment.GetEnumerator()) {
             $saved[$entry.Key] = [Environment]::GetEnvironmentVariable($entry.Key, 'Process')

@@ -9,11 +9,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     No GPU owner is created here. The adopting controller must retain this result until every
 ///     GPU dependent has retired, including failed-retirement retries, and only then call DisposeAsync.
 ///     Sample and image references are internal borrows; read and sample sequentially as their owners require.
+///     A scene that declares layer sets has exactly one <see cref="SceneLayerVisibility" />, created here from the
+///     document and the initial states and handed by reference to the renderer's presentation, inspection, walk
+///     collision and capture, so one toggle reaches both alternating sample pairs and every consumer.
 /// </remarks>
 internal sealed class PreparedScene : IAsyncDisposable
 {
     private readonly SceneSampleEvaluator _evaluator;
     private readonly NativeSceneInput _input;
+    private readonly SceneLayerVisibility? _layers;
     private readonly SceneTexturePixels _pixels;
     private readonly Bounds3? _previewBounds;
     private readonly bool _previewBoundsMeasured;
@@ -27,10 +31,13 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <param name="pixels">Prepared exact source image bindings retaining the initial pose domain.</param>
     /// <param name="previewBoundsMeasured">Whether staged preview preparation requested rest framing.</param>
     /// <param name="previewBounds">Owned rest bounds, or null for unframeable geometry or an unrequested measurement.</param>
+    /// <param name="layers">The one layer state of this preparation, or null when the document declares no layer set.</param>
     private PreparedScene(NativeSceneInput input, SceneSampleEvaluator evaluator,
-        SceneSampleWorkspace samples, SceneTexturePixels pixels, bool previewBoundsMeasured, Bounds3? previewBounds)
+        SceneSampleWorkspace samples, SceneTexturePixels pixels, bool previewBoundsMeasured, Bounds3? previewBounds,
+        SceneLayerVisibility? layers)
     {
         _input = input;
+        _layers = layers;
         _evaluator = evaluator;
         _samples = samples;
         _pixels = pixels;
@@ -58,6 +65,13 @@ internal sealed class PreparedScene : IAsyncDisposable
 
     /// <summary>Gets the exact stock display-blend declaration retained by the prepared input.</summary>
     internal NativeSceneDisplayBlends? DisplayBlends => _input.DisplayBlends;
+
+    /// <summary>
+    ///     Gets the one layer state of this preparation, shared by reference with every consumer, or null when the
+    ///     document declares no layer set.
+    /// </summary>
+    /// <remarks>It is changed on the owning UI thread and may be read from a render or capture thread.</remarks>
+    internal SceneLayerVisibility? Layers => _layers;
 
     /// <summary>Gets the input's resource-free route factory, borrowed until native and source retirement completes.</summary>
     /// <remarks>CPU preparation preserves this delegate without invoking it or constructing native route ownership.</remarks>
@@ -157,7 +171,7 @@ internal sealed class PreparedScene : IAsyncDisposable
     internal static Task<PreparedScene> CreateAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeScenePreparationOptions options, CancellationToken cancellationToken)
     {
-        return CreateAsync(acquire, options, false, cancellationToken);
+        return CreateAsync(acquire, options, false, null, cancellationToken);
     }
 
     /// <summary>Optionally measures rest framing on the existing CPU worker before image decoding or native ownership.</summary>
@@ -168,9 +182,29 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <returns>One owned prepared scene containing the same rest sample used for admission and framing.</returns>
     /// <exception cref="NativeSceneCapabilityException">Staged CPU admission requires unsupported scene behavior.</exception>
     /// <exception cref="NativeSceneCleanupException">Input release fails, retaining both failure contexts.</exception>
+    /// <remarks>The input's own <see cref="NativeSceneInput.LayerVisibility" /> sets the initial layer states.</remarks>
+    internal static Task<PreparedScene> CreateAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
+        NativeScenePreparationOptions options, bool measurePreviewBounds, CancellationToken cancellationToken)
+    {
+        return CreateAsync(acquire, options, measurePreviewBounds, null, cancellationToken);
+    }
+
+    /// <summary>Optionally measures rest framing on the existing CPU worker before image decoding or native ownership.</summary>
+    /// <param name="acquire">Creates one newly owned input only when invoked.</param>
+    /// <param name="options">Explicit sample, image and normal policies.</param>
+    /// <param name="measurePreviewBounds">Requests preview bounds and typed CPU capability rejection for staged previews.</param>
+    /// <param name="layerVisibility">
+    ///     Initial layer-set states that replace the input's own, as a capture request names them; null keeps the
+    ///     input's.
+    /// </param>
+    /// <param name="cancellationToken">The exact source/preparation lifetime drained before releasing the input.</param>
+    /// <returns>One owned prepared scene containing the same rest sample used for admission and framing.</returns>
+    /// <exception cref="NativeSceneCapabilityException">Staged CPU admission requires unsupported scene behavior.</exception>
+    /// <exception cref="NativeSceneCleanupException">Input release fails, retaining both failure contexts.</exception>
     /// <remarks>Acquisition and native image-decoder failures are not classified as CPU capability rejection.</remarks>
     internal static async Task<PreparedScene> CreateAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
-        NativeScenePreparationOptions options, bool measurePreviewBounds, CancellationToken cancellationToken)
+        NativeScenePreparationOptions options, bool measurePreviewBounds,
+        IReadOnlyDictionary<string, bool>? layerVisibility, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(acquire);
         ArgumentNullException.ThrowIfNull(options);
@@ -188,8 +222,8 @@ internal sealed class PreparedScene : IAsyncDisposable
             input.Claim();
             claimed = true;
             cancellationToken.ThrowIfCancellationRequested();
-            var prepared = await Task.Run(() => PrepareSamples(input, options, measurePreviewBounds, cancellationToken),
-                    cancellationToken)
+            var prepared = await Task.Run(() => PrepareSamples(input, options, measurePreviewBounds,
+                    layerVisibility, cancellationToken), cancellationToken)
                 .ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             var pixels = await SceneTexturePixels.PrepareAsync(prepared.Samples.Pose,
@@ -197,7 +231,7 @@ internal sealed class PreparedScene : IAsyncDisposable
                 input.ApplicationTextures, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             return new PreparedScene(input, prepared.Evaluator, prepared.Samples, pixels,
-                measurePreviewBounds, prepared.PreviewBounds);
+                measurePreviewBounds, prepared.PreviewBounds, prepared.Layers);
         }
         catch (Exception preparationFailure)
         {
@@ -228,12 +262,16 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <param name="input">Claimed immutable document and exact scene index.</param>
     /// <param name="options">Explicit component budgets and existing normal policy.</param>
     /// <param name="measurePreviewBounds">Whether this worker must also measure the exact published rest sample.</param>
+    /// <param name="layerVisibility">Initial layer-set states replacing the input's own, or null.</param>
     /// <param name="cancellationToken">Cancellation observed by each existing CPU preparation/evaluation stage.</param>
-    /// <returns>The evaluator and complete rest sample; partial managed allocations do not escape.</returns>
-    private static (SceneSampleEvaluator Evaluator, SceneSampleWorkspace Samples, Bounds3? PreviewBounds)
-        PrepareSamples(
+    /// <returns>
+    ///     The evaluator, complete rest sample and layer state, created before any bounds are measured; partial managed
+    ///     allocations do not escape.
+    /// </returns>
+    private static (SceneSampleEvaluator Evaluator, SceneSampleWorkspace Samples, Bounds3? PreviewBounds,
+        SceneLayerVisibility? Layers) PrepareSamples(
             NativeSceneInput input, NativeScenePreparationOptions options, bool measurePreviewBounds,
-            CancellationToken cancellationToken)
+            IReadOnlyDictionary<string, bool>? layerVisibility, CancellationToken cancellationToken)
     {
         try
         {
@@ -250,21 +288,22 @@ internal sealed class PreparedScene : IAsyncDisposable
             NativeSceneColorPolicy.ValidateMaterials(input.ColorDomain, samples.Pose, input.DrawSchedule,
                 cancellationToken);
             input.DisplayBlends?.ValidatePose(samples.Pose, input.ColorDomain, input.DrawSchedule, cancellationToken);
+            var layers = input.CreateLayerVisibility(layerVisibility);
             Bounds3? previewBounds = null;
             if (measurePreviewBounds)
             {
                 NativeSceneMaterialAdmission.Validate(samples.Pose, cancellationToken);
-                previewBounds = ScenePresentationWorkspace.CreateForPose(samples.Pose, cancellationToken)
+                previewBounds = ScenePresentationWorkspace.CreateForPose(samples.Pose, layers, cancellationToken)
                     .MeasurePreviewBounds(samples.Pose, cancellationToken);
             }
             // Typed declarations retain their existing pre-decoder check for explicit-camera capture and replacement.
             else if (input.Document.Nodes.Any(static node => node.Billboard is not null))
             {
-                _ = ScenePresentationWorkspace.CreateForPose(samples.Pose, cancellationToken);
+                _ = ScenePresentationWorkspace.CreateForPose(samples.Pose, layers, cancellationToken);
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            return (evaluator, samples, previewBounds);
+            return (evaluator, samples, previewBounds, layers);
         }
         catch (NotSupportedException failure) when (measurePreviewBounds)
         {

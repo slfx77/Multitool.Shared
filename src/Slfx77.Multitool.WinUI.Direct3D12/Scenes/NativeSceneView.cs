@@ -355,6 +355,20 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         CameraController.SetWireframe(wireframe);
     }
 
+    /// <summary>Gets the state of every layer set of the shown scene by identity, or an empty table; a snapshot.</summary>
+    public IReadOnlyDictionary<string, bool> LayerSetStates => CameraController.LayerSetStates;
+
+    /// <summary>Shows or hides one layer set of the shown scene with one redraw: no reload, resample or camera change.</summary>
+    /// <param name="id">The layer set's exact identity; showing it hides the other sets of its exclusive group.</param>
+    /// <param name="shown">True to show the set, false to hide it.</param>
+    /// <returns>True when any set's state changed.</returns>
+    /// <exception cref="ArgumentException">The shown scene declares no layer set with this identity.</exception>
+    /// <exception cref="InvalidOperationException">There is no usable prepared scene, or it declares no layer set.</exception>
+    public bool SetLayerSetVisible(string id, bool shown)
+    {
+        return CameraController.SetLayerSetVisible(id, shown);
+    }
+
     /// <summary>Sets the screen background frame counter of the shown scene and of every scene this view shows later.</summary>
     /// <param name="frame">The nonnegative counter, for example advanced at the source's frame rate while shown.</param>
     /// <exception cref="ArgumentOutOfRangeException">The counter is negative.</exception>

@@ -130,6 +130,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="drawSchedule">Optional exact static transparent queue, retained without a second resource owner.</param>
     /// <param name="depthFormat">Exact color-pass and inspection depth storage.</param>
     /// <param name="displayBlends">Optional exact stock materials using display-encoded framebuffer blending.</param>
+    /// <param name="layers">
+    ///     The prepared input's shared layer state, or null to draw the source defaults of any declared layer sets.
+    /// </param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
@@ -137,9 +140,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
         NativeSceneDrawSchedule? drawSchedule = null,
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
-        NativeSceneDisplayBlends? displayBlends = null)
+        NativeSceneDisplayBlends? displayBlends = null, SceneLayerVisibility? layers = null)
         : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain,
-            drawSchedule, depthFormat, displayBlends)
+            drawSchedule, depthFormat, displayBlends, layers)
     {
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
         if (drawSchedule is not null && drawRouteFactory is null)
@@ -162,15 +165,20 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="drawSchedule">Optional exact static transparent queue, checked before native allocation.</param>
     /// <param name="depthFormat">Exact depth storage validated before native initialization.</param>
     /// <param name="displayBlends">Optional exact stock materials using display-encoded framebuffer blending.</param>
+    /// <param name="layers">
+    ///     The prepared input's shared layer state, or null to draw the source defaults of any declared layer sets.
+    /// </param>
     /// <exception cref="ArgumentNullException">A required prepared input is null.</exception>
-    /// <exception cref="ArgumentException">Prepared inputs do not share the same exact source domain.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Prepared inputs do not share the same exact source domain, or the layer state belongs to another document.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">The requested sample count is neither one nor four.</exception>
     internal SceneRenderer(ScenePoseWorkspace pose, SceneNormalWorkspace normals, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
         NativeSceneDrawSchedule? drawSchedule = null,
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
-        NativeSceneDisplayBlends? displayBlends = null)
+        NativeSceneDisplayBlends? displayBlends = null, SceneLayerVisibility? layers = null)
     {
         _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
         ArgumentNullException.ThrowIfNull(pose);
@@ -214,10 +222,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var animatedVisibility = pose.Document.Animations.Any(static clip =>
             clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
         var authoredVisibility = pose.Document.Nodes.Any(static node => !node.Visible);
+        // Layer sets keep the presentation so a toggle needs only its update and a new draw order.
+        var layered = pose.Document.LayerSets.Count != 0;
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
-            var presentation = ScenePresentationWorkspace.CreateForPose(pose);
-            if (authoredVisibility || animatedVisibility || presentation.HasCameraAffectedSkins ||
+            var presentation = ScenePresentationWorkspace.CreateForPose(pose, layers);
+            if (layered || authoredVisibility || animatedVisibility || presentation.HasCameraAffectedSkins ||
                 pose.Instances.Any(instance =>
                     presentation.IsSky(instance.NodeIndex) ||
                     presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))
@@ -427,6 +437,26 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 
         _selectedNodeIndex = nodeIndex;
         _selectionDirty = true;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Asks for one frame that redraws the shared layer state the presentation reads.</summary>
+    /// <exception cref="InvalidOperationException">The renderer is operating, faulted or accessed from another thread.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    /// <remarks>
+    ///     The next frame re-runs the presentation update and the draw order only: no pose is published, no geometry
+    ///     is staged and no GPU resource changes. A scene whose skins face the camera restages them, as after any
+    ///     camera change. A scene without layer sets has nothing to redraw.
+    /// </remarks>
+    internal void InvalidateVisibility()
+    {
+        VerifyIdle();
+        if (_presentation?.Layers is null)
+        {
+            return;
+        }
+
+        _orderDirty = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -956,7 +986,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var version = _pose.Version;
             var revision = _sampleRevision;
             var poseChanged = !_geometry!.HasPose || _geometry.PoseVersion != revision;
-            if (poseChanged)
+            if (poseChanged || _presentation?.IsCurrentFor(_pose) == false)
             {
                 _orderDirty = true;
             }

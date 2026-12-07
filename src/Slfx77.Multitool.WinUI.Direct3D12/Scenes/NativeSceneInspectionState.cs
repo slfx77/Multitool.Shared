@@ -10,6 +10,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>
 ///     The controller serializes every call and clears the source reference before retirement callbacks.
 ///     Queries borrow the current pose and staged renderer synchronously; no vertex buffers or native owners escape.
+///     The presentation reads the prepared input's shared layer state and is updated before every map, framing and
+///     query, so a layer toggle is seen by the next operation and hidden nodes are neither picked nor framed.
 /// </remarks>
 internal sealed class NativeSceneInspectionState
 {
@@ -96,7 +98,8 @@ internal sealed class NativeSceneInspectionState
         ScenePresentationWorkspace? presentation = null;
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
-            presentation = ScenePresentationWorkspace.CreateForPose(pose, cancellationToken);
+            presentation = ScenePresentationWorkspace.CreateForPose(pose, request.Prepared?.Layers,
+                cancellationToken);
         }
 
         cancellationToken.ThrowIfCancellationRequested();

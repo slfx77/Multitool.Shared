@@ -21,9 +21,6 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Worlds;
 /// </summary>
 public sealed class WorldSceneModelComposerTests
 {
-    private const string LegacyRefusal =
-        "Source layer sets require explicit model-writer lowering before legacy scene interpretation.";
-
     // The validator checks images before geometry, so a model carrying both source forms is refused for its image first.
     private const string SourceRefusal =
         "Source images require explicit model-writer lowering before legacy scene interpretation.";
@@ -42,8 +39,8 @@ public sealed class WorldSceneModelComposerTests
     ///     recorded for the layered model only, with its key.
     /// </summary>
     /// <remarks>
-    ///     Control: composing the same placements without the lowering reproduces the refusal the world view failed
-    ///     with, from the same validation.
+    ///     Control: the same placements composed without the lowering keep their layer sets, which the native pose path
+    ///     now admits and would draw at their source defaults, hiding the default-off terrain the world view draws.
     /// </remarks>
     [Fact]
     public async Task LayerSetsAreLoweredBeforeComposition()
@@ -85,16 +82,16 @@ public sealed class WorldSceneModelComposerTests
         Assert.Equal(1, content.Loads[LayeredKey]);
         Assert.Equal(1, content.Loads[PlainKey]);
 
-        // Control: the unlowered composition is refused by the validation the native path runs.
+        // Control: the unlowered composition keeps its layer sets and is admitted by the native pose path, whose
+        // source defaults would leave the default-off terrain undrawn.
         var unlowered = ModelSceneComposer.Compose("control",
         [
             new ModelScenePlacement("0", content.Plain, Matrix4x4.Identity),
             new ModelScenePlacement("1", content.Layered, Matrix4x4.CreateTranslation(10, 0, 0))
         ], SceneUnits.Unknown, cancellationToken: token);
         Assert.NotEmpty(unlowered.Document.LayerSets);
-        var refusal = Assert.Throws<InvalidDataException>(() =>
-            ScenePoseEvaluator.CreateInSourceCoordinates(unlowered.Document, token));
-        Assert.Equal(LegacyRefusal, refusal.Message);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(unlowered.Document, token));
+        Assert.Contains(unlowered.Document.LayerSets, static set => !set.DefaultOn);
     }
 
     /// <summary>

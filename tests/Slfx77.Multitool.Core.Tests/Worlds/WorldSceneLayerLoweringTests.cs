@@ -18,6 +18,8 @@ public sealed class WorldSceneLayerLoweringTests
     private const string LegacyRefusal =
         "Source layer sets require explicit model-writer lowering before legacy scene interpretation.";
 
+    private const string MultipleDefaultRefusal = "An exclusive layer group cannot have multiple default-on sets.";
+
     private const int Body = 1;
     private const int Ground = 2;
     private const int Editor = 3;
@@ -111,9 +113,10 @@ public sealed class WorldSceneLayerLoweringTests
     }
 
     /// <summary>
-    ///     The validation the native world path runs (source coordinates kept) refuses the source for its layer sets
-    ///     and admits the lowered document; the lowered document also passes legacy validation and needs a
-    ///     presentation owner for its hidden rest nodes.
+    ///     The validation the native world path runs (source coordinates kept) admits layer sets but checks them, so it
+    ///     refuses the source's exclusive group with two default-on alternatives, which only the world policy decides;
+    ///     legacy validation refuses any layer set. Both admit the lowered document, which also needs a presentation
+    ///     owner for its hidden rest nodes.
     /// </summary>
     [Fact]
     public void LoweredDocumentPassesTheValidationTheSourceFails()
@@ -122,8 +125,9 @@ public sealed class WorldSceneLayerLoweringTests
         var source = Fixture();
         var refusal =
             Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, token));
-        Assert.Equal(LegacyRefusal, refusal.Message);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, token));
+        Assert.Equal(MultipleDefaultRefusal, refusal.Message);
+        var legacy = Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, token));
+        Assert.Equal(LegacyRefusal, legacy.Message);
 
         var lowered = WorldSceneLayerLowering.Lower(source, cancellationToken: token).Document;
         var evaluator = ScenePoseEvaluator.CreateInSourceCoordinates(lowered, token);

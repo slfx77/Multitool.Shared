@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.ExceptionServices;
@@ -1091,6 +1092,60 @@ internal sealed class NativeSceneController : IAsyncDisposable
         request.Viewport!.ResetPresentation();
         request.Playback.SetAppearance(appearance.WithWireframe(wireframe), true);
         QueueState();
+    }
+
+    /// <summary>Gets the state of every layer set of the current source by identity, or an empty table.</summary>
+    /// <remarks>The table is a snapshot; it does not follow later changes.</remarks>
+    internal IReadOnlyDictionary<string, bool> LayerSetStates
+    {
+        get
+        {
+            VerifyAccess();
+            return _current is { IsRetiring: false } request && request.Prepared?.Layers is { } layers
+                ? layers.States
+                : ReadOnlyDictionary<string, bool>.Empty;
+        }
+    }
+
+    /// <summary>Shows or hides one layer set of the current source without sampling, restaging or moving the camera.</summary>
+    /// <param name="id">The layer set's exact identity.</param>
+    /// <param name="shown">True to show the set; showing it hides the other sets of its exclusive group.</param>
+    /// <returns>True when any set's state changed; false when the set already had this state.</returns>
+    /// <exception cref="ArgumentNullException">The identity is null.</exception>
+    /// <exception cref="ArgumentException">The current source declares no layer set with this identity.</exception>
+    /// <exception cref="InvalidOperationException">There is no usable prepared source, or it declares no layer set.</exception>
+    /// <remarks>
+    ///     The source keeps its sample, images and GPU resources; one frame redraws the new draw order. Frame and
+    ///     inspection evidence expire until that frame has drawn, and an older camera command cannot overwrite it.
+    /// </remarks>
+    internal bool SetLayerSetVisible(string id, bool shown)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        var request = RequirePrepared();
+        var layers = request.Prepared!.Layers ??
+                     throw new InvalidOperationException("The current scene declares no layer set.");
+        if (!layers.States.TryGetValue(id, out var current))
+        {
+            throw new ArgumentException("The current scene declares no layer set with this identity.", nameof(id));
+        }
+
+        if (current == shown)
+        {
+            return false;
+        }
+
+        var command = ++_cameraCommand;
+        InvalidateInspectionEvidence();
+        if (!IsCurrent(request) || command != _cameraCommand)
+        {
+            throw new OperationCanceledException("A newer source or appearance command superseded this layer change.");
+        }
+
+        request.Viewport!.ResetPresentation();
+        var changed = request.Playback!.SetLayerSetVisible(id, shown);
+        RefreshInspection();
+        QueueState();
+        return changed;
     }
 
     /// <summary>Samples exact rest state using the current prepared source.</summary>

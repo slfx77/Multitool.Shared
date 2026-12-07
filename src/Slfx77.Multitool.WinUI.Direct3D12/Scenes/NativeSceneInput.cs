@@ -20,6 +20,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneInput : IAsyncDisposable
 {
     private readonly object _gate = new();
+    private readonly IReadOnlyDictionary<string, bool>? _layerVisibility;
     private bool _claimed;
     private Task? _disposal;
     private IAsyncDisposable? _sourceOwner;
@@ -95,6 +96,19 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <summary>Gets optional stock display-blend materials bound to this exact source and scene.</summary>
     public NativeSceneDisplayBlends? DisplayBlends { get; init; }
 
+    /// <summary>Gets the initial state of named layer sets, applied over the source defaults when the scene is prepared.</summary>
+    /// <remarks>
+    ///     Null keeps every set at its default. An identity the document does not declare is ignored. The table is
+    ///     copied when it is set.
+    /// </remarks>
+    public IReadOnlyDictionary<string, bool>? LayerVisibility
+    {
+        get => _layerVisibility;
+        init => _layerVisibility = value is null
+            ? null
+            : new Dictionary<string, bool>(value, StringComparer.Ordinal).AsReadOnly();
+    }
+
     /// <summary>Gets the still-retained source owner for internal failure registration, never for duplicate release.</summary>
     internal IAsyncDisposable? RetainedSourceOwner
     {
@@ -149,6 +163,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="depthFormat">Exact depth storage validated before acquiring a source lease.</param>
     /// <param name="applicationTextures">Resource-free source texture uses bound to the exact selected scene.</param>
     /// <param name="displayBlends">Optional stock display-blend declaration for the exact scene.</param>
+    /// <param name="layerVisibility">Optional initial layer-set states, carried to preparation unchanged.</param>
     /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
     /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
     /// <remarks>
@@ -164,7 +179,8 @@ public sealed class NativeSceneInput : IAsyncDisposable
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
         NativeSceneDrawSchedule? drawSchedule = null,
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
-        NativeSceneTextureDeclarations? applicationTextures = null, NativeSceneDisplayBlends? displayBlends = null)
+        NativeSceneTextureDeclarations? applicationTextures = null, NativeSceneDisplayBlends? displayBlends = null,
+        IReadOnlyDictionary<string, bool>? layerVisibility = null)
     {
         token.ThrowIfCancellationRequested();
         _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
@@ -183,7 +199,8 @@ public sealed class NativeSceneInput : IAsyncDisposable
             return new NativeSceneInput(document, sceneIndex)
             {
                 DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
-                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends
+                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends,
+                LayerVisibility = layerVisibility
             };
         }
 
@@ -195,7 +212,8 @@ public sealed class NativeSceneInput : IAsyncDisposable
             return new NativeSceneInput(document, sceneIndex, observed)
             {
                 DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
-                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends
+                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends,
+                LayerVisibility = layerVisibility
             };
         }
         catch (Exception failure)
@@ -292,6 +310,17 @@ public sealed class NativeSceneInput : IAsyncDisposable
             DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
             DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends
         };
+    }
+
+    /// <summary>Creates the one layer state a preparation of this input shares with every consumer.</summary>
+    /// <param name="states">
+    ///     States named by a capture request, which replace <see cref="LayerVisibility" /> when not null.
+    /// </param>
+    /// <returns>A new layer state, or null when the document declares no layer set.</returns>
+    /// <exception cref="ArgumentException">The states show two sets of one exclusive group.</exception>
+    internal SceneLayerVisibility? CreateLayerVisibility(IReadOnlyDictionary<string, bool>? states)
+    {
+        return Document.LayerSets.Count == 0 ? null : new SceneLayerVisibility(Document, states ?? LayerVisibility);
     }
 
     /// <summary>Creates the coherent evaluator selected by this input without changing native capability admission.</summary>

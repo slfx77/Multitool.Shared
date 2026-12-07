@@ -5,8 +5,9 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Core.Worlds;
 
 /// <summary>
-///     Lowers a world model's source layer sets with the world view's policy, so the document can reach the shared
-///     native scene stack, which draws no layer set and refuses a document that still declares one.
+///     Lowers a world model's source layer sets with the world view's policy before the document reaches the shared
+///     native scene stack. That stack can draw layer sets itself (<see cref="SceneLayerVisibility" />), but from the
+///     source defaults, which hide a default-off set; a world view draws a different selection.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -17,9 +18,9 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         (<see cref="UndecidedGroups" />). A member of a hidden alternative, and every node under it, keeps its node
 ///         index, name, transform form and children, is made invisible (<see cref="SceneNode.Visible" />) and loses its
 ///         geometry (mesh, skin, morph weights and rigid binding), so every placement's node range is unchanged and the
-///         picker's domain is exactly what is drawn. The geometry is removed, not left to rest visibility, because the
-///         shared native renderer keeps its per-node presentation owner only for documents with a view-dependent effect
-///         and otherwise draws a statically hidden node. A member of a drawn set keeps its source node: nothing is hidden
+///         picker's domain is exactly what is drawn. The geometry is removed, not left to rest visibility, because not
+///         every consumer of the lowered document reads rest visibility: the native walk collision, for one, tests every
+///         posed triangle its node policy admits. A member of a drawn set keeps its source node: nothing is hidden
 ///         by a set, and nothing a reader hid is revealed. The lowered document declares no layer set; it is the same
 ///         instance as the source when the source declares none.
 ///     </para>

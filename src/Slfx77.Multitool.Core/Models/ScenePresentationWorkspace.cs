@@ -16,6 +16,9 @@ namespace Slfx77.Multitool.Core.Models;
 ///     reflections and billboard-presented skin joints are supported. Mesh-facing skins, sky-presented joints,
 ///     camera-presented joint ancestry outside the selected scene and sampled shear/singular axes remain unsupported.
 ///     Legacy presentation retains its narrower basis-preserving animation and proper-handed conventions.
+///     Source layer sets are drawn through one <see cref="SceneLayerVisibility" />: its node answer is ANDed into
+///     the published visibility as a separate term and is not inherited, so a shown descendant under a hidden listed
+///     ancestor stays visible, while authored and animated visibility still pass to children.
 /// </remarks>
 public sealed class ScenePresentationWorkspace
 {
@@ -25,9 +28,11 @@ public sealed class ScenePresentationWorkspace
     /// </summary>
     public const long DefaultMaximumBytes = 64L * 1024 * 1024;
 
+    private readonly bool[]? _authoredVisible;
     private readonly bool[] _billboard;
     private readonly bool[] _cameraSkins;
     private readonly bool[] _flipbook;
+    private readonly SceneLayerVisibility? _layers;
     private readonly int[] _order;
     private readonly int[] _parents;
     private readonly bool _retainSourceGeometry;
@@ -70,7 +75,7 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePresentationWorkspace(ModelDocument document, int sceneIndex, long maximumBytes,
         CancellationToken cancellationToken = default)
-        : this(document, sceneIndex, maximumBytes, false, false, false, cancellationToken)
+        : this(document, sceneIndex, maximumBytes, false, false, false, null, cancellationToken)
     {
     }
 
@@ -81,16 +86,24 @@ public sealed class ScenePresentationWorkspace
     /// <param name="useSourceCoordinates">Whether only unit and basis interpretation is deferred.</param>
     /// <param name="retainSourceMaterials">Whether the pose explicitly defers material interpretation to a separate consumer.</param>
     /// <param name="retainSourceGeometry">Whether the pose explicitly retains structurally checked auxiliary geometry.</param>
+    /// <param name="layers">
+    ///     The shared layer state of this document, or null to draw the source defaults of any layer sets it declares.
+    /// </param>
     /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
     private ScenePresentationWorkspace(ModelDocument document, int sceneIndex, long maximumBytes,
         bool useSourceCoordinates, bool retainSourceMaterials, bool retainSourceGeometry,
-        CancellationToken cancellationToken)
+        SceneLayerVisibility? layers, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         if ((uint)sceneIndex >= (uint)document.Scenes.Count)
         {
             throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
+        if (layers is not null && !ReferenceEquals(layers.Document, document))
+        {
+            throw new ArgumentException("The layer state belongs to another document.", nameof(layers));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -135,6 +148,12 @@ public sealed class ScenePresentationWorkspace
         _corrections = new Matrix4x4[count];
         _workingWorld = new Matrix4x4[count];
         _workingCorrections = new Matrix4x4[count];
+        if (document.LayerSets.Count != 0)
+        {
+            _layers = layers ?? new SceneLayerVisibility(document);
+            _authoredVisible = new bool[count];
+        }
+
         PrepareHierarchy(cancellationToken);
         ValidateFlipbooks(cancellationToken);
         ValidateEffects(cancellationToken);
@@ -190,6 +209,15 @@ public sealed class ScenePresentationWorkspace
     /// <summary>Successful presentation updates, including camera changes without pose changes.</summary>
     public long Version { get; private set; }
 
+    /// <summary>
+    ///     The layer state whose node answer this presentation publishes, or null when the document declares no layer
+    ///     set.
+    /// </summary>
+    public SceneLayerVisibility? Layers => _layers;
+
+    /// <summary>The <see cref="SceneLayerVisibility.Version" /> read by the last successful update, or 0 without layers.</summary>
+    public int LayersVersion { get; private set; }
+
     /// <summary>Prepares presentation in the coordinate interpretation explicitly admitted by the pose's evaluator.</summary>
     /// <param name="pose">The validated pose layout; a published sample is not required.</param>
     /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
@@ -203,6 +231,25 @@ public sealed class ScenePresentationWorkspace
         CancellationToken cancellationToken = default)
     {
         return CreateForPose(pose, DefaultMaximumBytes, cancellationToken);
+    }
+
+    /// <summary>Prepares presentation that draws a shared layer state over the pose's evaluator interpretation.</summary>
+    /// <param name="pose">The validated pose layout; a published sample is not required.</param>
+    /// <param name="layers">
+    ///     The layer state of the pose's exact document, shared by reference with every other consumer of the same
+    ///     prepared input; null draws the source defaults.
+    /// </param>
+    /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
+    /// <returns>A presentation retaining the exact pose document, selected scene and layer state.</returns>
+    /// <exception cref="ArgumentNullException">The pose is null.</exception>
+    /// <exception cref="ArgumentException">The layer state belongs to another document.</exception>
+    public static ScenePresentationWorkspace CreateForPose(ScenePoseWorkspace pose, SceneLayerVisibility? layers,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pose);
+        return new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, DefaultMaximumBytes,
+            pose.Owner.UsesSourceCoordinates, pose.Owner.RetainsSourceMaterials, pose.Owner.RetainsSourceGeometry,
+            layers, cancellationToken);
     }
 
     /// <summary>Prepares bounded presentation using the validated pose's explicit coordinate interpretation.</summary>
@@ -219,17 +266,21 @@ public sealed class ScenePresentationWorkspace
         ArgumentNullException.ThrowIfNull(pose);
         return new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, maximumBytes,
             pose.Owner.UsesSourceCoordinates, pose.Owner.RetainsSourceMaterials, pose.Owner.RetainsSourceGeometry,
-            cancellationToken);
+            null, cancellationToken);
     }
 
     /// <summary>Detects source effects needing an explicit presentation owner, including rest and animated visibility.</summary>
     /// <param name="document">The immutable source document; this query does not establish renderer support.</param>
-    /// <returns>True for typed/legacy facing, sky, flipbook, hidden rest nodes or animated node visibility.</returns>
+    /// <returns>
+    ///     True for typed/legacy facing, sky, flipbook, hidden rest nodes, animated node visibility or source layer
+    ///     sets.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     public static bool HasEffects(ModelDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return document.Nodes.Any(static node => !node.Visible || node.Billboard is not null ||
+        return document.LayerSets.Count != 0 ||
+               document.Nodes.Any(static node => !node.Visible || node.Billboard is not null ||
                                                  (node.Presentation is { } effect &&
                                                   (effect.IsSky || effect.Billboard != SceneBillboardMode.None ||
                                                    effect.Flipbook is not null))) ||
@@ -285,8 +336,15 @@ public sealed class ScenePresentationWorkspace
 
     /// <summary>Returns the published inherited visibility for this exact pose and presentation revision.</summary>
     /// <param name="nodeIndex">Exact source node index.</param>
-    /// <returns>False for unselected nodes, hidden pose ancestry or an inactive frame ancestor.</returns>
+    /// <returns>
+    ///     False for unselected nodes, hidden pose ancestry, an inactive frame ancestor or a node the layer state hid at
+    ///     the last update.
+    /// </returns>
     /// <exception cref="InvalidOperationException">The publication is absent, stale or being updated.</exception>
+    /// <remarks>
+    ///     A layer change does not make the publication stale here; <see cref="IsCurrentFor" /> tells a consumer that
+    ///     it must update before reading.
+    /// </remarks>
     public bool IsVisible(int nodeIndex)
     {
         RequireCurrent();
@@ -348,15 +406,25 @@ public sealed class ScenePresentationWorkspace
             var poseVersion = pose.Version;
             var sampleTime = pose.PresentationTimeSeconds;
             var nextVersion = checked(Version + 1);
+            // Authored visibility inherits through its own array; the layer answer is one coherent publication
+            // read once here and ANDed per node without passing to children.
+            var authored = _authoredVisible ?? _workingVisible;
+            var layersVersion = 0;
+            var shown = _layers?.ReadShown(out layersVersion);
             foreach (var index in _order)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var sourceWorld = pose.WorldMatrices.Span[index];
                 var parent = _parents[index];
                 var frame = Document.Nodes[index].Presentation?.Flipbook;
-                _workingVisible[index] = _selected[index] && pose.IsNodeVisible(index) &&
-                                         (parent < 0 || _workingVisible[parent]) &&
-                                         (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
+                authored[index] = _selected[index] && pose.IsNodeVisible(index) &&
+                                  (parent < 0 || authored[parent]) &&
+                                  (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
+                if (shown is not null)
+                {
+                    _workingVisible[index] = authored[index] && shown[index];
+                }
+
                 var correction = parent >= 0 ? _workingCorrections[parent] : Matrix4x4.Identity;
                 if (_sky[index] && (parent < 0 || !_sky[parent]))
                 {
@@ -412,6 +480,7 @@ public sealed class ScenePresentationWorkspace
             Pose = pose;
             PoseVersion = poseVersion;
             Camera = camera;
+            LayersVersion = layersVersion;
             Version = nextVersion;
         }
         finally
@@ -423,13 +492,27 @@ public sealed class ScenePresentationWorkspace
     /// <summary>Measures ordinary framing geometry, excluding camera-affected skins and sky, billboard and flipbook subtrees.</summary>
     /// <param name="pose">A complete borrowed pose of this exact selected scene; no camera update is required.</param>
     /// <param name="cancellationToken">Cancellation checked during indexed bounds traversal.</param>
-    /// <returns>Finite bounds or null when all selected geometry is presentation-only.</returns>
-    /// <remarks>Ordinary export bounds remain available through the unchanged default of ScenePoseBounds.Measure.</remarks>
+    /// <returns>Finite bounds or null when all selected geometry is presentation-only or hidden by the layer state.</returns>
+    /// <remarks>
+    ///     Ordinary export bounds remain available through the unchanged default of ScenePoseBounds.Measure. Nodes the
+    ///     current layer state hides are left out.
+    /// </remarks>
     public Bounds3? MeasureBounds(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
+    {
+        return MeasureBounds(pose, _layers?.ReadShown(out _), cancellationToken);
+    }
+
+    /// <summary>Measures ordinary framing geometry, optionally leaving out nodes a layer answer hides.</summary>
+    /// <param name="pose">A complete borrowed pose of this exact selected scene.</param>
+    /// <param name="shown">One layer answer per node, read once by the caller, or null to keep every node.</param>
+    /// <param name="cancellationToken">Cancellation checked during indexed bounds traversal.</param>
+    /// <returns>Finite bounds or null when no included geometry remains.</returns>
+    private Bounds3? MeasureBounds(ScenePoseWorkspace pose, bool[]? shown, CancellationToken cancellationToken)
     {
         RequirePose(pose);
         var version = pose.Version;
-        var bounds = ScenePoseBounds.Measure(pose, IncludeBoundsNode, cancellationToken);
+        var bounds = ScenePoseBounds.Measure(pose,
+            node => IncludeBoundsNode(node) && (shown is null || shown[node]), cancellationToken);
         if (pose.Version != version)
         {
             throw new InvalidOperationException("The pose changed during presentation bounds measurement.");
@@ -509,22 +592,37 @@ public sealed class ScenePresentationWorkspace
     ///     Joint-facing reach visits every referenced vertex, morph target, influence and joint ancestry without
     ///     allocating per-call arrays. Other effects take O(indices + instances * hierarchy depth), auxiliary space O(1).
     ///     Bounds follow the supplied
-    ///     deformation sample; they are not an envelope over every authored animation time.
+    ///     deformation sample; they are not an envelope over every authored animation time. Nodes the current layer
+    ///     state hides are left out; when that leaves nothing to frame, every selected node is measured instead, so a
+    ///     view whose initial states hide all geometry still opens with a camera on the scene.
     /// </remarks>
     public Bounds3? MeasurePreviewBounds(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
+    {
+        var shown = _layers?.ReadShown(out _);
+        return MeasurePreviewBounds(pose, shown, cancellationToken) ??
+               (shown is null ? null : MeasurePreviewBounds(pose, null, cancellationToken));
+    }
+
+    /// <summary>Frames ordinary geometry when available, otherwise the complete selected non-sky effects.</summary>
+    /// <param name="pose">A complete borrowed pose of this exact document and scene.</param>
+    /// <param name="shown">One layer answer per node, read once by the caller, or null to keep every node.</param>
+    /// <param name="cancellationToken">Cancellation checked per instance, ancestor and within indexed geometry.</param>
+    /// <returns>Owned finite bounds, or null when no included indexed non-sky geometry exists.</returns>
+    private Bounds3? MeasurePreviewBounds(ScenePoseWorkspace pose, bool[]? shown,
+        CancellationToken cancellationToken)
     {
         RequirePose(pose);
         cancellationToken.ThrowIfCancellationRequested();
         if (HasFrameableGeometry && !HasCameraAffectedSkins)
         {
-            return MeasureBounds(pose, cancellationToken);
+            return MeasureBounds(pose, shown, cancellationToken);
         }
 
         var version = pose.Version;
         var minimum = new Vector3(float.PositiveInfinity);
         var maximum = new Vector3(float.NegativeInfinity);
         var found = false;
-        if (HasFrameableGeometry && MeasureBounds(pose, cancellationToken) is { } ordinary)
+        if (HasFrameableGeometry && MeasureBounds(pose, shown, cancellationToken) is { } ordinary)
         {
             minimum = ordinary.Minimum;
             maximum = ordinary.Maximum;
@@ -535,7 +633,8 @@ public sealed class ScenePresentationWorkspace
         {
             cancellationToken.ThrowIfCancellationRequested();
             var instance = pose.Instances[instanceIndex];
-            if (!_selected[instance.NodeIndex] || _sky[instance.NodeIndex])
+            if (!_selected[instance.NodeIndex] || _sky[instance.NodeIndex] ||
+                (shown is not null && !shown[instance.NodeIndex]))
             {
                 continue;
             }
@@ -767,6 +866,19 @@ public sealed class ScenePresentationWorkspace
         }
 
         return result;
+    }
+
+    /// <summary>Says whether the last successful update reflects this pose's current sample and the current layer state.</summary>
+    /// <param name="pose">The pose the caller is about to read with.</param>
+    /// <returns>
+    ///     False when nothing is published, an update is running, the pose or its version differs from the last update,
+    ///     or a layer change happened since.
+    /// </returns>
+    public bool IsCurrentFor(ScenePoseWorkspace pose)
+    {
+        ArgumentNullException.ThrowIfNull(pose);
+        return Volatile.Read(ref _updating) == 0 && ReferenceEquals(Pose, pose) && pose.HasPose &&
+               pose.Version == PoseVersion && (_layers is null || _layers.Version == LayersVersion);
     }
 
     /// <summary>Requires a current complete publication before borrowing its visibility or presentation transforms.</summary>

@@ -80,7 +80,9 @@ public static class SceneValidation
     /// <remarks>
     ///     This is the same admission used by ScenePoseEvaluator. Typed facing and reflected-face
     ///     declarations are retained for later presentation and renderer checks; acceptance here does not
-    ///     establish their renderer or interchange-format support.
+    ///     establish their renderer or interchange-format support. Source layer sets are checked and kept on every
+    ///     pose admission, because a pose consumer resolves them through <see cref="SceneLayerVisibility" />;
+    ///     <see cref="Validate" /> still refuses them.
     /// </remarks>
     public static void ValidatePose(ModelDocument document, CancellationToken cancellationToken = default)
     {
@@ -182,7 +184,8 @@ public static class SceneValidation
         }
 
         ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation || retainSourceMaterials,
-            true, retainSourceCoordinates, (sourceSpaceEvaluation, retainSourceGeometry, retainVertexAttributes));
+            true, retainSourceCoordinates, (sourceSpaceEvaluation, retainSourceGeometry, retainVertexAttributes),
+            true);
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -202,11 +205,16 @@ public static class SceneValidation
     ///     Independent admission for joint-world binds, retained source geometry or auxiliary
     ///     vertex channels.
     /// </param>
+    /// <param name="admitLayerSets">
+    ///     Whether source layer sets are checked and kept for a consumer that resolves them itself, as the pose path
+    ///     does through <see cref="SceneLayerVisibility" />. It changes the layer-set check only; every other legacy
+    ///     requirement stays as <paramref name="requireLegacyInterpretation" /> sets it.
+    /// </param>
     private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation,
         CancellationToken cancellationToken,
         bool retainSourceMaterials = false, bool retainSourcePresentation = false, bool retainSourceCoordinates = false,
         (bool AllowJointLocalIdentity, bool RetainSourceGeometry, bool RetainVertexAttributes) sourceInterpretation =
-            default)
+            default, bool admitLayerSets = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -217,7 +225,7 @@ public static class SceneValidation
         ValidateHierarchy(document, cancellationToken);
         SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken,
             retainSourcePresentation);
-        SceneLayerSetValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
+        SceneLayerSetValidation.Validate(document, cancellationToken, requireLegacyInterpretation && !admitLayerSets);
         ValidateMaterials(document, requireLegacyInterpretation && !retainSourceMaterials, cancellationToken);
         var targetCounts = new int[document.Meshes.Count];
         for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)

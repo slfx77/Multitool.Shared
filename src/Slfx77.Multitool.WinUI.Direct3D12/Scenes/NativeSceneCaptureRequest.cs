@@ -22,6 +22,7 @@ public sealed class NativeSceneCaptureRequest
     private readonly int? _clipIndex;
     private readonly string? _displayBlendsDigest;
     private readonly string? _drawScheduleDigest;
+    private readonly IReadOnlyDictionary<string, bool>? _layerVisibility;
     private readonly NativeSceneLimits _limits = new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
     private readonly long _maximumReadbackBytes = 512 * Mebibyte;
     private readonly long _maximumTargetBytes = 256 * Mebibyte;
@@ -259,6 +260,23 @@ public sealed class NativeSceneCaptureRequest
     ///     geometry while still rendering the requested animation time.
     /// </remarks>
     public bool FrameFromRestPose { get; init; }
+
+    /// <summary>Gets the state of named layer sets for this capture, copied when assigned.</summary>
+    /// <remarks>
+    ///     Null keeps the states the acquired input names, or the source defaults. A table replaces the input's states
+    ///     and applies over the defaults; an identity the document does not declare is ignored. The default framing
+    ///     leaves out the nodes the states hide, and frames all of them when the states hide every framed node;
+    ///     <see cref="MeasureBounds" /> sees no layer state. A host capturing what a live view shows passes that
+    ///     view's <c>NativeSceneView.LayerSetStates</c>. Thumbnail identity includes only this table: an adapter whose
+    ///     acquired input names its own states must pass them here or fold them into its own key.
+    /// </remarks>
+    public IReadOnlyDictionary<string, bool>? LayerVisibility
+    {
+        get => _layerVisibility;
+        init => _layerVisibility = value is null
+            ? null
+            : new Dictionary<string, bool>(value, StringComparer.Ordinal).AsReadOnly();
+    }
 
     /// <summary>Gets CPU sample and image preparation budgets.</summary>
     /// <exception cref="ArgumentNullException">The value is null.</exception>

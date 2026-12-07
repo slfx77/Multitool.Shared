@@ -212,8 +212,8 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             PreparedScene prepared;
             try
             {
-                prepared = await PreparedScene.CreateAsync(acquire, request.Preparation, cancellationToken)
-                    .ConfigureAwait(false);
+                prepared = await PreparedScene.CreateAsync(acquire, request.Preparation, false,
+                    request.LayerVisibility, cancellationToken).ConfigureAwait(false);
             }
             catch (NativeSceneCleanupException exception)
             {
@@ -359,7 +359,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
 
         var bounds = request.MeasureBounds is { } measureBounds
             ? measureBounds(prepared.Samples.Pose, cancellationToken)
-            : ScenePresentationWorkspace.CreateForPose(prepared.Samples.Pose, cancellationToken)
+            : ScenePresentationWorkspace.CreateForPose(prepared.Samples.Pose, prepared.Layers, cancellationToken)
                 .MeasurePreviewBounds(prepared.Samples.Pose, cancellationToken);
         var framed = frameCamera(bounds, aspect) ??
                      throw new InvalidOperationException("The capture camera policy returned no frame.");
@@ -386,7 +386,8 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             request.Appearance.CreateParameters(
                 request.Appearance.CreateFrame((uint)request.Width, (uint)request.Height),
                 request.BackgroundAlpha), 4, prepared.DrawRouteFactory,
-            prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends), 2);
+            prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends,
+            prepared.Layers), 2);
         if (request.Appearance.ScreenBackground is { } background)
         {
             // A capture is a pure function of its request: the background draws its explicit or first frame.

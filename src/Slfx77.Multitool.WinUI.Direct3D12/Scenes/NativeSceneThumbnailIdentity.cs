@@ -1,4 +1,7 @@
+using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using Slfx77.Multitool.Core.Caching;
 
@@ -35,6 +38,9 @@ internal static class NativeSceneThumbnailIdentity
     /// <summary>Bounds the optional framing-policy string and exact Float64 ratio without changing legacy identity limits.</summary>
     private const int FramingAllowance = 64;
 
+    /// <summary>Bounds the optional layer-state tag and its SHA-256 digest; requests without layer states add nothing.</summary>
+    private const int LayerVisibilityAllowance = 64;
+
     /// <summary>Hashes a complete bounded capture recipe, or disables persistence when its layer identity exceeds the bound.</summary>
     /// <param name="key">The adapter's complete source, scene, companion and custom recipe digest.</param>
     /// <param name="request">Immutable capture state; custom callbacks are identified by the adapter without invocation.</param>
@@ -56,7 +62,8 @@ internal static class NativeSceneThumbnailIdentity
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
         var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance) +
-                        (request.DisplayBlendsDigest is null ? 0 : DisplayBlendsAllowance);
+                        (request.DisplayBlendsDigest is null ? 0 : DisplayBlendsAllowance) +
+                        (request.LayerVisibility is null ? 0 : LayerVisibilityAllowance);
         if (count > (ThumbnailCacheKey.MaximumIdentityBytes - allowance) / LayerBytes)
         {
             return null;
@@ -138,12 +145,45 @@ internal static class NativeSceneThumbnailIdentity
                     writer.Write(layer.Weight);
                 }
             }
+
+            if (request.LayerVisibility is { } states)
+            {
+                writer.Write("layer-visibility-v1");
+                writer.Write(LayerStatesDigest(states, cancellationToken));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         var result = new ThumbnailCacheKey(identity.GetBuffer().AsSpan(0, checked((int)identity.Length)));
         cancellationToken.ThrowIfCancellationRequested();
         return result;
+    }
+
+    /// <summary>Digests named layer-set states in ordinal identity order, independently of the table's own order.</summary>
+    /// <param name="states">The request's copied states by layer-set identity.</param>
+    /// <param name="cancellationToken">Cancellation checked while entries are hashed.</param>
+    /// <returns>The 32-byte SHA-256 digest of each identity's exact UTF-16 code units and its state.</returns>
+    private static byte[] LayerStatesDigest(IReadOnlyDictionary<string, bool> states,
+        CancellationToken cancellationToken)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> scalar = stackalloc byte[sizeof(int)];
+        var index = 0;
+        foreach (var (id, shown) in states.OrderBy(static entry => entry.Key, StringComparer.Ordinal))
+        {
+            if ((index++ & 255) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            BinaryPrimitives.WriteInt32LittleEndian(scalar, id.Length);
+            hash.AppendData(scalar);
+            hash.AppendData(MemoryMarshal.AsBytes(id.AsSpan()));
+            scalar[0] = shown ? (byte)1 : (byte)0;
+            hash.AppendData(scalar[..1]);
+        }
+
+        return hash.GetHashAndReset();
     }
 
     /// <summary>Writes exact finite rendering components independently of locale and display formatting.</summary>

@@ -11,6 +11,7 @@ public sealed class NativeScenePresentation
 {
     private readonly NativeSceneAnimationLabels? _animationLabels;
     private readonly SceneAnimationTimeline? _animationTimeline;
+    private readonly IReadOnlyDictionary<string, bool>? _layerVisibility;
 
     /// <summary>Retains the exact normalized scene and explicit initial-camera policy after adapter admission.</summary>
     /// <param name="document">Owned immutable normalized scene data.</param>
@@ -115,6 +116,21 @@ public sealed class NativeScenePresentation
 
     /// <summary>Gets stock display-blend materials bound to this exact presentation document and scene.</summary>
     public NativeSceneDisplayBlends? DisplayBlends { get; init; }
+
+    /// <summary>Gets the initial state of named layer sets, applied over the source defaults when the scene is prepared.</summary>
+    /// <remarks>
+    ///     Null keeps every set at its default. An identity the document does not declare is ignored. The table is
+    ///     copied when it is set; later changes go through <see cref="NativeSceneView.SetLayerSetVisible" />. Framing
+    ///     the native path measures leaves out the nodes these states hide; when they hide every framed node, it frames
+    ///     all of them instead, so the view still opens on the scene. Explicit <see cref="Bounds" /> are used as given.
+    /// </remarks>
+    public IReadOnlyDictionary<string, bool>? LayerVisibility
+    {
+        get => _layerVisibility;
+        init => _layerVisibility = value is null
+            ? null
+            : new Dictionary<string, bool>(value, StringComparer.Ordinal).AsReadOnly();
+    }
 
     /// <summary>Gets optional copied display labels in original document animation order.</summary>
     /// <remarks>

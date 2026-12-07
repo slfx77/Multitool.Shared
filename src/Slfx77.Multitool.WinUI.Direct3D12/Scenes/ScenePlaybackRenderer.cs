@@ -46,7 +46,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer, INativeVi
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
             appearance.CreateParameters(_camera), 4, prepared.DrawRouteFactory,
-            prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends);
+            prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends,
+            prepared.Layers);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 
@@ -339,6 +340,37 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer, INativeVi
         {
             _renderer.SetSelection(nodeIndex);
         }
+    }
+
+    /// <summary>Shows or hides one layer set of the prepared input and asks for one redraw when anything changed.</summary>
+    /// <param name="id">The layer set's exact identity.</param>
+    /// <param name="shown">True to show the set; showing it hides the other sets of its exclusive group.</param>
+    /// <returns>True when any set's state changed.</returns>
+    /// <exception cref="InvalidOperationException">
+    ///     The scene declares no layer set, or the call is off the owning thread or reentrant.
+    /// </exception>
+    /// <exception cref="ArgumentException">The document declares no layer set with this identity.</exception>
+    /// <remarks>
+    ///     The state belongs to the prepared input and is shared with inspection, collision and capture. No pose is
+    ///     sampled and the playback position is unchanged. A renderer that is faulted, retiring or serving a canceled
+    ///     source records the change and draws no further frame.
+    /// </remarks>
+    internal bool SetLayerSetVisible(string id, bool shown)
+    {
+        VerifyIdle();
+        var layers = _prepared.Layers ?? throw new InvalidOperationException("The scene declares no layer set.");
+        if (!layers.SetShown(id, shown))
+        {
+            return false;
+        }
+
+        if (!_sourceCancellation.IsCancellationRequested &&
+            _renderer.State is NativeViewportRenderState.Preparing or NativeViewportRenderState.Ready)
+        {
+            _renderer.InvalidateVisibility();
+        }
+
+        return true;
     }
 
     /// <summary>Forwards the screen background frame counter without changing pose, camera or playback position.</summary>

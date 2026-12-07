@@ -348,7 +348,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         var candidate = await _view.PrepareReplacementAsync(
             token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, admitted.DrawRouteFactory,
                 admitted.ColorDomain, admitted.DrawSchedule, admitted.DepthFormat, admitted.ApplicationTextures,
-                admitted.DisplayBlends, token),
+                admitted.DisplayBlends, admitted.LayerVisibility, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
             cancellationToken, requested);
         var committed = false;
@@ -778,16 +778,18 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="depthFormat">Exact depth representation of this replacement generation.</param>
     /// <param name="applicationTextures">Exact source texture uses for this replacement generation.</param>
     /// <param name="displayBlends">Exact stock display-blend materials for this replacement generation.</param>
+    /// <param name="layerVisibility">Initial layer-set states of this replacement generation, or null for defaults.</param>
     /// <param name="token">Cancellation checked before acquiring the source.</param>
     /// <returns>An owned input whose lease retires after preparation and native dependents finish.</returns>
     private Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex, BrowserSnapshot? snapshot,
         Func<INativeSceneDrawRoute>? drawRouteFactory, NativeSceneColorDomain colorDomain,
         NativeSceneDrawSchedule? drawSchedule, NativeSceneDepthFormat depthFormat,
         NativeSceneTextureDeclarations? applicationTextures, NativeSceneDisplayBlends? displayBlends,
-        CancellationToken token)
+        IReadOnlyDictionary<string, bool>? layerVisibility, CancellationToken token)
     {
         return NativeSceneInput.AcquireAsync(document, sceneIndex, snapshot, _failedAcquisitionCleanup, _trace, token,
-            drawRouteFactory, colorDomain, drawSchedule, depthFormat, applicationTextures, displayBlends);
+            drawRouteFactory, colorDomain, drawSchedule, depthFormat, applicationTextures, displayBlends,
+            layerVisibility);
     }
 
     /// <summary>Awaits normal WinUI measurement without forcing native layout during renderer transitions.</summary>

@@ -13,16 +13,22 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     continuous wall sliding and slope-filtered floors using the same complete sampled geometry.
 ///     An optional caller node policy leaves further nodes out of every query (a world view leaves out the terrain its
 ///     document's ground source walks instead); without one every node the presentation admits is collision.
+///     Nodes the prepared input's shared layer state hides are left out too: the surface query is rebuilt before the
+///     first query after a layer change, on the same UI thread that makes the change.
 /// </remarks>
 internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionProvider
 {
+    private readonly Func<int, bool>? _admitted;
     private readonly SceneWalkBody? _body;
     private readonly float _eyeHeight;
+    private readonly SceneLayerVisibility? _layers;
     private readonly float _maximumDistance;
+    private readonly int _maximumTriangles;
     private readonly NativeSceneController _owner;
-    private readonly SceneSurfaceQuery _query;
     private readonly NativeSceneRequest _request;
     private readonly float _stepHeight;
+    private int _layersVersion;
+    private SceneSurfaceQuery _query;
 
     /// <summary>Retains an exact request and preflights its complete geometric surface domain.</summary>
     /// <remarks>
@@ -54,20 +60,22 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         _stepHeight = maximumStepHeight;
         _maximumDistance = maximumRayDistance;
         _body = body;
+        _maximumTriangles = maximumTriangles;
         var pose = owner.GetCollisionPose(request, cancellationToken);
+        _layers = pose.Document.LayerSets.Count == 0 ? null : request.Prepared?.Layers;
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
-            var presentation = ScenePresentationWorkspace.CreateForPose(pose, cancellationToken);
-            _query = new SceneSurfaceQuery(pose, maximumTriangles,
-                node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
-                        !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node) &&
-                        (includeNode is null || includeNode(node)),
-                cancellationToken);
+            var presentation = ScenePresentationWorkspace.CreateForPose(pose, _layers, cancellationToken);
+            _admitted = node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
+                                !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node) &&
+                                (includeNode is null || includeNode(node));
         }
         else
         {
-            _query = new SceneSurfaceQuery(pose, maximumTriangles, includeNode, cancellationToken);
+            _admitted = includeNode;
         }
+
+        _query = CreateQuery(pose, cancellationToken);
     }
 
     /// <summary>Actual posed triangles can supply ground heights; an individual query may have no floor.</summary>
@@ -115,7 +123,8 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         }
 
         var pose = _owner.GetCollisionPose(_request, cancellationToken);
-        var result = _query.ResolveHorizontal(pose, eye, requestedDisplacement, worldUp, _body, cancellationToken);
+        var result = CurrentQuery(pose, cancellationToken)
+            .ResolveHorizontal(pose, eye, requestedDisplacement, worldUp, _body, cancellationToken);
         if (!ReferenceEquals(pose, _owner.GetCollisionPose(_request, cancellationToken)))
         {
             throw new OperationCanceledException("The walk surface pose was replaced.", cancellationToken);
@@ -128,15 +137,49 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
     private Vector3? Cast(Vector3 origin, Vector3 direction, float distance, Vector3? groundUp, CancellationToken token)
     {
         var pose = _owner.GetCollisionPose(_request, token);
+        var query = CurrentQuery(pose, token);
         var result = groundUp is { } up
-            ? _query.NearestGround(pose, origin, up, distance, token)
-            : _query.Nearest(pose, origin, direction, distance, token);
+            ? query.NearestGround(pose, origin, up, distance, token)
+            : query.Nearest(pose, origin, direction, distance, token);
         if (!ReferenceEquals(pose, _owner.GetCollisionPose(_request, token)))
         {
             throw new OperationCanceledException("The walk surface pose was replaced.", token);
         }
 
         return result;
+    }
+
+    /// <summary>Returns the surface query, rebuilt first when the shared layer state changed since it was built.</summary>
+    /// <param name="pose">The current complete collision pose.</param>
+    /// <param name="token">Cancellation during a rebuild's bounded preflight.</param>
+    /// <returns>A query whose node decisions match the current layer state.</returns>
+    private SceneSurfaceQuery CurrentQuery(ScenePoseWorkspace pose, CancellationToken token)
+    {
+        if (_layers is not null && _layers.Version != _layersVersion)
+        {
+            _query = CreateQuery(pose, token);
+        }
+
+        return _query;
+    }
+
+    /// <summary>Builds the surface query from the fixed node policy and the current layer state.</summary>
+    /// <param name="pose">A complete pose of the provider's source.</param>
+    /// <param name="token">Cancellation during the bounded preflight.</param>
+    /// <returns>A query whose node decisions are fixed at construction, as SceneSurfaceQuery requires.</returns>
+    private SceneSurfaceQuery CreateQuery(ScenePoseWorkspace pose, CancellationToken token)
+    {
+        if (_layers is not { } layers)
+        {
+            return new SceneSurfaceQuery(pose, _maximumTriangles, _admitted, token);
+        }
+
+        var admitted = _admitted;
+        var version = layers.Version;
+        var query = new SceneSurfaceQuery(pose, _maximumTriangles,
+            node => layers.IsNodeShown(node) && (admitted is null || admitted(node)), token);
+        _layersVersion = version;
+        return query;
     }
 
     /// <summary>Validates and normalizes the caller's explicit up axis without inferring game coordinates.</summary>

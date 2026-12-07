@@ -182,7 +182,7 @@ public sealed class SceneLayerSetTests
 
     /// <summary>
     ///     A legacy document remains accepted, while even empty or default-on layer declarations require explicit
-    ///     lowering.
+    ///     lowering before legacy validation; the pose path resolves them itself and admits them.
     /// </summary>
     /// <param name="defaultOn">The source default, which does not grant legacy admission.</param>
     [Theory]
@@ -198,7 +198,23 @@ public sealed class SceneLayerSetTests
         Assert.Throws<InvalidDataException>(() =>
             SceneValidation.Validate(source, TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() =>
-            new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
+            SceneValidation.ValidateWithVertexAttributes(source, TestContext.Current.CancellationToken));
+        SceneValidation.ValidatePose(source, TestContext.Current.CancellationToken);
+        Assert.NotNull(new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Pose admission still checks the declarations it admits: identities, exclusive defaults and members.</summary>
+    [Fact]
+    public void PoseValidationChecksTheLayerSetsItAdmits()
+    {
+        var token = TestContext.Current.CancellationToken;
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidatePose(Document([Layer("same-id"), Layer("same-id")]), token));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidatePose(Document([Layer("a", true, "switch"), Layer("b", true, "switch")]), token));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidatePose(Document([new SceneLayerSet("outside", "same", [3], true, "source")]), token));
+        SceneValidation.ValidatePose(Document([Layer("a", true, "switch"), Layer("b", false, "switch")]), token);
     }
 
     /// <summary>Creates an immutable source group with repeated labels and predictable overlapping membership.</summary>

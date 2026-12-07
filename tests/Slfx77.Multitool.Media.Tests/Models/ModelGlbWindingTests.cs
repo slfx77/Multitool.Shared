@@ -112,13 +112,28 @@ public sealed class ModelGlbWindingTests : IDisposable
                 row => row.Target == target && row.FeatureId == "geometry/triangles").Outcome);
         }
 
-        Assert.Equal(source.Nodes.Count + source.Scenes[0].RootNodeIndices.Count, graph.LogicalNodes.Count);
+        // An identity conversion leaves the identity skinned mesh root direct. Every other root keeps its coordinate
+        // parent, and a reflecting conversion gives one to both roots.
+        var coordinateParents = source.Scenes[0].RootNodeIndices.Count - (reflected ? 0 : 1);
+        Assert.Equal(source.Nodes.Count + coordinateParents, graph.LogicalNodes.Count);
         Assert.Equal(Matrix4x4.Identity, graph.LogicalNodes[0].LocalMatrix);
-        var parent = graph.LogicalNodes[0].VisualParent;
-        Assert.NotNull(parent);
-        Assert.Equal(reflected ? -1f : 1f, parent.LocalMatrix.GetDeterminant());
+        var meshParent = graph.LogicalNodes[0].VisualParent;
+        if (reflected)
+        {
+            Assert.NotNull(meshParent);
+            Assert.Equal(-1f, meshParent.LocalMatrix.GetDeterminant());
+        }
+        else
+        {
+            Assert.Null(meshParent);
+        }
+
+        var skeletonParent = graph.LogicalNodes[6].VisualParent;
+        Assert.NotNull(skeletonParent);
+        Assert.Equal(reflected ? -1f : 1f, skeletonParent.LocalMatrix.GetDeterminant());
         Assert.Equal(new Vector3(0, 0, reflected ? -2 : 2),
-            Vector3.Transform(new Vector3(0, 0, 2), parent.LocalMatrix));
+            Vector3.Transform(new Vector3(0, 0, 2), skeletonParent.LocalMatrix));
+
         Assert.Equal(reflected ? SceneHandedness.LeftHanded : SceneHandedness.RightHanded,
             source.SourceBasis!.Handedness);
         var retained = graph.Extras["multitoolRenderState"]!.AsArray();

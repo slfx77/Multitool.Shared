@@ -5,39 +5,34 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:images="using:Slfx77.Multitool.WinUI.Images">
-    <Grid Width="320" RowSpacing="8">
+    <Grid RowSpacing="8" Padding="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <TextBlock x:Name="SummaryText" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
         <TextBlock x:Name="ExplanationText" Grid.Row="1" TextWrapping="Wrap"
                    Style="{StaticResource CaptionTextBlockStyle}"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <ListView x:Name="Entries" Grid.Row="2" MaxHeight="320" SelectionMode="Single"
+        <GridView x:Name="Entries" Grid.Row="2" SelectionMode="Single" IsItemClickEnabled="False"
+                  SelectionChanged="OnEntrySelectionChanged"
                   AutomationProperties.AutomationId="Image.PaletteEntries">
-            <ListView.ItemContainerStyle>
-                <Style TargetType="ListViewItem">
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <GridView.ItemContainerStyle>
+                <Style TargetType="GridViewItem">
+                    <Setter Property="Margin" Value="1" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MinHeight" Value="0" />
                 </Style>
-            </ListView.ItemContainerStyle>
-            <ListView.ItemTemplate>
+            </GridView.ItemContainerStyle>
+            <GridView.ItemTemplate>
                 <DataTemplate x:DataType="images:ImagePaletteEntryPresentation">
-                    <Grid ColumnSpacing="8" Padding="0,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="32" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="32" Height="24" Background="{x:Bind Swatch}"
-                                BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind IndexLabel}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Text="{x:Bind RgbaHex}" VerticalAlignment="Center" />
-                    </Grid>
+                    <Border Width="28" Height="28" Background="{x:Bind Swatch}"
+                            BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                            CornerRadius="2" />
                 </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+            </GridView.ItemTemplate>
+        </GridView>
     </Grid>
 </UserControl>

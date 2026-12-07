@@ -104,15 +104,10 @@
                     </Style>
                 </ComboBox.ItemContainerStyle>
             </ComboBox>
-            <DropDownButton x:Name="PaletteButton" Grid.Row="2" Grid.ColumnSpan="2"
-                            HorizontalAlignment="Left" Visibility="Collapsed" Content="Source palette"
-                            AutomationProperties.AutomationId="Image.Palette">
-                <DropDownButton.Flyout>
-                    <Flyout x:Name="PaletteFlyout">
-                        <images:ImagePalettePreview x:Name="PalettePreview" />
-                    </Flyout>
-                </DropDownButton.Flyout>
-            </DropDownButton>
+            <ToggleButton x:Name="PaletteButton" Grid.Row="2" Grid.ColumnSpan="2"
+                          HorizontalAlignment="Left" Visibility="Collapsed" Content="Show palette"
+                          Click="PaletteButton_Click"
+                          AutomationProperties.AutomationId="Image.Palette" />
             <TextBlock x:Name="DimensionsText" Grid.Row="1" Grid.Column="1"
                        TextTrimming="CharacterEllipsis"
                        HorizontalAlignment="Right"
@@ -121,6 +116,9 @@
         </Grid>
 
         <Border Grid.Row="1" Style="{StaticResource MultitoolCardBorderStyle}" Padding="4">
+            <Grid>
+            <!--  The palette replaces the image while the toolbar's palette toggle is on.  -->
+            <images:ImagePalettePreview x:Name="PalettePreview" Visibility="Collapsed" />
             <Grid x:Name="ImageSurface" SizeChanged="ImageSurface_SizeChanged">
                 <!--  A neutral checkerboard makes retained alpha visible. It sits behind the image rather
               than being baked into exports.  -->
@@ -166,6 +164,7 @@
                               VerticalAlignment="Center"
                               IsActive="False"
                               Visibility="Collapsed" />
+            </Grid>
             </Grid>
         </Border>
     </Grid>

@@ -21,7 +21,7 @@ public sealed partial class OutputFolderControl : UserControl
 {
     private readonly Button _browse = new()
     {
-        Content = new SymbolIcon(Symbol.Folder), MinWidth = 0, Width = 36, Height = 32,
+        Content = new FontIcon { Glyph = "", FontSize = 16 }, MinWidth = 0, Width = 36, Height = 32,
         Padding = new Thickness(8), VerticalAlignment = VerticalAlignment.Bottom
     };
 

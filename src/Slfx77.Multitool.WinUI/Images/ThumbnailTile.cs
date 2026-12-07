@@ -17,6 +17,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
     private readonly string _displayName = string.Empty;
     private bool _broken;
+    private bool _checkRevealed;
     private IStringCatalog _catalog = SharedStrings.Create();
     private DocumentText? _declineReason;
     private ThumbnailDecode? _decode;
@@ -99,6 +100,24 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
     /// <summary>Shows an optional native check control without reserving space for unsupported adapters.</summary>
     public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>The thumbnail check's opacity: opaque while checked, mixed, hovered or focused, otherwise hidden.</summary>
+    /// <remarks>The hidden check stays in place for clicks and keyboard focus, as in the Windows File Explorer.</remarks>
+    public double CheckOpacity => _checkRevealed || ExportCheckState != false ? 1 : 0;
+
+    /// <summary>Shows or hides an unchecked thumbnail check for the pointer or keyboard focus over its tile.</summary>
+    /// <param name="revealed">Whether the pointer is over the tile or its check holds keyboard focus.</param>
+    /// <remarks>Call on the owning UI thread. Check state, selection and artwork are unchanged.</remarks>
+    public void RevealCheck(bool revealed)
+    {
+        if (_checkRevealed == revealed)
+        {
+            return;
+        }
+
+        _checkRevealed = revealed;
+        OnPropertyChanged(nameof(CheckOpacity));
+    }
 
     /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
     public virtual string NoArtworkGlyph => "\uE91B";
@@ -347,6 +366,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     {
         OnPropertyChanged(nameof(IsChecked));
         OnPropertyChanged(nameof(ExportCheckState));
+        OnPropertyChanged(nameof(CheckOpacity));
     }
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>

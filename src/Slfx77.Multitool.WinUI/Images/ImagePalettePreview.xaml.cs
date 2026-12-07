@@ -10,7 +10,7 @@ using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
-/// <summary>Inspects retained source palette facts in a virtualized native list without recoloring an image.</summary>
+/// <summary>Inspects retained source palette facts in a virtualized native swatch grid without recoloring an image.</summary>
 [GeneratedWinRTExposedType]
 public sealed partial class ImagePalettePreview : UserControl
 {
@@ -19,7 +19,7 @@ public sealed partial class ImagePalettePreview : UserControl
     private bool _observingLanguage;
     private ScenePalette? _palette;
 
-    /// <summary>Creates an empty inspector; source rows are prepared only when its flyout becomes visible.</summary>
+    /// <summary>Creates an empty inspector; source swatches are prepared only when it becomes visible.</summary>
     public ImagePalettePreview()
     {
         InitializeComponent();
@@ -93,7 +93,9 @@ public sealed partial class ImagePalettePreview : UserControl
         var strings = GetStrings();
         SummaryText.Text = strings.Format("Image.PaletteSummary", _palette?.Name ?? string.Empty,
             _palette?.Entries.Count ?? 0);
-        ExplanationText.Text = strings.GetString("Image.PaletteHelp");
+        ExplanationText.Text = Entries.SelectedItem is ImagePaletteEntryPresentation selected
+            ? string.Concat(selected.RgbaHex, " · ", selected.Description)
+            : strings.GetString("Image.PaletteHelp");
         AutomationProperties.SetName(Entries, strings.GetString("Image.SourcePalette"));
         foreach (var entry in _entries)
         {
@@ -104,7 +106,7 @@ public sealed partial class ImagePalettePreview : UserControl
         {
             foreach (var child in panel.Children)
             {
-                if (child is ListViewItem { Content: ImagePaletteEntryPresentation entry } container)
+                if (child is GridViewItem { Content: ImagePaletteEntryPresentation entry } container)
                 {
                     PublishContainerMetadata(container, entry);
                 }
@@ -140,7 +142,13 @@ public sealed partial class ImagePalettePreview : UserControl
         ToolTipService.SetToolTip(container, description);
     }
 
-    /// <summary>Subscribes only while mounted, so the window cannot retain a retired flyout.</summary>
+    /// <summary>Shows the selected swatch's index, RGBA bytes and transparency below the summary.</summary>
+    private void OnEntrySelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        RefreshStrings();
+    }
+
+    /// <summary>Subscribes only while mounted, so the window cannot retain a retired inspector.</summary>
     private void ObserveLanguage()
     {
         if (_observingLanguage || _localization is null)
@@ -171,7 +179,7 @@ public sealed partial class ImagePalettePreview : UserControl
         RefreshStrings();
     }
 
-    /// <summary>Detaches language observation when the native flyout closes.</summary>
+    /// <summary>Detaches language observation when the inspector leaves the tree.</summary>
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         StopObservingLanguage();

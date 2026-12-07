@@ -56,6 +56,17 @@
         <Setter Property="Background" Value="{ThemeResource SystemControlBackgroundListLowBrush}" />
         <Setter Property="CornerRadius" Value="4" />
     </Style>
+    <!-- A column caption that is not a sort button; matches the sortable caption's weight and alignment. -->
+    <Style x:Key="MultitoolColumnHeaderTextStyle" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <!-- A text cell in a table row; centred so rows that hold a check or button stay aligned. -->
+    <Style x:Key="MultitoolTableCellTextStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
     <Style x:Key="MultitoolListItemRowGridStyle" TargetType="Grid">
         <Setter Property="Margin" Value="0,2" />
     </Style>

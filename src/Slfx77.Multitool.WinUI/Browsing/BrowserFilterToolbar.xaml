@@ -38,7 +38,7 @@
                 </DropDownButton.Flyout>
             </DropDownButton>
             <DropDownButton x:Name="ActionsButton"
-                            MinWidth="0" Padding="8,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            MinWidth="0" MinHeight="32" Padding="8,0" HorizontalAlignment="Left" VerticalAlignment="Center"
                             Visibility="Collapsed"
                             AutomationProperties.AutomationId="Browser.Actions">
                 <SymbolIcon Symbol="More" />

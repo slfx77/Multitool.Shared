@@ -60,6 +60,8 @@ public sealed partial class ImagePreviewControl : UserControl
     private readonly ScrollViewerPanGesture _panGesture = new();
 
     private WriteableBitmap? _bitmap;
+    private string? _paletteCaption;
+    private bool _showPalette;
     private CancellationTokenSource? _channelCancellation;
     private bool _channelPending;
     private bool _channelPreservesViewport;
@@ -754,10 +756,44 @@ public sealed partial class ImagePreviewControl : UserControl
     /// </remarks>
     public void SetPalette(ScenePalette? palette)
     {
-        PaletteFlyout.Hide();
         PalettePreview.SetPalette(palette);
         PaletteButton.Visibility = palette is { Entries.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        UpdatePaletteView();
         UpdateToolbarLayout();
+    }
+
+    /// <summary>Swaps the image for the source palette, or back, at the user's request.</summary>
+    private void PaletteButton_Click(object sender, RoutedEventArgs args)
+    {
+        _showPalette = PaletteButton.IsChecked == true;
+        UpdatePaletteView();
+    }
+
+    /// <summary>Shows the palette in place of the image while the user asked for it and the image has one.</summary>
+    /// <remarks>The choice is kept across images, so stepping through paletted textures stays in palette view.</remarks>
+    private void UpdatePaletteView()
+    {
+        var available = PaletteButton.Visibility == Visibility.Visible;
+        var palette = _showPalette && available;
+        PaletteButton.IsChecked = palette;
+        PalettePreview.Visibility = palette ? Visibility.Visible : Visibility.Collapsed;
+        ImageSurface.Visibility = palette ? Visibility.Collapsed : Visibility.Visible;
+        var key = palette ? "Image.ShowPreview" : "Image.ShowPalette";
+        if (key == _paletteCaption)
+        {
+            return;
+        }
+
+        _paletteCaption = key;
+        if (_localization is { } controller)
+        {
+            controller.Bind(PaletteButton, ContentControl.ContentProperty,
+                catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString(key));
+        }
+        else
+        {
+            PaletteButton.Content = SharedStrings.Create().GetString(key);
+        }
     }
 
     /// <summary>Shows or hides the existing progress indicator without changing the selected bitmap.</summary>
@@ -802,9 +838,8 @@ public sealed partial class ImagePreviewControl : UserControl
         ArgumentNullException.ThrowIfNull(controller);
         _localization = controller;
         PalettePreview.SetLocalization(controller);
-        controller.Bind(PaletteButton, ContentControl.ContentProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
-                .GetString("Image.SourcePalette"));
+        _paletteCaption = null;
+        UpdatePaletteView();
         controller.Bind(PaletteButton, ToolTipService.ToolTipProperty,
             catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
                 .GetString("Image.PaletteHelp"));
@@ -942,7 +977,6 @@ public sealed partial class ImagePreviewControl : UserControl
     /// </summary>
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        PaletteFlyout.Hide();
         if (_observedRoot is not null)
         {
             _observedRoot.Changed -= OnXamlRootChanged;

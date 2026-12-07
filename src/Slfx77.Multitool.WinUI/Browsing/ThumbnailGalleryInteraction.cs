@@ -16,16 +16,83 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 internal sealed class ThumbnailGalleryInteraction : IDisposable
 {
     private readonly ThumbnailGallery _gallery;
+    private ThumbnailTile? _revealed;
     private Func<ContextRequestedEventArgs, MenuFlyoutItemBase?>? _tableCopyItem;
 
     internal ThumbnailGalleryInteraction(ThumbnailGallery gallery) => _gallery = gallery;
 
-    internal void Attach() => _gallery.ItemsView.ContextRequested += OnTilesContextRequested;
+    internal void Attach()
+    {
+        _gallery.ItemsView.ContextRequested += OnTilesContextRequested;
+        _gallery.ItemsView.DoubleTapped += OnTilesDoubleTapped;
+        _gallery.ItemsView.KeyDown += OnTilesKeyDown;
+    }
 
     public void Dispose()
     {
         _gallery.ItemsView.ContextRequested -= OnTilesContextRequested;
+        _gallery.ItemsView.DoubleTapped -= OnTilesDoubleTapped;
+        _gallery.ItemsView.KeyDown -= OnTilesKeyDown;
         _tableCopyItem = null;
+        RevealCheck(null);
+    }
+
+    /// <summary>Raises <see cref="ThumbnailGallery.ItemActivated" /> for a double-click or double-tap on a current tile.</summary>
+    /// <remarks>A gesture on a check or another button inside the tile stays with that control.</remarks>
+    private void OnTilesDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
+    {
+        if (_gallery.IsDisposed || args.Handled || !_gallery.HasItemActivationHandlers)
+        {
+            return;
+        }
+
+        var source = args.OriginalSource as FrameworkElement;
+        for (DependencyObject? current = source;
+             current is not null and not GridViewItem;
+             current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is ButtonBase)
+            {
+                return;
+            }
+        }
+
+        if (TryFindCurrentTile(source, out var tile, out _))
+        {
+            args.Handled = true;
+            _gallery.RaiseItemActivated(tile);
+        }
+    }
+
+    /// <summary>Raises <see cref="ThumbnailGallery.ItemActivated" /> for Enter on the focused tile container.</summary>
+    private void OnTilesKeyDown(object sender, KeyRoutedEventArgs args)
+    {
+        if (_gallery.IsDisposed || args.Handled || args.Key != Windows.System.VirtualKey.Enter ||
+            !_gallery.HasItemActivationHandlers || args.OriginalSource is not GridViewItem container)
+        {
+            return;
+        }
+
+        if (TryFindCurrentTile(container, out var tile, out _))
+        {
+            args.Handled = true;
+            _gallery.RaiseItemActivated(tile);
+        }
+    }
+
+    /// <summary>Shows the unchecked thumbnail check of the one tile under the pointer or holding check focus.</summary>
+    /// <param name="tile">The hovered or focused tile, or null when the pointer or focus has left.</param>
+    /// <remarks>Only one tile is revealed at a time, so a recycled container cannot leave an earlier tile's check shown.</remarks>
+    internal void RevealCheck(ThumbnailTile? tile)
+    {
+        if (ReferenceEquals(_revealed, tile))
+        {
+            return;
+        }
+
+        _revealed?.RevealCheck(false);
+        _revealed = _gallery.IsDisposed ? null : tile;
+        _revealed?.RevealCheck(true);
     }
 
     /// <summary>Initializes a custom list template's check using the same nullable state as built-in templates.</summary>

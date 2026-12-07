@@ -61,6 +61,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     internal ColumnDefinition HeaderColumn => ListHeaderColumn;
     internal TranslateTransform HeaderTranslation => ListHeaderTranslation;
     internal bool HasItemContextHandlers => ItemContextRequested is not null;
+    internal bool HasItemActivationHandlers => ItemActivated is not null;
     internal bool RequestsThumbnails => ViewMode == BrowserViewMode.Thumbnails || _requestsThumbnailsInList;
     internal double TableHorizontalOffset => Viewport.HorizontalOffset;
 
@@ -343,6 +344,15 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// </remarks>
     public event EventHandler<ThumbnailContextRequestedEventArgs>? ItemContextRequested;
 
+    /// <summary>Reports a double-click, double-tap or Enter on one current tile, in either presentation.</summary>
+    /// <remarks>
+    ///     Raised on the UI thread after the same current-membership checks as a context gesture. The application decides
+    ///     what opening means, such as showing a container's contents. Checks and other buttons inside a tile keep their
+    ///     own gestures. Preview focus and export checks are not changed by the gallery.
+    /// </remarks>
+    public event EventHandler<ThumbnailTile>? ItemActivated;
+
+    internal void RaiseItemActivated(ThumbnailTile item) => ItemActivated?.Invoke(this, item);
     internal void RaisePreviewFocusChanged(ThumbnailTile item) => PreviewFocusChanged?.Invoke(this, item);
     internal void RaiseThumbnailRequested(ThumbnailTile item) => ThumbnailRequested?.Invoke(this, item);
     internal void RaiseGroupExpansionRequested(ThumbnailGroup group) => GroupExpansionRequested?.Invoke(this, group);
@@ -379,6 +389,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         ViewModeChanged = null;
         GroupExpansionRequested = null;
         ItemContextRequested = null;
+        ItemActivated = null;
         Realization.ReleaseRealizedTiles();
         Table.ClearPresentation();
     }
@@ -430,6 +441,16 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             ApplyExportCheck(checkBox);
         }
     }
+
+    private void OnTilePointerEntered(object sender, PointerRoutedEventArgs args) =>
+        Interaction.RevealCheck((sender as FrameworkElement)?.DataContext as ThumbnailTile);
+
+    private void OnTilePointerExited(object sender, PointerRoutedEventArgs args) => Interaction.RevealCheck(null);
+
+    private void OnTileCheckGotFocus(object sender, RoutedEventArgs args) =>
+        Interaction.RevealCheck((sender as FrameworkElement)?.DataContext as ThumbnailTile);
+
+    private void OnTileCheckLostFocus(object sender, RoutedEventArgs args) => Interaction.RevealCheck(null);
 
     private void OnHeaderViewportSizeChanged(object sender, SizeChangedEventArgs args)
     {

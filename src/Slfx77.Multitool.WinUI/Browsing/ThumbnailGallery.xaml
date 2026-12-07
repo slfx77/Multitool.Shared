@@ -55,7 +55,9 @@
             <ItemsStackPanel Orientation="Vertical" CacheLength="2.0" />
         </ItemsPanelTemplate>
         <DataTemplate x:Key="ThumbnailTemplate" x:DataType="images:ThumbnailTile">
-            <Grid x:Name="ThumbnailContentRoot"
+            <Grid x:Name="ThumbnailContentRoot" Background="Transparent"
+                  PointerEntered="OnTilePointerEntered" PointerExited="OnTilePointerExited"
+                  PointerCanceled="OnTilePointerExited" PointerCaptureLost="OnTilePointerExited"
                   AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
                   AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
                   ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
@@ -79,6 +81,8 @@
                     <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
                               Loaded="OnCheckLoaded" Click="OnCheckClick"
                               Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
+                              Opacity="{x:Bind CheckOpacity, Mode=OneWay}"
+                              GotFocus="OnTileCheckGotFocus" LostFocus="OnTileCheckLostFocus"
                               Width="32" MinWidth="0" Padding="0"
                               HorizontalAlignment="Left" VerticalAlignment="Top"
                               AutomationProperties.AutomationId="Gallery.Check"

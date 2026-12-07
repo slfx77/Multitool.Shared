@@ -26,7 +26,9 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
 {
     private readonly SplitButton _capture = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
     private readonly MenuFlyout _captureMenu = new();
+    private readonly ResponsiveCommandPanel _commands = new();
     private readonly MenuFlyoutItem _copyCommand = new();
+    private readonly StackPanel _panel = new() { Spacing = 8 };
 
     private readonly TextBlock _status = new()
         { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
@@ -39,6 +41,7 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
 
     private Task _captureTask = Task.CompletedTask;
     private bool _commandCopied;
+    private StackPanel? _detachedCapture;
     private bool _disposed;
     private ModelDocument? _document;
     private string? _error;
@@ -57,13 +60,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <summary>Creates stock rendering and capture controls without acquiring graphics, a source or a playback clock.</summary>
     public NativeSceneRenderControls()
     {
-        var panel = new StackPanel { Spacing = 8 };
-        var commands = new ResponsiveCommandPanel();
-        commands.Children.Add(_toggle);
-        commands.Children.Add(_capture);
-        panel.Children.Add(commands);
-        panel.Children.Add(_status);
-        Content = panel;
+        _commands.Children.Add(_toggle);
+        _commands.Children.Add(_capture);
+        _panel.Children.Add(_commands);
+        _panel.Children.Add(_status);
+        Content = _panel;
         AutomationProperties.SetAutomationId(_toggle, "SceneRender.Wireframe");
         AutomationProperties.SetAutomationId(_status, "SceneRender.Status");
         AutomationProperties.SetAutomationId(_capture, "SceneRender.SaveImage");
@@ -75,6 +76,29 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         Loaded += OnLoaded;
         RefreshCaptions();
         RefreshState();
+    }
+
+    /// <summary>Moves the Save image command and its status line out of this control, for a host that places them elsewhere.</summary>
+    /// <returns>The panel that now holds both; repeated calls return the same panel.</returns>
+    /// <remarks>
+    ///     This control keeps their captions, availability and status current, and still owns the capture job.
+    ///     The wireframe toggle stays here. Place the returned panel once; it is not returned to this control.
+    /// </remarks>
+    public FrameworkElement DetachCaptureCommand()
+    {
+        VerifyAccess();
+        if (_detachedCapture is not null)
+        {
+            return _detachedCapture;
+        }
+
+        _commands.Children.Remove(_capture);
+        _panel.Children.Remove(_status);
+        _capture.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _detachedCapture = new StackPanel { Spacing = 8 };
+        _detachedCapture.Children.Add(_capture);
+        _detachedCapture.Children.Add(_status);
+        return _detachedCapture;
     }
 
     /// <summary>Gets the last observed wireframe setting, retained across clear and language changes.</summary>

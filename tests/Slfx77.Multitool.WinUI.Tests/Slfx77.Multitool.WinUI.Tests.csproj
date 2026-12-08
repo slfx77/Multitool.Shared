@@ -149,5 +149,8 @@
                       Link="HexSources/%(Filename)%(Extension)" LogicalName="HexSource.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.Core/Resources/en-US.json"
                       Link="HexSources/en-US.json" LogicalName="HexStrings.en-US.json" />
+    <!-- Read the waveform drawing as text: the played layer in the accent theme brush, the unplayed in the foreground. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDrawing.cs"
+                      Link="PlaybackSources/NativeWaveformDrawing.cs" LogicalName="PlaybackSource.NativeWaveformDrawing.cs" />
   </ItemGroup>
 </Project>

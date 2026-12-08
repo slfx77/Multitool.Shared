@@ -2,6 +2,7 @@ using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Slfx77.Multitool.Core.Media;
@@ -12,6 +13,15 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <summary>Builds bounded native channel geometry only when an envelope or its layout changes.</summary>
 internal sealed class NativeWaveformDrawing : IDisposable
 {
+    /// <summary>
+    ///     The played layer's path: the accent fill as a theme resource, so light, dark, high contrast (the system
+    ///     highlight color) and a changed accent follow without code. The unplayed layer and the marker keep the owner's
+    ///     foreground (BMT review update 141: the played part in the accent color).
+    /// </summary>
+    private const string PlayedPathMarkup =
+        "<Path xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" StrokeThickness=\"1\" " +
+        "Fill=\"{ThemeResource AccentFillColorDefaultBrush}\" Stroke=\"{ThemeResource AccentFillColorDefaultBrush}\" />";
+
     private readonly Border _marker = new() { Width = 1, IsHitTestVisible = false };
     private readonly Control _owner;
     private readonly Canvas _played = new() { IsHitTestVisible = false, Opacity = 0.9 };
@@ -116,8 +126,8 @@ internal sealed class NativeWaveformDrawing : IDisposable
                 points.Add(new Point(Math.Min(width, columns.GetStartFrame(column) * scaleX), y));
             }
 
-            _unplayed.Children.Add(CreatePath(points));
-            _played.Children.Add(CreatePath(points));
+            _unplayed.Children.Add(CreatePath(points, false));
+            _played.Children.Add(CreatePath(points, true));
         }
 
         SetPosition(_fraction);
@@ -131,8 +141,9 @@ internal sealed class NativeWaveformDrawing : IDisposable
 
     /// <summary>Builds a path with its own native geometry and a visible baseline for exact silence.</summary>
     /// <param name="points">Nonempty bounded channel coordinates, reused as values between the two layers.</param>
+    /// <param name="played">True for the played layer (accent color), false for the unplayed one (foreground).</param>
     /// <returns>A path owning its geometry, figure, segment and native point collection.</returns>
-    private Path CreatePath(List<Point> points)
+    private Path CreatePath(List<Point> points, bool played)
     {
         // WinUI geometry objects cannot be attached to both paths. Only coordinate values are shared.
         var nativePoints = new PointCollection();
@@ -145,6 +156,13 @@ internal sealed class NativeWaveformDrawing : IDisposable
         figure.Segments.Add(new PolyLineSegment { Points = nativePoints });
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
+        if (played)
+        {
+            var accented = (Path)XamlReader.Load(PlayedPathMarkup);
+            accented.Data = geometry;
+            return accented;
+        }
+
         var path = new Path { Data = geometry, StrokeThickness = 1 };
         path.SetBinding(Shape.FillProperty, ForegroundBinding());
         path.SetBinding(Shape.StrokeProperty, ForegroundBinding());

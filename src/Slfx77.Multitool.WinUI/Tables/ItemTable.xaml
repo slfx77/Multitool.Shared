@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Owned BMT adaptation; see NOTICE.md in this folder for source provenance. -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Tables.ItemTable"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing">
+    <!--  The table's look is BMT's Assets Details list: its header strip (BMT App/Styles/TabStyles.xaml:30-53 with the
+          header's own Margin, AssetBrowserTab.xaml:230), its sort buttons and 10-DIP chevron glyph (:231-320,
+          TabStyles.xaml:56-62), and its rows (:331-376): 8,4 padding, 32 DIPs high, the name cell in the normal text
+          colour and every other cell in the secondary colour, numbers right-aligned, a 32-DIP check box. The table
+          builds header and rows from these resources in code; the owner's mock-ups replace them.  -->
+    <UserControl.Resources>
+        <Style x:Key="ItemTableHeaderGridStyle" TargetType="Grid">
+            <Setter Property="Margin" Value="10,0,10,4" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Background" Value="{ThemeResource SystemControlBackgroundListLowBrush}" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style x:Key="ItemTableSortButtonStyle" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ItemTableCaptionTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!--  A caption that does not sort: BMT's plain header text (AssetBrowserTab.xaml:492-497), inset by a sort
+              button's padding and margin so it lines up with the sortable captions beside it.  -->
+        <Style x:Key="ItemTablePlainCaptionTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="4,4,8,4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="ItemTableSortGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+        <Style x:Key="ItemTableNameCellTextStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="ItemTableCellTextStyle" TargetType="TextBlock"
+               BasedOn="{StaticResource ItemTableNameCellTextStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="ItemTableCustomCellStyle" TargetType="ContentPresenter">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="ItemTableCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!--  NMT's monospace cells (Hash Reviewer candidates) use Consolas.  -->
+        <FontFamily x:Key="ItemTableMonospaceFontFamily">Consolas</FontFamily>
+        <!--  One row. Its cells and column widths come from the table's columns (ItemTableRowFactory), so a table
+              never repeats its column list. The row is left-aligned because the table gives it the header's finite
+              width, as the gallery's other tables do.  -->
+        <DataTemplate x:Key="ItemTableRowTemplate">
+            <Grid Padding="8,4" MinHeight="32" HorizontalAlignment="Left"
+                  DataContextChanged="OnRowDataContextChanged" Loaded="OnRowLoaded" Unloaded="OnRowUnloaded" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <!--  The gallery is the presenter in List mode: its virtualized GridView (ItemsStackPanel, CacheLength 2.0), its
+          per-mode scroll offsets and its List-header geometry, which scrolls a wide table sideways with its header.  -->
+    <browsing:ThumbnailGallery x:Name="Presenter" />
+</UserControl>

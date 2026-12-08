@@ -570,6 +570,7 @@
   "Table.ResizeHint": "Drag to resize; double-click to fit contents",
   "Table.ResizeColumn": "Resize column {0}",
   "Table.ResizeHelp": "Drag to resize the column, or double-click to fit its contents",
+  "Table.CheckAll": "Check or clear the shown rows",
   "Layout.Panel.Collapse": "Collapse {0}",
   "Layout.Panel.Expand": "Expand {0}",
   "Layout.Splitter.Resize": "Resize panels",

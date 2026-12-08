@@ -151,9 +151,7 @@
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
-    <!--  ThumbnailGalleryClip keeps this root clipped to its own bounds: past about 2^21 pixels of scrolled extent the
-          GridView's own clip stops working at its bottom edge.  -->
-    <Grid x:Name="GalleryRoot">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -169,29 +167,37 @@
                 </ContentControl.RenderTransform>
             </ContentControl>
         </Grid>
-        <GridView x:Name="Tiles" Grid.Row="1" AutomationProperties.AutomationId="Gallery"
-                  ItemsPanel="{StaticResource ThumbnailPanel}"
-                  ItemTemplate="{StaticResource ThumbnailTemplate}"
-                  Padding="8"
-                  SelectionMode="Single"
-                  IsItemClickEnabled="False"
-                  ContainerContentChanging="OnContainerContentChanging"
-                  ScrollViewer.HorizontalScrollMode="Disabled"
-                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                  ScrollViewer.VerticalScrollMode="Enabled"
-                  ScrollViewer.VerticalScrollBarVisibility="Auto">
-            <GridView.ItemContainerStyle>
-                <!--  The stock container's minimum size and padding break the wrap geometry, which in
-    turn makes virtualization mis-estimate how tall the panel is.  -->
-                <Style TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
-                    <Setter Property="Margin" Value="2" />
-                    <Setter Property="Padding" Value="0" />
-                    <Setter Property="MinWidth" Value="0" />
-                    <Setter Property="MinHeight" Value="0" />
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
-                </Style>
-            </GridView.ItemContainerStyle>
-        </GridView>
+        <!--  Past about 2^21 pixels of scrolled extent (181,963 files at two tiles per row is about 12 million) the
+              ScrollViewer inside GridView stops clipping its bottom edge, and the rows it keeps realized below the
+              viewport draw over whatever sits under the gallery (microsoft-ui-xaml issue 8028, a DWM limit Microsoft
+              does not plan to fix). A rectangular Clip, on the ScrollViewer or on an ancestor, fails the same way;
+              a Border with a corner radius clips its child with a rounded-rectangle clip, which holds, as the
+              owner's Dec 7 picture shows at the card's edge.  -->
+        <Border x:Name="TilesClip" Grid.Row="1" CornerRadius="{ThemeResource ControlCornerRadius}">
+            <GridView x:Name="Tiles" AutomationProperties.AutomationId="Gallery"
+                      ItemsPanel="{StaticResource ThumbnailPanel}"
+                      ItemTemplate="{StaticResource ThumbnailTemplate}"
+                      Padding="8"
+                      SelectionMode="Single"
+                      IsItemClickEnabled="False"
+                      ContainerContentChanging="OnContainerContentChanging"
+                      ScrollViewer.HorizontalScrollMode="Disabled"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      ScrollViewer.VerticalScrollMode="Enabled"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <GridView.ItemContainerStyle>
+                    <!--  The stock container's minimum size and padding break the wrap geometry, which in
+        turn makes virtualization mis-estimate how tall the panel is.  -->
+                    <Style TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
+                        <Setter Property="Margin" Value="2" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="MinWidth" Value="0" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    </Style>
+                </GridView.ItemContainerStyle>
+            </GridView>
+        </Border>
     </Grid>
 </UserControl>

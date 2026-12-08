@@ -36,7 +36,6 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Viewport = new ThumbnailGalleryViewport(this);
         ViewOrder = new ThumbnailGalleryViewOrder(this);
         InitializeComponent();
-        ThumbnailGalleryClip.Attach(GalleryRoot);
         Table.Initialize();
         Groups.Initialize();
         Realization.ObserveSource();

@@ -154,6 +154,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     private readonly NativeScenePreview _preview = new() { AutomationPrefix = Prefix };
     private readonly SceneRenderPane _pane = new() { VerticalAlignment = VerticalAlignment.Top };
     private readonly ScenePictureLayoutChecks _picture;
+    private readonly ScenePreviewMessageChecks _messageChecks;
     private readonly bool _pictureLayoutOnly;
     private readonly DisplayLanguage _language = new(GalleryStrings.Create);
     private readonly LocalizationController _localization;
@@ -202,6 +203,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_pane, _localization);
         _picture = new ScenePictureLayoutChecks(_preview, _pane, Prefix, _language, CheckOverlay, SettleAsync,
             SetStageSizeAsync);
+        _messageChecks = new ScenePreviewMessageChecks(_preview, Prefix, CheckOverlay, SettleAsync, SetStageSizeAsync);
         _rulers.Children.Add(_ruler);
         AutomationProperties.SetAccessibilityView(_rulers, AccessibilityView.Raw);
         _host.Content = _preview;
@@ -386,9 +388,10 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>
-    ///     Checks the default layout once more, makes the host's opt-in calls and checks the picture-first layout: the
-    ///     commands' places and identities, the render pane, the corner below the Statistics strip, the controls over
-    ///     the viewport under the new rule, the row above the picture with and without selectors, map mode and the
+    ///     Checks the default layout once more, makes the host's opt-in calls and checks the picture-first layout: with
+    ///     nothing presented, the commands on the picture over a message in the viewport's place; then the commands'
+    ///     places and identities, the render pane, the corner below the Statistics strip, the controls over the
+    ///     viewport under the new rule, the row above the picture with and without selectors, map mode and the
     ///     wireframe event.
     /// </summary>
     /// <returns>
@@ -403,6 +406,9 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         _pane.Width = PaneWidth;
         _pane.Margin = new Thickness(16, 0, 0, 0);
         _picture.MoveOntoPicture();
+        await _presenter.ClearAsync();
+        await WaitUntilAsync(() => _preview.View.Visibility == Visibility.Collapsed && _preview.View.Content is null);
+        await _messageChecks.CheckUnderCommandsAsync();
         var several = CreateOverlayDocument();
         await ShowAsync(several, OverlayCoordinates);
         await WaitForShownAsync(several, 1);
@@ -493,12 +499,13 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>
-    ///     Checks the overlay strips: with nothing presented, then on the overlay fixture their identities, the
-    ///     statistics, the unplaced diagnostic control, the idle help and inspection row, the controls outside the
-    ///     viewport, the visibility event, the viewport's size, the native capture, contrast, the unbounded measure,
-    ///     the one-line height, the chevron rule, expansion and its cap, hit testing, popups, focus, the tab order, the
-    ///     authored camera's help, map mode and the selected state with its details flyout; then the error state, the
-    ///     animated fixture and, last because the host's opt-in is one way, the picture-first layout.
+    ///     Checks the overlay strips: with nothing presented, with the preview's message in the viewport's place until
+    ///     the overlay fixture's adoption clears it and then below the picture, then on the overlay fixture their
+    ///     identities, the statistics, the unplaced diagnostic control, the idle help and inspection row, the controls
+    ///     outside the viewport, the visibility event, the viewport's size, the native capture, contrast, the unbounded
+    ///     measure, the one-line height, the chevron rule, expansion and its cap, hit testing, popups, focus, the tab
+    ///     order, the authored camera's help, map mode and the selected state with its details flyout; then the error
+    ///     state, the animated fixture and, last because the host's opt-in is one way, the picture-first layout.
     /// </summary>
     /// <param name="replacement">The presented replacement document, shown again at scene 1 when the stage ends.</param>
     /// <returns>Completion after every overlay check was recorded and the replacement presents again.</returns>
@@ -518,8 +525,11 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         {
             _language.SetLanguage(Languages[0]);
             await CheckNothingPresentedAsync();
+            await _messageChecks.CheckInPlaceAsync();
             await ShowAsync(overlayDocument, OverlayCoordinates);
             await WaitForShownAsync(overlayDocument, 1);
+            _messageChecks.CheckClearedByAdoption();
+            await _messageChecks.CheckBelowPictureAsync();
             await CheckPresentedStripsAsync();
             await CheckChevronsAsync();
             await CheckInteractionAsync();
@@ -3162,12 +3172,14 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>
-    ///     Restores the strips, the host, the theme, the language and the preview's size after the overlay stage.
+    ///     Restores the strips, the message, the host, the theme, the language and the preview's size after the overlay
+    ///     stage.
     /// </summary>
     /// <param name="width">The preview's width before the stage.</param>
     /// <param name="height">The preview's height before the stage.</param>
     private void RestoreOverlayDefaults(double width, double height)
     {
+        _preview.SetMessage(null);
         var overlay = _preview.Overlay;
         overlay.StatisticsStrip.IsExpanded = false;
         overlay.ControlsHelpStrip.IsExpanded = false;

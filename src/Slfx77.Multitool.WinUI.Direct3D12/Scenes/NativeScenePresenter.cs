@@ -37,6 +37,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         "RetireControlsAsync disposes the map coordinator through its independent control-retirement helper. Cleanup exceptions are retained as permanent retirement blockers; this does not claim arbitrary control cleanup is replayable.")]
     private readonly NativeSceneMapCoordinator? _mapCoordinator;
 
+    private readonly NativeScenePreviewMessagePanel? _message;
     private readonly Action<NativeSceneInspectionSnapshot>? _navigateSource;
     private readonly NativeSceneOverlayStage? _overlay;
     private readonly NativeSceneRenderControls? _renderControls;
@@ -144,6 +145,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _renderControls = renderControls;
         _diagnosticControls = preview?.DiagnosticControls;
         _overlay = preview?.Overlay;
+        _message = preview?.MessagePanel;
         _trace = trace;
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
@@ -162,6 +164,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _renderControls?.SetLocalization(_window.Localization);
         _diagnosticControls?.SetLocalization(_window.Localization);
         _overlay?.SetLocalization(_window.Localization);
+        _message?.SetLocalization(_window.Localization);
         _renderControls?.SetWindowServices(_window);
         _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
             Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, -Vector3.UnitZ));
@@ -363,6 +366,9 @@ public sealed class NativeScenePresenter : IAsyncDisposable
 
             var bounds = admitted.Bounds ?? candidate.MeasurePreviewBounds(cancellationToken) ??
                 throw new NativeSceneCapabilityException("The selected scene has no finite native framing bounds.");
+            // Adoption clears the host's message before the view takes the viewport's place, so the message never
+            // moves below a picture that is about to be measured.
+            _message?.Clear();
             var aspect = await WaitForAspectAsync(operation, cancellationToken);
             var camera = retained?.Camera ?? admitted.FrameCamera(bounds, aspect);
             RequireCurrent(operation, cancellationToken);
@@ -1288,6 +1294,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
 
         ObserveControlRetirement(() => _diagnosticControls?.Dispose());
         ObserveControlRetirement(() => _overlay?.Retire());
+        ObserveControlRetirement(() => _message?.Retire());
         ObserveControlRetirement(() => _mapCoordinator?.Dispose());
         ObserveControlRetirement(() => _inspectionControls?.Dispose());
         ObserveControlRetirement(_cameraControls.Dispose);

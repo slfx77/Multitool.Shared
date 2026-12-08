@@ -226,3 +226,41 @@ ends with this layout, and `--native-scene-picture-layout-probe` shows it alone 
 stays open for a screenshot (see its README). Not checked: the keyboard focus walk,
 popups and pointer input with the commands on the picture, and a viewport so small
 that the strips leave the commands no room.
+
+## Preview messages (December 7, 2026)
+
+The six-milestone plan replaces the applications' web viewers with native rendering
+(owner, December 7, 2026: a guest without WebView is more reason to build out Shared's
+renderer). Their own text lines were the only place a refusal could be read.
+`NativeScenePreview.SetMessage` gives every host one message surface on the Shared
+preview instead, so that BMT's status line under its preview and NMT's refusal reasons
+become one Shared control.
+A message (`Core/Presentation/ScenePreviewMessage`) holds the host's texts, already in
+the display language: a one-sentence `Summary`, an optional `Reason` over one or more
+lines, the `NotDrawn` list naming each part a picture leaves out because its behaviour
+is not understood, and `IsLoading` for a progress ring beside the summary. Setting an
+equal message changes nothing; null removes it.
+
+Placement follows the owner's October request that no note lies over the preview, as
+for `DiagnosticControls` (`Core/Presentation/ScenePreviewMessageLayout`): while nothing
+is presented (the view collapsed or empty, the map hidden) the message takes the
+viewport's place, centred and at most 560 DIP wide, drawn under any commands the host
+moved onto the picture so they stay usable; while a picture or the map shows it lies in
+its own row at the bottom of the preview, at most 40% of the preview's height, and
+scrolls beyond that. Nothing in it takes keyboard focus, and a host that sets no
+message is laid out as before. The presenter clears the message when it adopts a
+scene, a scene choice included, just before the view takes the viewport's place; a host
+sets again a message that still applies after adoption. Presenter retirement releases
+the panel's own captions (`SceneMessage.NotDrawn`, `SceneMessage.Loading`,
+`SceneMessage.Name`) as the overlay strips release theirs; the host's texts stay as
+shown.
+
+Automation identities: `<prefix>.Message` for the panel, with `.Summary` (a polite live
+region), `.Reason`, `.NotDrawn` and `.Loading`. `.NotDrawn` is a panel and is read in
+process; the others are visible to UI Automation. The ControlGallery's
+`--native-scene-selection-probe` checks the message in the viewport's place with
+nothing presented, its clearing by an adoption, its row below a picture and the room it
+gives back (`scene-message-*`), and in the picture-first layout both probes reach
+(`--native-scene-picture-layout-probe` shows only that) that the commands on the
+picture stay over it and take their hits. Not checked yet: the GUI
+walk of a refused row on the guest and the screen reader's reading of the live summary.

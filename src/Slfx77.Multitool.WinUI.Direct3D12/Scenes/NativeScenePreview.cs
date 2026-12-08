@@ -75,6 +75,8 @@ public sealed class NativeScenePreview : UserControl
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        // The host's message below a picture; empty while it lies in the viewport's place or is hidden.
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         ViewMode.Items.Add(SceneModeItem);
         ViewMode.Items.Add(MapModeItem);
         ViewMode.SelectedIndex = 0;
@@ -103,8 +105,10 @@ public sealed class NativeScenePreview : UserControl
         messages.Children.Add(MapMessage);
         messages.Children.Add(SceneSelectionMessage);
         Grid.SetRow(messages, 4);
+        MessagePanel = new NativeScenePreviewMessagePanel(this, View, Map, 1, 5);
         layout.Children.Add(_commands);
         layout.Children.Add(Overlay);
+        layout.Children.Add(MessagePanel.Root);
         layout.Children.Add(AnimationControls);
         layout.Children.Add(InspectionControls);
         layout.Children.Add(Map.InspectionPanel);
@@ -194,10 +198,28 @@ public sealed class NativeScenePreview : UserControl
     /// <summary>Gets the viewport and the map with the two strips over the viewport, and the Overlays button.</summary>
     internal NativeSceneOverlayStage Overlay { get; }
 
+    /// <summary>Gets the host's message, placed in the viewport's row or the last row; the presenter clears it.</summary>
+    internal NativeScenePreviewMessagePanel MessagePanel { get; }
+
+    /// <summary>Gets the message the host set and no adoption has cleared since, or null.</summary>
+    public ScenePreviewMessage? Message => MessagePanel.Current;
+
     /// <summary>
-    ///     The prefix before .Viewport, .Camera, .Render, .Animation, .Inspection and the overlay identities
+    ///     Shows why there is no picture, which parts the picture leaves out, or that a picture is on its way; null
+    ///     removes the message.
+    /// </summary>
+    /// <param name="message">The message, its texts in the window's display language, or null.</param>
+    /// <remarks>
+    ///     Placed by <see cref="ScenePreviewMessageLayout" />, never over the render; an equal message changes nothing.
+    ///     Every adoption clears it, a scene choice included. Use on the owning UI thread, with or without a presenter.
+    /// </remarks>
+    public void SetMessage(ScenePreviewMessage? message) => MessagePanel.Show(message);
+
+    /// <summary>
+    ///     The prefix before .Viewport, .Camera, .Render, .Animation, .Inspection, the overlay identities
     ///     (.Statistics with .Caption, .Values and .Expand, .ControlsHelp with .Text and .Expand, and .Overlays with
-    ///     .Statistics and .ControlsHelp); source state is unaffected.
+    ///     .Statistics and .ControlsHelp) and .Message with .Summary, .Reason, .NotDrawn and .Loading; source state is
+    ///     unaffected.
     /// </summary>
     /// <remarks>
     ///     After <see cref="MoveCommandsOntoPicture" /> the prefix also stands before .Corner, the on-picture commands,
@@ -466,6 +488,7 @@ public sealed class NativeScenePreview : UserControl
         AutomationProperties.SetAutomationId(Overlay.OptionsButton, prefix + ".Overlays");
         AutomationProperties.SetAutomationId(Overlay.StatisticsItem, prefix + ".Overlays.Statistics");
         AutomationProperties.SetAutomationId(Overlay.ControlsHelpItem, prefix + ".Overlays.ControlsHelp");
+        MessagePanel.ApplyAutomationPrefix(prefix);
         if (_corner is not null && _wireframe is not null)
         {
             AutomationProperties.SetAutomationId(_corner, prefix + ".Corner");

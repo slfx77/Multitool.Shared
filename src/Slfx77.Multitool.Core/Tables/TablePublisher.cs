@@ -59,9 +59,17 @@ internal sealed class TablePublisher<TRow> where TRow : class
     /// <param name="item">An application row.</param>
     internal TableRow<TRow>? Find(TRow item) => _wrappers.GetValueOrDefault(item);
 
-    /// <summary>Whether the table expands rows and the rows adapter says this row may have children.</summary>
+    /// <summary>
+    ///     Whether the table expands this row and the rows adapter says it may have children: any row of a tree, and only
+    ///     a section header, which is a root, in a list in sections.
+    /// </summary>
     /// <param name="item">A row.</param>
-    internal bool CanExpand(TRow item) => _options.Expansion != TableExpansion.None && _rows.CanExpand(item);
+    internal bool CanExpand(TRow item) => _options.Expansion switch
+    {
+        TableExpansion.Rows => _rows.CanExpand(item),
+        TableExpansion.Groups => _tree.Contains(item) && _tree.ParentOf(item) is null && _rows.CanExpand(item),
+        _ => false
+    };
 
     /// <summary>Stops publishing for good, when the table is disposed.</summary>
     internal void Stop() => _stopped = true;

@@ -119,7 +119,11 @@ public sealed class TableChecks<TRow> where TRow : class
         }
     }
 
-    /// <summary>Checks every row of the source, shown or hidden, as BMT's Select all does.</summary>
+    /// <summary>
+    ///     Checks every row of the source, shown or hidden, as BMT's Select all does while no search or filter narrows
+    ///     its list; while one does, a table's Select all checks only the shown rows, through
+    ///     <see cref="SetChecked(IEnumerable{TRow}, bool)" />.
+    /// </summary>
     public void SelectAll()
     {
         var selection = Current();

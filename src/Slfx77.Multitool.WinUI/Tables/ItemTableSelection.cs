@@ -14,7 +14,8 @@ namespace Slfx77.Multitool.WinUI.Tables;
 ///     The table's selection and activation. The selected row is the application's row object, kept by reference across
 ///     sorting, filtering and refreshes: a row a filter hides stays selected and is selected again when it shows, and a
 ///     row the source no longer has is unselected with a notification. A double-click, double-tap or Enter on a row
-///     activates it, except on a check or button inside the row, which keeps its own gesture.
+///     activates it, except on a check or button inside the row, which keeps its own gesture. A section header of a
+///     list in sections is not an item, as the gallery's group header is not: the user never selects or activates it.
 /// </summary>
 /// <typeparam name="TRow">The application's row object.</typeparam>
 /// <remarks>
@@ -132,7 +133,15 @@ internal sealed class ItemTableSelection<TRow> where TRow : class
         }
     }
 
-    /// <summary>Takes the user's choice of row; the native clearing of a hidden row is not a choice.</summary>
+    /// <summary>Whether a shown row is a section header, which the user never selects or activates.</summary>
+    /// <param name="row">The shown row, or null.</param>
+    private bool IsSectionHeader(TableRow<TRow>? row) =>
+        ItemTableTreeCells<TRow>.IsSectionHeader(_projection.Options.Expansion, row);
+
+    /// <summary>
+    ///     Takes the user's choice of row; the native clearing of a hidden row is not a choice, and moving onto a section
+    ///     header leaves the selection where it was.
+    /// </summary>
     /// <param name="sender">The item view.</param>
     /// <param name="args">Unused: the view's selected item is read.</param>
     private void View_SelectionChanged(object sender, SelectionChangedEventArgs args)
@@ -143,6 +152,12 @@ internal sealed class ItemTableSelection<TRow> where TRow : class
         }
 
         var row = _view.SelectedItem as TableRow<TRow>;
+        if (IsSectionHeader(row))
+        {
+            ShowNative();
+            return;
+        }
+
         if (row is null && Selected is { } hidden && _projection.IndexOfItem(hidden) < 0)
         {
             return;
@@ -179,7 +194,8 @@ internal sealed class ItemTableSelection<TRow> where TRow : class
     {
         if (args.Handled || args.Key != VirtualKey.Enter || !_hasActivationHandlers() ||
             args.OriginalSource is not GridViewItem container ||
-            _view.ItemFromContainer(container) is not TableRow<TRow> row || _projection.IndexOf(row) < 0)
+            _view.ItemFromContainer(container) is not TableRow<TRow> row || _projection.IndexOf(row) < 0 ||
+            IsSectionHeader(row))
         {
             return;
         }
@@ -188,7 +204,10 @@ internal sealed class ItemTableSelection<TRow> where TRow : class
         _activated(row.Item);
     }
 
-    /// <summary>The shown row whose container holds a gesture's source, unless a check or button inside it does.</summary>
+    /// <summary>
+    ///     The shown row whose container holds a gesture's source, unless a check or button inside it does or the row
+    ///     is a section header.
+    /// </summary>
     /// <param name="source">The gesture's original source.</param>
     private TableRow<TRow>? FindRow(DependencyObject? source)
     {
@@ -199,7 +218,8 @@ internal sealed class ItemTableSelection<TRow> where TRow : class
                 case ButtonBase:
                     return null;
                 case GridViewItem container:
-                    return _view.ItemFromContainer(container) is TableRow<TRow> row && _projection.IndexOf(row) >= 0
+                    return _view.ItemFromContainer(container) is TableRow<TRow> row && _projection.IndexOf(row) >= 0 &&
+                           !IsSectionHeader(row)
                         ? row
                         : null;
             }

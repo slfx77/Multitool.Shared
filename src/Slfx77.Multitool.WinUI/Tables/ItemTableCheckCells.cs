@@ -17,13 +17,18 @@ namespace Slfx77.Multitool.WinUI.Tables;
 ///     <see cref="TableChecks{TRow}" />. A row's box shows the row's published check, is enabled only while it can be
 ///     changed, and says why not in its tooltip; a row that cannot be checked and has no reason shows no box, as BMT
 ///     hides the box of a file it cannot export. The header box shows whether every shown checkable row is checked,
-///     none is or some are, and checks or clears exactly those rows, as OTV's catalog header does.
+///     none is or some are, and checks or clears exactly those rows, as OTV's catalog header does. In a tree
+///     (<see cref="TableCheckMode.Tree" />) a parent's box shows mixed while its children differ, and checking it checks
+///     every row below it, as BMT's asset tree does; so while a search or filter narrows the rows, the header box and
+///     Select all leave out a shown row that can expand, whose check would cover the rows the filter hides, as BMT's
+///     Select all leaves out a shown folder then.
 /// </summary>
 /// <typeparam name="TRow">The application's row object.</typeparam>
 /// <remarks>
 ///     Checks are attached through <see cref="Attach" /> so the header follows them. A click on a box whose row or source
 ///     opening has gone changes nothing; the box always returns to the published check. Space on a focused box toggles it
-///     as any check box does; the row-level keys come with the table's keyboard handling. Use on the UI thread.
+///     as any check box does, and Space on the focused row toggles the row through <see cref="Toggle" />. Use on the UI
+///     thread.
 /// </remarks>
 internal sealed class ItemTableCheckCells<TRow> where TRow : class
 {
@@ -73,6 +78,52 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         Follow(null);
     }
 
+    /// <summary>
+    ///     Checks or clears a shown row as a click on its box does: an unchecked row is checked and a checked one cleared,
+    ///     with every row below it in a tree. A mixed tree row clears, as BMT's and OTV's trees do; a mixed section header
+    ///     checks its section, as the Shared gallery's group header does.
+    /// </summary>
+    /// <param name="row">The shown row.</param>
+    /// <returns>Whether the row was checked or cleared; false when it cannot be checked.</returns>
+    internal bool Toggle(TableRow<TRow> row)
+    {
+        if (Usable() is not { } checks || !row.CanCheck || _projection.IndexOf(row) < 0)
+        {
+            return false;
+        }
+
+        checks.SetChecked(row.Item, NextCheck(row));
+        return true;
+    }
+
+    /// <summary>
+    ///     Select all: checks every row of the source, shown or hidden, as BMT's Select all does; while a search or
+    ///     filter narrows the rows, only the shown ones the header box would check (the owner's choice of December 7,
+    ///     "Only the items the search and filters show").
+    /// </summary>
+    internal void SelectAll()
+    {
+        if (Usable() is not { } checks)
+        {
+            return;
+        }
+
+        if (!_projection.IsFiltered)
+        {
+            checks.SelectAll();
+            return;
+        }
+
+        var targets = Targets().Select(row => row.Item).ToArray();
+        if (targets.Length > 0)
+        {
+            checks.SetChecked(targets, true);
+        }
+    }
+
+    /// <summary>Clear selection: clears every check, shown, hidden or remembered.</summary>
+    internal void SelectNone() => Usable()?.SelectNone();
+
     /// <summary>Stops following the checks when the binding is disposed.</summary>
     internal void Stop()
     {
@@ -109,7 +160,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
 
         box.IsChecked = row.CheckState;
         box.IsEnabled = row.CanCheck;
-        cell.Visibility = row.CanCheck || row.CheckBlockedReason is not null ? Visibility.Visible : Visibility.Collapsed;
+        cell.Visibility = ShowsBox(row) ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(box, name);
         if (row.CheckBlockedReason is { } reason)
         {
@@ -122,6 +173,10 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
             box.ClearValue(AutomationProperties.HelpTextProperty);
         }
     }
+
+    /// <summary>Whether a row's cell shows its box: while the row can be checked, or says why it cannot.</summary>
+    /// <param name="row">The shown row.</param>
+    internal static bool ShowsBox(TableRow<TRow> row) => row.CanCheck || row.CheckBlockedReason is not null;
 
     /// <summary>The check column's header cell: the check-all box when the options ask for it, else nothing.</summary>
     /// <returns>The box, or null.</returns>
@@ -154,7 +209,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         _header = null;
     }
 
-    /// <summary>Shows the shown rows' combined check in the header box, enabled while one of them can be checked.</summary>
+    /// <summary>Shows the combined check of the rows the header box checks, enabled while there is one.</summary>
     internal void RefreshHeader()
     {
         if (_header is not { } box)
@@ -163,7 +218,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         }
 
         var usable = Usable() is not null;
-        var anyCheckable = usable && _projection.Rows.Any(row => row.CanCheck);
+        var anyCheckable = usable && Targets().Any();
         box.IsEnabled = anyCheckable;
         box.IsChecked = anyCheckable ? Combined() : false;
     }
@@ -195,18 +250,33 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         RefreshHeader();
     }
 
-    /// <summary>The shown checkable rows' combined check: true when all are checked, false when none is, else null.</summary>
+    /// <summary>
+    ///     The rows the header box and a filtered Select all check: the shown checkable rows, less, while a search or
+    ///     filter narrows a tree, those that can expand, whose check would also cover the rows the filter hides.
+    /// </summary>
+    private IEnumerable<TableRow<TRow>> Targets()
+    {
+        var narrowedTree = _projection.Options.Checks == TableCheckMode.Tree && _projection.IsFiltered;
+        return _projection.Rows.Where(row => row.CanCheck && !(narrowedTree && row.CanExpand));
+    }
+
+    /// <summary>
+    ///     The check a click or Space gives a row: an unchecked row is checked and a checked one cleared; a mixed row
+    ///     clears, except a section header, which checks its section.
+    /// </summary>
+    /// <param name="row">The shown row.</param>
+    private bool NextCheck(TableRow<TRow> row) =>
+        ItemTableTreeCells<TRow>.IsSectionHeader(_projection.Options.Expansion, row)
+            ? row.CheckState != true
+            : row.CheckState == false;
+
+    /// <summary>The combined check of the rows the header box checks: true when all are checked, false when none is, else null.</summary>
     private bool? Combined()
     {
         var anyChecked = false;
         var anyClear = false;
-        foreach (var row in _projection.Rows)
+        foreach (var row in Targets())
         {
-            if (!row.CanCheck)
-            {
-                continue;
-            }
-
             switch (row.CheckState)
             {
                 case true:
@@ -233,7 +303,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
     /// <param name="args">Unused.</param>
     private void Checks_Changed(object? sender, EventArgs args) => RefreshHeader();
 
-    /// <summary>Checks or clears the clicked row, then shows its published check.</summary>
+    /// <summary>Checks or clears the clicked row as <see cref="Toggle" /> does, then shows its published check.</summary>
     /// <param name="sender">A row's box.</param>
     /// <param name="args">Unused.</param>
     private void RowBox_Click(object sender, RoutedEventArgs args)
@@ -247,7 +317,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         {
             if (box.IsLoaded && Usable() is { } checks && row.CanCheck && _projection.IndexOf(row) >= 0)
             {
-                checks.SetChecked(row.Item, box.IsChecked);
+                checks.SetChecked(row.Item, NextCheck(row));
             }
         }
         finally
@@ -256,7 +326,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         }
     }
 
-    /// <summary>Checks every shown checkable row unless all are checked already, in which case it clears them.</summary>
+    /// <summary>Checks the header box's rows unless all are checked already, in which case it clears them.</summary>
     /// <param name="sender">The header box.</param>
     /// <param name="args">Unused.</param>
     private void HeaderBox_Click(object sender, RoutedEventArgs args)
@@ -265,7 +335,7 @@ internal sealed class ItemTableCheckCells<TRow> where TRow : class
         {
             if (Usable() is { } checks)
             {
-                var targets = _projection.Rows.Where(row => row.CanCheck).Select(row => row.Item).ToArray();
+                var targets = Targets().Select(row => row.Item).ToArray();
                 if (targets.Length > 0)
                 {
                     checks.SetChecked(targets, Combined() != true);

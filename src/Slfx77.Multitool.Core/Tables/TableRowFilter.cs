@@ -48,6 +48,16 @@ internal sealed class TableRowFilter<TRow> : IDisposable where TRow : class
     /// <summary>The search text.</summary>
     internal string Query { get; private set; } = string.Empty;
 
+    /// <summary>
+    ///     Whether a filter narrows the rows: a search text that is not blank, the application's predicate, or a type
+    ///     selection that leaves a type out.
+    /// </summary>
+    internal bool IsActive => !string.IsNullOrWhiteSpace(Query) || _predicate is not null || ActiveTypes is not null;
+
+    /// <summary>The type selection while it leaves some type out, or null while the type filter passes every row.</summary>
+    private BrowserTypeFilterSelection? ActiveTypes =>
+        _types is { Options.Count: > 0 } types && types.AllSelected != true && _typeIdOf is not null ? types : null;
+
     /// <summary>Sets the search text, matched as an ordinal case-insensitive substring of any search field.</summary>
     /// <param name="query">The search text; white space alone shows every row.</param>
     /// <returns>Whether the text changed.</returns>
@@ -159,8 +169,7 @@ internal sealed class TableRowFilter<TRow> : IDisposable where TRow : class
     /// <param name="row">A row.</param>
     private bool TypePasses(TRow row)
     {
-        if (_types is not { } types || _typeIdOf is not { } typeIdOf || types.Options.Count == 0 ||
-            types.AllSelected == true)
+        if (ActiveTypes is not { } types || _typeIdOf is not { } typeIdOf)
         {
             return true;
         }

@@ -28,7 +28,8 @@ where BMT always uses the name; and an optional sibling group from the applicati
 as OTV's branches before leaves, is compared before everything else and never reversed.
 BMT's per-column comparisons that read several values (the type caption then the
 extension, pixel area then width then height) stay with the adapter, which returns one
-comparable value. Sort persistence (`Parse`, `ToSetting`) is not lifted here.
+comparable value. Sort persistence (`Parse`, `ToSetting`) is lifted into
+`Settings/TableViewSettings.cs`; see the notice in that folder.
 
 `TableProjection.cs` and the other files in this folder are newly authored over existing
 Shared contracts (`AssetCheckSelection`, `BrowserFilterController`,

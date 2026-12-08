@@ -38,7 +38,7 @@ public sealed class TableProjection<TRow> : IList, INotifyCollectionChanged, IDi
     private readonly TableRowTree<TRow> _tree = new();
     private bool _disposed;
 
-    /// <summary>Shows the roots of the rows in source order, with nothing expanded, filtered or checked.</summary>
+    /// <summary>Shows the roots of the rows in the options' default sort, with nothing expanded, filtered or checked.</summary>
     /// <param name="columns">The columns in display order.</param>
     /// <param name="rows">The application's rows; the projection follows its <see cref="ITableRows{TRow}.RowsChanged" />.</param>
     /// <param name="options">How the table behaves.</param>
@@ -58,7 +58,9 @@ public sealed class TableProjection<TRow> : IList, INotifyCollectionChanged, IDi
         _rows = rows;
         Options = options;
         _searchFields = searchFields;
-        _order = new TableRowOrder<TRow>(_tree, columns, options.TieBreakColumnId, siblingGroup);
+        _order = new TableRowOrder<TRow>(_tree, columns, options.TieBreakColumnId, siblingGroup,
+            options.Expansion != TableExpansion.Groups);
+        _order.SetSort(options.DefaultSort);
         _tree.ReplaceRoots(rows.Roots);
         _expansion = new TableExpansionState<TRow>(rows, _tree, RequestPublish, ReportLoadFailed);
         _filter = new TableRowFilter<TRow>(_tree, SearchFields, ChildrenShown, _expansion.IsExpanded, RequestPublish);
@@ -84,6 +86,9 @@ public sealed class TableProjection<TRow> : IList, INotifyCollectionChanged, IDi
 
     /// <summary>The search text.</summary>
     public string Query => _filter.Query;
+
+    /// <summary>Whether a search that is not blank, the predicate or a type selection that leaves a type out narrows the rows.</summary>
+    public bool IsFiltered => _filter.IsActive;
 
     /// <summary>The attached checks, or null before <see cref="AttachChecks" />.</summary>
     public TableChecks<TRow>? Checks => _checks.Checks;
@@ -141,6 +146,15 @@ public sealed class TableProjection<TRow> : IList, INotifyCollectionChanged, IDi
     {
         ArgumentNullException.ThrowIfNull(item);
         return _publisher.Find(item) is { } row ? _publisher.ShownRows.IndexOf(row) : -1;
+    }
+
+    /// <summary>Whether the table knows a row: a root or a loaded child, shown or hidden by a filter or a collapse.</summary>
+    /// <param name="item">An application row.</param>
+    /// <exception cref="ArgumentNullException">The row is null.</exception>
+    public bool IsKnown(TRow item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return _tree.Contains(item);
     }
 
     /// <summary>A known row's parent, or null for a root or an unknown row.</summary>

@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Core.Tables;
 
 /// <summary>
 ///     Holds a table's columns and sort and orders each sibling list once per sort: the roots among the roots and each
-///     row's children among themselves, so children always stay under their parent.
+///     row's children among themselves, so children always stay under their parent. In a list in sections the roots
+///     are the section headers, which keep the source order.
 /// </summary>
 /// <typeparam name="TRow">The application's row object.</typeparam>
 /// <remarks>
@@ -17,6 +18,7 @@ internal sealed class TableRowOrder<TRow> where TRow : class
 {
     private readonly Dictionary<TRow, TRow[]> _children = new(ReferenceEqualityComparer.Instance);
     private readonly Func<TRow, int>? _siblingGroup;
+    private readonly bool _sortRoots;
     private readonly string? _tieBreakColumnId;
     private readonly TableRowTree<TRow> _tree;
     private TRow[]? _roots;
@@ -26,12 +28,14 @@ internal sealed class TableRowOrder<TRow> where TRow : class
     /// <param name="columns">The validated columns.</param>
     /// <param name="tieBreakColumnId">The column that orders tied rows, or null.</param>
     /// <param name="siblingGroup">A row's group among its siblings, lower first in both directions, or null.</param>
+    /// <param name="sortRoots">Whether the roots sort; section headers keep the source order.</param>
     internal TableRowOrder(TableRowTree<TRow> tree, IReadOnlyList<TableColumn<TRow>> columns, string? tieBreakColumnId,
-        Func<TRow, int>? siblingGroup)
+        Func<TRow, int>? siblingGroup, bool sortRoots)
     {
         _tree = tree;
         _tieBreakColumnId = tieBreakColumnId;
         _siblingGroup = siblingGroup;
+        _sortRoots = sortRoots;
         Columns = Validate(columns);
     }
 
@@ -98,8 +102,11 @@ internal sealed class TableRowOrder<TRow> where TRow : class
         _children.Clear();
     }
 
-    /// <summary>The roots in display order; the same array until the next change.</summary>
-    internal TRow[] Roots() => _roots ??= Order(_tree.Roots);
+    /// <summary>
+    ///     The roots in display order, or in source order when they are section headers; a new array after each change,
+    ///     then the same one until the next.
+    /// </summary>
+    internal TRow[] Roots() => _roots ??= _sortRoots ? Order(_tree.Roots) : _tree.Roots.ToArray();
 
     /// <summary>A row's loaded children in display order; empty before they load.</summary>
     /// <param name="row">A known row.</param>

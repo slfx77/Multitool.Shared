@@ -64,6 +64,40 @@
         </Style>
         <!--  NMT's monospace cells (Hash Reviewer candidates) use Consolas.  -->
         <FontFamily x:Key="ItemTableMonospaceFontFamily">Consolas</FontFamily>
+        <!--  A tree row's chevron: the 12-DIP glyph the Shared rows draw (BrowserRowView, the gallery's group header) in
+              a transparent button left of the name, with the 6-DIP gap BrowserRowView leaves; the row, not the
+              chevron, keeps the keyboard focus, as in a TreeView. Each level indents by WinUI TreeView's 16-DIP step,
+              which BMT's asset tree shows.  -->
+        <Style x:Key="ItemTableExpanderButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
+        <Style x:Key="ItemTableChevronGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <x:Double x:Key="ItemTableIndentWidth">16</x:Double>
+        <!--  A section header row in a list in sections: the Shared gallery's group header
+              (ThumbnailGallery.xaml GroupHeaderTemplate), a transparent button across the row holding the chevron and
+              the section's title, after the section's check box.  -->
+        <Style x:Key="ItemTableGroupHeaderButtonStyle" TargetType="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ItemTableGroupTitleTextStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
         <!--  One row. Its cells and column widths come from the table's columns (ItemTableRowFactory), so a table
               never repeats its column list. The row is left-aligned because the table gives it the header's finite
               width, as the gallery's other tables do.  -->

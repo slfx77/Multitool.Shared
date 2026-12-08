@@ -46,9 +46,29 @@ at that checkpoint:
 | --- | --- | --- |
 | `src/BethesdaMultitool/App/Styles/TabStyles.xaml` | `ColumnHeaderGridStyle`, `SortableColumnHeaderButtonStyle` and the sort glyph's size (lines 30-62), in `ItemTable.xaml` | `0f679ac2caac36fc18a49868243dc074ebef578ef7bd44583ca60f9a3c7e0064` |
 | `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetBrowserTab.xaml` | the Details header's margin, sort buttons and plain captions, and the row's padding, height, cell margins, colours, right-aligned numbers and 32-DIP check box (lines 229-376 and 492-497), in `ItemTable.xaml` and `ItemTableHeader.cs` | `1df06438f66bf36ac27e98cf87a124bc3f3f48664f4ae6f14817094403f7dc91` |
-| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetGalleryTable.cs` | the chevron glyphs and `UpdateIndicators` (the glyph on the sorted column only, each button stating its sort), and `ShowColumns` (an equal column set changes nothing; widths dragged by the user kept by column across column sets, the star Name column taking its share again), in `ItemTableHeader.cs`, `ItemTableBinding.cs` and `ItemTableColumns.cs` | `e9230e2aaa53f5a5c46541c5ca72490f0dec8d6cbd954e19810481d4c0d41f00` |
+| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetGalleryTable.cs` | the chevron glyphs and `UpdateIndicators` (the glyph on the sorted column only, each button stating its sort), `ShowColumns` (an equal column set changes nothing; widths dragged by the user kept by column across column sets, the star Name column taking its share again), and `RestoreSortAsync` (the kept sort read off the UI thread, a sort chosen while it is read winning), in `ItemTableHeader.cs`, `ItemTableBinding.cs`, `ItemTableColumnSet.cs`, `ItemTableColumns.cs` and `ItemTableViewState.cs` | `e9230e2aaa53f5a5c46541c5ca72490f0dec8d6cbd954e19810481d4c0d41f00` |
 
 The extraction builds header and rows from one column list instead of authored
 buttons and row cells tagged by column, replaces BMT's sort record with the Core
 `TableSort`, and takes captions and accessibility texts from the window's catalog.
+It keeps the column widths and hidden columns the user chose beside the sort, where
+BMT keeps only the sort.
+
+`ItemTableSettings.cs` writes the kept views by the rules of BethesdaMultitool's
+preference writer. Donor checkpoint: `286eeb7120d4bd072bd0dfbf49b0b755fccee9e3`. The
+donor originated with `slfx77`, and BethesdaMultitool is itself 0BSD. This SHA-256
+value describes the immutable Git blob at that checkpoint:
+
+| Donor path | Lifted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/Core/Concurrency/LatestValueWriter.cs` | `Queue`, `SetStored` and `WriteAfterAsync`: writes run one after another in the order they were queued, a value equal to the last one queued (or to the stored one) is not written again, and a failed write is reported and lets the same value be written again | `95ae447ccadea60fbd586290453a5a87d152b7e213a75d1d71fcdd439dc0ccc8` |
+
+The adaptation keeps one last-queued value per setting instead of one writer per
+preference, and holds back a column width until its drag has settled, as the Shared
+`AssetPaneLayoutStore` holds back pane widths.
+
 The other item table files are authored Shared code under the repository's 0BSD terms.
+The tree and section cells take their look from Shared's own rows
+(`Browsing/BrowserRowView.xaml`, the gallery's group header in
+`Browsing/ThumbnailGallery.xaml`), and the row menu is composed as the gallery composes
+its item menu (`Browsing/ThumbnailGalleryInteraction.cs`).

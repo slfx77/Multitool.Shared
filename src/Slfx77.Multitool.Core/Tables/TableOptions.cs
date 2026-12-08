@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Settings;
+
 namespace Slfx77.Multitool.Core.Tables;
 
 /// <summary>
-///     How one table's rows behave: checks and check-all, expansion, selection and the order of tied rows. Every table
-///     variant in use is this one table with different options.
+///     How one table's rows behave: checks and check-all, expansion, selection, the sort it starts with, the order of
+///     tied rows and where its view is kept. Every table variant in use is this one table with different options.
 /// </summary>
 public sealed class TableOptions
 {
     private readonly TableCheckAll _checkAll;
     private readonly TableCheckMode _checks;
+    private readonly TableSort _defaultSort = TableSort.None;
     private readonly TableExpansion _expansion;
     private readonly TableSelection _selection;
+    private readonly string? _settingsKey;
     private readonly string? _tieBreakColumnId;
 
     /// <summary>Whether rows carry check boxes, and whether a parent's check covers its children. Default: none.</summary>
@@ -23,7 +27,9 @@ public sealed class TableOptions
 
     /// <summary>
     ///     Where the shown rows can be checked or cleared in one step. Default: nowhere. A header box needs
-    ///     <see cref="Checks" /> and a check column; the table that draws it rejects the options otherwise.
+    ///     <see cref="Checks" /> and a check column, and a tree (<see cref="TableExpansion.Rows" />) has none, because its
+    ///     check boxes sit in the rows' naming cells as in BMT's and OTV's trees; the table that draws it rejects the
+    ///     options otherwise.
     /// </summary>
     public TableCheckAll CheckAll
     {
@@ -46,6 +52,20 @@ public sealed class TableOptions
     }
 
     /// <summary>
+    ///     The sort the table starts with, such as the name ascending, or <see cref="TableSort.None" /> for the source
+    ///     order. A sort the user chose and the table keeps under <see cref="SettingsKey" /> replaces it; a column the
+    ///     table does not show keeps the source order until it is shown. Default: none.
+    /// </summary>
+    /// <exception cref="ArgumentException">The sort names a blank column.</exception>
+    public TableSort DefaultSort
+    {
+        get => _defaultSort;
+        init => _defaultSort = value.ColumnId is { } id && string.IsNullOrWhiteSpace(id)
+            ? throw new ArgumentException("A sorted column has an identity.", nameof(value))
+            : value;
+    }
+
+    /// <summary>
     ///     The column, compared ascending, that orders rows the sorted column leaves tied, such as the name, or null to
     ///     keep tied rows in source order. A column the table does not have is ignored.
     /// </summary>
@@ -56,6 +76,24 @@ public sealed class TableOptions
         init => _tieBreakColumnId = value is null || !string.IsNullOrWhiteSpace(value)
             ? value
             : throw new ArgumentException("A tie-break column is null or has an identity.", nameof(value));
+    }
+
+    /// <summary>
+    ///     The invariant name the table's view is kept under across sessions, or null to keep nothing: the sort, the
+    ///     column widths the user chose and the columns the user hid, each one workflow setting named
+    ///     <c>Browser.&lt;key&gt;.&lt;name&gt;</c> (<see cref="TableViewSettings" />), beside the view mode that Shared's
+    ///     <see cref="BrowserViewSettings" /> keeps under the same key. BMT's Details key <c>Assets.Images</c> reads the
+    ///     sort BMT already stores. With a key, every column identity is a setting name
+    ///     (<see cref="TableViewSettings.IsValidColumnId" />).
+    /// </summary>
+    /// <exception cref="ArgumentException">The key is not 1 to 128 ASCII letters, digits, dots, hyphens or underscores.</exception>
+    public string? SettingsKey
+    {
+        get => _settingsKey;
+        init => _settingsKey = value is null || TableViewSettings.IsValidKey(value)
+            ? value
+            : throw new ArgumentException(
+                "A table settings key is 1 to 128 ASCII letters, digits, dots, hyphens or underscores.", nameof(value));
     }
 
     /// <summary>Rejects a value outside an option's enumeration.</summary>

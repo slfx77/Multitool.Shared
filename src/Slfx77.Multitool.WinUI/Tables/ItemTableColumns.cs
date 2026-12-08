@@ -25,7 +25,8 @@ namespace Slfx77.Multitool.WinUI.Tables;
 ///     that behavior, which created its handles once per mount, the geometry is rebuilt for each column set without a
 ///     remount, and a hidden column leaves the header instead of collapsing to zero width. A check column has a fixed
 ///     width and no resize handle of its own, as OTV's catalog check column is held at 40 DIPs and BMT's check box
-///     has no handle. Use on the UI thread.
+///     has no handle. The user's choices go to the table's kept view as they are made, and a kept view's widths come
+///     back through <see cref="Restore" />. Use on the UI thread.
 /// </remarks>
 internal sealed class ItemTableColumns<TRow> where TRow : class
 {
@@ -41,16 +42,22 @@ internal sealed class ItemTableColumns<TRow> where TRow : class
     private readonly Grid _header;
     private readonly LocalizationController _localization;
     private readonly List<GridSplitter> _splitters = [];
+    private readonly Action<string, double?> _widthChosen;
     private TableColumn<TRow>[] _columns = [];
     private bool _quiet;
 
     /// <summary>Starts with no columns.</summary>
     /// <param name="header">The header strip whose column definitions this owns.</param>
     /// <param name="localization">The window's localization, for the handles' tooltips and names.</param>
-    internal ItemTableColumns(Grid header, LocalizationController localization)
+    /// <param name="widthChosen">
+    ///     Told of each width the user chose, by column identity: the width in DIPs, or null for a column that now takes
+    ///     a share of the remaining width.
+    /// </param>
+    internal ItemTableColumns(Grid header, LocalizationController localization, Action<string, double?> widthChosen)
     {
         _header = header;
         _localization = localization;
+        _widthChosen = widthChosen;
     }
 
     /// <summary>Raised after a header column's width, minimum or maximum changed; the rows follow.</summary>
@@ -163,6 +170,39 @@ internal sealed class ItemTableColumns<TRow> where TRow : class
             if (fluidIndex >= 0 && !definitions[fluidIndex].Width.IsStar)
             {
                 definitions[fluidIndex].Width = new GridLength(1, GridUnitType.Star);
+            }
+        }
+        finally
+        {
+            _quiet = previous;
+        }
+    }
+
+    /// <summary>
+    ///     Takes the widths a kept view holds as the user's choices, except for a column the user sized since the table
+    ///     was bound, and gives the shown columns theirs at once. A star or check column keeps its own width.
+    /// </summary>
+    /// <param name="widths">The kept widths in DIPs by column identity, shown columns or not.</param>
+    internal void Restore(IReadOnlyDictionary<string, double> widths)
+    {
+        foreach (var (id, width) in widths)
+        {
+            _chosen.TryAdd(id, new GridLength(width, GridUnitType.Pixel));
+        }
+
+        var previous = _quiet;
+        _quiet = true;
+        try
+        {
+            for (var index = 0; index < _columns.Length && index < _header.ColumnDefinitions.Count; index++)
+            {
+                var column = _columns[index];
+                var definition = _header.ColumnDefinitions[index];
+                if (!column.Star && !IsFixed(index) && _chosen.TryGetValue(column.Id, out var chosen) &&
+                    !definition.Width.Equals(chosen))
+                {
+                    definition.Width = chosen;
+                }
             }
         }
         finally
@@ -317,7 +357,8 @@ internal sealed class ItemTableColumns<TRow> where TRow : class
     }
 
     /// <summary>
-    ///     Keeps a dragged or fitted width as the user's choice, except a star column's, and lets the rows follow.
+    ///     Keeps a dragged or fitted width as the user's choice, except a star column's, tells the kept view, and lets the
+    ///     rows follow.
     /// </summary>
     /// <param name="sender">The header column.</param>
     /// <param name="property">Its width property.</param>
@@ -328,7 +369,9 @@ internal sealed class ItemTableColumns<TRow> where TRow : class
             var index = _header.ColumnDefinitions.IndexOf(definition);
             if (index >= 0 && index < _columns.Length && !_columns[index].Star)
             {
-                _chosen[_columns[index].Id] = definition.Width;
+                var width = definition.Width;
+                _chosen[_columns[index].Id] = width;
+                _widthChosen(_columns[index].Id, width.IsAbsolute ? width.Value : null);
             }
         }
 

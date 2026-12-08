@@ -7,8 +7,8 @@ namespace Slfx77.Multitool.WinUI.Tables;
 
 /// <summary>
 ///     The table's look, read once from the resources of <c>ItemTable.xaml</c>: the header strip, sort buttons, captions,
-///     sort glyph, cells, check box, monospace face and row template. Every header and row element takes its look from
-///     here, so the owner's mock-ups change one XAML file.
+///     sort glyph, cells, check box, monospace face, tree chevron and indent, section header and row template. Every
+///     header and row element takes its look from here, so the owner's mock-ups change one XAML file.
 /// </summary>
 internal sealed class ItemTableStyles
 {
@@ -28,6 +28,13 @@ internal sealed class ItemTableStyles
         CustomCell = Read<Style>(resources, "ItemTableCustomCellStyle");
         CheckBox = Read<Style>(resources, "ItemTableCheckBoxStyle");
         Monospace = Read<FontFamily>(resources, "ItemTableMonospaceFontFamily");
+        ExpanderButton = Read<Style>(resources, "ItemTableExpanderButtonStyle");
+        ChevronGlyph = Read<Style>(resources, "ItemTableChevronGlyphStyle");
+        IndentWidth = resources.TryGetValue("ItemTableIndentWidth", out var indent) && indent is double step
+            ? step
+            : throw new InvalidOperationException("ItemTable.xaml has no Double named ItemTableIndentWidth.");
+        GroupHeaderButton = Read<Style>(resources, "ItemTableGroupHeaderButtonStyle");
+        GroupTitle = Read<Style>(resources, "ItemTableGroupTitleTextStyle");
         RowTemplate = Read<DataTemplate>(resources, "ItemTableRowTemplate");
     }
 
@@ -60,6 +67,21 @@ internal sealed class ItemTableStyles
 
     /// <summary>The face of a monospace column.</summary>
     internal FontFamily Monospace { get; }
+
+    /// <summary>A tree row's chevron button.</summary>
+    internal Style ExpanderButton { get; }
+
+    /// <summary>The chevron glyph of a tree row and a section header.</summary>
+    internal Style ChevronGlyph { get; }
+
+    /// <summary>How far each tree level indents, in DIPs.</summary>
+    internal double IndentWidth { get; }
+
+    /// <summary>A section header row's button.</summary>
+    internal Style GroupHeaderButton { get; }
+
+    /// <summary>A section header row's title.</summary>
+    internal Style GroupTitle { get; }
 
     /// <summary>The row template the gallery shows in List mode.</summary>
     internal DataTemplate RowTemplate { get; }

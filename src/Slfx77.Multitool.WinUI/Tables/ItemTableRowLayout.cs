@@ -121,7 +121,7 @@ internal sealed class ItemTableRowLayout
         _gallery.UpdateTableLayout(_header, minimumExtent, leading, trailing);
     }
 
-    /// <summary>The widest realized cell of one column, measured without a width limit.</summary>
+    /// <summary>The widest realized cell of one column, measured without a width limit; a section header spans every column and is left out.</summary>
     /// <param name="index">The column.</param>
     /// <returns>The desired width in DIPs, with the cell's margin.</returns>
     internal double MeasureColumn(int index)
@@ -132,7 +132,7 @@ internal sealed class ItemTableRowLayout
             foreach (var child in row.Children)
             {
                 if (child is not FrameworkElement cell || Grid.GetColumn(cell) != index ||
-                    cell.Visibility != Visibility.Visible)
+                    Grid.GetColumnSpan(cell) != 1 || cell.Visibility != Visibility.Visible)
                 {
                     continue;
                 }

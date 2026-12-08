@@ -16,17 +16,20 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.WinUI.Tables;
 
 /// <summary>
-///     The row menu's cell Copy: a right-click or press-and-hold copies the text of the cell under the pointer; the
-///     context-menu key or Shift+F10 on a row offers a Copy submenu with one entry per shown column that has text. The
-///     value is taken when the menu opens and is copied only while the same row still holds the same container.
+///     The row menu: the application's entries for the row, asked for through
+///     <see cref="ItemTableBinding{TRow}.ContextRequested" />, then a separator and the cell Copy. A right-click or
+///     press-and-hold copies the text of the cell under the pointer; the context-menu key or Shift+F10 on a row offers a
+///     Copy submenu with one entry per shown column that has text. The value is taken when the menu opens and is copied
+///     only while the same row still holds the same container.
 /// </summary>
 /// <typeparam name="TRow">The application's row object.</typeparam>
 /// <remarks>
 ///     Lifted from Shared <c>TableState</c> (ListView_ContextRequested, ResolveCopyTarget, CreateContextCopy,
 ///     CreateColumnCopy, CreateCopyItem, GetCellValue and CopyText; TableState.cs:1245-1300, 1409-1545, 1649-1656).
 ///     Because the rows are built from the columns, a cell's text is the column's text for the row rather than a
-///     search of the row's visual tree, and a check column offers nothing to copy (TableState.cs:1433). The menu holds
-///     only Copy; the application's own row commands join it with the table's context menu. Use on the UI thread.
+///     search of the row's visual tree, and a check column offers nothing to copy (TableState.cs:1433). The menu is
+///     composed as the Shared gallery composes its item menu (ThumbnailGalleryInteraction.ComposeContextMenu): the
+///     application's entries first, then the table's Copy after a separator. Use on the UI thread.
 /// </remarks>
 internal sealed class ItemTableCopy<TRow> where TRow : class
 {
@@ -35,18 +38,20 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
     private readonly LocalizationController _localization;
     private readonly string _prefix;
     private readonly TableProjection<TRow> _projection;
+    private readonly Action<ItemTableContextRequestedEventArgs<TRow>> _raise;
     private readonly GridView _view;
 
-    /// <summary>Creates the Copy of one binding; it listens once attached.</summary>
+    /// <summary>Creates the menu of one binding; it listens once attached.</summary>
     /// <param name="view">The rows' item view.</param>
     /// <param name="projection">The shown rows.</param>
     /// <param name="columns">The shown columns in display order.</param>
     /// <param name="localization">The window's localization.</param>
     /// <param name="prefix">The table's automation identity.</param>
     /// <param name="isLive">Whether the binding is still the table's.</param>
+    /// <param name="raise">Asks the application for its entries for a row.</param>
     internal ItemTableCopy(GridView view, TableProjection<TRow> projection,
         Func<IReadOnlyList<TableColumn<TRow>>> columns, LocalizationController localization, string prefix,
-        Func<bool> isLive)
+        Func<bool> isLive, Action<ItemTableContextRequestedEventArgs<TRow>> raise)
     {
         _view = view;
         _projection = projection;
@@ -54,6 +59,7 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
         _localization = localization;
         _prefix = prefix;
         _isLive = isLive;
+        _raise = raise;
     }
 
     /// <summary>Starts answering context gestures on the rows.</summary>
@@ -115,19 +121,67 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
         Clipboard.SetContent(package);
     }
 
-    /// <summary>Shows the Copy menu for a gesture on a current row.</summary>
+    /// <summary>Orders one gesture's menu: the application's entries, then a separator and the table's Copy.</summary>
+    /// <param name="commands">The application's entries, in the order they were added.</param>
+    /// <param name="copy">The cell Copy or the keyboard Copy submenu, or null when nothing can be copied.</param>
+    /// <returns>The entries to show; empty when neither the application nor the table offers one.</returns>
+    /// <exception cref="InvalidOperationException">A handler added a null entry.</exception>
+    private static List<MenuFlyoutItemBase> Compose(IList<MenuFlyoutItemBase> commands, MenuFlyoutItemBase? copy)
+    {
+        var entries = new List<MenuFlyoutItemBase>(commands.Count + 2);
+        foreach (var command in commands)
+        {
+            if (command is null)
+            {
+                throw new InvalidOperationException("ContextRequested handlers must add non-null items.");
+            }
+
+            entries.Add(command);
+        }
+
+        if (copy is not null)
+        {
+            if (entries.Count > 0)
+            {
+                entries.Add(new MenuFlyoutSeparator());
+            }
+
+            entries.Add(copy);
+        }
+
+        return entries;
+    }
+
+    /// <summary>Asks the application for its entries for a gesture on a current row, then shows the one menu.</summary>
     /// <param name="sender">The item view.</param>
     /// <param name="args">The pointer, touch or keyboard gesture.</param>
     private void View_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
-        if (args.Handled || !_isLive() || _projection.IsUpdating ||
-            !TryResolve(args, out var container, out var row) || Create(args, container, row) is not { } copy)
+        if (args.Handled || !_isLive() || _projection.IsUpdating || !TryResolve(args, out var container, out var row))
+        {
+            return;
+        }
+
+        var request = new ItemTableContextRequestedEventArgs<TRow>(row.Item, !args.TryGetPosition(_view, out _));
+        _raise(request);
+        // Handlers may end the binding or change the rows before the menu is composed.
+        if (!IsCurrent(container, row))
+        {
+            return;
+        }
+
+        var entries = Compose(request.Items, Create(args, container, row));
+        if (entries.Count == 0)
         {
             return;
         }
 
         var flyout = new MenuFlyout();
-        flyout.Items.Add(copy);
+        foreach (var entry in entries)
+        {
+            flyout.Items.Add(entry);
+        }
+
         var options = new FlyoutShowOptions { ShowMode = FlyoutShowMode.Transient };
         if (args.TryGetPosition(container, out var position))
         {
@@ -140,7 +194,8 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
 
     /// <summary>
     ///     Finds the current row a gesture is for: the row under the pointer, or for a key on the item view itself the
-    ///     focused row, else the selected one. A gesture inside a text box or selectable text keeps its own menu.
+    ///     focused row, else the selected one. A gesture inside a text box or selectable text keeps its own menu, and a
+    ///     section header has none, as the gallery's group header has none.
     /// </summary>
     /// <param name="args">The gesture.</param>
     /// <param name="container">The row's container.</param>
@@ -187,7 +242,8 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
         }
 
         if (found is not { IsLoaded: true } || _view.ItemFromContainer(found) is not TableRow<TRow> shown ||
-            _projection.IndexOf(shown) < 0)
+            _projection.IndexOf(shown) < 0 ||
+            ItemTableTreeCells<TRow>.IsSectionHeader(_projection.Options.Expansion, shown))
         {
             return false;
         }

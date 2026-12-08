@@ -1526,7 +1526,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _ = SelectEntryAsync(entry.Id, cancellationToken: CancellationToken.None);
     }
 
-    private void CommitViewChoice(WorldViewModeChoice.Choice choice)
+    private bool CommitViewChoice(WorldViewModeChoice.Choice choice)
     {
         var accepted = choice switch
         {
@@ -1540,6 +1540,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             UpdateView();
         }
+
+        return accepted;
     }
 
     private void DropPendingFocus(WorldCapabilities destination)

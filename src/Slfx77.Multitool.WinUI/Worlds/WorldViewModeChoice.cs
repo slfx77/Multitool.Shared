@@ -27,12 +27,13 @@ internal sealed class WorldViewModeChoice : IDisposable
     private readonly ComboBoxItem _split = Item("World.ViewMode.Split", Choice.Split);
     private readonly ComboBoxItem _cover = Item("World.ViewMode.Cover", Choice.Cover);
     private readonly ComboBoxItem _splitCover = Item("World.ViewMode.SplitCover", Choice.SplitCover);
-    private readonly Action<Choice> _commit;
+    private readonly Func<Choice, bool> _commit;
     private Action? _focusOnClose;
     private bool _committing;
     private bool _syncing;
 
-    internal WorldViewModeChoice(Action<Choice> commit)
+    /// <summary>Creates the selector; <paramref name="commit" /> applies a user's choice and returns whether the host accepted it.</summary>
+    internal WorldViewModeChoice(Func<Choice, bool> commit)
     {
         _commit = commit;
         AutomationProperties.SetAutomationId(Control, "World.ViewMode");
@@ -66,19 +67,24 @@ internal sealed class WorldViewModeChoice : IDisposable
 
     internal void Update(WorldViewerSession session, bool canPresent, bool offerCover, bool offerSplitCover)
     {
+        var both = session.Entry is { HasMap2D: true, HasScene3D: true };
+        var offerBoth = offerCover && offerSplitCover && both;
+        var target = Target(session, offerCover, offerBoth);
         _syncing = true;
         try
         {
-            var both = session.Entry is { HasMap2D: true, HasScene3D: true };
-            Control.Visibility = both || offerCover ? Visibility.Visible : Visibility.Collapsed;
             _map.IsEnabled = session.Entry is { HasMap2D: true };
             _split.IsEnabled = both && canPresent;
-            SetPresent(_cover, offerCover);
-            SetPresent(_splitCover, offerCover && offerSplitCover && both);
             _splitCover.IsEnabled = _split.IsEnabled;
-            Control.SelectedItem = session.IsCoverShown
-                ? (session.IsSplitView && Control.Items.Contains(_splitCover) ? _splitCover : _cover)
-                : session.IsSplitView ? _split : session.View == WorldCapabilities.Scene3D ? _scene : _map;
+            // Add, select, then remove: the ComboBox refuses to remove its selected item (ArgumentException from
+            // IVector.RemoveAt when an entry without a cover replaces one whose cover was chosen), so a choice
+            // leaves the list only after the selection has moved off it.
+            Add(_cover, offerCover);
+            Add(_splitCover, offerBoth);
+            Control.SelectedItem = target;
+            Remove(_splitCover, offerBoth);
+            Remove(_cover, offerCover);
+            Control.Visibility = both || offerCover ? Visibility.Visible : Visibility.Collapsed;
         }
         finally
         {
@@ -123,16 +129,35 @@ internal sealed class WorldViewModeChoice : IDisposable
         AutomationProperties.SetName(item, text);
     }
 
-    private void SetPresent(ComboBoxItem item, bool present)
+    private void Add(ComboBoxItem item, bool present)
     {
         if (present && !Control.Items.Contains(item))
         {
             Control.Items.Add(item);
         }
-        else if (!present && Control.Items.Contains(item))
+    }
+
+    private void Remove(ComboBoxItem item, bool present)
+    {
+        if (!present && Control.Items.Contains(item))
         {
             Control.Items.Remove(item);
         }
+    }
+
+    private ComboBoxItem Target(WorldViewerSession session, bool offerCover, bool offerBoth)
+    {
+        if (session.IsCoverShown && offerCover)
+        {
+            return session.IsSplitView && offerBoth ? _splitCover : _cover;
+        }
+
+        if (session.IsSplitView)
+        {
+            return _split;
+        }
+
+        return session.View == WorldCapabilities.Scene3D ? _scene : _map;
     }
 
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
@@ -143,7 +168,12 @@ internal sealed class WorldViewModeChoice : IDisposable
             _committing = true;
             try
             {
-                _commit(choice);
+                if (!_commit(choice))
+                {
+                    // The host put the previous choice back. Keyboard focus may still sit on the refused choice's
+                    // row of the closing list; return it to the selector once the list has closed, as Escape would.
+                    FocusAfterCommit(() => Control.Focus(FocusState.Programmatic));
+                }
             }
             finally
             {

@@ -9,16 +9,19 @@ namespace Slfx77.Multitool.Core.Presentation;
 /// <summary>Measures a character portrait from one head node when the source has no eye or mouth landmarks.</summary>
 /// <remarks>
 ///     Suits a head that is one rigid part, or one bone without face bones whose vertices are weighted wholly to it,
-///     such as a PlayStation 1 HIER figure. With the head alone, the region gives the face-and-upper-shoulders crop
-///     that every application's character tiles share: the crown sits <see cref="CrownMargin" /> below the top edge,
-///     the head is centered across the tile and takes <see cref="HeadShare" /> of its height, and the neck and upper
-///     shoulders fill the rest; a head too wide for that share keeps its crown there and fills the padded width
-///     instead. With further region nodes, the anchor is the center of the head's own posed geometry and the region
-///     is the selected geometry measured as is. The facing is the figure's rest front turned as the pose turns the
-///     head's geometry. Any positive weight on the head makes a vertex part of that geometry, so on a smoothly skinned
-///     figure the neck and shoulder vertices that carry a small head weight count as head: the crop grows to hold them
-///     and the real head sits smaller. Callers serialize pose evaluation with measurement; the result retains no pose
-///     memory.
+///     such as a PlayStation 1 HIER figure. The region gives the face-and-upper-shoulders crop that every
+///     application's character tiles share: the head is centered across the tile and takes <see cref="HeadShare" /> of
+///     its height, its top <see cref="CrownMargin" /> below the top edge, and the neck and upper shoulders fill the
+///     rest; a head too wide for that share keeps its top there and fills the padded width instead.
+///     The whole head is measured with it (<see cref="PortraitWholeHead" />): every node below the head in the
+///     hierarchy, such as a jaw, a tongue or a mouth, and every sibling bound at the head's own place, such as a shell
+///     over it. The whole head's top takes the margin, and the crop eases out only until the whole head also fits, with
+///     the same margin under it and inside the padded width; a head with nothing attached gets the crop of the head
+///     alone. When the source names no head, the head is found from the figure's bind pose
+///     (<see cref="PortraitHeadFinder" />). The facing is the figure's rest front turned as the pose turns the head's
+///     geometry. Any positive weight on a node makes a vertex part of its geometry, so on a smoothly skinned figure the
+///     neck and shoulder vertices that carry a small head weight count as head: the crop grows to hold them and the
+///     real head sits smaller. Callers serialize pose evaluation with measurement; the result retains no pose memory.
 /// </remarks>
 public static class PortraitHeadNode
 {
@@ -26,16 +29,17 @@ public static class PortraitHeadNode
     ///     Identifies this measurement in persistent tile keys, beside the tile style's own version. Any change to how the
     ///     anchor, facing or region is measured needs a new version.
     /// </summary>
-    public const string RecipeVersion = "head-node-head-high-share-0.69-crown-0.07-bind-relative-facing-v1";
+    public const string RecipeVersion =
+        "head-node-whole-head-eased-share-0.69-crown-0.07-found-above-limbs-bind-relative-facing-v2";
 
-    /// <summary>The share of the tile height the head alone takes, unless its padded width sets the crop.</summary>
+    /// <summary>The share of the tile height the head takes, unless its padded width or its whole head sets the crop.</summary>
     public const double HeadShare = 0.69;
 
-    /// <summary>The share of the tile height between its top edge and the crown when the head is measured alone.</summary>
+    /// <summary>The share of the tile height between its top edge and the whole head's top, and the least below it.</summary>
     public const double CrownMargin = 0.07;
 
     /// <summary>The smallest share of a front direction that must remain after its component along up is removed.</summary>
-    private const double MinimumFlatShare = 1e-4;
+    internal const double MinimumFlatShare = 1e-4;
 
     /// <summary>The shared character recipe used for measurement and for the subsequent tile frame.</summary>
     private const PortraitFramingOrientation Orientation = PortraitFramingOrientation.CharacterFacingRight;
@@ -43,8 +47,10 @@ public static class PortraitHeadNode
     /// <summary>Measures the face anchor, the oriented head region and the posed facing from one head node.</summary>
     /// <param name="pose">A published pose borrowed only during this call.</param>
     /// <param name="headNodeIndex">
-    ///     The head joint or rigid head part. Its geometry is every indexed vertex with any positive skin weight on it,
-    ///     however small, or every indexed vertex the node draws rigidly: the membership rule of
+    ///     The head joint or rigid head part the source names, or null when it names none and the head is found from the
+    ///     figure's bind pose (<see cref="PortraitHeadFinder" />). A node's geometry is every indexed vertex with any
+    ///     positive skin weight on it, however small, or every indexed vertex the node draws rigidly: the membership rule
+    ///     of
     ///     <see cref="PortraitRegion.FromPose(ScenePoseWorkspace, Vector3, IReadOnlyCollection{int}, Vector3, Vector3, PortraitFramingOrientation, CancellationToken)" />.
     ///     Whole head weights are assumed; blended neck or shoulder weights are measured as part of the head.
     /// </param>
@@ -53,26 +59,23 @@ public static class PortraitHeadNode
     ///     the node's own frame for a rigid head part. Its length is immaterial.
     /// </param>
     /// <param name="up">The figure's up direction in document coordinates; pass the same value to the tile frame.</param>
-    /// <param name="aspectRatio">
-    ///     The tile's width divided by its height; pass the same value to the tile frame. It places the head alone and
-    ///     is only checked when further region nodes are given.
+    /// <param name="aspectRatio">The tile's width divided by its height; pass the same value to the tile frame.</param>
+    /// <param name="nodeParents">
+    ///     The source's hierarchy: one parent node index per document node, minus one for a root. Pass it when the
+    ///     document's skeleton is not the source's, such as one flattened for absolute part matrices; to say that no node
+    ///     has relatives, pass minus one for every node. Null reads the document's own <see cref="SceneNode.Children" />,
+    ///     where a node listed under two parents keeps the first. An empty list is a list of the wrong length unless the
+    ///     document has no nodes.
     /// </param>
-    /// <param name="regionNodeIndices">
-    ///     Optional further region nodes measured with the head, such as a neck or upper torso part, or null for the head
-    ///     alone. Descendants are not inferred; duplicates and the head itself are measured once. Null, an empty
-    ///     collection or one naming only the head selects the head-high crop.
-    /// </param>
-    /// <param name="region">
-    ///     On success, the head-high region for the head alone, or the measured region centered on the head for
-    ///     further nodes; otherwise null.
-    /// </param>
+    /// <param name="region">On success, the head-high region that holds the whole head; otherwise null.</param>
     /// <param name="facing">On success, the unit posed facing, perpendicular to <paramref name="up" />; otherwise zero.</param>
     /// <param name="cancellationToken">Cancellation checked during admission and every geometry pass.</param>
     /// <returns>
-    ///     False when the aspect ratio is not positive and finite, a node index is outside the document, the further
-    ///     nodes have more entries than the document has nodes, the head has no positively weighted or rigid indexed
-    ///     geometry, up or the turned front is zero or not finite, or the turned front is parallel to up; also false
-    ///     when the measured region is not representable in finite coordinates.
+    ///     False when the aspect ratio is not positive and finite, the head node is outside the document, the parents
+    ///     have a count other than the document's node count or an entry outside minus one through the count, no head is
+    ///     named and none is found, the head has no positively weighted or rigid indexed geometry, up or the turned
+    ///     front is zero or not finite, or the turned front is parallel to up; also false when the measured region is
+    ///     not representable in finite coordinates.
     /// </returns>
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
     /// <exception cref="InvalidOperationException">The pose has not been published.</exception>
@@ -85,25 +88,24 @@ public static class PortraitHeadNode
     ///     character portrait's right, up and view axes, those of
     ///     <see cref="PortraitFramingOrientation.CharacterFacingRight" /> and the character tile frame, which turn with
     ///     the facing, so the crop stays on the head when the figure turns.
-    ///     With the head alone, the region is a box on those axes, as wide and as deep as the head and centered across
-    ///     it, whose height makes <see cref="PortraitFraming.Create" /> crop the larger of the head's projected height
-    ///     divided by <see cref="HeadShare" /> and the height its padded projected width needs at
-    ///     <paramref name="aspectRatio" />. Its center, the face anchor, lies on the head's vertical axis below the
-    ///     head's center, where the crown lands <see cref="CrownMargin" /> below the top edge. The head takes
+    ///     The region is a box on those axes whose height makes <see cref="PortraitFraming.Create" /> crop the largest
+    ///     of three heights: the head's projected height divided by <see cref="HeadShare" />, the whole head's divided by
+    ///     one less twice <see cref="CrownMargin" />, and the height the whole head's padded projected width needs at
+    ///     <paramref name="aspectRatio" />, that width taken about the head's own vertical axis. The box is centered on
+    ///     the face anchor, which lies on the head's vertical axis where the whole head's top lands
+    ///     <see cref="CrownMargin" /> below the top edge, and holds the whole head. With nothing attached, the head takes
     ///     <see cref="HeadShare" /> of the height while its projected width is at most about 1.32 times its projected
-    ///     height times the aspect; a wider head, or the same head on a narrower tile, fills the padded width and takes
-    ///     less of the height, its crown still <see cref="CrownMargin" /> below the top edge.
-    ///     With further region nodes, the anchor is the center of the head's extent on those axes and every node is
-    ///     measured whole. <see cref="PortraitFraming.Create" /> fits 2.2 times the region's farthest extent from the
-    ///     anchor, symmetric about it, so a rigid torso part brings in the whole torso and the same distance again
-    ///     above the face.
+    ///     height times the aspect; a wider head, or the same head on a narrower tile, fills the padded width.
+    ///     A found head cut from a torso above its limbs is cropped by height alone: its width there is the shoulders',
+    ///     which the tile cuts at the sides, and the box is narrowed to the crop.
     ///     The facing is for the tile camera: a tile light built before measurement uses the rest front, and a caller
     ///     that wants the light to follow a posed head evaluates the pose before building the light. Node visibility is
-    ///     not consulted; callers pass a head and further nodes that are drawn in the evaluated pose.
-    ///     Time is at most three passes of O(indexed vertices × skin stride), with O(nodes) auxiliary storage.
+    ///     not consulted; callers name a head that is drawn in the evaluated pose.
+    ///     Time is at most four passes of O(indexed vertices × skin stride) and O(nodes + skin joints) for the
+    ///     hierarchy, with O(nodes) auxiliary storage.
     /// </remarks>
-    public static bool TryMeasure(ScenePoseWorkspace pose, int headNodeIndex, Vector3 restFront, Vector3 up,
-        float aspectRatio, IReadOnlyCollection<int>? regionNodeIndices, [NotNullWhen(true)] out PortraitRegion? region,
+    public static bool TryMeasure(ScenePoseWorkspace pose, int? headNodeIndex, Vector3 restFront, Vector3 up,
+        float aspectRatio, IReadOnlyList<int>? nodeParents, [NotNullWhen(true)] out PortraitRegion? region,
         out Vector3 facing, CancellationToken cancellationToken = default)
     {
         region = null;
@@ -115,34 +117,43 @@ public static class PortraitHeadNode
             throw new InvalidOperationException("Portrait measurement requires a published pose.");
         }
 
-        var nodeCount = pose.Document.Nodes.Count;
-        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0 || (uint)headNodeIndex >= (uint)nodeCount ||
-            !TrySelect(headNodeIndex, regionNodeIndices, nodeCount, out var selected) ||
-            !TryFindHeadTransform(pose, headNodeIndex, out var transform, cancellationToken) ||
+        var document = pose.Document;
+        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0 ||
+            (headNodeIndex is { } named && (uint)named >= (uint)document.Nodes.Count) ||
+            !TryUnit(up, out var bindUp) ||
+            !PortraitWholeHead.TryReadParents(document, nodeParents, out var parents, cancellationToken))
+        {
+            return false;
+        }
+
+        var head = headNodeIndex.GetValueOrDefault();
+        var limbTop = double.NegativeInfinity;
+        if (headNodeIndex is null &&
+            !PortraitHeadFinder.TryFind(pose, parents, restFront, bindUp, out head, out limbTop, cancellationToken))
+        {
+            return false;
+        }
+
+        if (!TryFindHeadTransform(pose, head, out var transform, cancellationToken) ||
             !TryTurn(restFront, up, transform, out var turned))
         {
             return false;
         }
 
+        var whole = PortraitWholeHead.Collect(document, parents, head, cancellationToken);
         PortraitRegion measured;
         try
         {
-            // Any finite origin yields the same oriented extent; one near the head keeps Float32 rounding small.
-            var origin = pose.WorldMatrices.Span[headNodeIndex].Translation;
-            var head = PortraitRegion.FromPose(pose, origin, [headNodeIndex], turned, up, Orientation,
+            // Any finite origin yields the same oriented extent; one near the head keeps Float32 rounding small. Both
+            // regions share it, so their corners compare on the same axes.
+            var origin = pose.WorldMatrices.Span[head].Translation;
+            var own = PortraitRegion.FromPose(pose, origin, [head], turned, up, Orientation, bindUp, limbTop,
                 cancellationToken);
-            if (selected.Count == 1)
-            {
-                measured = HeadHigh(head, turned, up, aspectRatio);
-            }
-            else
-            {
-                var low = head.FramingCorner(0);
-                var high = head.FramingCorner(7);
-                var anchor = new Vector3(CameraMath.Scalar(((double)low.X + high.X) / 2),
-                    CameraMath.Scalar(((double)low.Y + high.Y) / 2), CameraMath.Scalar(((double)low.Z + high.Z) / 2));
-                measured = PortraitRegion.FromPose(pose, anchor, selected, turned, up, Orientation, cancellationToken);
-            }
+            var all = whole.Count == 1
+                ? own
+                : PortraitRegion.FromPose(pose, origin, whole, turned, up, Orientation, bindUp, limbTop,
+                    cancellationToken);
+            measured = HeadHigh(own, all, turned, up, aspectRatio, double.IsFinite(limbTop));
         }
         catch (ArithmeticException)
         {
@@ -155,13 +166,19 @@ public static class PortraitHeadNode
     }
 
     /// <summary>Builds the head-high region: a box on the portrait axes whose center the tile frame centers.</summary>
-    /// <param name="head">The head's own region, measured on the character portrait's axes.</param>
+    /// <param name="head">The head node's own region, measured on the character portrait's axes.</param>
+    /// <param name="whole">
+    ///     The whole head's region, measured on the same axes from the same origin; the head's own region when nothing is
+    ///     attached.
+    /// </param>
     /// <param name="facing">The measured unit facing.</param>
     /// <param name="up">The figure's up direction.</param>
     /// <param name="aspectRatio">The validated tile width divided by its height.</param>
-    /// <returns>A region as wide and deep as the head, whose anchor and height place the head high.</returns>
+    /// <param name="byHeight">Whether the width is left out of the crop, for a found head cut above its limbs.</param>
+    /// <returns>A region whose anchor and height place the whole head high, as deep as the whole head.</returns>
     /// <exception cref="ArithmeticException">The anchor or a corner is not representable in Float32.</exception>
-    private static PortraitRegion HeadHigh(PortraitRegion head, Vector3 facing, Vector3 up, float aspectRatio)
+    private static PortraitRegion HeadHigh(PortraitRegion head, PortraitRegion whole, Vector3 facing, Vector3 up,
+        float aspectRatio, bool byHeight)
     {
         // The axes PortraitRegion.FromPose measured the head on, which PortraitFraming.Create also crops along.
         var (direction, upHint) = PortraitFraming.Directions(facing, up, Orientation);
@@ -171,31 +188,52 @@ public static class PortraitHeadNode
         var width = Math.Max(0, Along(low, high, axes.Right));
         var height = Math.Max(0, Along(low, high, axes.Up));
         var depth = Math.Max(0, Along(low, high, axes.Forward));
+        // The whole head's extent on the same axes, from the head's lowest corner, never inside the head's own.
+        var wholeLow = whole.FramingCorner(0);
+        var wholeHigh = whole.FramingCorner(7);
+        var left = Math.Min(0, Along(low, wholeLow, axes.Right));
+        var right = Math.Max(width, Along(low, wholeHigh, axes.Right));
+        var bottom = Math.Min(0, Along(low, wholeLow, axes.Up));
+        var top = Math.Max(height, Along(low, wholeHigh, axes.Up));
+        var back = Math.Min(0, Along(low, wholeLow, axes.Forward));
+        var front = Math.Max(depth, Along(low, wholeHigh, axes.Forward));
+        // Across, the crop is centered on the head's own vertical axis; the whole head reaches this far from it.
+        var center = width / 2;
+        var reach = Math.Max(right - center, center - left);
         // The frame centers the anchor and crops CropScale times the larger of the box's half-height and its
-        // half-width over the aspect. A half-height of crop / CropScale makes that exactly crop: height / HeadShare,
-        // or the padded width's height when the head is wider. The crown, half the head's height above its center,
-        // must be (0.5 - CrownMargin) crops above the anchor. As the head is at most HeadShare crops tall, both of its
-        // ends lie within (0.5 - CrownMargin) crops of the anchor, inside the box's crop / CropScale.
-        var crop = Math.Max(height / HeadShare, PortraitFraming.CropScale * width / 2 / aspectRatio);
-        var drop = height / 2 - (0.5 - CrownMargin) * crop;
-        var anchor = new Vector3(CameraMath.Scalar(((double)low.X + high.X) / 2 + drop * axes.Up.X),
-            CameraMath.Scalar(((double)low.Y + high.Y) / 2 + drop * axes.Up.Y),
-            CameraMath.Scalar(((double)low.Z + high.Z) / 2 + drop * axes.Up.Z));
-        var halfWidth = width / 2;
+        // half-width over the aspect. A half-height of crop / CropScale makes that exactly crop: the head's height
+        // over HeadShare, the whole head's over the share CrownMargin leaves at both ends, or the padded width's
+        // height. The whole head's top must be (0.5 - CrownMargin) crops above the anchor. As the whole head is at
+        // most (1 - 2 CrownMargin) crops tall, both of its ends lie within (0.5 - CrownMargin) crops of the anchor,
+        // inside the box's crop / CropScale. With nothing attached the whole head's term is below the head's own.
+        var crop = Math.Max(height / HeadShare, (top - bottom) / (1 - 2 * CrownMargin));
+        if (!byHeight)
+        {
+            crop = Math.Max(crop, PortraitFraming.CropScale * reach / aspectRatio);
+        }
+
+        var drop = top - height / 2 - (0.5 - CrownMargin) * crop;
+        var deeper = (back + front) / 2 - depth / 2;
+        var anchor = new Vector3(
+            CameraMath.Scalar(((double)low.X + high.X) / 2 + drop * axes.Up.X + deeper * axes.Forward.X),
+            CameraMath.Scalar(((double)low.Y + high.Y) / 2 + drop * axes.Up.Y + deeper * axes.Forward.Y),
+            CameraMath.Scalar(((double)low.Z + high.Z) / 2 + drop * axes.Up.Z + deeper * axes.Forward.Z));
+        // Cropped by height, the box is narrowed so that its width does not widen the crop.
+        var halfWidth = byHeight ? Math.Min(reach, aspectRatio * crop / PortraitFraming.CropScale) : reach;
         var halfHeight = crop / PortraitFraming.CropScale;
-        var halfDepth = depth / 2;
+        var halfDepth = (front - back) / 2;
         var corners = new Vector3[8];
         var minimum = new Vector3(float.PositiveInfinity);
         var maximum = new Vector3(float.NegativeInfinity);
         for (var index = 0; index < corners.Length; index++)
         {
-            var right = (index & 1) == 0 ? -halfWidth : halfWidth;
+            var across = (index & 1) == 0 ? -halfWidth : halfWidth;
             var upward = (index & 2) == 0 ? -halfHeight : halfHeight;
             var forward = (index & 4) == 0 ? -halfDepth : halfDepth;
             corners[index] = new Vector3(
-                CameraMath.Scalar(anchor.X + right * axes.Right.X + upward * axes.Up.X + forward * axes.Forward.X),
-                CameraMath.Scalar(anchor.Y + right * axes.Right.Y + upward * axes.Up.Y + forward * axes.Forward.Y),
-                CameraMath.Scalar(anchor.Z + right * axes.Right.Z + upward * axes.Up.Z + forward * axes.Forward.Z));
+                CameraMath.Scalar(anchor.X + across * axes.Right.X + upward * axes.Up.X + forward * axes.Forward.X),
+                CameraMath.Scalar(anchor.Y + across * axes.Right.Y + upward * axes.Up.Y + forward * axes.Forward.Y),
+                CameraMath.Scalar(anchor.Z + across * axes.Right.Z + upward * axes.Up.Z + forward * axes.Forward.Z));
             minimum = Vector3.Min(minimum, corners[index]);
             maximum = Vector3.Max(maximum, corners[index]);
         }
@@ -214,32 +252,22 @@ public static class PortraitHeadNode
                ((double)high.Z - low.Z) * axis.Z;
     }
 
-    /// <summary>Copies the head and a bounded set of further region identities without inferring descendants.</summary>
-    /// <param name="headNodeIndex">The validated head node.</param>
-    /// <param name="regionNodeIndices">Optional further nodes supplied by the adapter.</param>
-    /// <param name="nodeCount">The exact document's node count.</param>
-    /// <param name="selected">The distinct region identities, including the head.</param>
-    /// <returns>False when an entry is outside the document or the input has more entries than the document has nodes.</returns>
-    private static bool TrySelect(int headNodeIndex, IReadOnlyCollection<int>? regionNodeIndices, int nodeCount,
-        out HashSet<int> selected)
+    /// <summary>Normalizes a direction in double precision.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <param name="unit">The unit direction on success.</param>
+    /// <returns>False when the direction is zero or not finite.</returns>
+    private static bool TryUnit(Vector3 direction, out Vector3 unit)
     {
-        selected = new HashSet<int> { headNodeIndex };
-        if (regionNodeIndices is null)
+        unit = default;
+        var length = Math.Sqrt((double)direction.X * direction.X + (double)direction.Y * direction.Y +
+                               (double)direction.Z * direction.Z);
+        if (!double.IsFinite(length) || length == 0)
         {
-            return true;
+            return false;
         }
 
-        var visited = 0;
-        foreach (var node in regionNodeIndices)
-        {
-            if (visited++ == nodeCount || (uint)node >= (uint)nodeCount)
-            {
-                return false;
-            }
-
-            selected.Add(node);
-        }
-
+        unit = new Vector3((float)(direction.X / length), (float)(direction.Y / length),
+            (float)(direction.Z / length));
         return true;
     }
 

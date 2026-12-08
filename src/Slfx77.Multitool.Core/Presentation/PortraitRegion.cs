@@ -62,7 +62,8 @@ public sealed class PortraitRegion
     public static PortraitRegion FromPose(ScenePoseWorkspace pose, Vector3 faceAnchor,
         IReadOnlyCollection<int> regionNodeIndices, CancellationToken cancellationToken = default)
     {
-        return Measure(pose, faceAnchor, regionNodeIndices, null, cancellationToken);
+        return Measure(pose, faceAnchor, regionNodeIndices, null, Vector3.Zero, double.NegativeInfinity,
+            cancellationToken);
     }
 
     /// <summary>Measures indexed posed geometry directly in the default shallow character portrait orientation.</summary>
@@ -113,10 +114,54 @@ public sealed class PortraitRegion
         IReadOnlyCollection<int> regionNodeIndices, Vector3 facing, Vector3 up,
         PortraitFramingOrientation orientation, CancellationToken cancellationToken = default)
     {
+        return FromPose(pose, faceAnchor, regionNodeIndices, facing, up, orientation, Vector3.Zero,
+            double.NegativeInfinity, cancellationToken);
+    }
+
+    /// <summary>
+    ///     Measures indexed posed geometry in an explicit orientation, leaving out the skinned vertices built at or below
+    ///     a height.
+    /// </summary>
+    /// <param name="pose">A published pose borrowed only during this call.</param>
+    /// <param name="faceAnchor">The adapter's face or object anchor in posed document coordinates.</param>
+    /// <param name="regionNodeIndices">Exact joint and rigid mesh nodes; descendants are not inferred.</param>
+    /// <param name="facing">Nonzero subject-facing direction, matching the subsequent portrait frame.</param>
+    /// <param name="up">Nonparallel subject-up reference, matching the subsequent portrait frame.</param>
+    /// <param name="orientation">Explicit character or object camera recipe; anatomy availability does not select it.</param>
+    /// <param name="bindUp">The unit direction along which source positions are read (<see cref="BindHeight" />).</param>
+    /// <param name="bindFloor">
+    ///     The highest bind height left out: an indexed vertex of a primitive skinned in
+    ///     <see cref="SceneSkinBindMode.InverseBind" /> whose source position lies at or below it is not measured. Rigid
+    ///     geometry and joint-local skins are measured whole. Negative infinity leaves nothing out.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation checked during admission and the complete indexed-geometry scan.</param>
+    /// <returns>An immutable region retaining world bounds and eight oriented framing corners.</returns>
+    /// <exception cref="ArgumentException">An input node, anchor, axes or orientation is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The pose has not been published.</exception>
+    /// <exception cref="InvalidDataException">No indexed geometry that is not left out belongs to the supplied nodes.</exception>
+    /// <exception cref="ArithmeticException">The oriented corners cannot be represented in finite document coordinates.</exception>
+    /// <remarks>
+    ///     The source position of a vertex skinned with inverse binds is where the figure was built, so the floor cuts
+    ///     the same vertices whatever the pose. Time is O(nodes + indexed vertices × skin stride), with O(nodes)
+    ///     auxiliary storage.
+    /// </remarks>
+    internal static PortraitRegion FromPose(ScenePoseWorkspace pose, Vector3 faceAnchor,
+        IReadOnlyCollection<int> regionNodeIndices, Vector3 facing, Vector3 up,
+        PortraitFramingOrientation orientation, Vector3 bindUp, double bindFloor, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         var (direction, upHint) = PortraitFraming.Directions(facing, up, orientation);
         return Measure(pose, faceAnchor, regionNodeIndices,
-            new CameraPose(Vector3.Zero, -direction, upHint), cancellationToken);
+            new CameraPose(Vector3.Zero, -direction, upHint), bindUp, bindFloor, cancellationToken);
+    }
+
+    /// <summary>Reads a source position's height along a unit bind-space direction in double precision.</summary>
+    /// <param name="position">A vertex's source position.</param>
+    /// <param name="bindUp">The unit direction.</param>
+    /// <returns>The signed height; every reader of bind heights uses this arithmetic, so equal inputs compare equal.</returns>
+    internal static double BindHeight(Vector3 position, Vector3 bindUp)
+    {
+        return (double)position.X * bindUp.X + (double)position.Y * bindUp.Y + (double)position.Z * bindUp.Z;
     }
 
     /// <summary>Scans the selected indexed vertices once, retaining world and optional oriented extrema.</summary>
@@ -124,10 +169,13 @@ public sealed class PortraitRegion
     /// <param name="faceAnchor">Finite reference point for the crop and orientation coordinates.</param>
     /// <param name="regionNodeIndices">Explicit source node identities.</param>
     /// <param name="orientation">Optional portrait basis; null preserves world-box framing.</param>
+    /// <param name="bindUp">The unit direction bind heights are read along.</param>
+    /// <param name="bindFloor">The highest bind height left out of inverse-bind skins; negative infinity for none.</param>
     /// <param name="cancellationToken">Cancellation checked during validation and geometry traversal.</param>
     /// <returns>A complete immutable region without a retained workspace reference.</returns>
     private static PortraitRegion Measure(ScenePoseWorkspace pose, Vector3 faceAnchor,
-        IReadOnlyCollection<int> regionNodeIndices, CameraPose? orientation, CancellationToken cancellationToken)
+        IReadOnlyCollection<int> regionNodeIndices, CameraPose? orientation, Vector3 bindUp, double bindFloor,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(regionNodeIndices);
@@ -162,6 +210,7 @@ public sealed class PortraitRegion
         orientedMinimum.Fill(double.PositiveInfinity);
         orientedMaximum.Fill(double.NegativeInfinity);
         var found = false;
+        var cuts = bindFloor > double.NegativeInfinity;
         for (var instanceIndex = 0; instanceIndex < pose.Instances.Count; instanceIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -173,6 +222,7 @@ public sealed class PortraitRegion
                 continue;
             }
 
+            var cut = cuts && skin is { BindMode: SceneSkinBindMode.InverseBind };
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             for (var index = 0; index < primitive.Indices.Count; index++)
             {
@@ -184,6 +234,11 @@ public sealed class PortraitRegion
                 var vertex = primitive.Indices[index];
                 if (skin is not null &&
                     !HasSelectedInfluence(primitive.SkinInfluences!, skin, vertex, selected))
+                {
+                    continue;
+                }
+
+                if (cut && BindHeight(primitive.Vertices[vertex].Position, bindUp) <= bindFloor)
                 {
                     continue;
                 }

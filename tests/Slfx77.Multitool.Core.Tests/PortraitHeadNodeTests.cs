@@ -204,52 +204,35 @@ public sealed class PortraitHeadNodeTests
     }
 
     /// <summary>
-    ///     Further region nodes keep the measurement as is: the anchor at the head's center and every node whole.
-    ///     Naming only the head again still selects the head-high crop.
+    ///     Nodes without positively weighted or rigid geometry, a hierarchy of the wrong length or with an entry outside
+    ///     the document, and other invalid inputs are not measured.
     /// </summary>
-    [Fact]
-    public void FurtherRegionNodesKeepTheHeadCenterAnchorAndMeasureTheirWholeGeometry()
-    {
-        var pose = Evaluate(Figure(Quaternion.Identity, Quaternion.Identity), clip: false);
-        var fullBounds = new Bounds3(new Vector3(-100), new Vector3(100));
-        Assert.True(PortraitHeadNode.TryMeasure(pose, Head, Vector3.UnitZ, Vector3.UnitY, 1, null, out var head,
-            out var facing, TestContext.Current.CancellationToken));
-        Assert.True(PortraitHeadNode.TryMeasure(pose, Head, Vector3.UnitZ, Vector3.UnitY, 1, [Head, Head],
-            out var alone, out _, TestContext.Current.CancellationToken));
-
-        Assert.True(PortraitHeadNode.TryMeasure(pose, Head, Vector3.UnitZ, Vector3.UnitY, 1, [Body, Head, Body],
-            out var region, out var widened, TestContext.Current.CancellationToken));
-
-        Assert.Equal(head.FaceAnchor, alone.FaceAnchor);
-        Assert.Equal(facing, widened);
-        Near(HeadCenter, region.FaceAnchor);
-        Near(new Vector3(-2, 0, -1), region.HeadAndShouldersBounds.Minimum);
-        Near(new Vector3(2, 13.5f, 1.5f), region.HeadAndShouldersBounds.Maximum);
-        AssertFramed(pose, region, facing, pose.GetWorldPositions(0).ToArray());
-        Assert.True(PortraitFraming.Create(fullBounds, facing, Vector3.UnitY, 1, .01, region).Lens.VerticalExtent >
-                    PortraitFraming.Create(fullBounds, facing, Vector3.UnitY, 1, .01, head).Lens.VerticalExtent);
-    }
-
-    /// <summary>Nodes without positively weighted or rigid geometry, and invalid inputs, are not measured.</summary>
     [Fact]
     public void HeadWithoutVerticesAndInvalidInputsAreNotMeasured()
     {
         var pose = Evaluate(Figure(Quaternion.Identity, Quaternion.Identity), clip: false);
+        var count = pose.Document.Nodes.Count;
+        int[] parents = [-1, Body, -1, Head];
+        Assert.True(PortraitHeadNode.TryMeasure(pose, Head, Vector3.UnitZ, Vector3.UnitY, 1, parents, out _,
+            out _, TestContext.Current.CancellationToken));
 
         AssertNotMeasured(pose, Jaw, Vector3.UnitZ, Vector3.UnitY, null);
         AssertNotMeasured(pose, Skinned, Vector3.UnitZ, Vector3.UnitY, null);
         AssertNotMeasured(pose, -1, Vector3.UnitZ, Vector3.UnitY, null);
-        AssertNotMeasured(pose, pose.Document.Nodes.Count, Vector3.UnitZ, Vector3.UnitY, null);
-        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, [Body, pose.Document.Nodes.Count]);
-        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, [Body, -1]);
-        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, Enumerable.Repeat(Body, 5).ToArray());
+        AssertNotMeasured(pose, count, Vector3.UnitZ, Vector3.UnitY, null);
+        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, parents[..^1]);
+        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, [-1, Body, -1, Head, -1]);
+        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, []);
+        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, [-1, Body, -1, count]);
+        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, [-1, Body, -2, Head]);
+        AssertNotMeasured(pose, null, Vector3.UnitZ, Vector3.UnitY, [-1, Body, -1, count]);
         AssertNotMeasured(pose, Head, new Vector3(float.NaN, 0, 1), Vector3.UnitY, null);
         AssertNotMeasured(pose, Head, Vector3.Zero, Vector3.UnitY, null);
         AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.Zero, null);
         AssertNotMeasured(pose, Head, Vector3.UnitZ, new Vector3(0, float.PositiveInfinity, 0), null);
         AssertNotMeasured(pose, Head, Vector3.UnitY, Vector3.UnitY, null);
         AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, null, 0);
-        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, [Body], -1);
+        AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, parents, -1);
         AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, null, float.NaN);
         AssertNotMeasured(pose, Head, Vector3.UnitZ, Vector3.UnitY, null, float.PositiveInfinity);
     }
@@ -275,15 +258,15 @@ public sealed class PortraitHeadNodeTests
 
     /// <summary>Checks one rejected measurement and its cleared results.</summary>
     /// <param name="pose">The published figure pose.</param>
-    /// <param name="head">The candidate head node.</param>
+    /// <param name="head">The candidate head node, or null to find one.</param>
     /// <param name="front">The candidate rest front.</param>
     /// <param name="up">The candidate figure up.</param>
-    /// <param name="further">Candidate further region nodes.</param>
+    /// <param name="parents">The candidate hierarchy, or null for the document's own.</param>
     /// <param name="aspect">The candidate tile width divided by its height.</param>
-    private static void AssertNotMeasured(ScenePoseWorkspace pose, int head, Vector3 front, Vector3 up,
-        IReadOnlyCollection<int>? further, float aspect = 1)
+    private static void AssertNotMeasured(ScenePoseWorkspace pose, int? head, Vector3 front, Vector3 up,
+        IReadOnlyList<int>? parents, float aspect = 1)
     {
-        Assert.False(PortraitHeadNode.TryMeasure(pose, head, front, up, aspect, further, out var region,
+        Assert.False(PortraitHeadNode.TryMeasure(pose, head, front, up, aspect, parents, out var region,
             out var facing, TestContext.Current.CancellationToken));
         Assert.Null(region);
         Assert.Equal(Vector3.Zero, facing);

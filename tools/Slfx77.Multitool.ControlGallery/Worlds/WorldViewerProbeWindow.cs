@@ -254,11 +254,17 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var entry = _host.CurrentEntry;
         var width = _host.Width;
         var language = _localization.Language.Language;
-        _trace.Check("inspector-default-collapsed-releases-width",
-            await WaitUntilAsync(() => card.Visibility == Visibility.Collapsed && strip.Visibility == Visibility.Visible &&
-                Math.Abs(column.ActualWidth - 36) < .5) && column.MinWidth == 36 && column.MaxWidth == 36 &&
-            splitter.Visibility == Visibility.Collapsed);
+        // The inspector opens at start (169e48ad, after the side-panels card of November 25); only a window too
+        // narrow for every column collapses it.
+        _trace.Check("inspector-default-open-at-start",
+            await WaitUntilAsync(() => card.Visibility == Visibility.Visible && strip.Visibility == Visibility.Collapsed &&
+                column.ActualWidth >= 380) && splitter.Visibility == Visibility.Visible &&
+            ReferenceEquals(slot.Content, retained));
         var viewer = Require<Grid>("World.Viewer");
+        await SetInspectorCollapsedAsync(true);
+        _trace.Check("inspector-collapse-releases-width",
+            Math.Abs(column.ActualWidth - 36) < .5 && column.MinWidth == 36 && column.MaxWidth == 36 &&
+            splitter.Visibility == Visibility.Collapsed && strip.Visibility == Visibility.Visible);
         var collapsedViewerWidth = viewer.ActualWidth;
         try
         {
@@ -1105,9 +1111,17 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             note => status.Text == (note?.Render(display) ?? ""));
         await WorldViewerProbeSceneSampling.CheckPresenterNativeClearAsync(presenter, _trace);
 
+        // The two sampling controls swap foreign scenes into the host's own presenter and end by clearing it, which the
+        // host does not see: it still holds the keep as presented. Put the keep back, so the later ground-composition
+        // stage finds it shown (since 0040d123 it found the presenter empty).
+        var keep = _host.ScenePresentation;
+        var restored = keep is not null && await presenter.SetPresentationAsync(keep, CancellationToken.None) &&
+                       await WaitUntilAsync(() => presenter is { IsReady: true, IsPreparing: false } &&
+                                                  ReferenceEquals(presenter.Presentation, keep));
+
         var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
-        _trace.Check("layered-scene-returns-to-map", back && _host.Mode == WorldViewerMode.Map2D,
-            Format($"back={back}; mode={_host.Mode}"));
+        _trace.Check("layered-scene-returns-to-map", restored && back && _host.Mode == WorldViewerMode.Map2D,
+            Format($"restored={restored}; back={back}; mode={_host.Mode}"));
     }
 
     /// <summary>
@@ -1238,7 +1252,12 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
         var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true });
         if (_host.Scene is not NativeWorldScenePresenter presenter || presenter.Presentation is not { } keep)
-            throw new InvalidOperationException("The default presenter did not show the keep.");
+        {
+            // Name the step that fell short, so a failing run says why without a second, traced run.
+            throw new InvalidOperationException(Format(
+                $"The default presenter did not show the keep: opened={opened}; switched={switched}; ready={ready}; scene={_host.Scene?.GetType().Name ?? "none"}; presentation={(_host.Scene as NativeWorldScenePresenter)?.Presentation is not null}; preparing={_host.Scene?.IsPreparing}; failure={_host.Scene?.Failure?.GetType().Name}: {_host.Scene?.Failure?.Message}."));
+        }
+
         var token = CancellationToken.None;
         var up = Vector3.UnitZ;
         var body = WorldViewerProbeSource.LayeredWalkBody;

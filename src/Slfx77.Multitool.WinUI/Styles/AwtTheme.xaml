@@ -5,6 +5,7 @@
     <!-- Owned AWT-derived styles use the repository root 0BSD license; donor provenance remains alongside this dictionary. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/DataStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">

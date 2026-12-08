@@ -88,3 +88,37 @@ BethesdaMultitool is Zero-Clause BSD and the donor file's path history names the
 owner, slfx77, so this adaptation carries the repository's 0BSD identifier. Only
 the placement rule is taken; no markup or code is copied, and the tests work
 their values from the rule.
+
+## Data tab policy, fills and Overview layout
+
+`DataTabs/DataTabKeys.cs`, `DataTabs/DataTabPolicy.cs`, `DataTabs/DataTabFills.cs` and
+`DataTabs/OverviewLayout.cs` adapt the Explore > Data sub-tab rules of BethesdaMultitool at checkpoint
+`fb213964d70fd470d652ed618a6e5fb7890455dd`. These SHA-256 values describe immutable Git blobs at that checkpoint:
+
+| Donor path | Adapted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/Core/Ui/AnalysisSubTabPolicy.cs` | the display order (`AllTabs`, lines 58-70), the file-type filter, the fallback to the first tab and the conditional Layouts tab (`VisibleFor`, `Fallback` and `WithLayouts`, 137-172) | `cd9e4e7a8c1f6874c1a9bba15b994e97866bafffc778b2c455bd6db905c7c992` |
+| `src/BethesdaMultitool/Core/Ui/ExplorePanePolicy.cs` | the host filters of Explore Data and the Recovery document (lines 1-22) | `9cd993a634e1b03a19f0e2ef1b9948c0b857213fafda11c43603d16b4bd77133` |
+| `src/BethesdaMultitool/App/Tabs/SingleFile/SingleFileTab.xaml.cs` | the first-selection fill and its per-tab populated checks (`HandleSubTabSelectionAsync`, 182-277) | `311d3ec13082678d7e85d59d529e98cafd914d17f3ed8e0e9fa3582a1ecfcab3` |
+| `src/BethesdaMultitool/App/Helpers/PropertyPanel/PropertyPanelBuilder.cs` | the round-robin card deal with zero rows and empty cards left out (`BuildCategoryCard`, `BuildThreeColumnCardLayout`, 1244-1343) | `3212e58c61eed14c3adf3e92f68a796d6708f08b8e663759e0318d1875701bd2` |
+| `src/BethesdaMultitool/App/Tabs/SingleFile/SingleFileTab.xaml` | the file card's three columns filled top to bottom (1620-1690) | `26e3f78f711fe7f8156888aaffb637bcaa5e256465785341cd7fb2b4c7f6b6ed` |
+
+Only the rules move: BethesdaMultitool's `AnalysisSubTab` and file type values stay in that application, which maps
+them onto the string keys here. Shared's standard order is Overview, Records, Dialogue, Actors, Layouts, Reports;
+BethesdaMultitool's World, Dialogue Views, Raw and Coverage tabs are its own keys. `DataTabFills` replaces the
+donor's populated flags and pipeline check with one ledger for every tab, which also cancels fills when the source is
+reset and can wait until they have ended, leaves a failed or cancelled tab fillable, lets a request for a filling tab
+join its fill, and runs a tab's new fill only after its cancelled one has ended. Only a cancellation the ledger asked
+for counts as cancelled; any other `OperationCanceledException` of a fill is its failure.
+`DataTabFillState.cs`, `DataTabFillOutcome.cs`, `DataTabFillResult.cs`, `OverviewFact.cs`, `OverviewCount.cs` and
+`OverviewGroup.cs` are newly authored Shared contracts.
+
+The tests `DataTabPolicyTests.cs`, `DataTabFillsTests.cs` and `OverviewLayoutTests.cs` are newly authored. Their
+conditional tab cases follow the cases of BethesdaMultitool's `tests/BethesdaMultitool.Tests/Core/Ui/AnalysisSubTabPolicyTests.cs`
+(`WithLayouts`, SHA-256 `7f11e533ff85d7d6218e0067bc12f26e572391a0727f35d2696613a3dd6c4c46`) and their host cases the
+filters pinned by `ExplorePanePolicyTests.cs` (SHA-256
+`50216ca98f507d65a8ac0873a694d061082ee0d02f4046f6ebaf56acf7242f9f`); no test code is copied.
+
+The donor files originated with the owner, slfx77, and later commits to them are the owner's, some made through the
+owner's Codex sessions. BethesdaMultitool is Zero-Clause BSD, so these owned adaptations carry the repository's 0BSD
+identifier. They contain no imported or third-party implementation.

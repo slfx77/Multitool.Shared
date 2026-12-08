@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Owned BMT adaptation; see NOTICE.md in this folder for source provenance. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- BMT's Data tab styles (TabStyles.xaml, App.xaml) under Shared names. AwtTheme.xaml merges this dictionary after
+         PlatformStyles.xaml, so the native WinUI resources it names are already in scope. It defines no WinUI key, and
+         the Data views read it from the application's resources rather than merging it themselves. The side panel
+         buttons stay with CollapsiblePanel, which draws them. -->
+
+    <!-- The text a Data tab shows until it is filled: centered, secondary. Wraps where BMT's single line would clip. -->
+    <Style x:Key="MultitoolEmptyTabPlaceholderStyle" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <!-- The progress bar above a Data tab's placeholder while it fills; the owner shows it. -->
+    <Style x:Key="MultitoolTabProgressBarStyle" TargetType="ProgressBar">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+
+    <!-- Body text in the secondary color, for notes under a heading or beside a value. -->
+    <Style x:Key="MultitoolSecondaryBodyTextStyle" TargetType="TextBlock"
+           BasedOn="{StaticResource BodyTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <!-- One count card of the Data Overview: BMT's record category card, following the theme. -->
+    <Style x:Key="MultitoolOverviewGroupCardStyle" TargetType="Border">
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+    </Style>
+</ResourceDictionary>

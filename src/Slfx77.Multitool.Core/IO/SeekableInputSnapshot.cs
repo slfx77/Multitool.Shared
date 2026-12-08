@@ -91,7 +91,17 @@ public sealed class SeekableInputSnapshot : IDisposable
     ///     "SeekableInputSnapshot.InputRetirement".
     /// </remarks>
     public static SeekableInputSnapshot Create(Stream input, long maximumBytes,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        Create(input, maximumBytes, Path.GetTempPath(), cancellationToken);
+
+    /// <summary>Copies the input into a private file created in the given directory; see the public overload.</summary>
+    /// <param name="input">A borrowed readable stream, never disposed or rewound by this operation.</param>
+    /// <param name="maximumBytes">The nonnegative maximum accepted byte count.</param>
+    /// <param name="temporaryDirectory">The existing directory that holds the private file.</param>
+    /// <param name="cancellationToken">Cancellation checked as in the public overload.</param>
+    /// <returns>An owning snapshot whose read-only stream is positioned at zero.</returns>
+    internal static SeekableInputSnapshot Create(Stream input, long maximumBytes, string temporaryDirectory,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
@@ -102,7 +112,7 @@ public sealed class SeekableInputSnapshot : IDisposable
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var temporary = CreateTemporary(cancellationToken);
+        var temporary = CreateTemporary(temporaryDirectory, cancellationToken);
         try
         {
             var (length, sha256) = Copy(input, temporary, maximumBytes, cancellationToken);
@@ -139,13 +149,23 @@ public sealed class SeekableInputSnapshot : IDisposable
     ///     memory. Independent retirement failure is retained using the same Data keys as Create.
     /// </remarks>
     public static SeekableInputSnapshot CreateGenerated(Action<Stream, CancellationToken> write, long maximumBytes,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        CreateGenerated(write, maximumBytes, Path.GetTempPath(), cancellationToken);
+
+    /// <summary>Runs the producer into a private file created in the given directory; see the public overload.</summary>
+    /// <param name="write">The producer, given a borrowed forward-write-only cursor and the original cancellation token.</param>
+    /// <param name="maximumBytes">The nonnegative maximum output extent.</param>
+    /// <param name="temporaryDirectory">The existing directory that holds the private file.</param>
+    /// <param name="cancellationToken">Cancellation checked as in the public overload.</param>
+    /// <returns>An owning read-only snapshot at zero with an incremental digest of exactly the written bytes.</returns>
+    internal static SeekableInputSnapshot CreateGenerated(Action<Stream, CancellationToken> write, long maximumBytes,
+        string temporaryDirectory, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(write);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var temporary = CreateTemporary(cancellationToken);
+        var temporary = CreateTemporary(temporaryDirectory, cancellationToken);
         try
         {
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -174,11 +194,12 @@ public sealed class SeekableInputSnapshot : IDisposable
     }
 
     /// <summary>Creates the single delete-on-close owner used by copied and generated snapshots.</summary>
+    /// <param name="directory">The existing directory that holds the private file.</param>
     /// <param name="cancellationToken">Cancellation checked after resolving the temporary path and before creating it.</param>
     /// <returns>The private writable temporary-file owner.</returns>
-    private static FileStream CreateTemporary(CancellationToken cancellationToken)
+    private static FileStream CreateTemporary(string directory, CancellationToken cancellationToken)
     {
-        var path = Path.Combine(Path.GetTempPath(), TemporaryFilePrefix + Guid.NewGuid().ToString("N") + ".tmp");
+        var path = Path.Combine(directory, TemporaryFilePrefix + Guid.NewGuid().ToString("N") + ".tmp");
         cancellationToken.ThrowIfCancellationRequested();
         return new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None,
             1, FileOptions.DeleteOnClose | FileOptions.RandomAccess);

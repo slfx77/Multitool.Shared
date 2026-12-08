@@ -15,9 +15,10 @@ public sealed class SeekableInputSnapshotTests
     {
         var bytes = Payload(200_003);
         using var input = new SnapshotInputTestStream(bytes, 701);
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         input.BeforeRead = tracker.Observe;
-        var snapshot = SeekableInputSnapshot.Create(input, bytes.Length, TestContext.Current.CancellationToken);
+        var snapshot = SeekableInputSnapshot.Create(input, bytes.Length, tracker.Directory,
+            TestContext.Current.CancellationToken);
         try
         {
             Assert.True(snapshot.Stream.CanSeek);
@@ -93,10 +94,10 @@ public sealed class SeekableInputSnapshotTests
     public void OverflowConsumesAtMostOneExtraByteAndDeletesTemporaryFile(int limit)
     {
         using var input = new SnapshotInputTestStream(Payload(limit + 100), reportedLength: 0);
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         input.BeforeRead = tracker.Observe;
         Assert.Throws<NotSupportedException>(() =>
-            SeekableInputSnapshot.Create(input, limit, TestContext.Current.CancellationToken));
+            SeekableInputSnapshot.Create(input, limit, tracker.Directory, TestContext.Current.CancellationToken));
         Assert.Equal(limit + 1, input.Consumed);
         Assert.InRange(input.MaximumRequested, 1, 64 * 1024);
         Assert.False(input.IsDisposed);
@@ -123,7 +124,7 @@ public sealed class SeekableInputSnapshotTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var input = new SnapshotInputTestStream(Payload(100_000), 4096);
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         input.BeforeRead = tracker.Observe;
         input.AfterRead = () =>
         {
@@ -133,7 +134,7 @@ public sealed class SeekableInputSnapshotTests
             }
         };
         Assert.ThrowsAny<OperationCanceledException>(() =>
-            SeekableInputSnapshot.Create(input, 100_000, cancellation.Token));
+            SeekableInputSnapshot.Create(input, 100_000, tracker.Directory, cancellation.Token));
         Assert.Equal(8192, input.Consumed);
         Assert.False(input.IsDisposed);
         Assert.NotEmpty(tracker.Observed);
@@ -145,7 +146,7 @@ public sealed class SeekableInputSnapshotTests
     public void ReadFailureDeletesTemporaryFileWithoutClosingInput()
     {
         using var input = new SnapshotInputTestStream(Payload(100_000), 4096);
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         var failure = new IOException("controlled source read failure");
         input.BeforeRead = () =>
         {
@@ -156,7 +157,7 @@ public sealed class SeekableInputSnapshotTests
             }
         };
         Assert.Same(failure, Assert.Throws<IOException>(() => SeekableInputSnapshot.Create(input, 100_000,
-            TestContext.Current.CancellationToken)));
+            tracker.Directory, TestContext.Current.CancellationToken)));
         Assert.Equal(4096, input.Consumed);
         Assert.False(input.IsDisposed);
         Assert.NotEmpty(tracker.Observed);
@@ -172,14 +173,15 @@ public sealed class SeekableInputSnapshotTests
         unreadable.Dispose();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         Assert.Throws<ArgumentNullException>(() =>
-            SeekableInputSnapshot.Create(null!, 1, TestContext.Current.CancellationToken));
+            SeekableInputSnapshot.Create(null!, 1, tracker.Directory, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SeekableInputSnapshot.Create(input, -1, TestContext.Current.CancellationToken));
+            SeekableInputSnapshot.Create(input, -1, tracker.Directory, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() =>
-            SeekableInputSnapshot.Create(unreadable, 1, TestContext.Current.CancellationToken));
-        Assert.ThrowsAny<OperationCanceledException>(() => SeekableInputSnapshot.Create(input, 1, cancellation.Token));
+            SeekableInputSnapshot.Create(unreadable, 1, tracker.Directory, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            SeekableInputSnapshot.Create(input, 1, tracker.Directory, cancellation.Token));
         tracker.Observe();
         Assert.Empty(tracker.Observed);
         Assert.Equal(0, input.ReadCalls);

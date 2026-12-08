@@ -14,7 +14,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
     public void GeneratedBytesHaveExactIdentityAndRetiredProducerAdmission()
     {
         var bytes = Enumerable.Range(0, 97).Select(value => (byte)value).ToArray();
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         Stream? borrowed = null;
         var snapshot = SeekableInputSnapshot.CreateGenerated((output, token) =>
         {
@@ -32,7 +32,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
             output.Write(bytes, 1, 64);
             output.Write(bytes.AsSpan(65));
             Assert.Equal(bytes.Length, output.Length);
-        }, bytes.Length, TestContext.Current.CancellationToken);
+        }, bytes.Length, tracker.Directory, TestContext.Current.CancellationToken);
         try
         {
             Assert.NotNull(borrowed);
@@ -93,7 +93,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
     public void ProducerFailurePreservesItsIdentityAndDeletesItsPartialFile()
     {
         var expected = new IOException("Injected producer failure.");
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         Stream? borrowed = null;
         var actual = Assert.Throws<IOException>(() => SeekableInputSnapshot.CreateGenerated((output, _) =>
         {
@@ -101,7 +101,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
             borrowed = output;
             output.WriteByte(17);
             throw expected;
-        }, 10, TestContext.Current.CancellationToken));
+        }, 10, tracker.Directory, TestContext.Current.CancellationToken));
 
         Assert.Same(expected, actual);
         Assert.NotNull(borrowed);
@@ -116,7 +116,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
     public void CancellationAtProducerCompletionRetiresTheFileAndKeepsTheToken()
     {
         using var canceled = new CancellationTokenSource();
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         Stream? borrowed = null;
         var failure = Assert.Throws<OperationCanceledException>(() => SeekableInputSnapshot.CreateGenerated(
             (output, _) =>
@@ -125,7 +125,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
                 borrowed = output;
                 output.WriteByte(23);
                 canceled.Cancel();
-            }, 1, canceled.Token));
+            }, 1, tracker.Directory, canceled.Token));
 
         Assert.Equal(canceled.Token, failure.CancellationToken);
         Assert.NotNull(borrowed);
@@ -140,16 +140,17 @@ public sealed class GeneratedSeekableInputSnapshotTests
     {
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        var tracker = new SnapshotTemporaryFileTracker();
+        using var tracker = new SnapshotTemporaryFileTracker();
         var invoked = false;
         var failure = Assert.Throws<OperationCanceledException>(() =>
-            SeekableInputSnapshot.CreateGenerated((_, _) => { invoked = true; }, 1, canceled.Token));
+            SeekableInputSnapshot.CreateGenerated((_, _) => { invoked = true; }, 1, tracker.Directory, canceled.Token));
 
         Assert.Equal(canceled.Token, failure.CancellationToken);
         Assert.Throws<ArgumentNullException>(() =>
-            SeekableInputSnapshot.CreateGenerated(null!, 1, TestContext.Current.CancellationToken));
+            SeekableInputSnapshot.CreateGenerated(null!, 1, tracker.Directory, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SeekableInputSnapshot.CreateGenerated((_, _) => invoked = true, -1, TestContext.Current.CancellationToken));
+            SeekableInputSnapshot.CreateGenerated((_, _) => invoked = true, -1, tracker.Directory,
+                TestContext.Current.CancellationToken));
         tracker.Observe();
         Assert.False(invoked);
         Assert.Empty(tracker.Observed);

@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.WinUI.Browsing;
 using Slfx77.Multitool.WinUI.Localization;
 using WinRT;
 
@@ -20,6 +21,7 @@ public sealed partial class ExploreShell : UserControl
     private readonly Grid _root = new();
     private readonly Dictionary<string, NavigationViewItem> _routeItems = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ExploreRouteRegistration> _routes = new(StringComparer.Ordinal);
+    private readonly ExploreRouteSelector _routeSelector;
     private readonly Dictionary<string, string> _selectedRoutes = new(StringComparer.Ordinal);
     private readonly ContentPresenter _source = new();
     private readonly Grid _views = new();
@@ -42,6 +44,7 @@ public sealed partial class ExploreShell : UserControl
     private bool _registering;
 
     private string _selectedView = "data";
+    private ExploreSourceDrop? _sourceDrop;
     private HashSet<string> _unavailableRoutes = new(StringComparer.Ordinal);
     private HashSet<string> _unavailableViews = new(StringComparer.Ordinal);
     private Dictionary<string, ExplorePresentation> _viewOverrides = new(StringComparer.Ordinal);
@@ -56,9 +59,13 @@ public sealed partial class ExploreShell : UserControl
     public ExploreShell(IStringCatalog strings)
     {
         ArgumentNullException.ThrowIfNull(strings);
+        _routeSelector = new ExploreRouteSelector(OnInViewRouteSelected);
+        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _root.Children.Add(_source);
+        Grid.SetRow(_routeSelector.Element, 1);
+        _root.Children.Add(_routeSelector.Element);
         foreach (var (id, key, glyph) in new[]
                  {
                      ("data", "Explore.Data", "\uE8A5"), ("maps", "Explore.Maps", "\uE707"),
@@ -81,9 +88,9 @@ public sealed partial class ExploreShell : UserControl
         }
 
         NavigationItems = Array.AsReadOnly(_navigation.Values.ToArray());
-        Grid.SetRow(_views, 1);
+        Grid.SetRow(_views, 2);
         _root.Children.Add(_views);
-        Grid.SetRow(_workspace, 1);
+        Grid.SetRow(_workspace, 2);
         _root.Children.Add(_workspace);
         Content = _root;
         UpdateVisibility();
@@ -229,6 +236,30 @@ public sealed partial class ExploreShell : UserControl
         return true;
     }
 
+    /// <summary>
+    ///     Makes the workspace a drop target, as BMT's Explore is: a file or folder dropped on it raises
+    ///     <see cref="SourceDropped" /> with the first item's path, which the application opens as Open does.
+    /// </summary>
+    /// <param name="localization">The window's live localization owner, for the drag caption (<c>Source.Open</c>).</param>
+    /// <param name="canOpen">
+    ///     Whether a new source may be opened now; BMT accepts a drop only while its Open command is enabled
+    ///     (<see cref="StandardSourceCommands.CanOpen" />).
+    /// </param>
+    /// <param name="status">The source context row that shows a drop whose items could not be read or have no path.</param>
+    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <exception cref="InvalidOperationException">Drop-to-open is already enabled, or the call is off the UI thread.</exception>
+    public void EnableSourceDrop(LocalizationController localization, Func<bool> canOpen, SourceContextRow status)
+    {
+        VerifyMutation();
+        _sourceDrop = _sourceDrop is null
+            ? new ExploreSourceDrop(this, localization, canOpen, status, path => SourceDropped?.Invoke(this, path))
+            : throw new InvalidOperationException("Drop-to-open is already enabled for this Explore shell.");
+    }
+
+    /// <summary>Raised on the UI thread with the first dropped item's path once drop-to-open is enabled.</summary>
+    /// <remarks>Handlers start the opening and must not throw: the drop completes asynchronously.</remarks>
+    public event EventHandler<string>? SourceDropped;
+
     /// <summary>Raised after the selected workspace view changes.</summary>
     public event EventHandler<string>? SelectedViewChanged;
 
@@ -340,6 +371,7 @@ public sealed partial class ExploreShell : UserControl
                 nameof(registration));
         }
 
+        _routeSelector.Validate(registration, _navigation[registration.View].MenuItems.Count > 0);
         NavigationViewItem? item = null;
         if (registration.LabelKey is { } key)
         {
@@ -347,16 +379,24 @@ public sealed partial class ExploreShell : UserControl
             ArgumentException.ThrowIfNullOrWhiteSpace(registration.AutomationId);
             ArgumentNullException.ThrowIfNull(localization);
             if (_routeItems.Values.Concat(_navigation.Values).Any(existing =>
-                    AutomationProperties.GetAutomationId(existing) == registration.AutomationId))
+                    AutomationProperties.GetAutomationId(existing) == registration.AutomationId) ||
+                _routeSelector.HasAutomationId(registration.AutomationId))
             {
                 throw new ArgumentException("The Explore automation identity is already registered.",
                     nameof(registration));
             }
 
-            item = new NavigationViewItem { Tag = registration.Id };
-            localization.Bind(item, ContentControl.ContentProperty, key);
-            AutomationProperties.SetAutomationId(item, registration.AutomationId);
-            _navigation[registration.View].MenuItems.Add(item);
+            if (registration.InView)
+            {
+                _routeSelector.Add(registration, localization);
+            }
+            else
+            {
+                item = new NavigationViewItem { Tag = registration.Id };
+                localization.Bind(item, ContentControl.ContentProperty, key);
+                AutomationProperties.SetAutomationId(item, registration.AutomationId);
+                _navigation[registration.View].MenuItems.Add(item);
+            }
         }
         else if (registration.AutomationId is not null)
         {
@@ -374,6 +414,8 @@ public sealed partial class ExploreShell : UserControl
         {
             _defaultRoutes.Add(registration.View, registration.Id);
         }
+
+        UpdateRouteSelector();
     }
 
     /// <summary>Selects an available registered workflow while retaining its parent and all pane instances.</summary>
@@ -927,5 +969,29 @@ public sealed partial class ExploreShell : UserControl
         {
             presenter.Visibility = id == _selectedView && available ? Visibility.Visible : Visibility.Collapsed;
         }
+
+        UpdateRouteSelector();
+    }
+
+    /// <summary>Mirrors availability and each parent's current route in the in-view selector.</summary>
+    private void UpdateRouteSelector()
+    {
+        _routeSelector.Update(_selectedView, IsHostActive && IsViewAvailable(_selectedView),
+            route => IsRouteAvailable(_routes[route]),
+            view => _viewOverrides.ContainsKey(view) ? null : ResolveRoute(view)?.Id);
+    }
+
+    /// <summary>Selects the route the user picked in the in-view selector, unless it is already presented.</summary>
+    /// <param name="routeId">The picked route.</param>
+    private void OnInViewRouteSelected(string routeId)
+    {
+        if (!_routes.TryGetValue(routeId, out var route) || !IsRouteAvailable(route) ||
+            _viewOverrides.ContainsKey(route.View) ||
+            (route.View == _selectedView && ResolveRoute(route.View)?.Id == routeId))
+        {
+            return;
+        }
+
+        SelectRoute(routeId);
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Navigation;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Shell;
@@ -39,7 +40,10 @@ public sealed partial class ApplicationShell : UserControl
         nameof(TrailingTitleActions), typeof(object), typeof(ApplicationShell),
         new PropertyMetadata(null, OnTitleActionsChanged));
 
+    private StackPanel? _leadingTitleRow;
+    private LocalizationController? _localization;
     private TextBlock? _nativeTitleText;
+    private RecordHistoryButtons? _recordHistory;
     private ContentPresenter? _titleActionsPresenter;
     private bool _titleLayoutSubscribed;
     private bool _titleWidthConstrained;
@@ -139,11 +143,96 @@ public sealed partial class ApplicationShell : UserControl
     public void BindLocalization(LocalizationController localization)
     {
         ArgumentNullException.ThrowIfNull(localization);
+        _localization = localization;
         Localization.Localization.SetContext(this, localization);
         localization.Bind(ExploreGroup, ContentControl.ContentProperty, catalog =>
             SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Explore.Title"));
         localization.Bind(PreferencesItem, ContentControl.ContentProperty, catalog =>
             SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Settings.Title"));
+        _recordHistory?.BindLocalization(localization);
+    }
+
+    /// <summary>
+    ///     Puts BMT's Back and Forward buttons in the title bar, before the application's title actions, over a record
+    ///     document's history. They stay collapsed until the owner holds record navigation, follow its history, and
+    ///     answer Alt+Left and Alt+Right.
+    /// </summary>
+    /// <param name="owner">
+    ///     The record document; it raises <see cref="IRecordHistoryOwner.HistoryChanged" /> when its history or its
+    ///     ownership of record navigation changes, as BMT's Data pane holds it only while presented.
+    /// </param>
+    /// <param name="acceleratorScope">
+    ///     The element focus must be inside for Alt+Left and Alt+Right, such as the record document: BMT answers the
+    ///     keys only inside its record tab. Null answers them anywhere in the window.
+    /// </param>
+    /// <exception cref="ArgumentNullException">The owner is null.</exception>
+    /// <exception cref="InvalidOperationException">A record history is already attached.</exception>
+    public void AttachRecordHistory(IRecordHistoryOwner owner, UIElement? acceleratorScope = null)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        if (_recordHistory is not null)
+        {
+            throw new InvalidOperationException("The shell already shows a record history.");
+        }
+
+        _titleActionsPresenter ??= new ContentPresenter { VerticalAlignment = VerticalAlignment.Center };
+        if (ReferenceEquals(WindowTitleBar.Content, _titleActionsPresenter))
+        {
+            // The presenter moves into the leading row, before which the title bar releases it.
+            WindowTitleBar.Content = null;
+        }
+
+        _titleActionsPresenter.Margin = default;
+        _recordHistory = new RecordHistoryButtons(owner, acceleratorScope, UpdateTitleAlignment);
+        if (_localization is not null)
+        {
+            _recordHistory.BindLocalization(_localization);
+        }
+
+        _leadingTitleRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center
+        };
+        _leadingTitleRow.Children.Add(_recordHistory.Panel);
+        _leadingTitleRow.Children.Add(_titleActionsPresenter);
+        ApplyTitleActions();
+    }
+
+    /// <summary>
+    ///     Appends a tool section to the navigation, as BMT's Assets and Recovery sections: a separator, a header and
+    ///     the section's items, flat, after the Explore group and earlier sections.
+    /// </summary>
+    /// <param name="headerKey">The header's caption key in the window's catalog, which falls back to the Shared catalog.</param>
+    /// <param name="items">The section's tool items, in order; the application routes their selection.</param>
+    /// <exception cref="InvalidOperationException">The window's localization has not been bound.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The key is blank, or the section is empty, holds a null or repeated item, or holds an item already in the
+    ///     navigation.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">The item list is null.</exception>
+    public void AddToolSection(string headerKey, IEnumerable<NavigationViewItem> items)
+    {
+        var localization = _localization ??
+                           throw new InvalidOperationException("Bind the shell's localization before adding tools.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerKey);
+        ArgumentNullException.ThrowIfNull(items);
+        var section = items.ToArray();
+        if (section.Length == 0 || section.Any(item => item is null) ||
+            section.Distinct().Count() != section.Length ||
+            section.Any(item =>
+                MainNavigation.MenuItems.Contains(item) || MainNavigation.FooterMenuItems.Contains(item)))
+        {
+            throw new ArgumentException("A tool section needs new, distinct items.", nameof(items));
+        }
+
+        var header = new NavigationViewItemHeader();
+        localization.Bind(header, ContentControl.ContentProperty, headerKey);
+        MainNavigation.MenuItems.Add(new NavigationViewItemSeparator());
+        MainNavigation.MenuItems.Add(header);
+        foreach (var item in section)
+        {
+            MainNavigation.MenuItems.Add(item);
+        }
     }
 
     /// <summary>Notifies retained controls before application handlers switch the visible destination.</summary>
@@ -178,9 +267,10 @@ public sealed partial class ApplicationShell : UserControl
             return;
         }
 
+        // Without a record history the leading row does not exist and the title bar holds the presenter alone.
         if (TitleActions is null)
         {
-            WindowTitleBar.Content = null;
+            WindowTitleBar.Content = _leadingTitleRow;
             if (_titleActionsPresenter is not null)
             {
                 _titleActionsPresenter.Content = null;
@@ -190,7 +280,7 @@ public sealed partial class ApplicationShell : UserControl
         {
             _titleActionsPresenter ??= new ContentPresenter { VerticalAlignment = VerticalAlignment.Center };
             _titleActionsPresenter.Content = TitleActions;
-            WindowTitleBar.Content = _titleActionsPresenter;
+            WindowTitleBar.Content = _leadingTitleRow ?? (UIElement)_titleActionsPresenter;
         }
 
         if (TrailingTitleActions is null)
@@ -266,8 +356,10 @@ public sealed partial class ApplicationShell : UserControl
             return;
         }
 
-        var hasNavigation = TitleActions is not null &&
-                            TitleActions is not FrameworkElement { Visibility: Visibility.Collapsed };
+        var hasNavigation = (TitleActions is not null &&
+                             TitleActions is not FrameworkElement { Visibility: Visibility.Collapsed }) ||
+                            _recordHistory is { IsShown: true };
+        var leading = _leadingTitleRow ?? (FrameworkElement?)_titleActionsPresenter;
         var sidebarWidth = 0d;
         if (MainNavigation.IsPaneOpen)
         {
@@ -287,7 +379,7 @@ public sealed partial class ApplicationShell : UserControl
         if (!hasNavigation)
         {
             RestoreTitleWidth();
-            if (_titleActionsPresenter is { } inactivePresenter && inactivePresenter.Margin != default)
+            if (leading is { } inactivePresenter && inactivePresenter.Margin != default)
             {
                 inactivePresenter.Margin = default;
             }
@@ -295,7 +387,7 @@ public sealed partial class ApplicationShell : UserControl
             return;
         }
 
-        if (_titleActionsPresenter is not { IsLoaded: true } presenter)
+        if (leading is not { IsLoaded: true } presenter)
         {
             return;
         }

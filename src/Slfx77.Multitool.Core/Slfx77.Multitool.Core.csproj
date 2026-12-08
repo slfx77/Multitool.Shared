@@ -54,6 +54,10 @@
           PackagePath="notices/Slfx77.Multitool.Core/Tables/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Tables/%(Filename)%(Extension)" />
+    <None Update="Navigation/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Navigation/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Navigation/%(Filename)%(Extension)" />
     <None Update="Models/SceneGranny.NOTICE.md;Models/SceneGamebryo.NOTICE.md;Models/ScenePaletteLight.NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"

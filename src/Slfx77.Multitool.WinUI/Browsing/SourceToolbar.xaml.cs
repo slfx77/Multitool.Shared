@@ -19,6 +19,7 @@ public sealed partial class SourceToolbar : UserControl
 
     private LocalizationController? _localization;
     private string _sourcePath = "";
+    private StandardSourceCommands? _standardCommands;
 
     /// <summary>Creates the stock command bar; configure its display owner before adding commands.</summary>
     public SourceToolbar()
@@ -81,6 +82,82 @@ public sealed partial class SourceToolbar : UserControl
         localization.Bind(SourcePathText, AutomationProperties.NameProperty, sourceNameKey ?? emptySourceKey);
     }
 
+    /// <summary>
+    ///     Adds BMT's standard source commands: Open, whose flyout holds Open file and Open folder; Reload, disabled
+    ///     until a source is open; and Cancel, hidden while idle.
+    /// </summary>
+    /// <param name="openFile">The application's open-file handler, run by the Open file item.</param>
+    /// <param name="openFolder">The application's open-folder handler, run by the Open folder item.</param>
+    /// <param name="reload">The application's handler that reopens the current source.</param>
+    /// <param name="cancel">The application's handler that cancels the running source operation.</param>
+    /// <returns>The retained commands; <see cref="StandardSourceCommands.SetState" /> applies the source state to them.</returns>
+    /// <remarks>
+    ///     Call this before adding the application's own commands: a primary command added afterwards goes between
+    ///     Reload and Cancel, as BMT's Load Order does. Captions use the <c>Source.*</c> keys of the window's catalog,
+    ///     which falls back to the Shared catalog, so an application keeps its own wording by defining the same key.
+    ///     Automation identities are <c>Explore.Open</c>, <c>Explore.OpenFile</c>, <c>Explore.OpenFolder</c>,
+    ///     <c>Explore.Refresh</c> and <c>Explore.Cancel</c>; Open file and Open folder are items of Open's flyout.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     The window's localization owner has not been configured, or the standard commands were already added.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">A handler is null.</exception>
+    public StandardSourceCommands AddStandardCommands(RoutedEventHandler openFile, RoutedEventHandler openFolder,
+        RoutedEventHandler reload, RoutedEventHandler cancel)
+    {
+        var localization = _localization ??
+                           throw new InvalidOperationException(
+                               "Configure the source toolbar's localization owner first.");
+        ArgumentNullException.ThrowIfNull(openFile);
+        ArgumentNullException.ThrowIfNull(openFolder);
+        ArgumentNullException.ThrowIfNull(reload);
+        ArgumentNullException.ThrowIfNull(cancel);
+        if (_standardCommands is not null)
+        {
+            throw new InvalidOperationException("The standard source commands are already on this toolbar.");
+        }
+
+        // Both loops follow SourceCommandOrder, so the order its tests pin is the order that ships.
+        var commands = new Dictionary<string, AppBarButton>(StringComparer.Ordinal);
+        foreach (var id in SourceCommandOrder.StandardIds)
+        {
+            commands.Add(id, id switch
+            {
+                SourceCommandOrder.OpenId => AddCommand(SourceCommandOrder.OpenKey, id,
+                    new SymbolIcon(Symbol.OpenFile)),
+                SourceCommandOrder.ReloadId => AddCommand(SourceCommandOrder.ReloadKey, id,
+                    new SymbolIcon(Symbol.Refresh), reload),
+                SourceCommandOrder.CancelId => AddCommand(SourceCommandOrder.CancelKey, id,
+                    new SymbolIcon(Symbol.Cancel), cancel),
+                _ => throw new InvalidOperationException("Unknown standard source command.")
+            });
+        }
+
+        var items = new Dictionary<string, MenuFlyoutItem>(StringComparer.Ordinal);
+        var menu = new MenuFlyout();
+        foreach (var id in SourceCommandOrder.OpenMenuIds)
+        {
+            var item = id switch
+            {
+                SourceCommandOrder.OpenFileId => CreateOpenItem(localization, SourceCommandOrder.OpenFileKey, id,
+                    openFile),
+                SourceCommandOrder.OpenFolderId => CreateOpenItem(localization, SourceCommandOrder.OpenFolderKey, id,
+                    openFolder),
+                _ => throw new InvalidOperationException("Unknown Open menu item.")
+            };
+            items.Add(id, item);
+            menu.Items.Add(item);
+        }
+
+        commands[SourceCommandOrder.OpenId].Flyout = menu;
+        commands[SourceCommandOrder.ReloadId].IsEnabled = false;
+        commands[SourceCommandOrder.CancelId].Visibility = Visibility.Collapsed;
+        _standardCommands = new StandardSourceCommands(commands[SourceCommandOrder.OpenId],
+            items[SourceCommandOrder.OpenFileId], items[SourceCommandOrder.OpenFolderId],
+            commands[SourceCommandOrder.ReloadId], commands[SourceCommandOrder.CancelId]);
+        return _standardCommands;
+    }
+
     /// <summary>Adds one localized native command without taking ownership of its source operation.</summary>
     /// <param name="key">The application's existing caption resource key.</param>
     /// <param name="automationId">The application's existing command identity.</param>
@@ -88,6 +165,10 @@ public sealed partial class SourceToolbar : UserControl
     /// <param name="handler">The existing click handler, or null when the caller attaches a native flyout.</param>
     /// <param name="secondary">Whether this contextual command always belongs in the overflow menu.</param>
     /// <returns>The retained native button; the caller controls enabled state, visibility, flyout and cancellation behavior.</returns>
+    /// <remarks>
+    ///     After <see cref="AddStandardCommands" />, a primary command goes before the standard Cancel, which stays last;
+    ///     otherwise commands keep the order they were added in.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">The window's localization owner has not been configured.</exception>
     /// <exception cref="ArgumentException">The caption key or automation identity is blank.</exception>
     /// <exception cref="ArgumentNullException">The icon is null.</exception>
@@ -111,8 +192,36 @@ public sealed partial class SourceToolbar : UserControl
             command.Click += handler;
         }
 
-        (secondary ? SourceCommands.SecondaryCommands : SourceCommands.PrimaryCommands).Add(command);
+        var commands = secondary ? SourceCommands.SecondaryCommands : SourceCommands.PrimaryCommands;
+        var index = secondary
+            ? commands.Count
+            : SourceCommandOrder.PlaceExtra<ICommandBarElement>(commands, _standardCommands?.Cancel);
+        if (index == commands.Count)
+        {
+            commands.Add(command);
+        }
+        else
+        {
+            commands.Insert(index, command);
+        }
+
         return command;
+    }
+
+    /// <summary>Creates one item of the Open flyout, captioned from the window's catalog.</summary>
+    /// <param name="localization">The window's localization owner.</param>
+    /// <param name="key">The caption key.</param>
+    /// <param name="automationId">The item's automation identity.</param>
+    /// <param name="handler">The application's handler for the item.</param>
+    /// <returns>The retained flyout item.</returns>
+    private static MenuFlyoutItem CreateOpenItem(LocalizationController localization, string key,
+        string automationId, RoutedEventHandler handler)
+    {
+        var item = new MenuFlyoutItem();
+        AutomationProperties.SetAutomationId(item, automationId);
+        localization.Bind(item, MenuFlyoutItem.TextProperty, key);
+        item.Click += handler;
+        return item;
     }
 
     /// <summary>Sizes the retained command when the native bar or overflow presenter mounts it.</summary>

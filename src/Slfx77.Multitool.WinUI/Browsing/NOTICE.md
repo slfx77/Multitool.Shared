@@ -82,3 +82,21 @@ text is Shared's existing `Browser.UpAtTop`, which ends in a full stop where BMT
 does not. `AssetTreeBinding.cs` is authored Shared code apart from `UpOffer`,
 which carries `CurrentLevelOffer`'s level rule. `AssetTreeRow.cs` and
 `AssetTreeEventArgs.cs` are authored Shared code under the repository's 0BSD terms.
+
+## Explore source bar provenance
+
+`SourceToolbar.AddStandardCommands` (in `SourceToolbar.xaml.cs`), `StandardSourceCommands.cs`,
+`SourceCommandOrder.cs` and `SourceContextRow.cs` lift BethesdaMultitool's Explore source bar into Shared. Donor
+checkpoint: `a7d681a84a9aa2b29f342e483829e0409b8b92fc`. The donors originated with `slfx77`, and BethesdaMultitool is
+itself 0BSD. These SHA-256 values describe immutable Git blobs at that checkpoint:
+
+| Donor path | Lifted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml` | the context row under the source commands: the wrapping, initially hidden summary and the closable status bar (lines 13-20) | `75cb0851ce2f66ec1617632545067d9df3dbc7242d818bc0d03c439740df173d` |
+| `src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs` | the command set and its icons (Open with the Open file and Open folder flyout, Reload disabled until a source is open, Load Order between them and Cancel, Cancel hidden while idle; lines 51-69), the busy rule of `SetBusy` (lines 943-950), and the summary and status display of `UpdateRecordSourceSummary`, `ShowStatus` and `ShowLocalizedStatus` (lines 659-672, 953-989) | `1131d618609ab970252bbbdaa3e15b1281e1d740abcf608c4732954370123a74` |
+
+The extraction keeps the commands, their order, icons and states, and the row's controls. It moves the captions to
+the `Source.*` keys (an application catalog entry under the same key keeps an application's own wording), gives the
+commands `Explore.*` automation identities, and places an application's own primary commands before Cancel. The
+Load Order command and its enabled rule stay in BethesdaMultitool. `SourceCommandOrder.cs` is a plain-value helper the
+portable WinUI tests link.

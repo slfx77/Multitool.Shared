@@ -16,4 +16,16 @@ public sealed record ExploreRouteRegistration(
     ExplorePresentation Presentation,
     string? LabelKey = null,
     string? AutomationId = null,
-    bool IsDefault = false);
+    bool IsDefault = false)
+{
+    /// <summary>
+    ///     Whether the route's caption and automation identity go to an in-view selector under the source header
+    ///     instead of a child navigation item. Requires <see cref="LabelKey" /> and <see cref="AutomationId" />.
+    /// </summary>
+    /// <remarks>
+    ///     The selector shows while the parent is presented and more than one of its in-view routes is available, as
+    ///     when Maps or Assets keep BMT's single navigation entry over several workflows. A parent's captioned routes are
+    ///     either all child items or all in-view choices.
+    /// </remarks>
+    public bool InView { get; init; }
+}

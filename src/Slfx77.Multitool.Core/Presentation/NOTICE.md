@@ -122,3 +122,20 @@ filters pinned by `ExplorePanePolicyTests.cs` (SHA-256
 The donor files originated with the owner, slfx77, and later commits to them are the owner's, some made through the
 owner's Codex sessions. BethesdaMultitool is Zero-Clause BSD, so these owned adaptations carry the repository's 0BSD
 identifier. They contain no imported or third-party implementation.
+
+# BMT contrast math
+
+`ArgbColor.cs` and `WcagContrast.cs` adapt BethesdaMultitool's WCAG 2 contrast math at checkpoint
+`fd1a6cee3213f75242f799cfe5937968e637fd2f`. These SHA-256 values describe immutable Git blobs at that checkpoint:
+
+| Donor path | Adapted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/Core/Ui/WcagContrast.cs` | the color record (`ArgbColor`, lines 6-19) and the relative luminance, contrast ratio and blend rules (21-101) | `9b3e18c371ea13fffc890d1629062bd3404ba9263a00f362e72849e0e318d1ea` |
+| `tests/BethesdaMultitool.Tests/Core/Ui/WcagContrastTests.cs` | the cases of `Core.Tests/Presentation/WcagContrastTests.cs` (lines 1-122) | `63ef059e8a022636aea602f5bcfe56654b3cbfb0ca13b53cf4911d40129ccdfa` |
+
+The types are public in Shared and keep every formula and threshold. BethesdaMultitool keeps its own copy until its
+hex viewer moves onto Shared (HEX-3), which removes it in the same commit.
+
+The donor files originated with the owner, slfx77, and later commits to them are the owner's, some made through the
+owner's Codex sessions. BethesdaMultitool is Zero-Clause BSD, so these owned adaptations carry the repository's 0BSD
+identifier. They contain no imported or third-party implementation.

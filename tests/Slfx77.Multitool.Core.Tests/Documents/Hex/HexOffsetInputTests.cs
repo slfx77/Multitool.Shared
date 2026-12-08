@@ -101,4 +101,26 @@ public sealed class HexOffsetInputTests
             HexOffsetInput.InvalidOffsetMessage(catalog, EightGibibytes));
         Assert.Throws<ArgumentNullException>(() => HexOffsetInput.InvalidOffsetMessage(null!, 1));
     }
+
+    /// <summary>
+    ///     With an offset base (a slice shown with its dump offsets), the box takes the offset column's values, from the
+    ///     base through the base plus the length, returns source offsets, shows the column's value and names the range
+    ///     when it refuses.
+    /// </summary>
+    [Fact]
+    public void AnOffsetBaseIsTakenAndShownAsTheColumnShowsIt()
+    {
+        var catalog = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+
+        Assert.True(HexOffsetInput.TryParse("0x1000", 4096, 0x1000, out var first));
+        Assert.Equal(0, first);
+        Assert.True(HexOffsetInput.TryParse("8192", 4096, 0x1000, out var end));
+        Assert.Equal(4096, end);
+        Assert.False(HexOffsetInput.TryParse("0xFFF", 4096, 0x1000, out _));
+        Assert.False(HexOffsetInput.TryParse("8193", 4096, 0x1000, out _));
+        Assert.Equal("4112", HexOffsetInput.Format(16, 0x1000));
+        Assert.Equal("Enter a byte offset from 4096 through 8192.",
+            HexOffsetInput.InvalidOffsetMessage(catalog, 4096, 0x1000));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HexOffsetInput.TryParse("1", 1, long.MaxValue, out _));
+    }
 }

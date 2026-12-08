@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+// Owned BMT adaptation; see NOTICE.md in this folder for source provenance.
 
 using System.Globalization;
 using Slfx77.Multitool.Core.Presentation;

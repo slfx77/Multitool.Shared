@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+// Owned BMT adaptation; see Documents/Hex/NOTICE.md in Core for source provenance.
 
 using Slfx77.Multitool.Core.Documents.Hex;
 using Slfx77.Multitool.Core.Presentation;

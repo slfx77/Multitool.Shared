@@ -2,7 +2,10 @@
 
 namespace Slfx77.Multitool.Core.IO;
 
-/// <summary>Read-only bytes at any offset, for viewers. The caller owns it; the viewer serializes calls.</summary>
+/// <summary>
+///     Read-only bytes at any offset, for viewers. The caller owns it. Reads may run at the same time (a search runs
+///     beside the view's reads), so every implementation must allow concurrent ReadAsync calls.
+/// </summary>
 /// <remarks>
 ///     <see cref="Length" /> is exact and known before the first read: a host builds a source from decoded bytes,
 ///     never from a stored or compressed size. A viewer asks for at most 64 KiB per call

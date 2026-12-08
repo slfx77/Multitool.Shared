@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+// Owned BMT adaptation; see NOTICE.md in this folder for source provenance.
 
 using System.Diagnostics.CodeAnalysis;
 using System.IO.MemoryMappedFiles;
@@ -54,13 +55,17 @@ public sealed class MappedFileByteSource : IByteSource
     /// <exception cref="ArgumentException">The path is empty or invalid.</exception>
     /// <exception cref="ArgumentNullException">The path is null.</exception>
     /// <exception cref="FileNotFoundException">The file does not exist.</exception>
-    /// <exception cref="IOException">The file cannot be opened or mapped.</exception>
+    /// <exception cref="IOException">
+    ///     The file cannot be opened or mapped, or another program changed its length while it was being mapped.
+    /// </exception>
     /// <exception cref="UnauthorizedAccessException">The file cannot be read.</exception>
     /// <remarks>
-    ///     The file is opened once, with the sharing BMT's hex view used: other readers may open it, writers may not,
-    ///     and the open fails while a writer holds it. Its length is read from that handle and the mapping is made
-    ///     from the same handle, so no other process can truncate or extend the file between the length check and
-    ///     the mapping. The path is never read a second time.
+    ///     The file is opened once and shared with every other program: readers, writers, renames and deletes are
+    ///     all admitted, so a viewer never locks the user's file. Its length is read from that handle and the mapping
+    ///     is made from the same handle; the path is never read a second time. Once mapped, Windows refuses to shrink
+    ///     the file, so the view stays valid, and in-place writes by other programs show through it. A program that
+    ///     changes the length between the length read and the mapping makes the open fail with an
+    ///     <see cref="IOException" />.
     /// </remarks>
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
         Justification = "The finally block disposes an untransferred stream or mapping. The mapping takes the stream (leaveOpen is false) and the returned source takes the mapping, each before its local is cleared.")]
@@ -71,7 +76,8 @@ public sealed class MappedFileByteSource : IByteSource
         MemoryMappedFile? file = null;
         try
         {
-            stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            stream = new FileStream(path, FileMode.Open, FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete);
             var length = stream.Length;
             if (length == 0)
             {
@@ -79,10 +85,20 @@ public sealed class MappedFileByteSource : IByteSource
                 return new MappedFileByteSource(null, null, false, 0, CancellationToken.None);
             }
 
-            file = MemoryMappedFile.CreateFromFile(stream, null, 0, MemoryMappedFileAccess.Read,
-                HandleInheritability.None, leaveOpen: false);
-            stream = null;
-            var view = file.CreateViewAccessor(0, length, MemoryMappedFileAccess.Read);
+            MemoryMappedViewAccessor view;
+            try
+            {
+                file = MemoryMappedFile.CreateFromFile(stream, null, 0, MemoryMappedFileAccess.Read,
+                    HandleInheritability.None, leaveOpen: false);
+                stream = null;
+                view = file.CreateViewAccessor(0, length, MemoryMappedFileAccess.Read);
+            }
+            catch (Exception exception) when (exception is ArgumentException or UnauthorizedAccessException)
+            {
+                // The file shrank (to nothing, or below the length read) after its length was read.
+                throw new IOException("The file changed length while it was being mapped.", exception);
+            }
+
             var source = new MappedFileByteSource(file, view, true, length, CancellationToken.None);
             file = null;
             return source;
@@ -124,9 +140,11 @@ public sealed class MappedFileByteSource : IByteSource
     /// <param name="sourceCancellation">Canceled when the session retires the mapping.</param>
     /// <returns>A source that owns its view and never disposes <paramref name="file" />.</returns>
     /// <exception cref="ArgumentNullException">The mapping is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The length is negative or exceeds the mapping.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The length is negative.</exception>
     /// <exception cref="IOException">The view cannot be created.</exception>
-    /// <exception cref="UnauthorizedAccessException">The mapping cannot be read.</exception>
+    /// <exception cref="UnauthorizedAccessException">
+    ///     The mapping cannot be read, or the length runs past the end of the mapping.
+    /// </exception>
     /// <exception cref="OperationCanceledException">The session has already retired the mapping.</exception>
     public static MappedFileByteSource Borrow(MemoryMappedFile file, long length,
         CancellationToken sourceCancellation = default)

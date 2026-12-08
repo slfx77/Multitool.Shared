@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Documents.Hex;
 using Slfx77.Multitool.Core.Localization;
 using Xunit;
 
@@ -34,6 +35,29 @@ public sealed class SharedStringsHexKeysTests
     [InlineData("HexView.Copy", "Copy")]
     [InlineData("HexView.Position", "Offset: 0x{0} - 0x{1} ({2} - {3}) of {4} bytes")]
     [InlineData("HexView.Legend", "Region colors")]
+    [InlineData("HexView.InvalidOffsetRange", "Enter a byte offset from {0} through {1}.")]
+    [InlineData("HexView.Shortcut.OpenSearch.Keys", "Ctrl+F")]
+    [InlineData("HexView.Shortcut.OpenSearch.Action", "Open the search bar")]
+    [InlineData("HexView.Shortcut.FindNext.Keys", "F3")]
+    [InlineData("HexView.Shortcut.FindNext.Action", "Find next match")]
+    [InlineData("HexView.Shortcut.FindPrevious.Keys", "Shift+F3")]
+    [InlineData("HexView.Shortcut.FindPrevious.Action", "Find previous match")]
+    [InlineData("HexView.Shortcut.Enter.Keys", "Enter")]
+    [InlineData("HexView.Shortcut.Enter.Action", "Search from the search box, or go to the offset typed in the offset box")]
+    [InlineData("HexView.Shortcut.ShiftEnter.Keys", "Shift+Enter")]
+    [InlineData("HexView.Shortcut.ShiftEnter.Action", "Find previous match from the search box")]
+    [InlineData("HexView.Shortcut.CloseSearch.Keys", "Esc")]
+    [InlineData("HexView.Shortcut.CloseSearch.Action", "Close the search bar")]
+    [InlineData("HexView.Shortcut.ScrollRow.Keys", "Up / Down")]
+    [InlineData("HexView.Shortcut.ScrollRow.Action", "Scroll by one row")]
+    [InlineData("HexView.Shortcut.ScrollScreen.Keys", "Page Up / Page Down")]
+    [InlineData("HexView.Shortcut.ScrollScreen.Action", "Scroll by one screen")]
+    [InlineData("HexView.Shortcut.ScrollEnds.Keys", "Home / End")]
+    [InlineData("HexView.Shortcut.ScrollEnds.Action", "Scroll to the first or the last row")]
+    [InlineData("HexView.Shortcut.ScrollTenRows.Keys", "Ctrl+Mouse wheel")]
+    [InlineData("HexView.Shortcut.ScrollTenRows.Action", "Scroll by ten rows")]
+    [InlineData("HexView.Shortcut.Copy.Keys", "Ctrl+C")]
+    [InlineData("HexView.Shortcut.Copy.Action", "Copy the selected hex or ASCII text")]
     public void HexViewKeysHaveThePlannedText(string key, string expected)
     {
         var text = Assert.Contains(key, EnglishStrings());
@@ -73,6 +97,20 @@ public sealed class SharedStringsHexKeysTests
         var text = Assert.Contains(key, EnglishStrings());
 
         Assert.False(string.IsNullOrWhiteSpace(text));
+    }
+
+    /// <summary>Every shortcut row names two keys the en-US catalog holds, so no row shows a raw key.</summary>
+    [Fact]
+    public void EveryShortcutRowNamesCatalogKeys()
+    {
+        var strings = EnglishStrings();
+
+        Assert.Equal(11, HexViewShortcuts.All.Count);
+        Assert.All(HexViewShortcuts.All, row =>
+        {
+            Assert.Contains(row.KeysKey, strings);
+            Assert.Contains(row.ActionKey, strings);
+        });
     }
 
     /// <summary>The embedded en-US strings exactly as the shared catalog loaded them, with no fallback to the key.</summary>

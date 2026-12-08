@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.Core.Tests.IO;
 
 /// <summary>
 ///     Memory-mapped reads over a five-byte temporary file ("ABCDE"): the exact length, never the page-rounded view
-///     capacity; readers admitted and writers refused while the file is open; borrowed accessors and mappings left
+///     capacity; readers, in-place writers and renames admitted while the file is open; borrowed accessors and mappings left
 ///     usable; an owned mapping closed on disposal.
 /// </summary>
 public sealed class MappedFileByteSourceTests
@@ -76,8 +76,8 @@ public sealed class MappedFileByteSourceTests
     }
 
     /// <summary>
-    ///     Disposing an opened source closes its mapping: before, the file cannot be opened for writing; after, it
-    ///     can, and the source rejects reads.
+    ///     Disposing an opened source closes its mapping: before, the file cannot be opened for writing without
+    ///     sharing; after, it can, and the source rejects reads.
     /// </summary>
     [Fact]
     public async Task DisposingAnOpenedSourceClosesItsMapping()
@@ -98,11 +98,12 @@ public sealed class MappedFileByteSourceTests
     }
 
     /// <summary>
-    ///     While an opened source holds the file, another reader may open it, but a writer may not, even one that
-    ///     shares everything itself. That refusal keeps the length the source read from its handle true.
+    ///     While an opened source holds the file, other programs may read it, write it in place and rename it: a viewer
+    ///     never locks the user's file. Windows refuses to shrink a mapped file, so the source's length stays true, and
+    ///     an in-place write shows through the view.
     /// </summary>
     [Fact]
-    public async Task AnOpenedSourceAdmitsReadersAndRefusesWriters()
+    public async Task AnOpenedSourceLetsOtherProgramsWriteAndRenameTheFile()
     {
         using var file = new MappedFileTestFile(FiveBytes);
         await using var source = MappedFileByteSource.Open(file.FilePath);
@@ -112,11 +113,20 @@ public sealed class MappedFileByteSourceTests
             Assert.Equal(5, reader.Length);
         }
 
-        Assert.ThrowsAny<IOException>(() =>
-            new FileStream(file.FilePath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite).Dispose());
+        using (var writer = new FileStream(file.FilePath, FileMode.Open, FileAccess.Write,
+                   FileShare.ReadWrite | FileShare.Delete))
+        {
+            writer.WriteByte(0x5A);
+            writer.Flush();
+            Assert.ThrowsAny<IOException>(() => writer.SetLength(2));
+        }
+
+        var moved = file.FilePath + ".moved";
+        File.Move(file.FilePath, moved);
+        File.Move(moved, file.FilePath);
         var destination = new byte[5];
         Assert.Equal(5, await source.ReadAsync(0, destination, TestContext.Current.CancellationToken));
-        Assert.Equal(FiveBytes, destination);
+        Assert.Equal(new byte[] { 0x5A, 0x42, 0x43, 0x44, 0x45 }, destination);
     }
 
     /// <summary>

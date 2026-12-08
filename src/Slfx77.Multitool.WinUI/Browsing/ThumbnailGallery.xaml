@@ -151,7 +151,9 @@
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
-    <Grid>
+    <!--  ThumbnailGalleryClip keeps this root clipped to its own bounds: past about 2^21 pixels of scrolled extent the
+          GridView's own clip stops working at its bottom edge.  -->
+    <Grid x:Name="GalleryRoot">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

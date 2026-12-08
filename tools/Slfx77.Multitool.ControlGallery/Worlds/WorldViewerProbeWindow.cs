@@ -1445,10 +1445,21 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             .ToHashSet(StringComparer.Ordinal);
         var missing = RequiredIds.Where(id => !ids.Contains(id)).ToArray();
         _trace.Check("automation-ids-present", missing.Length == 0, "missing=" + string.Join(',', missing));
+        // WinUI creates no automation peer for a collapsed control, which is outside the automation tree until it is
+        // shown: such a control is judged by its attached name, the name its peer reports once shown (the view
+        // splitter is collapsed until both views are shown; the cover stage checks its peer then).
         var unnamed = elements.Where(static element => element is Control { IsTabStop: true } &&
                                                        string.IsNullOrWhiteSpace(FrameworkElementAutomationPeer
-                                                           .CreatePeerForElement(element)?.GetName()))
-            .Select(static element => AutomationProperties.GetAutomationId(element)).ToArray();
+                                                           .CreatePeerForElement(element) is { } peer
+                                                           ? peer.GetName()
+                                                           : AutomationProperties.GetName(element)))
+            .Select(static element =>
+            {
+                var peer = FrameworkElementAutomationPeer.CreatePeerForElement(element);
+                return $"{AutomationProperties.GetAutomationId(element)} ({element.GetType().Name}; name " +
+                       $"'{AutomationProperties.GetName(element)}'; peer {peer?.GetType().Name ?? "none"}; " +
+                       $"{element.Visibility}; width {element.ActualWidth:0}; loaded {element.IsLoaded})";
+            }).ToArray();
         _trace.Check("interactive-controls-named", unnamed.Length == 0, "unnamed=" + string.Join(',', unnamed));
         var unnamedSlots = elements.Where(static element => element.GetType() == typeof(ContentControl) &&
                                                             string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)))

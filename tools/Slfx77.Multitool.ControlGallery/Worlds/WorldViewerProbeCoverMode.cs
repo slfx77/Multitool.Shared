@@ -3,6 +3,7 @@
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Maps;
@@ -115,6 +116,15 @@ internal static class WorldViewerProbeCoverMode
                     host.IsSplitView && !host.IsSceneCoverShown && count == before + 1 &&
                     ReferenceEquals(selector.SelectedItem, plainSplit));
             }
+
+            // The resize handle between the two views is collapsed, and has no automation peer, until both are shown.
+            var splitter = WorldViewerProbeWindow.Find<Control>(host, "World.ViewSplitter");
+            var splitterName = splitter is null
+                ? null
+                : FrameworkElementAutomationPeer.CreatePeerForElement(splitter)?.GetName();
+            trace.Check("shown-view-splitter-is-named", splitter?.Visibility == Visibility.Visible &&
+                !string.IsNullOrWhiteSpace(splitterName),
+                $"visibility={splitter?.Visibility}; name={splitterName ?? "no peer"}");
 
             Choose(selector, coverItem);
             var beforeLayoutChange = count;

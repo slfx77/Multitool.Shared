@@ -37,7 +37,12 @@ public sealed partial class SourceContextRow : UserControl
         AutomationProperties.SetAutomationId(_summary, "Explore.SourceSummary");
         AutomationProperties.SetAutomationId(_status, "Explore.SourceStatus");
         Controls.InfoBarEvenPadding.Attach(_status);
-        var row = new StackPanel();
+        // The owner found the status bar too close to the summary above it (BMT update 141). The row spaces its two
+        // parts by 8, and a closed bar is collapsed, so it adds no gap of its own, as BMT's Explore does (7226c4519).
+        _status.Visibility = Visibility.Collapsed;
+        _status.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) =>
+            _status.Visibility = _status.IsOpen ? Visibility.Visible : Visibility.Collapsed);
+        var row = new StackPanel { Spacing = 8 };
         row.Children.Add(_summary);
         row.Children.Add(_status);
         Content = row;

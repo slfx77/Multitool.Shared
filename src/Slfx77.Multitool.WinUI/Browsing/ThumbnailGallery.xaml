@@ -84,7 +84,8 @@
                               Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
                               Opacity="{x:Bind CheckOpacity, Mode=OneWay}"
                               GotFocus="OnTileCheckGotFocus" LostFocus="OnTileCheckLostFocus"
-                              Width="32" MinWidth="0" Padding="0"
+                              Width="32" MinWidth="0" Padding="0" Margin="6,0,0,0"
+                              CornerRadius="{ThemeResource ControlCornerRadius}"
                               HorizontalAlignment="Left" VerticalAlignment="Top"
                               AutomationProperties.AutomationId="Gallery.Check"
                               AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
@@ -180,7 +181,7 @@
             <GridView.ItemContainerStyle>
                 <!--  The stock container's minimum size and padding break the wrap geometry, which in
     turn makes virtualization mis-estimate how tall the panel is.  -->
-                <Style TargetType="GridViewItem">
+                <Style TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
                     <Setter Property="Margin" Value="2" />
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="MinWidth" Value="0" />

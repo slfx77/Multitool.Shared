@@ -6,6 +6,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml" />
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/DataStyles.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/HexViewStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">

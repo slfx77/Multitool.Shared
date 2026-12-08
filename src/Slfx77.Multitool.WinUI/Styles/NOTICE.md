@@ -18,6 +18,9 @@ AWT means AweMultitool (repository directory `AweMultitool`, named `JimmyPCTool`
 | `AwtTheme.xaml` `MultitoolCollapsedPanelStripStyle` | BethesdaMultitool at `7cd34b2d9` | `src/BethesdaMultitool/App/Styles/TabStyles.xaml` | `22e977d49fd9d7fd411cb515edffa6929ba92809c26d4a8ac8947064ab0e3190` |
 | `DataStyles.xaml` | BethesdaMultitool at `fb213964d` | `src/BethesdaMultitool/App/Styles/TabStyles.xaml` | `0f679ac2caac36fc18a49868243dc074ebef578ef7bd44583ca60f9a3c7e0064` |
 | `DataStyles.xaml` `MultitoolSecondaryBodyTextStyle` | BethesdaMultitool at `fb213964d` | `src/BethesdaMultitool/App.xaml` | `0ba8beb8ea88507c1e162430451e4a64a9918bfc204252ed2b61552f0f8d1915` |
+| `HexViewStyles.xaml` brushes | BethesdaMultitool at `fd1a6cee3` | `src/BethesdaMultitool/App.xaml` | `0ba8beb8ea88507c1e162430451e4a64a9918bfc204252ed2b61552f0f8d1915` |
+| `HexViewStyles.xaml` styles | BethesdaMultitool at `fd1a6cee3` | `src/BethesdaMultitool/App/HexViewer/HexViewerControl.xaml` | `158b8116778690eb2920c563ad4d677e3ebf3a31df0eabbbf616ffe57cf117ef` |
+| `HexViewStyles.xaml` column styles' `HighContrastAdjustment` | BethesdaMultitool at `905ea8818` | `src/BethesdaMultitool/App/HexViewer/HexViewerControl.xaml` | `f4de1c05953bf4e8a360b071cdba8da73fbadeed138196c68b1edb8f7de57f58` |
 
 The adaptation contains AWT's card colors, border and corner settings, with
 Shared resource names and high-contrast colors. `PlatformStyles.xaml` is authored
@@ -48,3 +51,17 @@ change. The dictionary defines no WinUI key; the Data views read its styles from
 side panel collapse and expand buttons are drawn by `Layout/CollapsiblePanel.xaml` and are not part of this
 dictionary. The donors originated with `slfx77`, and BethesdaMultitool is itself 0BSD, so this owned adaptation
 uses the repository root 0BSD license.
+
+`HexViewStyles.xaml` lifts BethesdaMultitool's Raw View theme under Shared names: `App.xaml`'s
+`CardBackgroundSolidBrush`, `CardBackgroundAltBrush`, `CardBackgroundAlt2Brush` and `CardBackgroundAlt3Brush`
+(Dark, Light and High Contrast) as `MultitoolHexSurfaceBrush`, `MultitoolHexBarBrush`, `MultitoolHexWellBrush` and
+`MultitoolHexDividerBrush`, and its seven `Hex*ForegroundBrush` keys as `MultitoolHex*ForegroundBrush`
+(`HexButtonIconForegroundBrush` as `MultitoolHexIconForegroundBrush`), with their values unchanged. The column,
+caption, search field and toggle settings that `HexViewerControl.xaml` set on each element become named styles the
+code-built hex view reads from the application's resources; the Text-mode page style carries AWE's
+`AssetContentView` text box settings, which were already Shared code. The offset, hex and ASCII column styles set
+`HighContrastAdjustment` to `None`, as `HexViewerControl.xaml` does since BethesdaMultitool `905ea8818`: the code
+colors those columns run by run, under a Windows contrast theme with the system's colors, and WinUI's own adjustment
+would draw every run in the window text color, so a search match would look like every other byte. The Dark and
+Light colors equal Core's `HexViewColors`, which the WinUI tests check. The donors originated with `slfx77`, and
+BethesdaMultitool is itself 0BSD, so this owned adaptation uses the repository root 0BSD license.

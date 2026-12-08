@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Owned BMT adaptation; see NOTICE.md in this folder for source provenance. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The hex view's markup half: BMT Raw View's Hex* and CardBackground* brushes (App.xaml) under Shared names, and
+         the column, bar and search field settings of HexViewerControl.xaml as styles the code-built parts read from the
+         application's resources. AwtTheme.xaml merges this dictionary after DataStyles.xaml. The Dark and Light colors
+         of the ten stated brushes are HexViewColors' (Core), which HexViewThemeRulesTests checks, so the palette that
+         draws the regions, legend and minimap and these brushes never drift apart. Under High Contrast every surface
+         takes the window color and every text and icon the window text color, as in BMT. -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="MultitoolHexSurfaceBrush" Color="#1E1E1E" />
+            <SolidColorBrush x:Key="MultitoolHexBarBrush" Color="#252526" />
+            <SolidColorBrush x:Key="MultitoolHexWellBrush" Color="#2D2D2D" />
+            <SolidColorBrush x:Key="MultitoolHexDividerBrush" Color="#3C3C3C" />
+            <SolidColorBrush x:Key="MultitoolHexByteForegroundBrush" Color="#D4D4D4" />
+            <SolidColorBrush x:Key="MultitoolHexOffsetForegroundBrush" Color="#569CD6" />
+            <SolidColorBrush x:Key="MultitoolHexAsciiForegroundBrush" Color="#868686" />
+            <SolidColorBrush x:Key="MultitoolHexSecondaryForegroundBrush" Color="#8C8C8C" />
+            <SolidColorBrush x:Key="MultitoolHexTertiaryForegroundBrush" Color="#868686" />
+            <SolidColorBrush x:Key="MultitoolHexIconForegroundBrush" Color="#AAAAAA" />
+            <SolidColorBrush x:Key="MultitoolHexPositionForegroundBrush" Color="#CCCCCC" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="MultitoolHexSurfaceBrush" Color="#F3F3F3" />
+            <SolidColorBrush x:Key="MultitoolHexBarBrush" Color="#E8E8E8" />
+            <SolidColorBrush x:Key="MultitoolHexWellBrush" Color="#DCDCDC" />
+            <SolidColorBrush x:Key="MultitoolHexDividerBrush" Color="#D0D0D0" />
+            <SolidColorBrush x:Key="MultitoolHexByteForegroundBrush" Color="#333333" />
+            <SolidColorBrush x:Key="MultitoolHexOffsetForegroundBrush" Color="#0066CC" />
+            <SolidColorBrush x:Key="MultitoolHexAsciiForegroundBrush" Color="#606060" />
+            <SolidColorBrush x:Key="MultitoolHexSecondaryForegroundBrush" Color="#666666" />
+            <SolidColorBrush x:Key="MultitoolHexTertiaryForegroundBrush" Color="#6E6E6E" />
+            <SolidColorBrush x:Key="MultitoolHexIconForegroundBrush" Color="#555555" />
+            <SolidColorBrush x:Key="MultitoolHexPositionForegroundBrush" Color="#333333" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="MultitoolHexSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="MultitoolHexBarBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="MultitoolHexWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="MultitoolHexDividerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="MultitoolHexByteForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolHexOffsetForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolHexAsciiForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolHexSecondaryForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolHexTertiaryForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolHexIconForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolHexPositionForegroundBrush"
+                             Color="{ThemeResource SystemColorWindowTextColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- The card under the legend, the bytes and the minimap panel. -->
+    <Style x:Key="MultitoolHexSurfaceBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource MultitoolHexSurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <!-- The search bar and the position line. -->
+    <Style x:Key="MultitoolHexBarBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource MultitoolHexBarBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,4" />
+    </Style>
+
+    <!-- The minimap's container around its strip. -->
+    <Style x:Key="MultitoolHexWellBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource MultitoolHexWellBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Margin" Value="4" />
+    </Style>
+
+    <!-- The offset column: not selectable, rows of 14.4 px (12 x 1.2, HexRowLayout.RowHeight). -->
+    <Style x:Key="MultitoolHexOffsetTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="14.4" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="IsTextSelectionEnabled" Value="False" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexOffsetForegroundBrush}" />
+        <!-- The code colors this column run by run; under a contrast theme those colors are already the
+             system's, and WinUI's own adjustment would repaint every run in the window text color. -->
+        <Setter Property="HighContrastAdjustment" Value="None" />
+    </Style>
+
+    <!-- The hex column: selectable; region runs set their own foreground. -->
+    <Style x:Key="MultitoolHexByteTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="14.4" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,0,16,0" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexByteForegroundBrush}" />
+        <!-- The code colors this column run by run; under a contrast theme those colors are already the
+             system's, and WinUI's own adjustment would repaint every run in the window text color. -->
+        <Setter Property="HighContrastAdjustment" Value="None" />
+    </Style>
+
+    <!-- The ASCII column: selectable. -->
+    <Style x:Key="MultitoolHexAsciiTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="14.4" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexAsciiForegroundBrush}" />
+        <!-- The code colors this column run by run; under a contrast theme those colors are already the
+             system's, and WinUI's own adjustment would repaint every run in the window text color. -->
+        <Setter Property="HighContrastAdjustment" Value="None" />
+    </Style>
+
+    <!-- The position line: selectable, so an offset can be copied. -->
+    <Style x:Key="MultitoolHexPositionTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexPositionForegroundBrush}" />
+    </Style>
+
+    <!-- The status line (AWE's statuses): wraps, selectable. -->
+    <Style x:Key="MultitoolHexStatusTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexPositionForegroundBrush}" />
+    </Style>
+
+    <!-- A legend label beside its swatch. -->
+    <Style x:Key="MultitoolHexLegendTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexPositionForegroundBrush}" />
+    </Style>
+
+    <!-- The minimap's caption. -->
+    <Style x:Key="MultitoolHexCaptionTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,4,0,4" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexSecondaryForegroundBrush}" />
+    </Style>
+
+    <!-- The search result count, such as "3 of 12". -->
+    <Style x:Key="MultitoolHexResultTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="12,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexSecondaryForegroundBrush}" />
+    </Style>
+
+    <!-- The zoom slider's 1x and 10x labels. -->
+    <Style x:Key="MultitoolHexZoomLabelTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexTertiaryForegroundBrush}" />
+    </Style>
+
+    <!-- The previous and next icons inside the search field. -->
+    <Style x:Key="MultitoolHexFieldIconStyle" TargetType="FontIcon">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexIconForegroundBrush}" />
+    </Style>
+
+    <!-- The search toggle's icon on the legend bar. -->
+    <Style x:Key="MultitoolHexToggleIconStyle" TargetType="FontIcon">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource MultitoolHexSecondaryForegroundBrush}" />
+    </Style>
+
+    <!-- The search field around the query box and its previous and next buttons. -->
+    <Style x:Key="MultitoolHexSearchFieldBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource MultitoolHexSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <!-- The one-pixel divider inside the search field. -->
+    <Style x:Key="MultitoolHexDividerStyle" TargetType="Border">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="Background" Value="{ThemeResource MultitoolHexDividerBrush}" />
+    </Style>
+
+    <!-- The borderless query box inside the search field. -->
+    <Style x:Key="MultitoolHexSearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+        <Setter Property="Width" Value="220" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- The borderless 28 by 28 previous and next buttons inside the search field. -->
+    <Style x:Key="MultitoolHexFieldButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- The borderless search toggle on the legend bar; its open fill is HexViewColors.SearchOpenFill, set in code. -->
+    <Style x:Key="MultitoolHexToggleButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- The Text-mode page, as AWE Contents showed it: read-only, no wrap, monospace, both scroll bars on demand. -->
+    <Style x:Key="MultitoolHexTextPageStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+</ResourceDictionary>

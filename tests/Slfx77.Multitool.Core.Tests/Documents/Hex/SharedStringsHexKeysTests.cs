@@ -35,6 +35,8 @@ public sealed class SharedStringsHexKeysTests
     [InlineData("HexView.Copy", "Copy")]
     [InlineData("HexView.Position", "Offset: 0x{0} - 0x{1} ({2} - {3}) of {4} bytes")]
     [InlineData("HexView.Legend", "Region colors")]
+    [InlineData("HexView.MinimapZoom", "Minimap zoom")]
+    [InlineData("HexView.ScrollPosition", "Scroll position")]
     [InlineData("HexView.InvalidOffsetRange", "Enter a byte offset from {0} through {1}.")]
     [InlineData("HexView.Shortcut.OpenSearch.Keys", "Ctrl+F")]
     [InlineData("HexView.Shortcut.OpenSearch.Action", "Open the search bar")]

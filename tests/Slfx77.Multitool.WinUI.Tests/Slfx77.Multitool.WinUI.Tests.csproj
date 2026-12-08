@@ -79,5 +79,75 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/SceneRenderPaneSections.cs" Link="Rendering/SceneRenderPaneSections.cs" />
     <!-- Pin the standard source commands' order and where an application's own command goes, without XAML. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/SourceCommandOrder.cs" Link="Browsing/SourceCommandOrder.cs" />
+    <!-- Pin the hex view's key table, theme rules, position line and status rules (a refused offset worded as Core's
+         HexOffsetInput words it) without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexKeyboardRouter.cs"
+             Link="Documents/Hex/HexKeyboardRouter.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexViewCommand.cs"
+             Link="Documents/Hex/HexViewCommand.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexKeyTarget.cs"
+             Link="Documents/Hex/HexKeyTarget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexViewThemeRules.cs"
+             Link="Documents/Hex/HexViewThemeRules.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexPositionText.cs"
+             Link="Documents/Hex/HexPositionText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexViewStatus.cs"
+             Link="Documents/Hex/HexViewStatus.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewMode.cs"
+             Link="Documents/Hex/HexViewMode.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRowLayout.cs"
+             Link="Documents/Hex/HexRowLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexOffsetInput.cs"
+             Link="Documents/Hex/HexOffsetInput.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Localization/IStringCatalog.cs"
+             Link="Localization/IStringCatalog.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewColors.cs"
+             Link="Documents/Hex/HexViewColors.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewPalette.cs"
+             Link="Documents/Hex/HexViewPalette.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewPair.cs"
+             Link="Documents/Hex/HexViewPair.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexLegendEntry.cs"
+             Link="Documents/Hex/HexLegendEntry.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegionKind.cs"
+             Link="Documents/Hex/HexRegionKind.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Presentation/ArgbColor.cs" Link="Presentation/ArgbColor.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Presentation/WcagContrast.cs"
+             Link="Presentation/WcagContrast.cs" />
+    <!-- Read the hex view's style dictionary as text to check its brushes against Core's HexViewColors. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Styles/HexViewStyles.xaml"
+                      Link="Styles/HexViewStyles.xaml" LogicalName="HexViewStyles.xaml" />
+    <!-- Pin the hex scroll bar's row arithmetic, the copy rule and the minimap drag without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexScrollRange.cs"
+             Link="Documents/Hex/HexScrollRange.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexCopyText.cs"
+             Link="Documents/Hex/HexCopyText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexMinimapDrag.cs"
+             Link="Documents/Hex/HexMinimapDrag.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexMinimapSampler.cs"
+             Link="Documents/Hex/HexMinimapSampler.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexMinimapViewport.cs"
+             Link="Documents/Hex/HexMinimapViewport.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexMinimapBand.cs"
+             Link="Documents/Hex/HexMinimapBand.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegion.cs" Link="Documents/Hex/HexRegion.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegionSet.cs"
+             Link="Documents/Hex/HexRegionSet.cs" />
+    <!-- Pin the legend's wrapping rule, the toolbar's choice lists and the search bar's result line without XAML. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexLegendFlow.cs"
+             Link="Documents/Hex/HexLegendFlow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexToolbarChoices.cs"
+             Link="Documents/Hex/HexToolbarChoices.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexSearchFeedback.cs"
+             Link="Documents/Hex/HexSearchFeedback.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/AssetContentEncoding.cs"
+             Link="Documents/AssetContentEncoding.cs" />
+    <!-- Read the hex view's sources and the en-US catalog as text: no partial type, no app namespace, catalog keys
+         only, automation ids under the host's prefix, the offset box and the match status on the layout's offset
+         base, no stated color, and the column styles and theme kept right under a Windows contrast theme. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/*.cs"
+                      Link="HexSources/%(Filename)%(Extension)" LogicalName="HexSource.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.Core/Resources/en-US.json"
+                      Link="HexSources/en-US.json" LogicalName="HexStrings.en-US.json" />
   </ItemGroup>
 </Project>

@@ -55,6 +55,8 @@
   "HexView.Copy": "Copy",
   "HexView.Position": "Offset: 0x{0} - 0x{1} ({2} - {3}) of {4} bytes",
   "HexView.Legend": "Region colors",
+  "HexView.MinimapZoom": "Minimap zoom",
+  "HexView.ScrollPosition": "Scroll position",
   "HexView.InvalidOffsetRange": "Enter a byte offset from {0} through {1}.",
   "HexView.Shortcut.OpenSearch.Keys": "Ctrl+F",
   "HexView.Shortcut.OpenSearch.Action": "Open the search bar",

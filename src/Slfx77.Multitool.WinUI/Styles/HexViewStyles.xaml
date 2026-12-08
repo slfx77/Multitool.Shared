@@ -200,9 +200,9 @@
         <Setter Property="Background" Value="{ThemeResource MultitoolHexDividerBrush}" />
     </Style>
 
-    <!-- The borderless query box inside the search field. -->
+    <!-- The borderless query box inside the search field. Its width is the search row's (HexSearchRow): BMT's 220 px
+         while the bar has room, narrower in a narrow pane, so Search and the match count stay in view. -->
     <Style x:Key="MultitoolHexSearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
-        <Setter Property="Width" Value="220" />
         <Setter Property="MinHeight" Value="28" />
         <Setter Property="Padding" Value="8,4" />
         <Setter Property="FontSize" Value="13" />

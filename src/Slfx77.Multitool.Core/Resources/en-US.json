@@ -57,6 +57,7 @@
   "HexView.Legend": "Region colors",
   "HexView.MinimapZoom": "Minimap zoom",
   "HexView.ScrollPosition": "Scroll position",
+  "HexView.SideScrollPosition": "Horizontal scroll position",
   "HexView.InvalidOffsetRange": "Enter a byte offset from {0} through {1}.",
   "HexView.Shortcut.OpenSearch.Keys": "Ctrl+F",
   "HexView.Shortcut.OpenSearch.Action": "Open the search bar",

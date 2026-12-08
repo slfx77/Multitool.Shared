@@ -35,6 +35,14 @@ namespace Slfx77.Multitool.WinUI.Documents.Hex;
 ///         <see cref="HexSearchRunner" /> searches, keys go through <see cref="HexKeyboardRouter" />, and the parts
 ///         draw themselves. It replaces BMT HexViewerControl and Shared AssetContentView.
 ///     </para>
+///     <para>
+///         In a pane narrower than the offset, hex and ASCII columns, the columns scroll sideways under a slider of
+///         their own inside <see cref="HexRowsPresenter" /> (BMT review update 141); the search bar and the position
+///         line sit below the rows in the bytes grid, outside the scrolled area, and the search row keeps Search and
+///         the count in view (<see cref="HexSearchRow" />). Rows stay virtualized: the rows that fit above the slider
+///         are read, and the scroll bar and the minimap follow them. A search match, or an offset a host goes to,
+///         moves the columns sideways to its bytes (<see cref="HexRowsPresenter.ShowBytes" />).
+///     </para>
 /// </remarks>
 public sealed class HexView : UserControl, IAsyncDisposable
 {
@@ -339,7 +347,8 @@ public sealed class HexView : UserControl, IAsyncDisposable
 
     /// <summary>
     ///     Shows a source offset for a host (a record or carved file selected elsewhere) without touching the Previous
-    ///     page history. Before a source is set the offset waits for the next one whose setup names no first offset.
+    ///     page history, with the columns moved sideways to its bytes in a pane narrower than they are. Before a
+    ///     source is set the offset waits for the next one whose setup names no first offset.
     /// </summary>
     /// <param name="offset">A source offset; past the end shows the end.</param>
     /// <param name="highlightLength">
@@ -362,6 +371,7 @@ public sealed class HexView : UserControl, IAsyncDisposable
         }
 
         _ = _navigator.NavigateToOffset(offset);
+        _rows.ShowBytes(offset, highlightLength);
         RequestRender();
     }
 
@@ -601,12 +611,16 @@ public sealed class HexView : UserControl, IAsyncDisposable
         RefreshCommands();
     }
 
-    /// <summary>A search found a match: highlight it and go there, remembering the page it leaves.</summary>
+    /// <summary>
+    ///     A search found a match: highlight it and go there, remembering the page it leaves, with the columns moved
+    ///     sideways to it in a pane narrower than they are.
+    /// </summary>
     private void ShowMatch(long offset, int length)
     {
         HighlightOffset = offset;
         HighlightLength = length;
         _ = _navigator.GoToOffset(offset);
+        _rows.ShowBytes(offset, length);
         _needsRender = true;
     }
 
@@ -836,7 +850,9 @@ public sealed class HexView : UserControl, IAsyncDisposable
     }
 
     /// <summary>
-    ///     One wheel notch over the rows: one row, ten with Ctrl (BMT), handled even when a column handled it.
+    ///     One wheel notch over the rows: one row, ten with Ctrl (BMT), handled even when a column handled it. A
+    ///     horizontal wheel or a touchpad's sideways swipe moves the columns sideways while the pane is narrower than
+    ///     they are, and otherwise goes on to the host, as before.
     /// </summary>
     private void OnRowsWheel(object sender, PointerRoutedEventArgs args)
     {
@@ -848,6 +864,11 @@ public sealed class HexView : UserControl, IAsyncDisposable
         var properties = args.GetCurrentPoint(_rows).Properties;
         if (properties.IsHorizontalMouseWheel)
         {
+            if (_rows.ScrollSideways(properties.MouseWheelDelta))
+            {
+                args.Handled = true;
+            }
+
             return;
         }
 

@@ -23,7 +23,8 @@ upstream commit.
 | `HexView.cs`, `HexViewStatus.cs`, `HexViewStrings.cs`, `HexSourceRetirement.cs`, `HexSourceSession.cs`, `HexTextPresenter.cs`, `HexToolbar.cs`, `HexToolbarChoices.cs`, `HexSearchPanel.cs`, `HexPositionLine.cs`, `HexPositionText.cs`, `HexPageRenderer.cs`, `HexKeyboardRouter.cs`, `HexSearchController.cs`, `HexSearchRunner.cs`, `HexSearchQuery.cs` | Shared at `a936fdc06` | `src/Slfx77.Multitool.WinUI/Documents/AssetContentView.cs` | Shared code; history in Git |
 
 `HexKeyTarget.cs`, `HexViewCommand.cs` and `HexLegendPanelAutomationPeer.cs` are authored for the merged view and
-have no donor file.
+have no donor file. So are `HexColumnsViewport.cs`, `HexSideScroll.cs`, `HexSideScrollBar.cs`, `HexSearchRow.cs` and
+`HexSearchRowFlow.cs`, the sideways scroll and the narrow search row of BMT review update 141.
 
 What came from where:
 
@@ -47,7 +48,10 @@ scan reads the source beside the view's page reads; the position line is set on 
 the first scroll; minimap bands show their region's label as a tooltip; the zoomed minimap does not scroll under the
 pointer during a drag; the legend wraps in its own HexLegendPanel, a named group for screen readers, instead of the
 Community Toolkit WrapPanel; the search bar adds AWE's Cancel and a progress bar while a scan runs; match counts are
-grouped in the display culture; AWE's three rows of commands become one toolbar row that wraps in a narrow pane;
+grouped in the display culture; AWE's three rows of commands become one toolbar row that wraps in a narrow pane; in a
+pane narrower than the columns, the offset, hex and ASCII columns keep their full width and scroll sideways under a
+slider of their own (or with a horizontal wheel) and move to a search match's bytes, while the search row narrows its
+query box, then puts the count and Cancel on a line of their own, so Search and the count stay in view;
 Ctrl+F from outside the view opens the search bar instead of toggling it, as AWE's find accelerator did; a view with
 no ready source leaves its keys to the focused control and the host; and Ctrl+C in the position or status line copies
 that line's own selection. It changes AWE in one way: when the host's setup gives an offset base, the offset box and

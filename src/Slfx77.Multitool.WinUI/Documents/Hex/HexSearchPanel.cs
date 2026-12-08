@@ -22,6 +22,13 @@ namespace Slfx77.Multitool.WinUI.Documents.Hex;
 ///         running off the UI thread; the bar adds a progress bar beside the options while it runs.
 ///     </para>
 ///     <para>
+///         The bar's parts are laid out by a <see cref="HexSearchRow" />, so in a pane narrower than the columns (which
+///         then scroll sideways, BMT review update 141) Search and the count stay in view: the query box narrows, and
+///         in a still narrower pane the count and Cancel go to a line of their own under the field and Search
+///         (<see cref="HexSearchRowFlow" />). In a wide pane the parts sit where BMT's grid put them, the progress bar
+///         under the count. The bar itself sits below the rows and never scrolls with them.
+///     </para>
+///     <para>
 ///         The bar only reports intents and shows results; <see cref="HexSearchRunner" /> runs the scans, latest only,
 ///         over Core's ByteSearch. Enter, Shift+Enter, F3, Shift+F3 and Esc reach the view through its key table (F3
 ///         and Shift+F3 also through the view's window-wide accelerators while the bar is open), so no control here
@@ -123,25 +130,12 @@ internal sealed class HexSearchPanel : UserControl
         options.Children.Add(_textMode);
         options.Children.Add(_hexMode);
         options.Children.Add(_matchCase);
-        var layout = new Grid();
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Place(layout, fieldBorder, 0, 0);
-        Place(layout, _run, 0, 1);
-        Place(layout, _results, 0, 2);
-        Place(layout, _cancel, 0, 3);
-        Place(layout, options, 1, 0, 2);
-        Place(layout, _progress, 1, 2, 2);
         Content = new Border
         {
             Style = (Style)resources[HexViewThemeRules.BarBorderStyleKey],
             Padding = new Thickness(8, 6, 8, 6),
             CornerRadius = new CornerRadius(4, 4, 0, 0),
-            Child = layout
+            Child = new HexSearchRow(fieldBorder, _query, _run, _results, _cancel, options, _progress)
         };
         IsTabStop = false;
         _run.Click += (_, _) => SearchRequested?.Invoke(this, EventArgs.Empty);
@@ -347,18 +341,4 @@ internal sealed class HexSearchPanel : UserControl
         Style = (Style)resources[HexViewThemeRules.FieldIconStyleKey],
         Glyph = glyph
     };
-
-    /// <summary>Adds a control to a grid cell.</summary>
-    /// <param name="grid">The bar's grid.</param>
-    /// <param name="element">The control.</param>
-    /// <param name="row">Its row.</param>
-    /// <param name="column">Its first column.</param>
-    /// <param name="columnSpan">How many columns it spans.</param>
-    private static void Place(Grid grid, FrameworkElement element, int row, int column, int columnSpan = 1)
-    {
-        Grid.SetRow(element, row);
-        Grid.SetColumn(element, column);
-        Grid.SetColumnSpan(element, columnSpan);
-        grid.Children.Add(element);
-    }
 }

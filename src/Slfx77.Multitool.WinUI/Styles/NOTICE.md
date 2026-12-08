@@ -62,6 +62,8 @@ code-built hex view reads from the application's resources; the Text-mode page s
 `AssetContentView` text box settings, which were already Shared code. The offset, hex and ASCII column styles set
 `HighContrastAdjustment` to `None`, as `HexViewerControl.xaml` does since BethesdaMultitool `905ea8818`: the code
 colors those columns run by run, under a Windows contrast theme with the system's colors, and WinUI's own adjustment
-would draw every run in the window text color, so a search match would look like every other byte. The Dark and
-Light colors equal Core's `HexViewColors`, which the WinUI tests check. The donors originated with `slfx77`, and
-BethesdaMultitool is itself 0BSD, so this owned adaptation uses the repository root 0BSD license.
+would draw every run in the window text color, so a search match would look like every other byte. The query box style
+leaves its width, BMT's 220 px, to the hex view's search row, which narrows the box in a narrow pane so Search and the
+match count stay in view. The Dark and Light colors equal Core's `HexViewColors`, which the WinUI tests check. The
+donors originated with `slfx77`, and BethesdaMultitool is itself 0BSD, so this owned adaptation uses the repository root
+0BSD license.

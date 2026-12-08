@@ -28,6 +28,15 @@ namespace Slfx77.Multitool.WinUI.Documents.Hex;
 ///         next one, so a scroll sets text and brushes on existing runs instead of building new ones.
 ///     </para>
 ///     <para>
+///         In an area narrower than the columns they scroll sideways, the owner's choice (BMT review update 141): a
+///         <see cref="HexColumnsViewport" /> keeps all three at their full width and shows the part from its offset,
+///         and a <see cref="HexSideScrollBar" /> under it moves them; a horizontal wheel or a touchpad's sideways
+///         swipe moves them too (<see cref="ScrollSideways" />). The rows are counted in the viewport's height, so
+///         while the slider shows the view reads the rows that fit above it. In an area as wide as the columns the
+///         slider is collapsed and the columns sit as they did before. <see cref="ShowBytes" /> moves the columns so
+///         a search match, or an offset a host goes to, is in view (<see cref="HexSideScroll.OffsetToShowBytes" />).
+///     </para>
+///     <para>
 ///         The Copy menu and Ctrl+C, which the view routes here, copy a column's selection through the WinRT
 ///         clipboard, the ASCII column without its row breaks (<see cref="HexCopyText" />), as BMT copied it. The area
 ///         has a transparent background, so the view's wheel handler also sees the wheel over empty space, as BMT's
@@ -47,14 +56,18 @@ internal sealed class HexRowsPresenter : UserControl
 
     private readonly TextBlock _ascii = new();
     private readonly MenuFlyoutItem _asciiCopy = new();
+    private readonly Grid _columns = new();
     private readonly TextBlock _hex = new();
     private readonly MenuFlyoutItem _hexCopy = new();
     private readonly TextBlock _offsets = new();
+    private readonly HexSideScrollBar _sideScroll = new();
+    private readonly HexColumnsViewport _viewport;
     private TextBlock? _lastSelected;
     private HexViewTheme? _theme;
 
     /// <summary>
-    ///     Builds the three columns and their Copy menus; nothing is named until <see cref="Initialize" />.
+    ///     Builds the three columns, their Copy menus, their viewport and the sideways slider under it; nothing is
+    ///     named until <see cref="Initialize" />.
     /// </summary>
     public HexRowsPresenter()
     {
@@ -64,29 +77,38 @@ internal sealed class HexRowsPresenter : UserControl
         _ascii.Style = (Style)resources[HexViewThemeRules.AsciiTextStyleKey];
         AttachCopy(_hex, _hexCopy);
         AttachCopy(_ascii, _asciiCopy);
-        var columns = new Grid();
-        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(_hex, 1);
         Grid.SetColumn(_ascii, 2);
-        columns.Children.Add(_offsets);
-        columns.Children.Add(_hex);
-        columns.Children.Add(_ascii);
-        Content = new Border
+        _columns.Children.Add(_offsets);
+        _columns.Children.Add(_hex);
+        _columns.Children.Add(_ascii);
+        _viewport = new HexColumnsViewport(_columns);
+        var area = new Border
         {
             Padding = new Thickness(Inset),
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
-            Child = columns
+            Child = _viewport
         };
+        var layout = new Grid();
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(_sideScroll, 1);
+        layout.Children.Add(area);
+        layout.Children.Add(_sideScroll);
+        Content = layout;
         IsTabStop = false;
-        SizeChanged += OnSizeChanged;
+        _viewport.SizeChanged += OnViewportSizeChanged;
+        _viewport.ExtentChanged += (_, _) => ShowSideScroll();
+        _sideScroll.ScrollRequested += (_, offset) => _viewport.Offset = offset;
     }
 
     /// <summary>
     ///     The whole rows that fit the area inside its padding, as BMT counted them
-    ///     (<see cref="HexNavigator.VisibleRowsFor" /> of the height less 8 and 14.4 px rows); at least one, and
-    ///     <see cref="HexNavigator.DefaultVisibleRows" /> until the area is laid out.
+    ///     (<see cref="HexNavigator.VisibleRowsFor" /> of the height less 8 and 14.4 px rows), less the sideways slider
+    ///     while it shows; at least one, and <see cref="HexNavigator.DefaultVisibleRows" /> until the area is laid out.
     /// </summary>
     public int VisibleRows { get; private set; } = HexNavigator.DefaultVisibleRows;
 
@@ -94,7 +116,8 @@ internal sealed class HexRowsPresenter : UserControl
     public event EventHandler? VisibleRowsChanged;
 
     /// <summary>
-    ///     Names the columns and their Copy menus under the host's prefix and takes the view's theme, once.
+    ///     Names the columns, their Copy menus and the sideways slider under the host's prefix and takes the view's
+    ///     theme, once.
     /// </summary>
     /// <param name="localization">The window's localization owner, borrowed.</param>
     /// <param name="automationPrefix">The host's automation prefix.</param>
@@ -118,6 +141,7 @@ internal sealed class HexRowsPresenter : UserControl
         HexViewStrings.Identify(localization, _ascii, automationPrefix, "AsciiColumn", "AssetContent.Text", false);
         NameCopy(localization, _hexCopy, automationPrefix, "HexColumn.Copy");
         NameCopy(localization, _asciiCopy, automationPrefix, "AsciiColumn.Copy");
+        _sideScroll.Initialize(localization, automationPrefix);
     }
 
     /// <summary>Shows the visible rows, reusing the runs of the page shown before.</summary>
@@ -176,6 +200,60 @@ internal sealed class HexRowsPresenter : UserControl
     public bool IsColumn(object? element) => ReferenceEquals(element, _hex) || ReferenceEquals(element, _ascii);
 
     /// <summary>
+    ///     Moves the columns sideways for a horizontal wheel or a touchpad's sideways swipe, while the area is narrower
+    ///     than they are.
+    /// </summary>
+    /// <param name="delta">The horizontal wheel delta: positive to the right, 120 for one notch.</param>
+    /// <returns>
+    ///     True while the columns are wider than the area, so the wheel is theirs, even at either edge; false when they
+    ///     fit, so the wheel goes on to the host.
+    /// </returns>
+    public bool ScrollSideways(int delta)
+    {
+        var maximum = _viewport.MaximumOffset;
+        if (maximum <= 0)
+        {
+            return false;
+        }
+
+        _viewport.Offset = HexSideScroll.WheelOffset(_viewport.Offset, delta, maximum);
+        _sideScroll.SetValue(_viewport.Offset);
+        return true;
+    }
+
+    /// <summary>
+    ///     Moves the columns sideways, while they are wider than the area, so a match's bytes on its first row are in
+    ///     view: its hex cells and ASCII characters when the area holds both, else its hex cells.
+    /// </summary>
+    /// <remarks>
+    ///     A cell's place depends only on the source's offset width and the columns' monospace font, not on the bytes
+    ///     shown, so the columns as last laid out place the match before its page is drawn. The character width is
+    ///     the offset column's, whose rows are all the same count of digits; the three columns share one font. Hidden
+    ///     columns (Text mode) and columns not laid out yet stay where they are.
+    /// </remarks>
+    /// <param name="offset">The match's first source offset.</param>
+    /// <param name="length">Its byte count.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The offset is negative.</exception>
+    public void ShowBytes(long offset, int length)
+    {
+        var (first, last) = HexSideScroll.RowBytes(offset, length);
+        var text = _offsets.Text;
+        var lineEnd = text.IndexOf('\n', StringComparison.Ordinal);
+        var digits = lineEnd >= 0 ? lineEnd : text.Length;
+        if (Visibility != Visibility.Visible || digits == 0 || _offsets.ActualWidth <= 0 ||
+            _viewport.MaximumOffset <= 0)
+        {
+            return;
+        }
+
+        var hexLeft = _hex.TransformToVisual(_columns).TransformPoint(default).X;
+        var asciiLeft = _ascii.TransformToVisual(_columns).TransformPoint(default).X;
+        _viewport.Offset = HexSideScroll.OffsetToShowBytes(first, last, hexLeft, asciiLeft,
+            _offsets.ActualWidth / digits, _viewport.Offset, _viewport.ViewportWidth, _viewport.MaximumOffset);
+        _sideScroll.SetValue(_viewport.Offset);
+    }
+
+    /// <summary>
     ///     Gives a byte column its Copy menu, whose item is enabled only while the column holds a selection.
     /// </summary>
     /// <param name="column">The hex or the ASCII column.</param>
@@ -211,15 +289,18 @@ internal sealed class HexRowsPresenter : UserControl
         }
     }
 
-    /// <summary>Counts the rows again after a resize, ignoring the zero size of a collapsed area (Text mode).</summary>
-    private void OnSizeChanged(object sender, SizeChangedEventArgs args)
+    /// <summary>
+    ///     Counts the rows again after the viewport's height changed: a resize of the area, or the sideways slider
+    ///     shown or collapsed under it. The zero size of a collapsed area (Text mode) is ignored.
+    /// </summary>
+    private void OnViewportSizeChanged(object sender, SizeChangedEventArgs args)
     {
         if (Visibility != Visibility.Visible || args.NewSize.Height <= 0)
         {
             return;
         }
 
-        var rows = HexNavigator.VisibleRowsFor(ActualHeight - (2 * Inset), HexRowLayout.RowHeight(ColumnFontSize));
+        var rows = HexNavigator.VisibleRowsFor(args.NewSize.Height, HexRowLayout.RowHeight(ColumnFontSize));
         if (rows == VisibleRows)
         {
             return;
@@ -227,6 +308,16 @@ internal sealed class HexRowsPresenter : UserControl
 
         VisibleRows = rows;
         VisibleRowsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    ///     Shows the sideways slider while the columns are wider than the area, with their overflow and offset, and
+    ///     collapses it when they fit.
+    /// </summary>
+    private void ShowSideScroll()
+    {
+        _sideScroll.SetRange(_viewport.MaximumOffset, _viewport.ViewportWidth);
+        _sideScroll.SetValue(_viewport.Offset);
     }
 
     /// <summary>

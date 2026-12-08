@@ -48,11 +48,6 @@ internal sealed class HexToolbar : UserControl
     /// <summary>The longest offset text AWE accepted.</summary>
     private const int MaximumOffsetLength = 32;
 
-    /// <summary>
-    ///     The offset box's width: room for its hint and a 16-digit 0x offset, kept as the box is typed in.
-    /// </summary>
-    private const double OffsetBoxWidth = 240;
-
     /// <summary>The gap inside the page and offset pairs (AWE's column spacing).</summary>
     private const double PairSpacing = 6;
 
@@ -67,7 +62,14 @@ internal sealed class HexToolbar : UserControl
         Content = new FontIcon { Glyph = NextGlyph, FontSize = GlyphSize }
     };
 
-    private readonly TextBox _offset = new() { Width = OffsetBoxWidth, MaxLength = MaximumOffsetLength };
+    /// <summary>
+    ///     The offset box: room for its hint and a 16-digit 0x offset, kept as the box is typed in; in a toolbar too
+    ///     narrow for that beside Go it takes the room left (HexNarrowFit.OffsetBoxWidthFor).
+    /// </summary>
+    private readonly TextBox _offset = new()
+    {
+        Width = HexNarrowFit.OffsetBoxDefault, MaxLength = MaximumOffsetLength
+    };
 
     private readonly Button _previous = new()
     {
@@ -112,6 +114,8 @@ internal sealed class HexToolbar : UserControl
         _next.Click += (_, _) => NextRequested?.Invoke(this, EventArgs.Empty);
         _go.Click += (_, _) => GoRequested?.Invoke(this, EventArgs.Empty);
         _cancel.Click += (_, _) => CancelRequested?.Invoke(this, EventArgs.Empty);
+        SizeChanged += (_, _) => FitOffsetBox();
+        _go.SizeChanged += (_, _) => FitOffsetBox();
         SetCommandState(false, false, false, false);
     }
 
@@ -294,6 +298,19 @@ internal sealed class HexToolbar : UserControl
     /// <param name="first">The left control.</param>
     /// <param name="second">The right control.</param>
     /// <returns>A horizontal pair with AWE's spacing.</returns>
+    /// <summary>
+    ///     The toolbar's or Go's width changed: the offset box takes HexNarrowFit's width for the row beside Go, so the
+    ///     offset pair fits a 288 DIP pane. Set only when it changes.
+    /// </summary>
+    private void FitOffsetBox()
+    {
+        var width = HexNarrowFit.OffsetBoxWidthFor(ActualWidth, _go.ActualWidth, PairSpacing);
+        if (!HexNarrowFit.SameWidth(_offset.Width, width))
+        {
+            _offset.Width = width;
+        }
+    }
+
     private static StackPanel Pair(FrameworkElement first, FrameworkElement second)
     {
         var pair = new StackPanel { Orientation = Orientation.Horizontal, Spacing = PairSpacing };

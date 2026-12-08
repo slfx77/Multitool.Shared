@@ -5,8 +5,9 @@ namespace Slfx77.Multitool.WinUI.Documents.Hex;
 /// <summary>
 ///     The search row's layout rule: the search field, Search, the match count and Cancel on one line while they fit;
 ///     in a narrower pane the query box narrows first, and below that Search stays beside the field while the count and
-///     Cancel go to the next line, so Search and the count stay in view. The progress bar on the options line below
-///     sits under the count, as in BMT's bar.
+///     Cancel go to the next line, so Search and the count stay in view. Where even the narrowest box leaves Search no
+///     room beside it (the view's narrowest panes, <see cref="HexNarrowFit" />), Search takes a line of its own. The
+///     progress bar on the options line below sits under the count, as in BMT's bar.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -19,8 +20,9 @@ namespace Slfx77.Multitool.WinUI.Documents.Hex;
 ///         alone, from <see cref="MinimumQueryWidth" /> (the text box's own minimum) through
 ///         <see cref="OneLineQueryWidth" />, so the box only ever narrows as the bar narrows and never grows back
 ///         when the row wraps. <see cref="Arrange" /> then places the four parts, in this order: the field, Search,
-///         the count and Cancel. The count takes its line's spare width, so Cancel stays at the right edge, as in the
-///         wide bar; Cancel alone on a line goes to the right edge too. <see cref="ProgressLeft" /> puts the progress
+///         the count and Cancel; Search goes below the field only when the two do not fit on one line even at
+///         <see cref="MinimumQueryWidth" />. The count takes its line's spare width, so Cancel stays at the right edge,
+///         as in the wide bar; Cancel alone on a line goes to the right edge too. <see cref="ProgressLeft" /> puts the progress
 ///         bar under the count while the count shares the field's line, and after the options otherwise.
 ///     </para>
 ///     <para>
@@ -214,8 +216,8 @@ internal static class HexSearchRowFlow
     }
 
     /// <summary>
-    ///     The lines: all four parts on one when they fit; otherwise the field and Search, then the count and Cancel
-    ///     together when they fit, else each on its own line.
+    ///     The lines: all four parts on one when they fit; otherwise the field and Search together when they fit, else
+    ///     each on its own line, then the count and Cancel together when they fit, else each on its own line.
     /// </summary>
     /// <param name="widths">The planned widths.</param>
     /// <param name="limit">The width a line may take, tolerance included.</param>
@@ -226,9 +228,10 @@ internal static class HexSearchRowFlow
             return [[Field, Search, Count, Cancel]];
         }
 
-        return widths[Count] + widths[Cancel] <= limit
-            ? [[Field, Search], [Count, Cancel]]
-            : [[Field, Search], [Count], [Cancel]];
+        int[][] countLines = widths[Count] + widths[Cancel] <= limit ? [[Count, Cancel]] : [[Count], [Cancel]];
+        return widths[Field] + widths[Search] <= limit
+            ? [[Field, Search], .. countLines]
+            : [[Field], [Search], .. countLines];
     }
 
     /// <summary>

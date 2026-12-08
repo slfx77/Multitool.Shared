@@ -24,7 +24,8 @@ upstream commit.
 
 `HexKeyTarget.cs`, `HexViewCommand.cs` and `HexLegendPanelAutomationPeer.cs` are authored for the merged view and
 have no donor file. So are `HexColumnsViewport.cs`, `HexSideScroll.cs`, `HexSideScrollBar.cs`, `HexSearchRow.cs` and
-`HexSearchRowFlow.cs`, the sideways scroll and the narrow search row of BMT review update 141.
+`HexSearchRowFlow.cs`, the sideways scroll and the narrow search row of BMT review update 141, and `HexNarrowFit.cs`,
+the widths that fit the whole view into a 288 DIP pane.
 
 What came from where:
 

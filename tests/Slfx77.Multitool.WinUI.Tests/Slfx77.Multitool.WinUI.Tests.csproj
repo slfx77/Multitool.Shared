@@ -148,6 +148,8 @@
              Link="Documents/Hex/HexSideScroll.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexSearchRowFlow.cs"
              Link="Documents/Hex/HexSearchRowFlow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexNarrowFit.cs"
+             Link="Documents/Hex/HexNarrowFit.cs" />
     <!-- Read the hex view's sources and the en-US catalog as text: no partial type, no app namespace, catalog keys
          only, automation ids under the host's prefix, the offset box and the match status on the layout's offset
          base, no stated color, and the column styles and theme kept right under a Windows contrast theme. -->

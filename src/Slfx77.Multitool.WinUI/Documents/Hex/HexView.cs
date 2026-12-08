@@ -41,7 +41,10 @@ namespace Slfx77.Multitool.WinUI.Documents.Hex;
 ///         line sit below the rows in the bytes grid, outside the scrolled area, and the search row keeps Search and
 ///         the count in view (<see cref="HexSearchRow" />). Rows stay virtualized: the rows that fit above the slider
 ///         are read, and the scroll bar and the minimap follow them. A search match, or an offset a host goes to,
-///         moves the columns sideways to its bytes (<see cref="HexRowsPresenter.ShowBytes" />).
+///         moves the columns sideways to its bytes (<see cref="HexRowsPresenter.ShowBytes" />). The whole view fits a
+///         pane of 288 DIP, BMT's narrowest preview column: the bytes column's floor, the minimap's width and the
+///         offset box's width come from <see cref="HexNarrowFit" />, and the position line wraps instead of being cut.
+///         A minimap width the user drags is kept.
 ///     </para>
 /// </remarks>
 public sealed class HexView : UserControl, IAsyncDisposable
@@ -52,6 +55,13 @@ public sealed class HexView : UserControl, IAsyncDisposable
     private readonly PresentationActivity _activity;
     private readonly HexLegendBar _legend = new();
     private readonly HexMinimap _minimap = new();
+
+    /// <summary>The minimap's column: HexNarrowFit's width for the view's width until the user drags the splitter.</summary>
+    private readonly ColumnDefinition _minimapColumn = new()
+    {
+        Width = new GridLength(HexNarrowFit.MinimapDefault), MinWidth = HexNarrowFit.MinimapMinimum
+    };
+
     private readonly HexNavigator _navigator = new();
     private readonly HexPositionLine _position = new();
     private readonly HexPageRenderer _renderer;
@@ -70,6 +80,13 @@ public sealed class HexView : UserControl, IAsyncDisposable
     private bool _disposed;
     private AssetContentEncoding _encoding = AssetContentEncoding.Utf8;
     private LocalizationController? _localization;
+
+    /// <summary>Whether the user dragged the minimap's splitter; from then on the column keeps their width.</summary>
+    private bool _minimapDragged;
+
+    /// <summary>The minimap column's width the view set last (HexNarrowFit.MinimapWidthFor).</summary>
+    private double _minimapWidthSet = HexNarrowFit.MinimapDefault;
+
     private bool _needsRender;
     private HexSourceSession? _session;
     private bool _sessionReady;
@@ -105,10 +122,12 @@ public sealed class HexView : UserControl, IAsyncDisposable
         var surface = new Border { Style = (Style)resources[HexViewThemeRules.SurfaceBorderStyleKey], Child = bytes };
         Place(main, surface, 1, 0);
         var body = new Grid();
-        body.ColumnDefinitions.Add(
-            new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 240 });
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120), MinWidth = 100 });
+        body.ColumnDefinitions.Add(new ColumnDefinition
+        {
+            Width = new GridLength(1, GridUnitType.Star), MinWidth = HexNarrowFit.MainMinimum
+        });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(HexNarrowFit.SplitterWidth) });
+        body.ColumnDefinitions.Add(_minimapColumn);
         Place(body, main, 0, 0);
         Place(body, _splitter, 0, 1);
         Place(body, _minimap, 0, 2);
@@ -136,6 +155,7 @@ public sealed class HexView : UserControl, IAsyncDisposable
         _rows.VisibleRowsChanged += (_, _) => Moved(_navigator.SetVisibleRows(_rows.VisibleRows));
         _rows.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnRowsWheel), true);
         _theme.Changed += (_, _) => OnThemeChanged();
+        SizeChanged += (_, e) => FitMinimapColumn(e.NewSize.Width);
         PreviewKeyDown += OnPreviewKeyDown;
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
         foreach (var accelerator in _accelerators)
@@ -877,6 +897,32 @@ public sealed class HexView : UserControl, IAsyncDisposable
     }
 
     /// <summary>The theme changed: the code-drawn parts take the new palette and the page is drawn again.</summary>
+    /// <summary>
+    ///     The view's width changed: the minimap takes HexNarrowFit's width for it, so the whole view fits a 288 DIP
+    ///     pane, until the user drags the splitter (the column's width is then not the one the view set last), after
+    ///     which their width is kept.
+    /// </summary>
+    private void FitMinimapColumn(double viewWidth)
+    {
+        if (_minimapDragged)
+        {
+            return;
+        }
+
+        if (!HexNarrowFit.SameWidth(_minimapColumn.Width.Value, _minimapWidthSet))
+        {
+            _minimapDragged = true;
+            return;
+        }
+
+        var width = HexNarrowFit.MinimapWidthFor(viewWidth);
+        if (!HexNarrowFit.SameWidth(width, _minimapWidthSet))
+        {
+            _minimapWidthSet = width;
+            _minimapColumn.Width = new GridLength(width);
+        }
+    }
+
     private void OnThemeChanged()
     {
         if (_disposed)

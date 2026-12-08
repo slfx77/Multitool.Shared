@@ -21,9 +21,16 @@ public sealed class HexSearchRowFlowTests
     private const double OptionsWidth = 250;
 
     /// <summary>
-    ///     The narrowest bar the view allows: its 240 px minimum pane less the bar's 8 px padding on each side.
+    ///     A bar in a 240 px bytes column (the column's floor before the view fit a 288 px pane) less the bar's 8 px
+    ///     padding on each side, where Search still shares the box's line (it does down to 201: 59 + 64 + 78).
     /// </summary>
     private const double NarrowestBar = 224;
+
+    /// <summary>
+    ///     The narrowest bar the view allows since it fits a 288 px pane (HexNarrowFit): the bytes column's 180 px floor
+    ///     less the bar's 8 px padding on each side. Search may take a line of its own there, but nothing is cut.
+    /// </summary>
+    private const double NarrowestFitBar = HexNarrowFit.MainMinimum - 16;
 
     /// <summary>The bar width at which every part fits at BMT's widths: 279 + 78 + 96 + 74.</summary>
     private const double FullWidth = 527;
@@ -120,6 +127,42 @@ public sealed class HexSearchRowFlowTests
     }
 
     /// <summary>
+    ///     Catches the narrowest bar the view allows cutting Search: with the box at its minimum the field leaves Search
+    ///     no room (123 + 78 past 164), so Search takes the next line, and the count and Cancel (96 + 74 past 164) a
+    ///     line each, Cancel at the right edge.
+    /// </summary>
+    [Fact]
+    public void TheNarrowestFitBarPutsSearchOnALineOfItsOwn()
+    {
+        (double Left, double Top, double Width, double Height)[] expected =
+        [
+            (0, 0, 123, 30),
+            (0, 36, 78, 28),
+            (0, 70, 164, 16),
+            (90, 92, 74, 28)
+        ];
+
+        Assert.Equal(HexSearchRowFlow.MinimumQueryWidth, QueryWidth(NarrowestFitBar));
+        Assert.Equal(expected, HexSearchRowFlow.Arrange(Parts(HexSearchRowFlow.MinimumQueryWidth), NarrowestFitBar));
+        Assert.Equal((123d, 120d),
+            HexSearchRowFlow.Measure(Parts(HexSearchRowFlow.MinimumQueryWidth), NarrowestFitBar));
+    }
+
+    /// <summary>
+    ///     Catches Search leaving the field's line while the two still fit (201 px with the box at its minimum, half a
+    ///     pixel of rounding allowed), or staying there past the bar's edge.
+    /// </summary>
+    [Theory]
+    [InlineData(201.0, 0.0)]
+    [InlineData(200.5, 0.0)]
+    [InlineData(200.0, 36.0)]
+    public void SearchLeavesTheFieldsLineOnlyWhenTheyDoNotFit(double bar, double searchTop)
+    {
+        Assert.Equal(HexSearchRowFlow.MinimumQueryWidth, QueryWidth(bar));
+        Assert.Equal(searchTop, HexSearchRowFlow.Arrange(Parts(HexSearchRowFlow.MinimumQueryWidth), bar)[1].Top);
+    }
+
+    /// <summary>
     ///     Catches a count too long to share a line with Cancel cut or trimmed: it takes a line of its own, and Cancel
     ///     the next one at the right edge.
     /// </summary>
@@ -149,7 +192,7 @@ public sealed class HexSearchRowFlowTests
     public void SearchAndTheCountStayInViewAtEveryWidthTheViewAllows()
     {
         var narrower = 0.0;
-        for (var bar = NarrowestBar; bar <= 1000; bar += 0.5)
+        for (var bar = NarrowestFitBar; bar <= 1000; bar += 0.5)
         {
             var queryWidth = QueryWidth(bar);
             Assert.True(queryWidth >= narrower, $"The box grows as the bar narrows to {bar}");

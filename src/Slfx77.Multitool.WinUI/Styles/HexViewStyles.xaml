@@ -126,11 +126,11 @@
         <Setter Property="HighContrastAdjustment" Value="None" />
     </Style>
 
-    <!-- The position line: selectable, so an offset can be copied. -->
+    <!-- The position line: selectable, so an offset can be copied; it wraps in a narrow pane instead of being cut. -->
     <Style x:Key="MultitoolHexPositionTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Consolas" />
         <Setter Property="FontSize" Value="10" />
-        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="IsTextSelectionEnabled" Value="True" />
         <Setter Property="Foreground" Value="{ThemeResource MultitoolHexPositionForegroundBrush}" />
     </Style>

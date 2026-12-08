@@ -23,6 +23,35 @@ November 23. Foundation is now a Claude session (thread `727e817c`); the Codex t
 
 **Reforecast, November 25 (00:00).** Unchanged in sum: 5 to 10 of 24 rows closed by December 31 and one milestone of six, two only if row 3 closes; scope and fidelity unchanged. Since November 23: Shared tip T and checkpoint S1 were reached on November 24, six days early, and three of four applications pin Shared `5db748e0`; row 13 is stronger (every Granny export within bounds in both formats); lane A's December 9 target is met on Balmora's forward route. No row has closed yet: every row below still needs looks or verdicts. Each open row's next date or blocker:
 
+**Reforecast, December 9 (written December 8 by `foundation-backlog`).** Unchanged in sum: 5 to 9 of 24 rows closed by December 31 and one milestone of six; scope and fidelity unchanged. Since November 25: the effects checkpoint landed before the owner's December 9 effect-removal cutoff (BMT `cddd4c74c`), with DF-MAP-GRID's BMT part (`8cb07054a`) and the Fallout 4 sun-shadow fix (`0b63463d8`, pictures later by the owner's word). Owner rulings of December 8: 1% low of 20 FPS or better is the target and under 15 a defect; sittings on December 18 (lip-sync and audio) and December 20 (150% display scale); ImageSharp stays on 3.1.x.
+
+| Row | December 31 forecast | December 9 state | Likely miss and blocker |
+| --- | --- | --- | --- |
+| 1, 4, 7 | Closed | Closed since November 23 | None |
+| 2 Builds and publishes | Can close | Linux rehearsal 13 of 13 (December 4), NMT Windows 7 of 7. Pins split: NMT `0c440594`, the others `53132c3d` | Needs one Shared commit S2 in all four apps on December 16, then the four-product rehearsal December 17 to 23 |
+| 3 Shell and localization | With the owner's time | Sitting set for December 20 (150% scale) | Miss likely: BMT's roughly 515 literal XAML texts have no package yet |
+| 5 NMT journeys | With the owner's time | Listening sitting set for December 18 | `takeover`'s Neversoft stage has not started |
+| 6 BMT matrix | Stays open | Bethesda's 40 to 55 of 210 cells | Each cell needs a look and a verdict |
+| 8 Browsers and thumbnails | Partly done | Shared tile style in NMT; BMT not adopted (needs the pin past `60ffd96b`) | BMT and AWE adoption |
+| 9 Media | Partly done | Sitting December 18 | The sitting |
+| 10 Operations and recovery | Can close | Misc and recovery proven | Miss likely: the Ogg-serial card was never asked and the Meshes and Textures comparisons have not run (`takeover`) |
+| 11 NIF and SpeedTree | Stays open | Parity strata as frozen | Historical scope |
+| 12 Mobile titles | Stays open | d20 package 2 re-cut onto Shared `0c440594` (staged, not built) | Due December 10: needs Shared integration, WARP baselines before and after, the probe in the Sandbox, and the Mobile consumer side |
+| 13 Animated exports | Can close | All six Granny files within bounds | December 9 owner review missed: the Granny page submission was never published |
+| 14 Native scenes and the viewer | Stays open | Effects, DF-MAP-GRID and the FO4 fix landed. Lane A on BMT `8cb07054a`, December 8 (a Sandbox guest was resident, so absolute figures read low): Balmora 57 to 59 FPS, 1% low 33 to 36, no stall; Fallout 76 19 to 29 FPS, 1% low 6 to 9 (a defect), 1 to 2 stalls of 0.4 s or more; Oblivion 52, Skyrim 51 to 54, Skyrim SE 43 to 44 with 1 to 2 stalls, Fallout 3 58, New Vegas 75 to 80. Back-to-back pairs show effects 67 r3 costs at most about 0.5 ms a frame | Balmora 60 and Fallout 76 without stalls missed on December 9; Fallout 4 never settles for a capture (own item) |
+| 15 Portraits | Partly done | Verdicts on the November 24 cards | Families without a finite list |
+| 16 Records, actors and inventory | Can close | Skyrim Update.esm and Oblivion boots fixed privately, headless | Native rerun (`takeover`) |
+| 17 Voice bindings | Can close | Quotation marks, 38 FO3 unmatched responses, 116 unmatched infos, case 13 | `takeover`, December 16 |
+| 18 Fallout 3 and New Vegas dialogue | Partly done | Choices list and trail landed (BMT `2eac3d21b`) | December 9 "one dialogue with face and voice" missed; the December 18 sitting decides |
+| 19 Skyrim speech and animation | Partly done | HKX needs reads of the game program | Reads resume January 4 |
+| 20 DialogueViews | Can close | Diagram navigation and stroke widths open | `takeover`, December 16 |
+| 21 Diagnostics and layering | Stays open | List of what remains due December 16 | Historical debt |
+| 22 Documentation and cost reviews | Stays open | List due December 16 | Every method in four apps |
+| 23 Licensing | Can close | NMT now names ImageSharp with its license and six advisories (NMT `46b8a7937`) | q1, q3, q5c and the SWF marker reader (about four days, past December 12) |
+| 24 Final readiness | Stays open | | Needs every other row |
+
+Moved to January: the other invented-effect removals (129 of 144 open on December 2; C# removals at slice boundaries from January 4, shader removals after February 19), renderer merge slices (compiler move January 11 to 15), and NMT's ImageSharp replacement.
+
 | Row | By December 31 | Next date | Blocker |
 | --- | --- | --- | --- |
 | 2 Builds and publishes | Open | December 5 chain rehearsal | All four canonical apps pin Shared `3964042e`. Oregon Trail has matching Windows and Linux evidence. AWE's clean Windows source now matches all 7,627 committed files and awaits its seven-stage run. Bethesda 070 needs its Windows build and three publishes. Neversoft published both Windows products at `859a9268/ea102be4`. Its full build stopped in two test files. The corrected `73838221` passed six original PS3 cases and awaits its two-platform run. [Revision audit](TestOutput/foundation-aux/takeover-20261203/row2-link-evidence/RESULT.md) |
@@ -63,6 +92,7 @@ November 23. Foundation is now a Claude session (thread `727e817c`); the Codex t
 
 **Results of November 23.**
 
+- 05:50, December 8. foundation-backlog (Foundation's backlog agent): COMMITTED canonical BMT `cddd4c74c` (effects 67 r3, 217 paths, before the December 9 cutoff), `8cb07054a` (DF-MAP-GRID BMT part, 8) and `0b63463d8` (Fallout 4 sun-shadow rule, 5; owner: land, pictures later); NMT `46b8a7937` (ImageSharp 3.1.12 named with its license and six advisories; NMT does decode disc TIFFs). Default suite 40,190 passed, 0 failed; effects retail 40/40, WARP 3/3, FO4 42/42, Daggerfall 104 + 25. Fallout 4 never settles for a profiler capture (own item). Lane A pairs on 2eac3d21b and the head: effects costs at most about 0.5 ms a frame; a resident Sandbox guest lowered every absolute figure. Receipts and state: `TestOutput/foundation-backlog-20261208/`, `TestOutput/foundation-handoffs/progress-foundation-backlog.txt`.
 - 15:50, December 3. Foundation-aux takeover. Committed the two tested Shared changes locally. WARP collection 18a317bb contains 18 paths and passed 15 four-thread Direct3D12 runs of 1,295 tests and six FXC runs of 51. World catalog and entry names c0bc6533 contains eight paths. Its 26 targeted tests passed. Full and ControlGallery builds passed. The earlier Core run had one intermittent waveform cache failure. A separate repair is under test. Consumer pins remain at 3964042e. Windows is occupied by Neversoft; Bethesda build 88 is queued after it.
 - Foundation-aux follow-up, December 3 at 16:08 CST. The separate four-path waveform repair and receipts are in TestOutput/foundation-aux/shared-waveform-cache-20261203/README.md. A controlled metadata-file conflict reproduced a failed store and missed read; the candidate passed contention, cancellation, persistent-denial and reopen cases plus 120 original test calls. Integrated Core qualification is pending. The 217-path effects 67 r3 patch now applies and reverses exactly on 46e134bcf and the projected build 88. See TestOutput/foundation-aux/effect-reads/combined/checkpoint-67-r3/BUILD-88-APPLICATION.md.
 - December 3 takeover. The Linux plan in TestOutput/foundation-aux/takeover-20261203/linux selects 13 checks for AWE, OTV and BMT with Ubuntu and slfx77. Three fresh run-specific labels were verified with the Shared 4c592402 tooling. Neversoft keeps its existing f5539163 NMT source archive and queued guest/package checks. The guest runs and exports are pending a machine slot. Bethesda has also staged the waiting-thumbnail label in its own catalog (B87 issue 149-K1).

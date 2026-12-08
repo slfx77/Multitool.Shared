@@ -19,6 +19,7 @@ public sealed class ScenePaletteLightShaderCompileTests
     [InlineData(4)]
     [InlineData(1 + 5 * 2)]
     [InlineData(25)]
+    [InlineData(26)]
     [InlineData(4 + 5 * 4 + 25)]
     public void VertexVariantsCompile(int signature)
     {

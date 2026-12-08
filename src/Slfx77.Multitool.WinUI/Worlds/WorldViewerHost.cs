@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
@@ -96,7 +97,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly SelectorBarItem _inspectionItem = new();
     private readonly ContentControl _inspectionPresenter = Slot();
     private readonly ProgressRing _loading = new() { Width = 20, Height = 20, Visibility = Visibility.Collapsed };
-    private readonly ComboBoxItem _map2DItem = new() { Tag = WorldViewerMode.Map2D };
     private readonly MapLayerSettingsPanel _mapSettings = new();
     private readonly HashSet<Task> _operations = [];
 
@@ -122,8 +122,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     };
 
     private readonly List<CancellationTokenSource> _retiredCancellations = [];
-    private readonly ComboBoxItem _scene3DItem = new() { Tag = WorldViewerMode.Scene3D };
-    private readonly ComboBoxItem _splitItem = new();
     private readonly WorldSceneCoverPanel _sceneCover;
     private readonly ContentControl _sceneHost = Slot();
     private readonly MapInspectionPanel _sceneInspection;
@@ -139,7 +137,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         TextWrapping = TextWrapping.NoWrap
     };
 
-    private readonly ComboBox _viewMode = new() { MinWidth = 120, Visibility = Visibility.Collapsed };
+    private readonly WorldViewModeChoice _viewMode;
     private readonly Dictionary<WorldCapabilities, (string Key, object?[] Arguments)> _viewStatuses = [];
 
     private readonly ColumnDefinition _viewerColumn = new()
@@ -170,7 +168,9 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private object?[] _statusArguments = [];
     private string? _statusKey;
     private IStringCatalog _strings = SharedStrings.Create();
-    private bool _updatingMode;
+    private WorldSceneCoverMode? _coverMode;
+    private bool? _focusCoverOnSettle;
+    private bool _applyingSceneFocus;
 
     /// <summary>Creates the host and its retained controls without a source.</summary>
     public WorldViewerHost()
@@ -184,6 +184,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _sceneCover = new WorldSceneCoverPanel(_sceneHost);
         _viewPanes = new WorldViewerSplitPane(Map, _sceneCover, _placeholder,
             (Style)Resources["MultitoolColumnSplitterStyle"], ActivateSplitPane);
+        _viewMode = new WorldViewModeChoice(CommitViewChoice);
         BuildLayout();
         _panelCollapse = new PanelCollapseController(_panelColumn, _panelSplitter, _panelCard, _panelStrip,
             _collapsePanelButton, _expandPanelButton);
@@ -192,7 +193,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _clamp = new PanelWidthClamp(_columns, _catalogColumn, _viewerColumn, _panelColumn);
         _clamp.MinimumWidthExceeded += OnMinimumWidthExceeded;
         Map.SelectionChanged += OnMapSelectionChanged;
-        _viewMode.SelectionChanged += OnViewModeChanged;
         _panelSelector.SelectionChanged += OnPanelSelected;
         Loaded += OnLoaded;
         AutomationProperties.SetAutomationId(this, "World.Host");
@@ -202,10 +202,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         AutomationProperties.SetAutomationId(_panelStrip, "World.InspectorPanel.Strip");
         AutomationProperties.SetAutomationId(_collapsePanelButton, "World.InspectorPanel.Collapse");
         AutomationProperties.SetAutomationId(_expandPanelButton, "World.InspectorPanel.Expand");
-        AutomationProperties.SetAutomationId(_viewMode, "World.ViewMode");
-        AutomationProperties.SetAutomationId(_map2DItem, "World.ViewMode.Map2D");
-        AutomationProperties.SetAutomationId(_scene3DItem, "World.ViewMode.Scene3D");
-        AutomationProperties.SetAutomationId(_splitItem, "World.ViewMode.Split");
         AutomationProperties.SetAutomationId(_status, "World.Status");
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         AutomationProperties.SetAutomationId(_loading, "World.Loading");
@@ -324,6 +320,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _sceneCover.SetCoverVisible(false);
         EntryChanged = null;
         ModeChanged = null;
+        CoverModeChanged = null;
         SelectionChanged = null;
         _disposal = DisposeCoreAsync();
         return new ValueTask(_disposal);
@@ -334,6 +331,32 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
     /// <summary>Raised after the view changed between 2D and 3D.</summary>
     public event EventHandler? ModeChanged;
+
+    /// <summary>Raised once a change to the registered cover has settled and its pending camera focus is resolved.</summary>
+    public event EventHandler? CoverModeChanged;
+
+    /// <summary>Gets whether the scene pane is showing the registered cover choice.</summary>
+    public bool IsSceneCoverShown => _session.IsCoverShown;
+
+    /// <summary>Registers a named choice for the scene cover, or returns to the ordinary overlay behavior.</summary>
+    /// <param name="mode">The mode to offer, or null to remove it.</param>
+    public void SetSceneCoverMode(WorldSceneCoverMode? mode)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _coverMode = mode;
+        _viewMode.SetStrings(_strings, mode);
+        if (!OffersCover(_session.Entry))
+        {
+            _session.TrySetCover(false);
+            _focusCoverOnSettle = null;
+        }
+
+        UpdateView();
+        SettleCoverChange();
+    }
+
+    private bool OffersCover(WorldEntry? entry) =>
+        entry is { HasScene3D: true } && _coverMode?.IsOfferedFor(entry) == true;
 
     /// <summary>Raised after the selection changed in either view, with the element identity shared by both.</summary>
     public event EventHandler<WorldViewerSelectionEventArgs>? SelectionChanged;
@@ -352,6 +375,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         RetireSource();
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _sourceCancellation = cancellation;
+        UpdateView();
+        SettleCoverChange();
         return Track(AdoptSourceAsync(source, revision, cancellation.Token));
     }
 
@@ -367,6 +392,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         RetireSource();
         _source = null;
         UpdateView();
+        SettleCoverChange();
     }
 
     /// <summary>Cancels presentation and awaits retired catalog artwork before the caller releases its borrowed source.</summary>
@@ -465,7 +491,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private void UpdateSceneCover()
     {
         _sceneCover.SetCoverVisible(_active && _session.Entry is not null &&
-                                    (IsSplitView || _session.View == WorldCapabilities.Scene3D));
+                                    (IsSplitView || _session.View == WorldCapabilities.Scene3D) &&
+                                    (_coverMode is null || IsSceneCoverShown));
     }
 
     /// <summary>Sets the consumer's side-panel content provider, or null for the host's own content only.</summary>
@@ -517,6 +544,12 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             _session.TrySetSplitView(PreferSplitView && _sceneFactory is not null);
             var activeView = WorldViewerSession.ResolveView(entry, mode is { } selected ? ToView(selected) : _session.View);
+            if (!IsSplitView && activeView == WorldCapabilities.Map2D)
+            {
+                _session.TrySetCover(false);
+                _focusCoverOnSettle = null;
+            }
+
             ActivateView(activeView, transferFocus: !IsSplitView);
             return Track(SelectCurrentEntryAsync(_session.Request, cancellationToken));
         }
@@ -565,13 +598,40 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         var transferFocus = !IsSplitView;
+        if (IsSceneCoverShown)
+        {
+            _focusCoverOnSettle = mode == WorldViewerMode.Scene3D ? false : null;
+            _session.TrySetCover(false);
+        }
+
         _session.TrySetSplitView(false);
         return ActivateView(ToView(mode), transferFocus);
     }
 
+    /// <summary>Chooses the offered scene cover, optionally beside the map, subject to its choice-time veto.</summary>
+    /// <param name="split">Whether to show both the map and the covered scene.</param>
+    /// <returns>False when the choice is unavailable or vetoed. The current view and focus are then preserved.</returns>
+    public bool TrySetSceneCover(bool split)
+    {
+        if (_disposed || _session.Entry is not { } entry || _coverMode is not { } mode || !OffersCover(entry) ||
+            (split && (!mode.OffersSplit || !entry.HasMap2D || _sceneFactory is null)) ||
+            mode.CanChoose?.Invoke(entry) == false)
+        {
+            return false;
+        }
+
+        var transferFocus = !split && !IsSplitView;
+        _session.TrySetSplitView(split);
+        _session.TrySetCover(true);
+        _focusCoverOnSettle = true;
+        return ActivateView(WorldCapabilities.Scene3D, transferFocus);
+    }
+
     /// <summary>Shows both presentations without changing the active pane, selection or existing cameras.</summary>
     /// <returns>False without an entry offering both views and a scene presenter factory.</returns>
-    public bool TrySetSplitView()
+    public bool TrySetSplitView() => SetSplitView(choosePlainScene: false);
+
+    private bool SetSplitView(bool choosePlainScene)
     {
         if (_disposed || _sceneFactory is null || !_session.TrySetSplitView(true))
         {
@@ -579,7 +639,17 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         LastSwitchTransfersFocus = false;
-        UpdateView();
+        if (choosePlainScene && IsSceneCoverShown)
+        {
+            _session.TrySetCover(false);
+            _focusCoverOnSettle = false;
+            ActivateView(WorldCapabilities.Scene3D, transferFocus: false);
+        }
+        else
+        {
+            UpdateView();
+        }
+
         if (_entryCancellation is { } cancellation)
         {
             _ = EnsureSceneAsync(_session.Request, cancellation.Token);
@@ -601,6 +671,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         if (view == _session.View)
         {
             UpdateView();
+            SettleActivatedCover();
             return true;
         }
 
@@ -609,14 +680,24 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _session.TrySwitch(view, focus);
         UpdateView();
         ModeChanged?.Invoke(this, EventArgs.Empty);
+        if (view != _session.View || !ReferenceEquals(entry, _session.Entry))
+        {
+            return true;
+        }
+
+        if (view == WorldCapabilities.Scene3D && !_sceneRequested && _entryCancellation is { } cancellation)
+        {
+            // The newly captured map focus belongs to this attempt, even if the previous load failed.
+            _ = EnsureSceneAsync(_session.Request, cancellation.Token);
+            SettleCoverChange();
+            return true;
+        }
+
+        SettleActivatedCover();
         if (view == WorldCapabilities.Map2D)
         {
             ApplyMapFocus();
             ApplyMapSelection();
-        }
-        else if (!_sceneRequested && _entryCancellation is { } cancellation)
-        {
-            _ = EnsureSceneAsync(_session.Request, cancellation.Token);
         }
         else
         {
@@ -736,12 +817,9 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        _viewMode.Items.Add(_map2DItem);
-        _viewMode.Items.Add(_scene3DItem);
-        _viewMode.Items.Add(_splitItem);
         Grid.SetColumn(_loading, 1);
         Grid.SetColumn(_status, 2);
-        toolbar.Children.Add(_viewMode);
+        toolbar.Children.Add(_viewMode.Control);
         toolbar.Children.Add(_loading);
         toolbar.Children.Add(_status);
         var views = _viewPanes.View;
@@ -828,6 +906,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private async Task<bool> LoadSourceAsync(IWorldDocumentSource source, CancellationToken token)
     {
         var request = _session.Reset(null);
+        SettleCoverChange();
         SetStatus("World.Catalog.Loading");
         SetLoading(true);
         try
@@ -918,7 +997,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
         var previous = _session.Entry;
         RetireEntry();
-        var request = _session.BeginEntry(entry, requested);
+        var request = _session.BeginEntry(entry, requested, OffersCover(entry));
         _session.TrySetSplitView(PreferSplitView && _sceneFactory is not null);
         SetStatus(null);
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(sourceCancellation.Token, callerToken);
@@ -929,6 +1008,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _inspectionContent = null;
         UpdateView();
         EntryChanged?.Invoke(this, new WorldEntryChangedEventArgs(entry, previous, Mode));
+        SettleCoverChange();
         var name = WorldCatalogFilter.GetEntryName(entry);
         try
         {
@@ -988,6 +1068,14 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
             return false;
         }
+        finally
+        {
+            if (!_disposed && !_retiring && _session.Request == request && _session.HasPendingCoverChange &&
+                MapPresentation is null && !_sceneRequested)
+            {
+                DropPendingFocus(_session.View);
+            }
+        }
     }
 
     /// <summary>Shares one scene preparation between entry opening and view changes in the same lifetime.</summary>
@@ -995,6 +1083,12 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         if (!IsEntryCurrent(request, token))
         {
+            if (!_disposed && !_retiring && request == _session.Request && token.IsCancellationRequested &&
+                _session.HasPendingCoverChange)
+            {
+                DropPendingFocus(WorldCapabilities.Scene3D);
+            }
+
             return Task.FromResult(false);
         }
 
@@ -1051,6 +1145,9 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         _sceneRequested = true;
+        // A presenter from a refused bind may still publish while the replacement document is loading.
+        ScenePresentation = null;
+        var prepared = false;
         var name = WorldCatalogFilter.GetEntryName(entry);
         try
         {
@@ -1103,6 +1200,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             SetViewStatus(WorldCapabilities.Scene3D, null);
             _sceneWarning = null;
             ShowSceneWarnings(presenter);
+            prepared = true;
             ApplySceneFocus();
             return true;
         }
@@ -1121,6 +1219,13 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             SetLoading(false);
             SetViewStatus(WorldCapabilities.Scene3D, "World.SceneUnavailable", name, failure.Message);
             return false;
+        }
+        finally
+        {
+            if (!prepared && !_disposed && !_retiring && _session.Request == request && _session.HasPendingCoverChange)
+            {
+                DropPendingFocus(WorldCapabilities.Scene3D);
+            }
         }
     }
 
@@ -1179,8 +1284,17 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private void ApplyMapFocus()
     {
         if (_session.View != WorldCapabilities.Map2D || _session.PendingFocus is not { } focus ||
-            MapPresentation is not { } map || !focus.TryApplyToMap(map.Document, out var center))
+            MapPresentation is not { } map)
         {
+            return;
+        }
+
+        if (!focus.TryApplyToMap(map.Document, out var center))
+        {
+            if (_session.HasPendingCoverChange)
+            {
+                DropPendingFocus(WorldCapabilities.Map2D);
+            }
             return;
         }
 
@@ -1196,6 +1310,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         _session.CompleteFocus(focus);
+        SettleCoverChange();
     }
 
     /// <summary>Shows the carried selection on the map.</summary>
@@ -1222,23 +1337,39 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <summary>Moves the 3D camera onto the pending focus and selects the carried element once the presenter is ready.</summary>
     private void ApplySceneFocus()
     {
-        if (_session.View != WorldCapabilities.Scene3D || Scene is not { IsReady: true } scene)
+        if (_applyingSceneFocus || _session.View != WorldCapabilities.Scene3D || Scene is not { IsReady: true } scene)
         {
             return;
         }
 
-        if (_session.PendingFocus is { } focus && scene.CaptureCamera() is { } camera)
+        if (_session.PendingFocus is { } focus)
         {
-            // A focus the scene's frame cannot take is dropped; one the camera input cannot take yet is retried.
-            if (MapPresentation is not { } map || ScenePresentation is not { } presentation ||
-                !focus.TryApplyToScene(map.Document, presentation.Document, camera, out var next))
+            _applyingSceneFocus = true;
+            try
             {
-                _session.CompleteFocus(focus);
+                var camera = scene.CaptureCamera();
+                if (camera is not null)
+                {
+                    var refused = MapPresentation is { } map && ScenePresentation is { } presentation &&
+                                  focus.TryApplyToScene(map.Document, presentation.Document, camera, out var next) &&
+                                  !scene.TryApplyCamera(next);
+                    // A ready refusal is terminal for a pending cover change. An ordinary switch retains its retry.
+                    if (!refused || _session.HasPendingCoverChange)
+                    {
+                        _session.CompleteFocus(focus);
+                    }
+                }
+                else if (_session.HasPendingCoverChange)
+                {
+                    _session.CompleteFocus(focus);
+                }
             }
-            else if (scene.TryApplyCamera(next))
+            finally
             {
-                _session.CompleteFocus(focus);
+                _applyingSceneFocus = false;
             }
+
+            SettleCoverChange();
         }
 
         if (scene.SelectedElementId != _session.SelectedElementId && scene.SelectElement(_session.SelectedElementId))
@@ -1302,9 +1433,17 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             return;
         }
 
-        if (scene.IsReady)
+        if (!_retiring && _sceneRequested && ScenePresentation is not null &&
+            ReferenceEquals(scene.Presentation, ScenePresentation))
         {
-            ApplySceneFocus();
+            if (scene.Failure is not null && _session.HasPendingCoverChange)
+            {
+                DropPendingFocus(WorldCapabilities.Scene3D);
+            }
+            else if (scene.IsReady)
+            {
+                ApplySceneFocus();
+            }
         }
 
         // Not while a scene is being prepared or recomposed, so the line does not flicker.
@@ -1387,22 +1526,86 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _ = SelectEntryAsync(entry.Id, cancellationToken: CancellationToken.None);
     }
 
-    /// <summary>Switches views from the 2D/3D choice.</summary>
-    /// <param name="sender">The choice.</param>
-    /// <param name="args">The change.</param>
-    private void OnViewModeChanged(object sender, SelectionChangedEventArgs args)
+    private void CommitViewChoice(WorldViewModeChoice.Choice choice)
     {
-        if (_updatingMode || _disposed)
+        var accepted = choice switch
         {
-            return;
-        }
-
-        var changed = ReferenceEquals(_viewMode.SelectedItem, _splitItem)
-            ? TrySetSplitView()
-            : _viewMode.SelectedItem is ComboBoxItem { Tag: WorldViewerMode mode } && TrySetMode(mode);
-        if (!changed)
+            WorldViewModeChoice.Choice.Cover => TrySetSceneCover(false),
+            WorldViewModeChoice.Choice.SplitCover => TrySetSceneCover(true),
+            WorldViewModeChoice.Choice.Split => SetSplitView(choosePlainScene: true),
+            WorldViewModeChoice.Choice.Map => TrySetMode(WorldViewerMode.Map2D),
+            _ => TrySetMode(WorldViewerMode.Scene3D)
+        };
+        if (!accepted && !_disposed)
         {
             UpdateView();
+        }
+    }
+
+    private void DropPendingFocus(WorldCapabilities destination)
+    {
+        if (_session.View == destination && _session.PendingFocus is { } focus)
+        {
+            _session.CompleteFocus(focus);
+            SettleCoverChange();
+        }
+    }
+
+    private void SettleActivatedCover()
+    {
+        // A plain switch can leave a refused camera or a failed preparation pending for a later retry. A cover
+        // may be chosen on that already active scene, after its last notification has happened.
+        if (_session.HasPendingCoverChange && _session.View == WorldCapabilities.Scene3D &&
+            _session.PendingFocus is not null)
+        {
+            var bound = ScenePresentation is not null && ReferenceEquals(Scene?.Presentation, ScenePresentation);
+            if (_entryCancellation?.IsCancellationRequested == true ||
+                (_sceneLoad is { IsCompleted: true } load && (!load.IsCompletedSuccessfully || !load.Result)) ||
+                (bound && Scene!.Failure is not null))
+            {
+                DropPendingFocus(WorldCapabilities.Scene3D);
+            }
+            else if (bound && Scene!.IsReady)
+            {
+                ApplySceneFocus();
+            }
+        }
+
+        SettleCoverChange();
+    }
+
+    private void SettleCoverChange()
+    {
+        if (_session.TryTakeSettledCoverChange())
+        {
+            CoverModeChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (_session.PendingFocus is null && _focusCoverOnSettle is { } cover)
+        {
+            _focusCoverOnSettle = null;
+            var request = _session.Request;
+            _viewMode.FocusAfterCommit(() =>
+            {
+                if (_disposed || !_active || request != _session.Request || cover != IsSceneCoverShown ||
+                    _session.View != WorldCapabilities.Scene3D)
+                {
+                    return;
+                }
+
+                if (cover)
+                {
+                    if (_sceneCover.Cover is { } element && !element.Focus(FocusState.Programmatic) &&
+                        FocusManager.FindFirstFocusableElement(element) is UIElement first)
+                    {
+                        first.Focus(FocusState.Programmatic);
+                    }
+                }
+                else
+                {
+                    Scene?.FocusViewport();
+                }
+            });
         }
     }
 
@@ -1473,20 +1676,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         UpdateSceneCover();
         Scene?.SetPresentationActive(_active && sceneVisible);
         _placeholder.Visibility = entry is null ? Visibility.Visible : Visibility.Collapsed;
-        _updatingMode = true;
-        try
-        {
-            _viewMode.Visibility = entry is { HasMap2D: true, HasScene3D: true }
-                ? Visibility.Visible
-                : Visibility.Collapsed;
-            _splitItem.IsEnabled = _sceneFactory is not null;
-            _viewMode.SelectedItem = IsSplitView ? _splitItem :
-                view == WorldCapabilities.Scene3D ? _scene3DItem : _map2DItem;
-        }
-        finally
-        {
-            _updatingMode = false;
-        }
+        _viewMode.Update(_session, _sceneFactory is not null, OffersCover(entry), _coverMode?.OffersSplit == true);
 
         UpdatePanels();
         RenderStatus();
@@ -1683,10 +1873,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         ToolTipService.SetToolTip(_expandPanelButton, expand);
         AutomationProperties.SetName(_catalogSplitter, _strings.GetString("World.CatalogSplitter"));
         AutomationProperties.SetName(_panelSplitter, _strings.GetString("World.PanelSplitter"));
-        AutomationProperties.SetName(_viewMode, _strings.GetString("World.ViewMode"));
-        Caption(_map2DItem, "World.ViewMode.Map2D");
-        Caption(_scene3DItem, "World.ViewMode.Scene3D");
-        Caption(_splitItem, "World.ViewMode.Split");
+        _viewMode.SetStrings(_strings, _coverMode);
         _viewPanes.SetSplitterName(_strings.GetString("World.ViewSplitter"));
         AutomationProperties.SetName(_panelSelector, _strings.GetString("World.Panels"));
         Caption(_settingsItem, "World.Panel.Settings");
@@ -1696,16 +1883,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _exportPlaceholder.Text = _strings.GetString("World.Export.Unavailable");
         _catalog.SetStrings(_strings);
         RenderStatus();
-    }
-
-    /// <summary>Sets a choice's caption and accessible name.</summary>
-    /// <param name="item">The choice.</param>
-    /// <param name="key">The resource key.</param>
-    private void Caption(ComboBoxItem item, string key)
-    {
-        var text = _strings.GetString(key);
-        item.Content = text;
-        AutomationProperties.SetName(item, text);
     }
 
     /// <summary>Sets a tab's caption and accessible name.</summary>
@@ -1780,6 +1957,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _retiring = true;
         try
         {
+            _focusCoverOnSettle = null;
             _sceneCover.SetCover(null);
             _sceneCover.SetCoverVisible(false);
             Retire(ref _entryCancellation);
@@ -1922,7 +2100,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         List<Exception> failures = [];
         Loaded -= OnLoaded;
         Map.SelectionChanged -= OnMapSelectionChanged;
-        _viewMode.SelectionChanged -= OnViewModeChanged;
+        _viewMode.Dispose();
         _panelSelector.SelectionChanged -= OnPanelSelected;
         _clamp.MinimumWidthExceeded -= OnMinimumWidthExceeded;
         _viewPanes.Dispose();

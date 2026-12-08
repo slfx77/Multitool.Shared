@@ -24,6 +24,27 @@ public sealed class ScenePaletteLightDrawBaselineTests
     [Fact(Skip = "This pixel baseline requires Windows WARP and D3DCompiler.", SkipUnless = nameof(IsWindows))]
     public void WarpColorsMatchTheNonLensAndLensedBaselines()
     {
+        var plain = DrawBaseline(false);
+        var lensed = DrawBaseline(true);
+
+        AssertTextured(plain);
+        AssertTextured(lensed);
+        // At the right edge (world x=1.25, depth=2.5), projection alone gives x=42.75.
+        // The active lens gives x=30.5+4+1.25*(13-2.5)=47.625. This pixel is inside just the lensed card.
+        const int edgeAlpha = (24 * Width + 45) * 4 + 3;
+        Assert.Equal((byte)0, plain[edgeAlpha]);
+        Assert.Equal(byte.MaxValue, lensed[edgeAlpha]);
+
+        var nonLensHash = Convert.ToHexStringLower(SHA256.HashData(plain));
+        var lensedHash = Convert.ToHexStringLower(SHA256.HashData(lensed));
+        Assert.True(nonLensHash == NonLensSha256 && lensedHash == LensedSha256,
+            $"WARP {Width}x{Height} top-down BGRA8 SHA-256{Environment.NewLine}" +
+            $"NonLensSha256 = {nonLensHash}{Environment.NewLine}LensedSha256 = {lensedHash}");
+    }
+
+    // The lens control tests also draw this exact card, whose default frames have package 1 literals.
+    internal static byte[] DrawBaseline(bool useDepthScale, float fade = 0f, Vector3 ahead = default)
+    {
         var (png, image, digest) = Png(8, 8, static (x, y) => (29 * x + 47 * y + 17) & 255);
         var program = new ScenePaletteLightProgram(Rule, EnvironmentId, digest,
             new ScenePaletteLightRow(ScenePaletteLightEvaluation.Constant,
@@ -45,23 +66,8 @@ public sealed class ScenePaletteLightDrawBaselineTests
         var view = Matrix4x4.CreateLookAt(eye, Vector3.Zero, Vector3.UnitY);
         var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 2f, (float)Width / Height, 0.1f, 20f);
         var camera = new ScenePaletteLightGpuDraw.Camera(view * projection, eye, -Vector3.UnitZ, Perspective: true);
-        var plain = ScenePaletteLightGpuDraw.Draw(true, png, program, environment, card, camera, Width, Height, 1);
-        var lensed = ScenePaletteLightGpuDraw.Draw(true, png, program, lensedEnvironment, card, camera,
-            Width, Height, 1);
-
-        AssertTextured(plain);
-        AssertTextured(lensed);
-        // At the right edge (world x=1.25, depth=2.5), projection alone gives x=42.75.
-        // The active lens gives x=30.5+4+1.25*(13-2.5)=47.625. This pixel is inside just the lensed card.
-        const int edgeAlpha = (24 * Width + 45) * 4 + 3;
-        Assert.Equal((byte)0, plain[edgeAlpha]);
-        Assert.Equal(byte.MaxValue, lensed[edgeAlpha]);
-
-        var nonLensHash = Convert.ToHexStringLower(SHA256.HashData(plain));
-        var lensedHash = Convert.ToHexStringLower(SHA256.HashData(lensed));
-        Assert.True(nonLensHash == NonLensSha256 && lensedHash == LensedSha256,
-            $"WARP {Width}x{Height} top-down BGRA8 SHA-256{Environment.NewLine}" +
-            $"NonLensSha256 = {nonLensHash}{Environment.NewLine}LensedSha256 = {lensedHash}");
+        return ScenePaletteLightGpuDraw.Draw(true, png, program, useDepthScale ? lensedEnvironment : environment,
+            card, camera, Width, Height, 1, fade, ahead);
     }
 
     private static void AssertTextured(byte[] frame)

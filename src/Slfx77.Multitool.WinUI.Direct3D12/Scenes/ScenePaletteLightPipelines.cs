@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>The palette light route's portable declarations: program, root signature, input layouts and pipelines.</summary>
 /// <remarks>
 ///     <para>
-///         The root signature: 48 constants at b0, the arena as a root SRV at t0 (a ByteAddressBuffer) and the test
+///         The root signature: 53 constants at b0, the arena as a root SRV at t0 (a ByteAddressBuffer) and the test
 ///         capture
 ///         buffer as a root UAV at u0, all visible to every stage, with the input assembler layout allowed. The route
 ///         binds a one-word UAV of its own when nothing captures, so production and the GPU tests run one root signature.

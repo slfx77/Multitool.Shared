@@ -252,6 +252,10 @@ public sealed class WorldSceneDocument
     /// </remarks>
     public IScreenBackgroundSource? ScreenBackground { get; init; }
 
+    /// <summary>Gets the borrowed, pose-dependent palette light lens control for this scene.</summary>
+    /// <remarks>A null control keeps the environment's authored depth scale. The scene does not dispose the control.</remarks>
+    public IScenePaletteLightLensControl? PaletteLightLens { get; init; }
+
     /// <summary>
     ///     Gets optional motion options in this document's own units, which views use instead of the defaults they derive
     ///     from <see cref="Units" />: set them when the game's own walk metrics are known (Arena stands its eye 60 native

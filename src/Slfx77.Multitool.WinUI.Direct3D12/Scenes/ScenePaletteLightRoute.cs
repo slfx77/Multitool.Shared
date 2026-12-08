@@ -37,6 +37,7 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
 
     private readonly ScenePaletteLightGpuData? _data;
     private readonly ScenePaletteLightEvaluator? _evaluator;
+    private readonly ScenePaletteLightLensEvaluation? _lens;
     private readonly ScenePaletteLightRoutePlan _plan;
     private readonly int[] _signatures;
     private ID3D12Resource? _arena;
@@ -48,11 +49,20 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     /// <summary>Retains a planned route without native allocation.</summary>
     /// <param name="plan">The plan.</param>
     /// <param name="data">The arena, or null for an empty plan.</param>
-    internal ScenePaletteLightRoute(ScenePaletteLightRoutePlan plan, ScenePaletteLightGpuData? data)
+    /// <param name="lens">The borrowed control for a depth-scaled environment.</param>
+    internal ScenePaletteLightRoute(ScenePaletteLightRoutePlan plan, ScenePaletteLightGpuData? data,
+        IScenePaletteLightLensControl? lens)
     {
         _plan = plan;
         _data = data;
-        _evaluator = plan.Environment is { } environment ? new ScenePaletteLightEvaluator(environment) : null;
+        if (plan.Environment is { } environment)
+        {
+            _evaluator = new ScenePaletteLightEvaluator(environment);
+            if (environment.DepthScale is not null && lens is not null)
+            {
+                _lens = new ScenePaletteLightLensEvaluation(environment.Id, lens);
+            }
+        }
         _signatures = [.. plan.Signatures.Order()];
         Document = plan.Document;
         Primitives = plan.Primitives;
@@ -69,6 +79,10 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
 
     /// <inheritdoc />
     public IReadOnlyList<NativeScenePrimitiveDrawRoute> Primitives { get; }
+
+    /// <summary>Evaluates this route's lens after camera normalization; a route without a control and depth scale packs zeroes.</summary>
+    internal ScenePaletteLightLensState EvaluateLens(Vector3 eye, Vector3 forward, bool isPerspective) =>
+        _lens?.Evaluate(eye, forward, isPerspective) ?? default;
 
     /// <summary>Initializes the owned palette arena, capture buffer and signature-specific native pipelines once.</summary>
     /// <param name="context">Borrowed device access valid only for the host preparation callback.</param>
@@ -261,6 +275,7 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         var forward = context.UncorrectedForward;
         var length = forward.Length();
         forward = length > 0 ? forward / length : -Vector3.UnitZ;
+        var lens = EvaluateLens(eye, forward, context.IsPerspective);
         var state = environment.SelectState(eye);
         ScenePaletteLightPlacement? placement = null;
         var placementFaces = ScenePaletteLightConstants.None;
@@ -313,7 +328,7 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         var words = ScenePaletteLightConstants.Pack(context.ViewProjection, environment.EngineFromWorld, eye, forward,
             environment.ToEngine(eye), drawFlags, (uint)state, _data.MaterialOffsets[materialIndex], faceTable,
             placementFaces, placementLights, checked((uint)context.InstanceIndex + 1), instanceRow, instanceLevel,
-            instanceFlags, 0);
+            instanceFlags, 0, lens.Fade, lens.Ahead, lens.ArtFade, context.ViewportTranslation);
         var variant = (inspection ? 8 : 0) | (context.WindingClockwise ? 4 : 0) | (material.DoubleSided ? 2 : 0) |
                       (context.Wireframe ? 1 : 0);
         var commands = context.Commands;

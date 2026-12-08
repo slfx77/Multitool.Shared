@@ -49,8 +49,8 @@ public sealed class ScenePaletteLightDepthScaleArenaTests
 
     /// <summary>
     ///     With a depth scale, word 12 points at its 14 words in its order and a flag word 0, and the arena grows by
-    ///     exactly those 15 words; with an art map the flag is 1, the art map's 12 words follow and end the block (the
-    ///     arena grows by exactly 12 words more), and the art-mapped image's info word 3 is 1.
+    ///     exactly those 15 words. With an art map the flag is 1, the 14 art words end the block, and the
+    ///     art-mapped image's info word 3 is 1.
     /// </summary>
     [Fact]
     public void WithADepthScaleWord12PointsAtItsWordsAndTheArtMapEndsTheBlock()
@@ -58,7 +58,7 @@ public sealed class ScenePaletteLightDepthScaleArenaTests
         var (png, image, digest) = Png(2, 2, static (x, y) => x + y);
         var scale = Scale();
         var mapped = scale.WithArtMap(new ScenePaletteLightArtMap(digest, 88f, 78f, -36f, 1f, 58f, 41f, 1f, 86f,
-            0.5f, -0.5f, 1f, 90f));
+            0.5f, -0.5f, 1f, 90f, 176f, 156f));
 
         var plain = Build(png, digest, Environment(image, null));
         var scaled = Build(png, digest, Environment(image, scale));
@@ -75,6 +75,7 @@ public sealed class ScenePaletteLightDepthScaleArenaTests
         var artAt = mapAt + ScenePaletteLightDepthScale.WordCount + 1;
         Assert.Equal(1u, Word(withMap.Bytes, artAt - 1));
         Assert.Equal(mapped.ArtMap!.Words(), Floats(withMap.Bytes, artAt, ScenePaletteLightArtMap.WordCount));
+        Assert.Equal(new[] { 176f, 156f }, Floats(withMap.Bytes, mapAt + 27, 2));
         Assert.Equal(4 * ScenePaletteLightArtMap.WordCount, withMap.Bytes.Length - scaled.Bytes.Length);
         Assert.Equal(1u, ImageInfoWord3(withMap));
     }

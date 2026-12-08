@@ -33,10 +33,13 @@ internal static class ScenePaletteLightInspectionDraw
     /// <param name="instancePlusOne">The instance word packed for the draw.</param>
     /// <param name="instances">The instance table the decoded words index.</param>
     /// <param name="token">Cancellation while preparing and decoding.</param>
+    /// <param name="lensFade">The lens fade packed by the route.</param>
+    /// <param name="viewportTranslation">The click viewport translation, zero for a whole-frame pass.</param>
     /// <returns>The decoded image.</returns>
     internal static NativeSceneInspectionImage Inspect(bool warpOnly, byte[] png, ScenePaletteLightProgram program,
         ScenePaletteLightEnvironment environment, int size, uint instancePlusOne,
-        IReadOnlyList<ScenePoseInstance> instances, CancellationToken token)
+        IReadOnlyList<ScenePoseInstance> instances, CancellationToken token, float lensFade = 0f,
+        Vector2 viewportTranslation = default)
     {
         using var fixture = new ShaderPipelineGpuFixture(warpOnly);
         var device = fixture.Device;
@@ -87,7 +90,7 @@ internal static class ScenePaletteLightInspectionDraw
             Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D
         }, depthView.Cpu());
 
-        commands.RSSetViewport(new Viewport(0, 0, size, size, 0, 1));
+        commands.RSSetViewport(new Viewport(viewportTranslation.X, viewportTranslation.Y, size, size, 0, 1));
         commands.RSSetScissorRect(size, size);
         commands.OMSetRenderTargets(targetView.Cpu(), depthView.Cpu());
         commands.ClearRenderTargetView(targetView.Cpu(), new Color4(0, 0, 0, 0));
@@ -95,7 +98,8 @@ internal static class ScenePaletteLightInspectionDraw
         var words = ScenePaletteLightConstants.Pack(Matrix4x4.Identity, environment.EngineFromWorld, Vector3.Zero,
             -Vector3.UnitZ, Vector3.Zero, ScenePaletteLightConstants.Inspection, 0, data.MaterialOffsets[0],
             data.FaceTables.TryGetValue((0, 0), out var faces) ? faces : ScenePaletteLightConstants.None,
-            ScenePaletteLightConstants.None, ScenePaletteLightConstants.None, instancePlusOne, 0, 0, 0, 0);
+            ScenePaletteLightConstants.None, ScenePaletteLightConstants.None, instancePlusOne, 0, 0, 0, 0, lensFade,
+            viewportTranslation: viewportTranslation);
         commands.SetGraphicsRootSignature(pipelines.RootSignature);
         commands.SetPipelineState(pipeline);
         for (var index = 0; index < words.Length; index++)

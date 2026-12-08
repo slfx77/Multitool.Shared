@@ -457,7 +457,7 @@ internal sealed class ScenePaletteLightGpuData
                     ((uint)program.Output.Kind << 12) | ((uint)(program.Post?.Level.Alignment ?? 0) << 14) |
                     (row.BaseMaximum is null ? 0u : 1u << 16) | (row.Minimum is null ? 0u : 1u << 17) |
                     (row.Maximum is null ? 0u : 1u << 18) | ((uint)sampler.WrapU << 20) | ((uint)sampler.WrapV << 22) |
-                    ((uint)row.Base.Count << 24) | ((uint)row.Terms.Count << 26);
+                    ((uint)row.Base.Count << 24) | ((uint)row.Terms.Count << 26) | (program.LensDoor ? 1u << 29 : 0u);
         record[1] = (uint)(program.TransparentIndex ?? 0);
         record[2] = unchecked((uint)(row.RawFrom ?? 0));
         record[3] = (uint)row.Shift;

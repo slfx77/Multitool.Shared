@@ -32,12 +32,13 @@ public sealed class ScenePaletteLightProgram
     /// <param name="rowTable">The environment row table id, or null when every texel bypasses the row stage.</param>
     /// <param name="post">The optional post stage.</param>
     /// <param name="transparentIndex">The palette index that discards, or null.</param>
+    /// <param name="lensDoor">Whether this surface opens with the scene lens fade.</param>
     /// <exception cref="ArgumentNullException">A required member is null.</exception>
     /// <exception cref="ArgumentException">An id or digest is malformed.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The transparent index is outside 0 to 255.</exception>
     public ScenePaletteLightProgram(SceneMaterialRule rule, string environment, string baseImageDigest,
         ScenePaletteLightRow row, ScenePaletteLightOutput output, string? rowTable = null,
-        ScenePaletteLightPost? post = null, int? transparentIndex = null)
+        ScenePaletteLightPost? post = null, int? transparentIndex = null, bool lensDoor = false)
     {
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentException.ThrowIfNullOrWhiteSpace(environment);
@@ -69,6 +70,7 @@ public sealed class ScenePaletteLightProgram
         RowTable = rowTable;
         Post = post;
         TransparentIndex = transparentIndex;
+        LensDoor = lensDoor;
         using var writer = new ScenePaletteLightCanonicalWriter();
         writer.Section(Revision);
         writer.WriteRule(Rule);
@@ -87,6 +89,11 @@ public sealed class ScenePaletteLightProgram
         }
 
         writer.WriteNullableInt32(TransparentIndex);
+        if (LensDoor)
+        {
+            writer.Section(Revision + "/lens-door");
+        }
+
         Digest = writer.Finish();
     }
 
@@ -101,6 +108,9 @@ public sealed class ScenePaletteLightProgram
 
     /// <summary>The palette index that discards, or null.</summary>
     public int? TransparentIndex { get; }
+
+    /// <summary>Whether to reveal the surface progressively with the lens fade.</summary>
+    public bool LensDoor { get; }
 
     /// <summary>The light value and row declaration.</summary>
     public ScenePaletteLightRow Row { get; }

@@ -26,7 +26,7 @@ internal static class ScenePaletteLightGpuDraw
     /// <summary>Returns top-down BGRA8 rows with the D3D12 row-pitch padding removed.</summary>
     internal static byte[] Draw(bool warpOnly, byte[] png, ScenePaletteLightProgram program,
         ScenePaletteLightEnvironment environment, ScenePrimitive primitive, Camera camera, int width, int height,
-        uint samples)
+        uint samples, float lensFade = 0f, Vector3 lensAhead = default, float lensArtFade = 0f)
     {
         var token = TestContext.Current.CancellationToken;
         using var fixture = new ShaderPipelineGpuFixture(warpOnly);
@@ -112,7 +112,8 @@ internal static class ScenePaletteLightGpuDraw
         var words = ScenePaletteLightConstants.Pack(camera.ViewProjection, environment.EngineFromWorld, camera.Eye,
             camera.Forward, environment.ToEngine(camera.Eye), drawFlags, 0, data.MaterialOffsets[0],
             data.FaceTables.TryGetValue((0, 0), out var faces) ? faces : ScenePaletteLightConstants.None,
-            ScenePaletteLightConstants.None, ScenePaletteLightConstants.None, 1, 0, 0, 0, 0);
+            ScenePaletteLightConstants.None, ScenePaletteLightConstants.None, 1, 0, 0, 0, 0, lensFade, lensAhead,
+            lensArtFade);
         commands.SetGraphicsRootSignature(pipelines.RootSignature);
         commands.SetPipelineState(pipeline);
         for (var index = 0; index < words.Length; index++)

@@ -185,6 +185,99 @@ public sealed class WorldViewerSessionTests
         Assert.False(session.IsSplitView);
     }
 
+    [Fact]
+    public void CoverRequiresASceneAndSurvivesSplitLayoutChanges()
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        session.Reset(catalog);
+        Assert.False(session.TrySetCover(true));
+        session.BeginEntry(Find(catalog, "map"), null);
+        Assert.False(session.TrySetCover(true));
+        Assert.False(session.TryTakeSettledCoverChange());
+
+        session.BeginEntry(Find(catalog, "both"), WorldCapabilities.Scene3D);
+        Assert.True(session.TrySetCover(true));
+        Assert.True(session.IsCoverShown);
+        Assert.True(session.TryTakeSettledCoverChange());
+        session.TrySetSplitView(true);
+        session.TrySwitch(WorldCapabilities.Map2D, null);
+        Assert.True(session.IsCoverShown);
+        session.TrySetSplitView(false);
+        Assert.True(session.TrySetCover(true));
+        Assert.False(session.TryTakeSettledCoverChange());
+        Assert.True(session.TrySetCover(false));
+        Assert.False(session.IsCoverShown);
+        Assert.True(session.TryTakeSettledCoverChange());
+        Assert.False(session.TryTakeSettledCoverChange());
+    }
+
+    [Fact]
+    public void CoverWaitsForTheCurrentFocusAndSupersededChangesMerge()
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        var both = Find(catalog, "both");
+        session.Reset(catalog);
+        session.BeginEntry(both, null);
+        var first = WorldFocusTransfer.FromMap(both, Map(), new MapPoint(1, 2), null);
+        var second = WorldFocusTransfer.FromMap(both, Map(), new MapPoint(3, 4), null);
+        session.TrySetCover(true);
+        session.TrySwitch(WorldCapabilities.Scene3D, first);
+        Assert.False(session.TryTakeSettledCoverChange());
+        session.TrySetCover(false);
+        session.TrySwitch(WorldCapabilities.Map2D, second);
+        Assert.False(session.CompleteFocus(first));
+        Assert.False(session.TryTakeSettledCoverChange());
+        Assert.True(session.CompleteFocus(second));
+        Assert.True(session.TryTakeSettledCoverChange());
+        Assert.False(session.IsCoverShown);
+        Assert.False(session.TryTakeSettledCoverChange());
+    }
+
+    [Fact]
+    public void ReplacingAPendingTransferSettlesAChangeWithoutApplyingItsFocus()
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        var both = Find(catalog, "both");
+        session.Reset(catalog);
+        session.BeginEntry(both, null);
+        var focus = WorldFocusTransfer.FromMap(both, Map(), new MapPoint(2, 4), null);
+        session.TrySetCover(true);
+        session.TrySwitch(WorldCapabilities.Scene3D, focus);
+        Assert.False(session.TryTakeSettledCoverChange());
+        session.TrySwitch(WorldCapabilities.Map2D, null);
+        Assert.True(session.TryTakeSettledCoverChange());
+        Assert.False(session.CompleteFocus(focus));
+        Assert.False(session.TryTakeSettledCoverChange());
+    }
+
+    [Theory]
+    [InlineData("both", WorldCapabilities.Scene3D, true, true)]
+    [InlineData("both", WorldCapabilities.Map2D, true, false)]
+    [InlineData("both", WorldCapabilities.Scene3D, false, false)]
+    [InlineData("map", WorldCapabilities.Scene3D, true, false)]
+    public void EntryKeepsACoverOnlyForAnOfferedResolvedScene(string nextId, WorldCapabilities requested,
+        bool offered, bool kept)
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        session.Reset(catalog);
+        session.BeginEntry(Find(catalog, "scene"), null, coverOffered: true);
+        Assert.False(session.IsCoverShown);
+        session.TrySetCover(true);
+        Assert.True(session.TryTakeSettledCoverChange());
+        session.BeginEntry(Find(catalog, nextId), requested, offered);
+        Assert.Equal(kept, session.IsCoverShown);
+        Assert.Equal(!kept, session.TryTakeSettledCoverChange());
+        Assert.False(session.TryTakeSettledCoverChange());
+        session.Reset(null);
+        Assert.False(session.IsCoverShown);
+        Assert.Equal(kept, session.TryTakeSettledCoverChange());
+        Assert.False(session.TryTakeSettledCoverChange());
+    }
+
     /// <summary>Builds a catalog with entries offering both views, one view each, and none.</summary>
     /// <returns>A new catalog.</returns>
     private static WorldCatalog Catalog()

@@ -31,7 +31,7 @@ namespace Slfx77.Multitool.Core.Models;
 public sealed class ScenePaletteLightArtMap
 {
     /// <summary>The words the art map adds after the depth scale's flag word.</summary>
-    public const int WordCount = 12;
+    public const int WordCount = 14;
 
     /// <summary>
     ///     The least distance from the point the coordinate is read at; the pixel stage uses the same bound.
@@ -55,12 +55,23 @@ public sealed class ScenePaletteLightArtMap
     /// <param name="slopeLow">The slope of the tile's top row.</param>
     /// <param name="slopeHigh">The slope of the tile's bottom row, above the top's.</param>
     /// <param name="mirrorX">The screen column the left wall mirrors the right about, in view pixels.</param>
+    /// <param name="viewWidth">The width of the original art window in pixels, positive and finite.</param>
+    /// <param name="viewHeight">The height of the original art window in pixels, positive and finite.</param>
     /// <exception cref="ArgumentException">A value is out of range or not finite, or the digest is blank.</exception>
     public ScenePaletteLightArtMap(string imageDigest, float centerX, float centerY, float sheetA, float sheetB,
         float pointX, float pointY, float direction, float distanceNear, float periodLog, float slopeLow,
-        float slopeHigh, float mirrorX)
+        float slopeHigh, float mirrorX, float viewWidth, float viewHeight)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imageDigest);
+        if (!float.IsFinite(viewWidth) || viewWidth <= 0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(viewWidth));
+        }
+        if (!float.IsFinite(viewHeight) || viewHeight <= 0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(viewHeight));
+        }
+
         float[] values =
         [
             centerX, centerY, sheetA, sheetB, pointX, pointY, direction, distanceNear, periodLog, slopeLow, slopeHigh,
@@ -94,6 +105,8 @@ public sealed class ScenePaletteLightArtMap
         SlopeLow = slopeLow;
         SlopeHigh = slopeHigh;
         MirrorX = mirrorX;
+        ViewWidth = viewWidth;
+        ViewHeight = viewHeight;
     }
 
     /// <summary>The digest of the image it applies to.</summary>
@@ -135,6 +148,15 @@ public sealed class ScenePaletteLightArtMap
     /// <summary>The screen column the left wall mirrors the right about, in view pixels.</summary>
     public float MirrorX { get; }
 
+    /// <summary>The width of the original art window in pixels.</summary>
+    public float ViewWidth { get; }
+
+    /// <summary>The height of the original art window in pixels.</summary>
+    public float ViewHeight { get; }
+
+    /// <summary>Checks the half-open art window at the full-strength screen position, before mirroring.</summary>
+    public bool InWindow(float gx, float gy) => gx >= 0f && gx < ViewWidth && gy >= 0f && gy < ViewHeight;
+
     /// <summary>The float32 words the pixel stage reads, in its order (<see cref="WordCount" /> words).</summary>
     /// <returns>The words.</returns>
     public float[] Words()
@@ -142,7 +164,7 @@ public sealed class ScenePaletteLightArtMap
         return
         [
             CenterX, CenterY, SheetA, SheetB, PointX, PointY, Direction, DistanceNear, PeriodLog, SlopeLow, SlopeHigh,
-            MirrorX
+            MirrorX, ViewWidth, ViewHeight
         ];
     }
 

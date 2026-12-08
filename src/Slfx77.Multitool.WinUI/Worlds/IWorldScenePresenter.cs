@@ -27,6 +27,9 @@ public interface IWorldScenePresenter : IAsyncDisposable
     /// <summary>Gets the viewport the host places in its view area.</summary>
     FrameworkElement View { get; }
 
+    /// <summary>Moves keyboard focus into the 3D viewport after leaving a scene cover.</summary>
+    void FocusViewport() => View.Focus(FocusState.Programmatic);
+
     /// <summary>Gets the presenter's generic camera settings for the host's settings slot, or null for none.</summary>
     FrameworkElement? SettingsPanel { get; }
 

@@ -39,6 +39,9 @@ cbuffer DrawConstants : register(b0)
     int InstanceLevel;
     uint InstanceFlags;
     uint CaptureWidth;
+    float LensFade;
+    float3 LensAhead;
+    float LensArtFade;
 };
 
 ByteAddressBuffer Arena : register(t0);
@@ -729,8 +732,28 @@ float LensWord(uint lens, uint index)
     return asfloat(Word(lens + index * 4u));
 }
 
-// The blended scales s_h,t and s_v,t in view pixels a unit at the level depth d (ScenePaletteLightDepthScale.Scales).
-// The full-strength scales s_h and s_v at the level depth d (the game's own, past the end a real lens from the eye).
+// Recover the visible-surface Bayer phase for a shifted click viewport.
+float LensDither(float2 position)
+{
+    uint2 shift = uint2((DrawFlags >> 6) & 3u, (DrawFlags >> 8) & 3u);
+    uint2 p = (uint2(position) + shift) & 3u;
+    uint x = p.x ^ p.y;
+    uint b = ((x & 1u) << 3) | ((p.y & 1u) << 2) | ((x >> 1) << 1) | (p.y >> 1);
+    return ((float)b + 0.5) / 16.0;
+}
+
+float LensStrength(uint lens)
+{
+    return LensWord(lens, 0u) * (1.0 - LensFade);
+}
+
+// Only an art-mapped scale carries the half-open window's width and height.
+bool LensInWindow(uint lens, float3 game)
+{
+    return game.x >= 0.0 && game.x < LensWord(lens, 27u) && game.y >= 0.0 && game.y < LensWord(lens, 28u);
+}
+
+// The game's full-strength scale at level depth d, continued beyond its end by a perspective lens.
 float2 LensGameScales(uint lens, float d)
 {
     float clearance = LensWord(lens, 2u);
@@ -742,15 +765,16 @@ float2 LensGameScales(uint lens, float d)
     return full <= endDepth ? alpha - beta * full : (alpha - beta * endDepth) * ((endDepth - clearance) / depth);
 }
 
+// The faded scale in view pixels per world unit (ScenePaletteLightDepthScale.Scales).
 float2 LensScales(uint lens, float d)
 {
-    float strength = LensWord(lens, 0u);
+    float strength = LensStrength(lens);
     float focal = LensWord(lens, 1u);
     float depth = max(d, LensWord(lens, 8u));
     return (1.0 - strength) * (focal / depth) + strength * LensGameScales(lens, d);
 }
 
-// Whether the scale carries an art map (word 14 is 1; its 12 float32 words follow from word 15).
+// Whether the scale carries an art map (word 14 is 1). Its 14 float32 words start at word 15.
 bool LensHasArt(uint lens)
 {
     return Word(lens + 56u) == 1u;
@@ -762,7 +786,8 @@ bool LensHasArt(uint lens)
 void LensMove(uint lens, float3 world, out float3 drawn, out float viewDepth, out float3 scales, out float3 game)
 {
     float3 up = float3(LensWord(lens, 11u), LensWord(lens, 12u), LensWord(lens, 13u));
-    float3 flat = ForwardWorld - up * dot(ForwardWorld, up);
+    float3 axis = dot(LensAhead, LensAhead) > 0.0 ? LensAhead : ForwardWorld;
+    float3 flat = axis - up * dot(axis, up);
     drawn = world;
     viewDepth = dot(world - EyeWorld, ForwardWorld);
     scales = float3(1.0, 1.0, 0.0);
@@ -775,7 +800,7 @@ void LensMove(uint lens, float3 world, out float3 drawn, out float viewDepth, ou
         float d = dot(p, ahead);
         float x = dot(p, right);
         float y = dot(p, up);
-        float strength = LensWord(lens, 0u);
+        float strength = LensStrength(lens);
         float focal = LensWord(lens, 1u);
         float2 s = LensScales(lens, d);
         // Nearer than the near depth the bend is held (k = s(n) n / F), so a point behind the eye stays on its side
@@ -784,7 +809,7 @@ void LensMove(uint lens, float3 world, out float3 drawn, out float viewDepth, ou
         float across = (x * s.x + strength * LensWord(lens, 9u)) * held;
         float upward = (y * s.y - strength * LensWord(lens, 10u)) * held;
         drawn = EyeWorld + ahead * d + right * across + up * upward;
-        viewDepth = focal / s.x;
+        viewDepth = LensFade * dot(world - EyeWorld, ForwardWorld) + (1.0 - LensFade) * (focal / s.x);
         scales = float3(s.x, s.y, d);
         if (LensHasArt(lens))
         {
@@ -831,7 +856,7 @@ float2 LensArtUv(uint lens, float3 game, out bool valid)
 float2 LensUv(PixelInput input)
 {
     float2 uv = input.Uv;
-    if (Word(48u) != 0u)
+    if (Word(48u) != 0u && LensFade < 1.0)
     {
         float2 depth = float2(ddx(input.LensScales.z), ddy(input.LensScales.z));
         float depthLength = length(depth);
@@ -855,6 +880,8 @@ float2 LensUv(PixelInput input)
             uv.y = crossV <= 0.05 * depthLength * length(gv) ? input.LensAffine.y : lateral.y;
         }
 
+        uv = LensFade * input.Uv + (1.0 - LensFade) * uv;
+
         // A side wall of the art-mapped image reads the original art's place for its screen position, t of the way
         // (u by its nearest repeat, so the blend never runs through the tile backwards). A side wall is a face whose
         // depth runs across the screen faster than its camera-right coordinate: within a triangle both are
@@ -863,11 +890,11 @@ float2 LensUv(PixelInput input)
         uint lens = Word(48u);
         uint info = Word(MaterialOffset + 16u);
         if (alongX && depthLength > 1.0e-6 && abs(depth.x) > lateralRun && LensHasArt(lens) &&
-            Word(info + 12u) == 1u)
+            Word(info + 12u) == 1u && (1.0 - LensFade) * (1.0 - LensArtFade) > LensDither(input.Position.xy))
         {
             bool valid;
             float2 art = LensArtUv(lens, input.LensGame, valid);
-            if (valid)
+            if (valid && LensInWindow(lens, input.LensGame))
             {
                 float strength = LensWord(lens, 0u);
                 float du = art.x - uv.x;
@@ -891,7 +918,7 @@ PixelInput VSPaletteLight(VertexInput input)
     float viewDepth = dot(input.Position - EyeWorld, ForwardWorld);
     float3 scales = float3(1.0, 1.0, 0.0);
     float3 game = float3(0.0, 0.0, 0.0);
-    if (lens != 0u)
+    if (lens != 0u && LensFade < 1.0)
         LensMove(lens, input.Position, drawn, viewDepth, scales, game);
     output.LensGame = game;
     output.LensAffine = input.Uv;
@@ -982,6 +1009,7 @@ float4 PSPaletteLight(PixelInput input, uint primitiveId : SV_PrimitiveID) : SV_
 {
     uint flags = Word(MaterialOffset);
     Shaded shaded = Evaluate(input, primitiveId);
+    if (((flags >> 29) & 1u) != 0u && 1.0 - LensFade > LensDither(input.Position.xy)) discard;
     if (((flags >> 4) & 1u) != 0u && shaded.Texel == Word(MaterialOffset + 4u)) discard;
     uint3 color = Decode(shaded.Code);
     if ((DrawFlags & 32u) != 0u && CaptureWidth != 0u)
@@ -1003,6 +1031,7 @@ uint4 PSPaletteLightInspection(PixelInput input, uint primitiveId : SV_Primitive
     // The color key read where the color pass reads it (LensUv returns input.Uv without a depth scale), so picking
     // agrees with the picture under the scale.
     if (((flags >> 4) & 1u) != 0u && TexelAt(LensUv(input)) == Word(MaterialOffset + 4u)) discard;
+    if (((flags >> 29) & 1u) != 0u && 1.0 - LensFade > LensDither(input.Position.xy)) discard;
     uint depth = asuint(input.Position.z);
     return uint4(InstanceWord, primitiveId + 1u, depth, depth);
 }

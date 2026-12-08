@@ -189,10 +189,12 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckStartPoseAsync();
             await CheckSceneWarningsAsync();
             await WorldViewerProbeSoloSwitch.CheckAsync(_host, _trace);
+            await WorldViewerProbeCoverMode.CheckAsync(_host, _trace);
             CheckAutomation();
             await WorldViewerProbeSampling.CheckAsync(_host, _trace);
             await WorldViewerProbeShapeStress.CheckAsync(_host, _trace, _source.ShapeListNamed);
             await WorldViewerProbeTiles.CheckAsync(_host, _trace);
+            WorldViewerProbePaletteLens.Check(_trace);
             await WorldViewerProbeSceneSampling.CheckAsync(_trace);
             await WorldViewerProbeSceneSampling.CheckPresenterOwnershipAsync(_graphics, _trace);
             await WorldViewerProbeSceneInspection.CheckAsync(_trace);

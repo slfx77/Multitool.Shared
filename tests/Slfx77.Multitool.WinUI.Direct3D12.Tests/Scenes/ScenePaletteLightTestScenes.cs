@@ -61,13 +61,14 @@ internal static class ScenePaletteLightTestScenes
     /// <summary>An environment over a gray palette.</summary>
     internal static ScenePaletteLightEnvironment FixtureEnvironment(IEnumerable<ScenePaletteLightTable> tables,
         IEnumerable<ScenePaletteIndexImage> images, IEnumerable<ScenePaletteLightSet>? sets = null,
-        IEnumerable<ScenePaletteLightPlacement>? placements = null, ScenePalette? palette = null)
+        IEnumerable<ScenePaletteLightPlacement>? placements = null, ScenePalette? palette = null,
+        ScenePaletteLightDepthScale? depthScale = null)
     {
         var gray = palette ?? Palette(Enumerable.Range(0, 256)
             .Select(static i => new ScenePaletteEntry((byte)i, (byte)i, (byte)i, 255)));
         return new ScenePaletteLightEnvironment(EnvironmentId, Matrix4x4.Identity,
             [new ScenePaletteLightState("default")], tables, [new ScenePaletteLightPalette("gray", gray)], sets,
-            placements: placements, images: images);
+            placements: placements, images: images, depthScale: depthScale);
     }
 
     /// <summary>A Constant program whose row is a value.</summary>

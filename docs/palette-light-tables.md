@@ -126,10 +126,36 @@ documents before relying on it. A document draws one environment. The factory pl
 builds the arena; `Initialize` uploads it once into a committed UPLOAD-heap buffer (64 MiB limit, preflighted and
 refused above), compiles the program once per input layout signature (strict policy, macros `PL_INT0`, `PL_INT1`,
 `PL_POSITION`) and creates the pipelines for D32 and D24S8 depth at the scene's sample count. Recording selects the
-state at the uncorrected eye, evaluates any Instance row and post on the CPU, packs 48 root constants, binds the arena as
-a root SRV (t0) and a one-word capture UAV (u0, 52 of 64 root DWORDs) and draws the original indices. Inspection writes
+state at the uncorrected eye, evaluates any Instance row and post on the CPU, packs 53 root constants, binds the arena as
+a root SRV (t0) and a capture UAV (u0, 57 of 64 root DWORDs) and draws the original indices. Inspection writes
 uint4(instance + 1, primitive + 1, depth, depth) with the same coverage and the compensated face filter. The split
 OpaqueOnly and SoftOnly passes and the display-space color domain are refused by name.
+
+### Per-scene lens control
+
+`ScenePaletteLightRouteFactory.CreateForScenes(resolve)` supplies a presenter's
+`SceneDrawRouteFactory`. The factory reads `WorldSceneDocument.PaletteLightLens` separately for each scene.
+For an offscreen capture, pass the same control to `ForDocument(document, resolve, lens)`. The existing
+`Create(resolve)` and `ForDocument(document, resolve)` overloads retain the default lens state.
+
+An environment with a depth scale can borrow an `IScenePaletteLightLensControl`. Its `Evaluate` method receives
+the environment ID, uncorrected world eye, normalized forward direction and projection kind. It may be called
+concurrently by a live view and a capture and must be pure, thread-safe and allocation-free. An exception
+fails that draw. A route reuses its last result for the same camera within its environment.
+
+At fade 0 the stored lens strength applies. At fade 1 geometry and lighting depth use the ordinary camera.
+Intermediate values blend both the horizontal and vertical scales and the lighting depth. `Ahead` can fix
+the level lens axis while the camera turns. A zero direction uses the camera's forward. A direction with
+any non-finite component also selects that default. Both fades are clamped to [0, 1], with NaN selecting 1.
+For CPU comparisons, `Project(x, y, d, viewDepth, fade)` accepts the actual camera depth separately
+from the level-axis depth. The original three-argument method retains the fade-0 projection.
+
+An art map carries the original image window width and height in pixels. Art applies only inside the
+half-open window at the full-strength screen coordinate. `ArtFade` fades the art into ordinary texture
+coordinates using a 4 × 4 ordered pattern. A material with `LensDoor` uses that pattern to reveal its
+surface as the lens fades out. Whole-frame inspection and click picking use the color pass's coverage,
+including the viewport shift in a click pick. The program's canonical digest gains a section only when
+`LensDoor` is set. Art-window dimensions contribute to the digest of an environment that carries the art map.
 
 The route needs the uncorrected frame camera (`NativeSceneDrawContext.UncorrectedEye`, `UncorrectedForward`,
 `IsPerspective`): a sky or billboard node's `ViewDirection` is rotated into its

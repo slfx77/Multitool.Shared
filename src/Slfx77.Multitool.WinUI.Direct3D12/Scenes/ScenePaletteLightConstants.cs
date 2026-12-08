@@ -6,18 +6,18 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>The palette light route's per-draw root constants (b0), packed exactly as ScenePaletteLight.hlsl reads them.</summary>
 /// <remarks>
-///     48 DWORDs: the draw's view-projection (16, row-major, row vectors), EngineFromWorld's three columns (12), the
+///     53 DWORDs: the draw's view-projection (16, row-major, row vectors), EngineFromWorld's three columns (12), the
 ///     uncorrected eye in world space and the draw flags (4), the uncorrected unit forward and the state index (4), the
 ///     eye in the engine frame and the material record offset (4), the primitive face table, placement face table and
 ///     placement light list offsets and the inspection instance word (4), the CPU-evaluated Instance row and post level,
-///     the instance flags and the test capture width (4). With the arena's root SRV and the capture root UAV the root
-///     signature uses 52 of Direct3D12's 64 DWORDs. The eye in the engine frame is computed once on the CPU, so the
+///     the instance flags and the test capture width (4), then the lens fade, axis and art fade (5). With the arena's
+///     root SRV and the capture root UAV the signature uses 57 of Direct3D12's 64 DWORDs. The CPU transforms the eye once so the
 ///     shader and the reference evaluator read the same float32 coordinates.
 /// </remarks>
 internal static class ScenePaletteLightConstants
 {
     /// <summary>The number of 32-bit root constants.</summary>
-    internal const int Count = 48;
+    internal const int Count = 53;
 
     /// <summary>Draw flag: inspection pass.</summary>
     internal const uint Inspection = 1;
@@ -60,11 +60,16 @@ internal static class ScenePaletteLightConstants
     /// <param name="instanceLevel">The CPU-evaluated Instance post level.</param>
     /// <param name="instanceFlags">The instance flags.</param>
     /// <param name="captureWidth">The capture target's width, zero without capture.</param>
-    /// <returns>The 48 words.</returns>
+    /// <param name="lensFade">The fade from the stored depth scale to the camera projection.</param>
+    /// <param name="lensAhead">The bend axis, or zero to use the camera forward.</param>
+    /// <param name="lensArtFade">The fade from the art-mapped side texture to the geometric texture.</param>
+    /// <param name="viewportTranslation">Visible-surface to pass-pixel translation, zero for full frames.</param>
+    /// <returns>The 53 words.</returns>
     internal static uint[] Pack(Matrix4x4 viewProjection, Matrix4x4 engineFromWorld, Vector3 eyeWorld,
         Vector3 forwardWorld, Vector3 eyeEngine, uint drawFlags, uint state, uint material, uint faceTable,
         uint placementFaces, uint placementLights, uint instanceWord, int instanceRow, int instanceLevel,
-        uint instanceFlags, uint captureWidth)
+        uint instanceFlags, uint captureWidth, float lensFade = 0f, Vector3 lensAhead = default, float lensArtFade = 0f,
+        Vector2 viewportTranslation = default)
     {
         var words = new uint[Count];
         var m = viewProjection;
@@ -91,7 +96,11 @@ internal static class ScenePaletteLightConstants
         words[28] = BitConverter.SingleToUInt32Bits(eyeWorld.X);
         words[29] = BitConverter.SingleToUInt32Bits(eyeWorld.Y);
         words[30] = BitConverter.SingleToUInt32Bits(eyeWorld.Z);
-        words[31] = drawFlags;
+        // A click pass translates the viewport by minus the original 2x2 quad's origin. Only its phase
+        // modulo four is needed to recover the full-frame Bayer cell in either pixel shader.
+        var phaseX = unchecked((uint)-(int)viewportTranslation.X) & 3u;
+        var phaseY = unchecked((uint)-(int)viewportTranslation.Y) & 3u;
+        words[31] = drawFlags | (phaseX << 6) | (phaseY << 8);
         words[32] = BitConverter.SingleToUInt32Bits(forwardWorld.X);
         words[33] = BitConverter.SingleToUInt32Bits(forwardWorld.Y);
         words[34] = BitConverter.SingleToUInt32Bits(forwardWorld.Z);
@@ -108,6 +117,11 @@ internal static class ScenePaletteLightConstants
         words[45] = unchecked((uint)instanceLevel);
         words[46] = instanceFlags;
         words[47] = captureWidth;
+        words[48] = BitConverter.SingleToUInt32Bits(lensFade);
+        words[49] = BitConverter.SingleToUInt32Bits(lensAhead.X);
+        words[50] = BitConverter.SingleToUInt32Bits(lensAhead.Y);
+        words[51] = BitConverter.SingleToUInt32Bits(lensAhead.Z);
+        words[52] = BitConverter.SingleToUInt32Bits(lensArtFade);
         return words;
     }
 }

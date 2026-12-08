@@ -114,6 +114,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundUploadState.cs" Link="Scenes/SceneScreenBackgroundUploadState.cs" />
     <!-- The palette light route's plan, arena, constants, input layouts and pipeline declarations are portable; its native owner needs the renderer. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightRoutePlan.cs" Link="Scenes/ScenePaletteLightRoutePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightLensEvaluation.cs" Link="Scenes/ScenePaletteLightLensEvaluation.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightGpuData.cs" Link="Scenes/ScenePaletteLightGpuData.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightInputLayout.cs" Link="Scenes/ScenePaletteLightInputLayout.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightPipelines.cs" Link="Scenes/ScenePaletteLightPipelines.cs" />

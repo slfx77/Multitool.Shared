@@ -10,6 +10,22 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Pins the program's identity and the validation rules V2 to V9, each with its near miss.</summary>
 public sealed class ScenePaletteLightProgramTests
 {
+    /// <summary>Only opting in to the lens door changes the package 1 program's canonical identity.</summary>
+    [Fact]
+    public void LensDoorChangesTheExistingProgramDigestOnlyWhenEnabled()
+    {
+        var (_, _, imageDigest) = Png(2, 2, static (x, y) => x + y);
+        var original = ConstantProgram(imageDigest, ScenePaletteLightValue.FromLiteral(3));
+        ScenePaletteLightProgram Copy(bool door) => new(original.Rule, original.Environment, original.BaseImageDigest,
+            original.Row, original.Output, original.RowTable, original.Post, original.TransparentIndex, lensDoor: door);
+
+        Assert.False(original.LensDoor);
+        Assert.Equal(original.Digest, Copy(false).Digest);
+        var enabled = Copy(true);
+        Assert.True(enabled.LensDoor);
+        Assert.NotEqual(original.Digest, enabled.Digest);
+    }
+
     /// <summary>Two separately built equal programs share a digest; one changed literal does not (no reference equality).</summary>
     [Fact]
     public void DigestIsCanonical()

@@ -83,6 +83,8 @@ public sealed class ScenePaletteLightDepthScaleTests
         Assert.Null(plain.DepthScale);
         Assert.NotEqual(plain.Digest, scaled.Digest);
         Assert.NotEqual(scaled.Digest, mapped.Digest);
+        Assert.NotEqual(mapped.Digest, Environment(image, Scale().WithArtMap(ArtMap(digest, 175f, 156f))).Digest);
+        Assert.NotEqual(mapped.Digest, Environment(image, Scale().WithArtMap(ArtMap(digest, 176f, 155f))).Digest);
         Assert.NotNull(mapped.DepthScale!.ArtMap);
     }
 
@@ -115,15 +117,66 @@ public sealed class ScenePaletteLightDepthScaleTests
         Assert.NotNull(map.Coordinate(94.5f, 60f, false));
     }
 
+    /// <summary>The partial fade uses the stored strength for sizes and the camera fade for lighting depth.</summary>
+    [Fact]
+    public void FadeBlendsTheLensWithTheOrdinaryProjection()
+    {
+        var scale = new ScenePaletteLightDepthScale(0.5f, 100f, 0f, 12f, 0f, 16f, 0f,
+            20f, 1f, 8f, -4f, Vector3.UnitY, "fixture.fade");
+
+        Assert.Equal(scale.Scales(10f), scale.Scales(10f, 0f));
+        Assert.Equal(scale.Project(2f, 3f, 10f), scale.Project(2f, 3f, 10f, 8f, 0f));
+        Assert.Equal((10.75f, 12.25f), scale.Scales(10f, 0.25f));
+        var (right, down, depth) = scale.Project(2f, 3f, 10f, 8f, 0.25f);
+        Assert.Equal(24.5f, right);
+        Assert.Equal(-38.25f, down);
+        Assert.Equal(0.25f * 8f + 0.75f * (100f / 10.75f), depth, 5);
+        Assert.Equal((20f, -30f, 8f), scale.Project(2f, 3f, 10f, 8f, 1f));
+        Assert.Equal((20f, -30f, 8f), scale.Project(2f, 3f, 10f, 8f, float.NaN));
+        Assert.Equal((400f, 400f), scale.Scales(0.25f, 1f));
+        Assert.Equal((400f, -800f, 0.2f), scale.Project(1f, 2f, 0.25f, 0.2f, 1f));
+        Assert.Equal(scale.Scales(1f), scale.Scales(0.25f, 0f));
+        var near = scale.Project(1f, 2f, 0.25f, 0.2f, 0.5f);
+        Assert.Equal(320f, near.Right);
+        Assert.Equal(-636f, near.Down);
+        Assert.Equal(0.1f + 0.5f * (100f / 78f), near.Depth, 5);
+    }
+
+    /// <summary>The art window starts at zero and excludes the first pixel beyond either dimension.</summary>
+    [Fact]
+    public void OriginalArtWindowUsesBothHalfOpenBounds()
+    {
+        var map = ArtMap(new string('a', 64));
+        Assert.True(map.InWindow(0f, 0f));
+        Assert.True(map.InWindow(175.999f, 155.999f));
+        Assert.False(map.InWindow(-0.001f, 0f));
+        Assert.False(map.InWindow(0f, -0.001f));
+        Assert.False(map.InWindow(176f, 0f));
+        Assert.False(map.InWindow(0f, 156f));
+        Assert.False(map.InWindow(float.NaN, 1f));
+    }
+
+    /// <summary>Every word used to bound original art has a positive finite extent.</summary>
+    [Theory]
+    [InlineData(0f, 1f)]
+    [InlineData(1f, -1f)]
+    [InlineData(float.NaN, 1f)]
+    [InlineData(1f, float.PositiveInfinity)]
+    public void ArtWindowRequiresPositiveFiniteDimensions(float width, float height)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => ArtMap(new string('a', 64), width, height));
+    }
+
     private static ScenePaletteLightDepthScale Scale()
     {
         return new ScenePaletteLightDepthScale(1f, 300f, 25f, 2f, 0.002f, 2f, 0.002f, 500f, 10f, 3f, -4f,
             Vector3.UnitY, "fixture.depth-scale");
     }
 
-    private static ScenePaletteLightArtMap ArtMap(string digest)
+    private static ScenePaletteLightArtMap ArtMap(string digest, float width = 176f, float height = 156f)
     {
-        return new ScenePaletteLightArtMap(digest, 88f, 78f, -36f, 1f, 58f, 41f, 1f, 86f, 0.5f, -0.5f, 1f, 90f);
+        return new ScenePaletteLightArtMap(digest, 88f, 78f, -36f, 1f, 58f, 41f, 1f, 86f, 0.5f, -0.5f, 1f, 90f,
+            width, height);
     }
 
     private static ScenePaletteLightEnvironment Environment(ScenePaletteIndexImage image,

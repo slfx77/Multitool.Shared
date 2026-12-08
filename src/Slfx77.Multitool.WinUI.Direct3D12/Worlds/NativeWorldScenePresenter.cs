@@ -164,7 +164,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         ArgumentNullException.ThrowIfNull(graphics);
         _options = options ?? new NativeWorldScenePresenterOptions();
         UsePreferredAspectRatio = _options.UsePreferredAspectRatio;
-        NativeSceneColorPolicy.ValidateProgram(_options.ColorDomain, _options.DrawRouteFactory is not null);
+        _options.ValidateForPresenter();
         SceneView.Configure(graphics);
         SceneView.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
         SceneView.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -318,6 +318,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <inheritdoc />
     /// <summary>Gets the retained viewport root for the host to mount; ownership remains with this presenter.</summary>
     public FrameworkElement View => _root;
+
+    /// <inheritdoc />
+    public void FocusViewport() => (SceneView.Content as Control)?.Focus(FocusState.Programmatic);
 
     /// <inheritdoc />
     /// <summary>Gets the retained camera and display settings panel without transferring its ownership.</summary>
@@ -818,7 +821,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var composed = map.Document;
             // World cameras, placements and collision already share these exact source-coordinate numbers.
             var replaced = await SceneView.ReplaceAsync(
-                _ => Task.FromResult(_options.CreateInput(composed)), preparation,
+                _ => Task.FromResult(_options.CreateInput(composed, document)), preparation,
                 appearance, Limits, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             if (!replaced)

@@ -2,8 +2,10 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Caching;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Direct3D12.Worlds;
@@ -201,6 +203,59 @@ public sealed class NativeSceneColorPolicyTests
         Assert.Throws<NotSupportedException>(() => missingProgram.CreateInput(document));
     }
 
+    /// <summary>A reusable factory admits display space and each deferred input retains its scene and lens.</summary>
+    [Fact]
+    public async Task DisplaySpaceWorldCanUseTheSceneFactoryAlone()
+    {
+        var document = Fixture();
+        var first = World(new TestLens());
+        var second = World(new TestLens());
+        var calls = new List<WorldSceneDocument>();
+        var options = new NativeWorldScenePresenterOptions
+        {
+            ColorDomain = NativeSceneColorDomain.DisplaySrgbOpaque,
+            SceneDrawRouteFactory = (actualScene, composed) =>
+            {
+                Assert.Same(document, composed);
+                calls.Add(actualScene);
+                return new DeclarationOnlyRoute(composed);
+            }
+        };
+        options.ValidateForPresenter();
+        Assert.True(options.HasApplicationRoute);
+        await using var firstInput = options.CreateInput(document, first);
+        await using var secondInput = options.CreateInput(document, second);
+        Assert.Equal(NativeSceneColorDomain.DisplaySrgbOpaque, firstInput.ColorDomain);
+        Assert.Empty(calls);
+        using var secondRoute = secondInput.DrawRouteFactory!();
+        using var firstRoute = firstInput.DrawRouteFactory!();
+        Assert.Same(document, firstRoute.Document);
+        Assert.Same(document, secondRoute.Document);
+        Assert.Equal([second, first], calls);
+        Assert.NotSame(calls[0].PaletteLightLens, calls[1].PaletteLightLens);
+        Assert.Throws<ArgumentNullException>(() => options.CreateInput(document));
+
+        static WorldSceneDocument World(TestLens control) =>
+            new(new MapCoordinateSpace("world", null, "units"), Vector3.UnitY, SceneUnits.Unknown,
+                new Bounds3(-Vector3.One, Vector3.One)) { PaletteLightLens = control };
+    }
+
+    /// <summary>Ambiguous factories refuse at presenter admission and name the two competing options.</summary>
+    [Fact]
+    public void WorldFactoryValidationNamesBothConflictingOptions()
+    {
+        var options = new NativeWorldScenePresenterOptions
+        {
+            DrawRouteFactory = model => new DeclarationOnlyRoute(model),
+            SceneDrawRouteFactory = (_, model) => new DeclarationOnlyRoute(model)
+        };
+        var error = Assert.Throws<ArgumentException>(options.ValidateForPresenter);
+        Assert.Contains(nameof(options.DrawRouteFactory), error.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(options.SceneDrawRouteFactory), error.Message, StringComparison.Ordinal);
+        var missing = new NativeWorldScenePresenterOptions { ColorDomain = NativeSceneColorDomain.DisplaySrgbOpaque };
+        Assert.Throws<NotSupportedException>(missing.ValidateForPresenter);
+    }
+
     /// <summary>Each composition gets its own declared clear; missing declarations use the unchanged configured default.</summary>
     [Fact]
     public void WorldBackgroundUsesExactCompositionAndRejectsInvalidColors()
@@ -305,6 +360,11 @@ public sealed class NativeSceneColorPolicyTests
                 new SceneMaterial("hidden", Vector4.One),
                 new SceneMaterial("other", Vector4.One) { TransmissionFactor = .5f }
             ]);
+    }
+
+    private sealed class TestLens : IScenePaletteLightLensControl
+    {
+        public ScenePaletteLightLensState Evaluate(in ScenePaletteLightLensFrame frame) => default;
     }
 
     /// <summary>A resource-free declaration used only to observe the actual world input factory's identity and timing.</summary>

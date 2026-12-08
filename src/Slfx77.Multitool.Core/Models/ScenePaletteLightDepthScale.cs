@@ -26,10 +26,10 @@ namespace Slfx77.Multitool.Core.Models;
 ///     </para>
 ///     <para>
 ///         The program's view depth (the fade and every light term that reads depth) becomes F / s_h,t(d) times the
-///         engine scale: the depth at which the real lens draws a thing at the size the scale draws it. Only the
-///         palette light route applies it: a draw without a program is not moved, and CPU evaluation
-///         (<see cref="ScenePaletteLightPoint" />) and picking do not model it. It is exact for a camera that is level
-///         and unturned against <see cref="Up" />; the consumer states the camera it pairs with.
+///         engine scale. A per-draw fade blends this lighting depth back to ordinary camera depth. The palette light
+///         route applies the same bend in its color and inspection passes. The CPU light evaluator uses the depth
+///         supplied in <see cref="ScenePaletteLightPoint" />. The authored projection is exact for a level camera
+///         aligned with the lens frame.
 ///     </para>
 /// </remarks>
 public sealed class ScenePaletteLightDepthScale
@@ -185,14 +185,69 @@ public sealed class ScenePaletteLightDepthScale
     /// <returns>The screen offsets right and down and the program's view depth before the engine scale.</returns>
     public (float Right, float Down, float Depth) Project(float x, float y, float d)
     {
-        var (h, v) = Scales(d);
-        return (Strength * ShiftX + x * h, Strength * ShiftY - y * v, ReferenceFocal / h);
+        return Project(x, y, d, d, 0f);
+    }
+
+    /// <summary>Projects a point in the level lens frame and blends its lighting depth with the camera depth.</summary>
+    /// <param name="x">The coordinate along the lens frame's right axis.</param>
+    /// <param name="y">The up coordinate.</param>
+    /// <param name="d">The positive depth along the level lens axis.</param>
+    /// <param name="viewDepth">The eye-relative position dotted with the camera's forward direction.</param>
+    /// <param name="fade">Zero retains the depth scale. One uses the ordinary perspective scale and camera depth.</param>
+    /// <returns>Screen offsets in the level lens frame and the lighting depth before engine scaling.</returns>
+    /// <remarks>At zero fade the offsets retain the historical near-depth hold. With a partial fade the bend is
+    /// held at the near depth, then projected at the point's positive depth as in the vertex shader.</remarks>
+    public (float Right, float Down, float Depth) Project(float x, float y, float d, float viewDepth, float fade)
+    {
+        var blend = NormalizeFade(fade);
+        var strength = Strength * (1f - blend);
+        var (h, v) = Scales(d, blend);
+        var lensDepth = ReferenceFocal / h;
+        var depth = blend switch
+        {
+            0f => lensDepth,
+            1f => viewDepth,
+            _ => blend * viewDepth + (1f - blend) * lensDepth
+        };
+        var right = strength * ShiftX + x * h;
+        var down = strength * ShiftY - y * v;
+        if (blend is > 0f and < 1f && d > 0f && d < NearDepth)
+        {
+            var nearRatio = NearDepth / d;
+            right *= nearRatio;
+            down *= nearRatio;
+        }
+
+        return (right, down, depth);
     }
 
     /// <summary>The blended scales s_h,t and s_v,t at a depth (see the type remarks).</summary>
     /// <param name="d">The level forward depth.</param>
     /// <returns>The horizontal and vertical scales in view pixels a unit.</returns>
     public (float Horizontal, float Vertical) Scales(float d)
+    {
+        return Scales(d, 0f);
+    }
+
+    /// <summary>Returns the depth-dependent horizontal and vertical scales at the given draw fade.</summary>
+    /// <param name="d">The level forward depth.</param>
+    /// <param name="fade">Fade from the stored strength to ordinary perspective, clamped to [0, 1]. NaN selects 1.</param>
+    public (float Horizontal, float Vertical) Scales(float d, float fade)
+    {
+        var blend = NormalizeFade(fade);
+        if (blend == 1f && d > 0f)
+        {
+            // The renderer bypasses the entire bend at full fade, including its near-depth hold.
+            var perspective = ReferenceFocal / d;
+            return (perspective, perspective);
+        }
+
+        return ScalesAtStrength(d, Strength * (1f - blend));
+    }
+
+    private static float NormalizeFade(float fade) => float.IsNaN(fade) ? 1f : Math.Clamp(fade, 0f, 1f);
+
+    private (float Horizontal, float Vertical) ScalesAtStrength(float d, float strength)
     {
         var depth = MathF.Max(d, NearDepth);
         var full = depth + Clearance;
@@ -210,7 +265,7 @@ public sealed class ScenePaletteLightDepthScale
         }
 
         var real = ReferenceFocal / depth;
-        return ((1f - Strength) * real + Strength * h, (1f - Strength) * real + Strength * v);
+        return ((1f - strength) * real + strength * h, (1f - strength) * real + strength * v);
     }
 
     /// <summary>Writes the canonical serialization.</summary>

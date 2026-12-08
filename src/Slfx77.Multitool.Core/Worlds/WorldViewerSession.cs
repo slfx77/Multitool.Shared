@@ -28,6 +28,12 @@ public sealed class WorldViewerSession
     /// <summary>Gets whether both presentations are shown; <see cref="View" /> remains the active one.</summary>
     public bool IsSplitView { get; private set; }
 
+    /// <summary>Gets whether the scene pane is showing its registered cover.</summary>
+    public bool IsCoverShown { get; private set; }
+
+    /// <summary>Gets whether a cover choice still needs to be reported when the view's focus settles.</summary>
+    public bool HasPendingCoverChange { get; private set; }
+
     /// <summary>Gets the current request, which every new catalog and every opened entry advances.</summary>
     public long Request { get; private set; }
 
@@ -72,6 +78,7 @@ public sealed class WorldViewerSession
     public long Reset(WorldCatalog? catalog)
     {
         Catalog = catalog;
+        TrySetCover(false);
         Entry = null;
         View = WorldCapabilities.None;
         IsSplitView = false;
@@ -88,6 +95,14 @@ public sealed class WorldViewerSession
     /// <exception cref="ArgumentException">The entry is not part of the current catalog or offers no view.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The requested view is not exactly one view flag.</exception>
     public long BeginEntry(WorldEntry entry, WorldCapabilities? requestedView)
+        => BeginEntry(entry, requestedView, coverOffered: false);
+
+    /// <summary>Opens an entry, keeping a shown cover only when the new entry opens in its offered scene.</summary>
+    /// <param name="entry">An entry from the open catalog.</param>
+    /// <param name="requestedView">One requested view, or null for the default.</param>
+    /// <param name="coverOffered">Whether the new entry offers the registered cover.</param>
+    /// <returns>The new entry request.</returns>
+    public long BeginEntry(WorldEntry entry, WorldCapabilities? requestedView, bool coverOffered)
     {
         ArgumentNullException.ThrowIfNull(entry);
         if (Catalog is null || !Catalog.TryGetEntry(entry.Id, out var known) || !ReferenceEquals(known, entry))
@@ -103,6 +118,10 @@ public sealed class WorldViewerSession
 
         Entry = entry;
         View = view;
+        if (view != WorldCapabilities.Scene3D || !coverOffered)
+        {
+            TrySetCover(false);
+        }
         IsSplitView = false;
         SelectedElementId = null;
         PendingFocus = null;
@@ -135,6 +154,38 @@ public sealed class WorldViewerSession
     {
         RequireView(view, nameof(view));
         return Entry is { } entry && (entry.Capabilities & view) != 0;
+    }
+
+    /// <summary>Changes the cover flag while retaining the active pane and any pending focus.</summary>
+    /// <param name="shown">Whether the scene pane shows its cover.</param>
+    /// <returns>False when a shown cover is requested without an entry offering a scene.</returns>
+    public bool TrySetCover(bool shown)
+    {
+        if (shown && Entry is not { HasScene3D: true })
+        {
+            return false;
+        }
+
+        if (IsCoverShown != shown)
+        {
+            IsCoverShown = shown;
+            HasPendingCoverChange = true;
+        }
+
+        return true;
+    }
+
+    /// <summary>Consumes one coalesced change once the current view's focus has been applied or dropped.</summary>
+    /// <returns>True once per settled change, including a superseded change with no net difference.</returns>
+    public bool TryTakeSettledCoverChange()
+    {
+        if (!HasPendingCoverChange || PendingFocus is not null)
+        {
+            return false;
+        }
+
+        HasPendingCoverChange = false;
+        return true;
     }
 
     /// <summary>Changes only the layout, preserving the active pane, request, selection and pending focus.</summary>

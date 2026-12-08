@@ -742,16 +742,31 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   rejected before replacing the old cover. The wrapper measures as the scene alone and
   clips the cover to that rectangle, so even oversized content cannot enlarge the native
   viewport or overlap the toolbar and inspector. The application retains its element's
-  alignment, visibility, hit testing, focus policy and resource ownership; the host does
-  not move focus or dispose the element. An interactive cover must manage its own focus;
-  a visual-only cover can opt out of hit testing.
-  The cover is visible only while this host is active and its open entry is in 3D. It
+  alignment, visibility, hit testing and resource ownership. Installing the element leaves keyboard focus in place.
+  A visual-only cover can opt out of hit testing. Without a registered cover mode the cover
+  is visible while this host is active and the scene is shown. It
   stays attached across same-entry 2D/3D and inspector/settings changes, and is detached
   when the entry/source retires. Install the next entry's cover from `EntryChanged`.
   Disposal detaches it synchronously before asynchronous retirement, including a failed
   retirement that must be retried. Native rendering and programmatic camera updates
   continue underneath; native captures and exports contain the underlying scene, not
   the XAML cover. Applications need not inspect or modify the presenter's private root.
+- To offer the cover as a selectable view, register a `WorldSceneCoverMode` with
+  `SetSceneCoverMode`. The selector reads the application's localized caption when refreshed. An
+  offered entry gains `World.ViewMode.Cover` and, when split is offered and supported, `World.ViewMode.SplitCover`
+  (“2D + {caption}”). Other entries keep the ordinary choices. The optional `canChoose` veto runs only
+  when committing a cover choice, including a programmatic `TrySetSceneCover(split)`. A refusal
+  restores the selected item and preserves the view, focus and events.
+- With a mode registered, the cover shows when `IsSceneCoverShown` is set and the scene is visible.
+  A cover choice sets the flag before `ModeChanged`. Selecting ordinary 2D, 3D or 2D + 3D clears it.
+  The public `TrySetMode` clears it and `TrySetSplitView` preserves it. Opening an offered entry in
+  3D retains a cover choice. Opening it in 2D or opening an entry without the offer clears the choice.
+  An `EntryChanged` handler sees the new entry, its opening mode and the resulting cover flag.
+- `CoverModeChanged` reports the settled change once, after focus is applied or abandoned. With no
+  pending transfer the event can run during the request. A failed load, presenter fault or refused camera
+  also settles the choice. Changes superseded during a pending transfer coalesce. A committed cover choice
+  moves keyboard focus into the cover. Leaving it returns focus to the scene viewport when it is shown.
+  The underlying scene continues rendering and can receive the transferred camera.
 - The host is `IAsyncDisposable`: it owns the presenters its factory returns and awaits
   their native retirement.
 - Scene warnings (October 19, 2026, an owner request: "way too much verbose information at the
@@ -1034,7 +1049,12 @@ The same source delay, per-load pixel painting, faults, alpha declarations and t
 program selects (`WorldScenePaletteLightStreams.Restore`), and names every placement root through
 `WorldScenePlacementName.Format(instanceId, ordinal)`: "{InstanceId:X16}#{Ordinal}", the full occurrence identity a
 palette light route maps to its placement record (one instance id can be placed more than once). A composed document
-carrying restored streams needs a draw route factory. See [palette-light-tables.md](palette-light-tables.md).
+carrying restored streams needs a draw route factory. A presenter can use
+`NativeWorldScenePresenterOptions.SceneDrawRouteFactory` to select a route with the current
+`WorldSceneDocument` as well as the composed model. Configure one route factory per presenter.
+The palette-light implementation reads the borrowed `WorldSceneDocument.PaletteLightLens` when
+creating each scene's route. Offscreen captures can supply that same control explicitly.
+See [palette-light-tables.md](palette-light-tables.md).
 
 ## Cell grid draw plan and cell bounds
 

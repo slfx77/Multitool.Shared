@@ -34,6 +34,16 @@ public sealed class NativeWorldScenePresenterOptions
     /// </remarks>
     public Func<ModelDocument, INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
 
+    /// <summary>Creates an application route for a world scene and its exact composed model on the native owner thread.</summary>
+    /// <remarks>
+    ///     Set one route factory per presenter. Each invocation creates a fresh route with the lifetime described by
+    ///     <see cref="DrawRouteFactory" />.
+    /// </remarks>
+    public Func<WorldSceneDocument, ModelDocument, INativeSceneDrawRoute>? SceneDrawRouteFactory { get; init; }
+
+    /// <summary>Whether the presenter has an application draw route for its color, scheduling and texture policies.</summary>
+    internal bool HasApplicationRoute => DrawRouteFactory is not null || SceneDrawRouteFactory is not null;
+
     /// <summary>Builds immutable scheduling data for each exact composed document inside its existing generation.</summary>
     /// <remarks>
     ///     The synchronous factory creates data only and acquires no source/native owner. Return null for a composition
@@ -189,6 +199,18 @@ public sealed class NativeWorldScenePresenterOptions
                 "The background factory must return finite linear RGB in the unit interval.");
     }
 
+    /// <summary>Validates the fixed route and color policy shared by every scene this presenter displays.</summary>
+    internal void ValidateForPresenter()
+    {
+        if (DrawRouteFactory is not null && SceneDrawRouteFactory is not null)
+        {
+            throw new ArgumentException(
+                $"Specify only one of {nameof(DrawRouteFactory)} and {nameof(SceneDrawRouteFactory)}.");
+        }
+
+        NativeSceneColorPolicy.ValidateProgram(ColorDomain, HasApplicationRoute);
+    }
+
     /// <summary>Retains the ordinary composed source domain and defers application program creation until native preparation.</summary>
     /// <param name="document">The complete immutable composition already retained by the existing presenter.</param>
     /// <returns>A source-coordinate input that owns no additional source or native resource.</returns>
@@ -196,13 +218,32 @@ public sealed class NativeWorldScenePresenterOptions
     /// <exception cref="NotSupportedException">Display-space output lacks an application program.</exception>
     internal NativeSceneInput CreateInput(ModelDocument document)
     {
+        return CreateInput(document, null);
+    }
+
+    /// <summary>Retains the scene and the exact composition together for deferred native route creation.</summary>
+    /// <param name="document">The composed model.</param>
+    /// <param name="scene">The world scene that supplied the composition. Required by a scene-aware factory.</param>
+    /// <returns>A source-coordinate input with the configured scheduling, textures and display blends.</returns>
+    internal NativeSceneInput CreateInput(ModelDocument document, WorldSceneDocument? scene)
+    {
         ArgumentNullException.ThrowIfNull(document);
         _ = NativeSceneDepthPolicy.TargetFormat(DepthFormat);
-        var factory = DrawRouteFactory;
-        NativeSceneColorPolicy.ValidateProgram(ColorDomain, factory is not null);
-        if (factory is null && (DrawScheduleFactory is not null || ApplicationTexturesFactory is not null))
+        ValidateForPresenter();
+        if (!HasApplicationRoute && (DrawScheduleFactory is not null || ApplicationTexturesFactory is not null))
         {
             throw new NotSupportedException("World scheduling or textures require an application route.");
+        }
+
+        Func<INativeSceneDrawRoute>? factory = null;
+        if (SceneDrawRouteFactory is { } sceneFactory)
+        {
+            ArgumentNullException.ThrowIfNull(scene);
+            factory = () => sceneFactory(scene, document);
+        }
+        else if (DrawRouteFactory is { } documentFactory)
+        {
+            factory = () => documentFactory(document);
         }
 
         var schedule = DrawScheduleFactory?.Invoke(document);
@@ -211,7 +252,7 @@ public sealed class NativeWorldScenePresenterOptions
         return factory is null
             ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex, depthFormat: DepthFormat,
                 displayBlends: displayBlends)
-            : NativeSceneInput.CreateInSourceCoordinates(document, () => factory(document),
+            : NativeSceneInput.CreateInSourceCoordinates(document, factory,
                 document.DefaultSceneIndex, ColorDomain, null, schedule, DepthFormat, applicationTextures,
                 displayBlends);
     }

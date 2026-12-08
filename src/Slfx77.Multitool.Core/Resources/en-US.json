@@ -664,6 +664,7 @@
   "World.ViewMode.Map2D": "2D map",
   "World.ViewMode.Scene3D": "3D scene",
   "World.ViewMode.Split": "2D + 3D",
+  "World.ViewMode.SplitCover": "2D + {0}",
   "World.ViewSplitter": "Resize map and scene",
   "World.Viewer": "World view",
   "World.Progress": "Loading",

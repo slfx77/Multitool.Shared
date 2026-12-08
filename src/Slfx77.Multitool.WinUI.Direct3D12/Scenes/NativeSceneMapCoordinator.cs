@@ -102,7 +102,7 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
         _coordinates = coordinates;
         _request = state.RequestIdentity;
         _sourceCancellation = cancellationToken;
-        _hasAnimation = state.Document!.Animations.Count != 0;
+        _hasAnimation = NativeSceneAnimationPresence.OffersControls(state.Document!, state.AnimationTimeline);
         _preview.ViewMode.Visibility = Visibility.Visible;
     }
 

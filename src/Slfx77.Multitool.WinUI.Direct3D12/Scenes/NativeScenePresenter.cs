@@ -744,6 +744,11 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             }
 
             RequireCurrent(operation, cancellationToken);
+            if (!NativeSceneAnimationPresence.OffersControls(presentation.Document, timeline))
+            {
+                return;
+            }
+
             _animationControls.BindTimeline(_view, timeline, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             _animationControls.Visibility = Visibility.Visible;

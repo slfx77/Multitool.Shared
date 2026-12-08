@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Owned BMT adaptation; see NOTICE.md in this folder for source provenance. -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Browsing.AssetTreePane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing"
+    xmlns:controls="using:Slfx77.Multitool.WinUI.Controls">
+    <!--  BMT's asset tree column (AssetBrowserTab.xaml:82-159), the content of AssetBrowserLayout's tree pane, which
+          supplies the card, the title and the collapse strip: the tree, two status lines, Open archive and Up one level.
+          The captions come from the shared catalog in code (Initialize).  -->
+    <Grid x:Name="PaneRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!--  A double-click on a container (an archive, a disc or floppy image, an installer set's header) opens it as
+              the Open archive button below does; Up one level returns to the folder.  -->
+        <TreeView
+            x:Name="AssetTreeView"
+            Grid.Row="0"
+            SelectionMode="Single"
+            DoubleTapped="AssetTreeView_DoubleTapped"
+            VerticalAlignment="Stretch">
+            <!--  Each row's content is an AssetTreeRow: the source's node, its name, whether its check is enabled and
+                  its committed check state.  -->
+            <TreeView.ItemTemplate>
+                <DataTemplate x:DataType="TreeViewNode">
+                    <Grid ColumnSpacing="8" VerticalAlignment="Center"
+                          AutomationProperties.Name="{x:Bind ((browsing:AssetTreeRow)Content).Name}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox IsThreeState="True"
+                                  controls:CheckBoxState.Value="{x:Bind ((browsing:AssetTreeRow)Content).IsChecked, Mode=OneWay}"
+                                  Tag="{x:Bind Content}" Loaded="RowCheckBox_Loaded" Click="RowCheckBox_Click"
+                                  IsEnabled="{x:Bind ((browsing:AssetTreeRow)Content).IsCheckable}"
+                                  AutomationProperties.Name="{x:Bind ((browsing:AssetTreeRow)Content).Name}"
+                                  Padding="0" MinWidth="0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind ((browsing:AssetTreeRow)Content).Name}"
+                                   VerticalAlignment="Center" TextLineBounds="Tight" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </DataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+
+        <StackPanel Grid.Row="1" Margin="8" Spacing="2">
+            <TextBlock x:Name="AssetTreeSourceText" TextTrimming="CharacterEllipsis"
+                       ToolTipService.ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                       Style="{StaticResource MultitoolTabSubtitleStyle}" />
+            <TextBlock x:Name="AssetTreeStatusText" TextTrimming="CharacterEllipsis"
+                       ToolTipService.ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                       Style="{StaticResource MultitoolTabSubtitleStyle}" />
+        </StackPanel>
+
+        <!--  The two buttons' labels are TextBlocks that end in an ellipsis where a large text size does not fit the pane
+              (a Button's own content neither trims nor wraps); the full label is the button's accessible name.  -->
+        <Button x:Name="OpenSelectedArchiveButton"
+                Grid.Row="2"
+                Margin="8,0,8,8"
+                HorizontalAlignment="Stretch"
+                IsEnabled="False"
+                Click="OpenSelectedArchive_Click">
+            <TextBlock x:Name="OpenSelectedArchiveLabel" TextTrimming="CharacterEllipsis" />
+        </Button>
+
+        <!--  Up one level (Alt+Up): from the level the gallery lists, its parent in the tree; at the tree's root inside a
+              container opened from a folder, that folder (ContainerExitName); disabled at the root of what was opened.
+              Shown while a tree is shown or a way back exists; its help text names where it goes, or why it is
+              disabled.  -->
+        <Button x:Name="UpOneLevelButton"
+                Grid.Row="3"
+                Margin="8,0,8,8"
+                HorizontalAlignment="Stretch"
+                Visibility="Collapsed"
+                IsEnabled="False"
+                Click="UpOneLevel_Click">
+            <TextBlock x:Name="UpOneLevelLabel" TextTrimming="CharacterEllipsis" />
+        </Button>
+    </Grid>
+</UserControl>

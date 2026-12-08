@@ -84,3 +84,39 @@ preserved. BMT's gallery request and order index (`AssetGalleryRequest.cs`,
 `AssetGalleryOrderIndex.cs`) stay in BMT: each host orders its own nodes and
 publishes the result.
 `Core.Tests/LazyTileCollectionTests.cs` is newly authored for the generic form.
+
+# Asset tree rule provenance
+
+`BrowserTreeChecks.cs`, `BrowserTreeStatus.cs`, `BrowserTreeUp.cs` and
+`BrowserTreeUpChoice.cs` lift the asset tree's check, status-line and Up one level
+rules from BethesdaMultitool into Shared, generic over the application's own node
+type. Donor checkpoint:
+`a7d681a84a9aa2b29f342e483829e0409b8b92fc`. The donors originated with `slfx77`,
+and BethesdaMultitool is itself 0BSD. These SHA-256 values describe immutable Git
+blobs at that checkpoint:
+
+| Donor path | Lifted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetBrowserTab.Selection.cs` | the click's admission (a current owner and node) and its single command | `4465a942a8c78e0571ca3778d81fd55d73181c4f2305e4eb9750d72a71cc95f2` |
+| `src/BethesdaMultitool/Core/AssetBrowse/AssetTreeSelection.cs` | `SetChecked`: the native box's mixed step clears | `f0ac54c1ab97bc1d75a014aaa257b214a9082e02855894a033294670aa3650ba` |
+| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetBrowserTab.TypeFilter.cs` | `UpdateTreeStatus`: shown of total while a filter hides files, else the count | `f03e7cb19883a614ca070aee011e21ddf58837ea4c11fd2d3bdfbfa34be031c9` |
+| `src/BethesdaMultitool/Strings/en-US/Resources.resw` | `AssetTree_OneFileLine`, `AssetTree_FileCountLine`, `AssetTree_FilteredCountLine`, `AssetTree_NoSource.Text`, `Assets_Tree`, `Assets_OpenArchiveLabel` as the `Browser.Tree*` strings of `Resources/en-US.json` | `3790dc777b4844aeb498cf1cb91a8292c4319f562721fc0a5a17d294647627e2` |
+| `src/BethesdaMultitool/Core/AssetBrowse/ExploreLevels.cs` | the `LeaveContainer` branch of `Offer` and its visibility rule (hidden with no tree and no way back), and `ExploreLevelOffer` as `BrowserTreeUpChoice` | `f86165b51d63945e487873cc8ebba5e3dd399fe42b0873b6610c674a2998271e` |
+| `tests/BethesdaMultitool.Tests/Core/AssetBrowse/ExploreLevelsTests.cs` | `AtTheTop_NothingIsAbove`, `ContainerRoot_LeavesForTheHoldingFolder`, `InsideAContainer_StaysInsideItUntilItsRoot` and `NoTree_KeepsTheWayBackOnly` as `Core.Tests/BrowserTreeUpTests.cs` | `2457752a379340fd02b196d7816dcef68388a682ac79ddd00f0684d38115ea2f` |
+
+The extraction replaces `AssetNode` and BMT's prepared selection with
+`AssetCheckSelection<TNode>` and an explicit owner argument, and refuses a
+retired opening or a foreign node by returning false where BMT's handler
+returned early. Propagation stays the owner's. `IBrowserTreeSource.cs` is newly
+authored over these rules and the existing `BrowserLevels`; it copies no
+application code. `Core.Tests/BrowserTreeChecksTests.cs` and
+`Core.Tests/BrowserTreeStatusTests.cs` are newly authored.
+
+`BrowserTreeUp.Choose` takes the tree's part from the existing
+`BrowserLevels.Offer` (null while no tree is shown) and the way back as the
+holding folder's name in place of `ExploreArchiveTrail.Step`; `ExploreUpAction`
+becomes `Enabled` with `LeavesContainer`. The trail, and how it names the holding
+folder, stay in BMT. `LeaveContainer`, which the folder listing section above
+leaves in BMT, is lifted here so that its facts keep a subject once BMT adopts the
+shared pane. The four ported facts run over the shared sample tree
+(`Core.Tests/BrowseTestNode.cs`) and keep their near misses.

@@ -247,10 +247,14 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     ///     place from the view on screen to the other view.
     /// </summary>
     /// <remarks>
-    ///     True after <see cref="TrySetMode" /> while split view is off, and after <see cref="SelectEntryAsync" /> for the
-    ///     open entry when split view is off afterwards. False after <see cref="TrySetMode" /> while split view is shown,
-    ///     after a pane is activated by pointer or keyboard focus in split view, after <see cref="SelectEntryAsync" /> for
-    ///     the open entry when it shows split view, and after <see cref="TrySetSplitView" />. It is set before
+    ///     True after <see cref="TrySetMode" /> while split view is off, after <see cref="TrySetSceneCover" /> with
+    ///     <c>split</c> false while split view is off (the selector's cover item), and after
+    ///     <see cref="SelectEntryAsync" /> for the open entry when split view is off afterwards. False after
+    ///     <see cref="TrySetMode" /> while split view is shown, after <see cref="TrySetSceneCover" /> with <c>split</c>
+    ///     true or while split view is shown, after a pane is activated by pointer or keyboard focus in split view, after
+    ///     <see cref="SelectEntryAsync" /> for the open entry when it shows split view, after
+    ///     <see cref="TrySetSplitView" />, and after the selector's "2D + 3D" item, which also drops a shown scene cover
+    ///     and activates the plain scene without carrying the place. It is set before
     ///     <see cref="ModeChanged" /> is raised, and also by a request that leaves the active view unchanged and so raises
     ///     no event. Refused requests, opening another entry and clearing the source leave it unchanged; it is false before
     ///     the first request. True means a solo switch, not that the camera or the map moved: for example, no place is

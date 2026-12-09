@@ -103,12 +103,21 @@ internal sealed class ThumbnailGalleryGroups
 
     /// <summary>Checks committed source membership even if native recycling has not caught up with a replacement.</summary>
     /// <param name="tile">The exact tile identity carried by the activating control.</param>
-    /// <returns>Whether the current source still contains that exact tile; lazy lists can answer by index lookup.</returns>
+    /// <returns>
+    ///     Whether the current source still contains that exact tile; lazy lists can answer by index lookup. A shared
+    ///     table's source holds its rows rather than tiles: the caller has matched the tile to its container's row, and
+    ///     the table checks the row's membership itself, so its tiles always pass here.
+    /// </returns>
     internal bool ContainsTile(ThumbnailTile tile)
     {
         if (_groupView is not null)
         {
             return _groupMembers.Values.Any(members => members.Contains(tile));
+        }
+
+        if (_gallery.TileResolver is not null)
+        {
+            return true;
         }
 
         return TableSourceItems.ContainsReference(_gallery.ItemsView.ItemsSource as IEnumerable ?? _gallery.ItemsView.Items, tile);

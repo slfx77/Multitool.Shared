@@ -11,8 +11,10 @@ namespace Slfx77.Multitool.WinUI.Tables;
 
 /// <summary>
 ///     Builds each row's cells from the same shown columns as the header, so a table never repeats its column list:
-///     a text cell for text, number, size, duration and date columns, the application's template for a custom column,
-///     and the check cell for the check column. In a tree the naming cell also carries the row's indent and chevron, then
+///     a text cell for text, number, size, duration and date columns, a coloured text cell for a status column
+///     (<see cref="ItemTableStatusCell" />), a picture for an icon column (<see cref="ItemTableIconCell" />), the
+///     application's template for a custom column, and the check cell for the check column. In a tree the naming cell
+///     also carries the row's indent and chevron, then
 ///     its check box, so there the check column has no slot of its own, and in a list in sections a section header row
 ///     is one cell across the row (<see cref="ItemTableTreeCells{TRow}" />).
 ///     Each row template root keeps its cells while it is recycled and is rebuilt only when the column set changes or
@@ -141,7 +143,7 @@ internal sealed class ItemTableRowFactory<TRow> where TRow : class
     internal double MeasureTexts(int index, IReadOnlyList<TableRow<TRow>> rows)
     {
         if (index < 0 || index >= _columns.Length ||
-            _columns[index].Kind is TableColumnKind.Check or TableColumnKind.Custom)
+            _columns[index].Kind is TableColumnKind.Check or TableColumnKind.Custom or TableColumnKind.Icon)
         {
             return 0;
         }
@@ -186,6 +188,7 @@ internal sealed class ItemTableRowFactory<TRow> where TRow : class
         FrameworkElement cell = column.Kind switch
         {
             TableColumnKind.Check => _checks.CreateRowCell(),
+            TableColumnKind.Icon => ItemTableIconCell.Create(_styles),
             TableColumnKind.Custom => new ContentPresenter
             {
                 Style = _styles.CustomCell,
@@ -234,6 +237,7 @@ internal sealed class ItemTableRowFactory<TRow> where TRow : class
             cell = inner;
         }
 
+        string? detail = null;
         switch (cell)
         {
             case Border check:
@@ -242,12 +246,20 @@ internal sealed class ItemTableRowFactory<TRow> where TRow : class
             case ContentPresenter presenter:
                 presenter.Content = item;
                 break;
+            case Grid icon when column.Kind == TableColumnKind.Icon:
+                ItemTableIconCell.Show(icon, column.Value(item));
+                break;
             case TextBlock text:
                 text.Text = column.GetText(item);
+                if (column.Kind == TableColumnKind.Status)
+                {
+                    detail = ItemTableStatusCell.Paint(text, column.Value(item), _styles);
+                }
+
                 break;
         }
 
-        if (column.ToolTip?.Invoke(item) is { Length: > 0 } tip)
+        if ((column.ToolTip?.Invoke(item) ?? detail) is { Length: > 0 } tip)
         {
             ToolTipService.SetToolTip(cell, tip);
         }

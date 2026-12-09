@@ -42,18 +42,19 @@ internal sealed class ItemTableColumnSet<TRow> where TRow : class
     internal IReadOnlyCollection<string> Hidden => _hidden;
 
     /// <summary>
-    ///     Rejects what the rows cannot draw and inconsistent options, before anything changes: status and icon cells, a
-    ///     check column without checks, a custom column without a template, a header check-all without a check column or
-    ///     in a tree, two columns with one identity, and with a settings key an identity no setting can hold.
+    ///     Rejects what the rows cannot draw and inconsistent options, before anything changes: a check column without
+    ///     checks, a custom column without a template, a header check-all without a check column or in a tree,
+    ///     thumbnails or pages of rows that expand, pages of thumbnails, two columns with one identity, and with a
+    ///     settings key an identity no setting can hold.
     /// </summary>
     /// <param name="columns">The columns.</param>
     /// <param name="options">The options.</param>
     /// <param name="templates">The custom columns' templates.</param>
     /// <exception cref="ArgumentException">A rule is broken.</exception>
-    /// <exception cref="NotSupportedException">A column is a status or icon column.</exception>
     internal static void Validate(IReadOnlyList<TableColumn<TRow>> columns, TableOptions options,
         IReadOnlyDictionary<string, DataTemplate> templates)
     {
+        ValidateViews(options);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var hasCheck = false;
         foreach (var column in columns)
@@ -77,8 +78,6 @@ internal sealed class ItemTableColumnSet<TRow> where TRow : class
 
             switch (column.Kind)
             {
-                case TableColumnKind.Status or TableColumnKind.Icon:
-                    throw new NotSupportedException($"The item table does not draw {column.Kind} cells yet.");
                 case TableColumnKind.Check when options.Checks == TableCheckMode.None:
                     throw new ArgumentException("A check column needs a table with checks.", nameof(columns));
                 case TableColumnKind.Check:
@@ -102,6 +101,36 @@ internal sealed class ItemTableColumnSet<TRow> where TRow : class
         }
     }
 
+    /// <summary>
+    ///     Rejects views the table cannot draw: a gallery of tiles is flat and pages are counted in shown rows, so neither
+    ///     goes with rows that expand; no table in use pages its thumbnails or selects a row in pages.
+    /// </summary>
+    /// <param name="options">The options.</param>
+    /// <exception cref="ArgumentException">A rule is broken.</exception>
+    private static void ValidateViews(TableOptions options)
+    {
+        if (options.Expansion != TableExpansion.None &&
+            (options.Views == TableViews.ListAndThumbnails || options.PageSize > 0))
+        {
+            throw new ArgumentException(
+                "Thumbnails and pages show a flat list: a table that shows either has no expanding rows.",
+                nameof(options));
+        }
+
+        if (options.Views == TableViews.ListAndThumbnails && options.PageSize > 0)
+        {
+            throw new ArgumentException("A table that shows thumbnails shows every row, without pages.",
+                nameof(options));
+        }
+
+        // A page shows a copy of its rows that is replaced after each change, which would read as the user clearing
+        // the selection; NMT's paged hash candidates select nothing either.
+        if (options.PageSize > 0 && options.Selection != TableSelection.None)
+        {
+            throw new ArgumentException("A paged table selects no row: use TableSelection.None.", nameof(options));
+        }
+    }
+
     /// <summary>The columns as the table shows them: the application's, with the ones the user hid marked not visible.</summary>
     /// <returns>A new array in display order.</returns>
     internal TableColumn<TRow>[] Effective()
@@ -120,7 +149,6 @@ internal sealed class ItemTableColumnSet<TRow> where TRow : class
     /// <param name="columns">The columns in display order, hidden ones included.</param>
     /// <returns>Whether the set changed.</returns>
     /// <exception cref="ArgumentException">A rule of <see cref="Validate" /> is broken.</exception>
-    /// <exception cref="NotSupportedException">A column is a status or icon column.</exception>
     internal bool Replace(IReadOnlyList<TableColumn<TRow>> columns)
     {
         if (columns.SequenceEqual(_all))

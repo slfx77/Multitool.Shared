@@ -128,7 +128,9 @@ internal sealed class ThumbnailGalleryInteraction : IDisposable
             switch (checkBox.DataContext)
             {
                 case ThumbnailTile tile when tile.CanCheck && container is not null &&
-                                             ReferenceEquals(_gallery.ItemsView.ItemFromContainer(container), tile) &&
+                                             ReferenceEquals(
+                                                 _gallery.TileOf(_gallery.ItemsView.ItemFromContainer(container)),
+                                                 tile) &&
                                              _gallery.Groups.ContainsTile(tile):
                     tile.IsChecked = checkBox.IsChecked == true;
                     break;
@@ -231,7 +233,7 @@ internal sealed class ThumbnailGalleryInteraction : IDisposable
         tile = null;
         container = null;
         if (source is null || !IsCurrentVisual(source, out var found) || found is null ||
-            _gallery.ItemsView.ItemFromContainer(found) is not ThumbnailTile current)
+            _gallery.TileOf(_gallery.ItemsView.ItemFromContainer(found)) is not { } current)
         {
             return false;
         }

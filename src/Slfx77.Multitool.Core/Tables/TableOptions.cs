@@ -5,8 +5,9 @@ using Slfx77.Multitool.Core.Settings;
 namespace Slfx77.Multitool.Core.Tables;
 
 /// <summary>
-///     How one table's rows behave: checks and check-all, expansion, selection, the sort it starts with, the order of
-///     tied rows and where its view is kept. Every table variant in use is this one table with different options.
+///     How one table's rows behave: checks and check-all, expansion, selection, the views and pages it shows them in,
+///     the sort it starts with, the order of tied rows and where its view is kept. Every table variant in use is this one
+///     table with different options.
 /// </summary>
 public sealed class TableOptions
 {
@@ -14,9 +15,11 @@ public sealed class TableOptions
     private readonly TableCheckMode _checks;
     private readonly TableSort _defaultSort = TableSort.None;
     private readonly TableExpansion _expansion;
+    private readonly int _pageSize;
     private readonly TableSelection _selection;
     private readonly string? _settingsKey;
     private readonly string? _tieBreakColumnId;
+    private readonly TableViews _views;
 
     /// <summary>Whether rows carry check boxes, and whether a parent's check covers its children. Default: none.</summary>
     public TableCheckMode Checks
@@ -49,6 +52,32 @@ public sealed class TableOptions
     {
         get => _selection;
         init => _selection = Defined(value);
+    }
+
+    /// <summary>
+    ///     Whether the rows can also be shown as thumbnail tiles, in the same sort, filter, selection and checks, as BMT's
+    ///     Assets gallery shows them. Default: a list only. A gallery of tiles is flat, so the table that draws it refuses
+    ///     thumbnails with <see cref="Expansion" />, and it needs each row's tile from the application.
+    /// </summary>
+    public TableViews Views
+    {
+        get => _views;
+        init => _views = Defined(value);
+    }
+
+    /// <summary>
+    ///     How many rows a page shows, with Previous and Next commands under the rows, as NMT's hash candidates show ten
+    ///     at a time; 0, the default, shows every row. A new search or new rows start again at the first page. The table
+    ///     that draws pages refuses them with <see cref="Expansion" />, thumbnails or a <see cref="Selection" /> other
+    ///     than none, as NMT's paged candidates select nothing.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The size is negative.</exception>
+    public int PageSize
+    {
+        get => _pageSize;
+        init => _pageSize = value >= 0
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value), value, "A page size is 0 (every row) or more.");
     }
 
     /// <summary>

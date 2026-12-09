@@ -20,20 +20,22 @@ namespace Slfx77.Multitool.WinUI.Tables;
 ///     <see cref="ItemTableBinding{TRow}.ContextRequested" />, then a separator and the cell Copy. A right-click or
 ///     press-and-hold copies the text of the cell under the pointer; the context-menu key or Shift+F10 on a row offers a
 ///     Copy submenu with one entry per shown column that has text. The value is taken when the menu opens and is copied
-///     only while the same row still holds the same container.
+///     only while the same row still holds the same container. In Thumbnail mode a tile's menu holds the application's
+///     entries only, as the Shared gallery adds its table's Copy only in List mode.
 /// </summary>
 /// <typeparam name="TRow">The application's row object.</typeparam>
 /// <remarks>
 ///     Lifted from Shared <c>TableState</c> (ListView_ContextRequested, ResolveCopyTarget, CreateContextCopy,
 ///     CreateColumnCopy, CreateCopyItem, GetCellValue and CopyText; TableState.cs:1245-1300, 1409-1545, 1649-1656).
 ///     Because the rows are built from the columns, a cell's text is the column's text for the row rather than a
-///     search of the row's visual tree, and a check column offers nothing to copy (TableState.cs:1433). The menu is
-///     composed as the Shared gallery composes its item menu (ThumbnailGalleryInteraction.ComposeContextMenu): the
+///     search of the row's visual tree, and a check or icon column offers nothing to copy (TableState.cs:1433). The menu
+///     is composed as the Shared gallery composes its item menu (ThumbnailGalleryInteraction.ComposeContextMenu): the
 ///     application's entries first, then the table's Copy after a separator. Use on the UI thread.
 /// </remarks>
 internal sealed class ItemTableCopy<TRow> where TRow : class
 {
     private readonly Func<IReadOnlyList<TableColumn<TRow>>> _columns;
+    private readonly Func<bool> _copiesCells;
     private readonly Func<bool> _isLive;
     private readonly LocalizationController _localization;
     private readonly string _prefix;
@@ -48,10 +50,11 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
     /// <param name="localization">The window's localization.</param>
     /// <param name="prefix">The table's automation identity.</param>
     /// <param name="isLive">Whether the binding is still the table's.</param>
+    /// <param name="copiesCells">Whether the menu offers Copy: in List mode, where cells show.</param>
     /// <param name="raise">Asks the application for its entries for a row.</param>
     internal ItemTableCopy(GridView view, TableProjection<TRow> projection,
         Func<IReadOnlyList<TableColumn<TRow>>> columns, LocalizationController localization, string prefix,
-        Func<bool> isLive, Action<ItemTableContextRequestedEventArgs<TRow>> raise)
+        Func<bool> isLive, Func<bool> copiesCells, Action<ItemTableContextRequestedEventArgs<TRow>> raise)
     {
         _view = view;
         _projection = projection;
@@ -59,6 +62,7 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
         _localization = localization;
         _prefix = prefix;
         _isLive = isLive;
+        _copiesCells = copiesCells;
         _raise = raise;
     }
 
@@ -98,12 +102,15 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
         return definitions.Count - 1;
     }
 
-    /// <summary>A cell's text to copy: the column's text for the row, or null for a check column or an empty cell.</summary>
+    /// <summary>
+    ///     A cell's text to copy: the column's text for the row (a status's caption), or null for a check or icon column
+    ///     or an empty cell.
+    /// </summary>
     /// <param name="column">The column.</param>
     /// <param name="item">The application's row.</param>
     private static string? TextOf(TableColumn<TRow> column, TRow item)
     {
-        if (column.Kind == TableColumnKind.Check)
+        if (column.Kind is TableColumnKind.Check or TableColumnKind.Icon)
         {
             return null;
         }
@@ -170,7 +177,7 @@ internal sealed class ItemTableCopy<TRow> where TRow : class
             return;
         }
 
-        var entries = Compose(request.Items, Create(args, container, row));
+        var entries = Compose(request.Items, _copiesCells() ? Create(args, container, row) : null);
         if (entries.Count == 0)
         {
             return;

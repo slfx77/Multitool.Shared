@@ -7,8 +7,9 @@ namespace Slfx77.Multitool.WinUI.Tables;
 
 /// <summary>
 ///     The table's look, read once from the resources of <c>ItemTable.xaml</c>: the header strip, sort buttons, captions,
-///     sort glyph, cells, check box, monospace face, tree chevron and indent, section header and row template. Every
-///     header and row element takes its look from here, so the owner's mock-ups change one XAML file.
+///     sort glyph, cells, check box, monospace face, tree chevron and indent, section header, status colours, icon cell,
+///     row template and tile template. Every header and row element takes its look from here, so the owner's mock-ups
+///     change one XAML file.
 /// </summary>
 internal sealed class ItemTableStyles
 {
@@ -35,8 +36,40 @@ internal sealed class ItemTableStyles
             : throw new InvalidOperationException("ItemTable.xaml has no Double named ItemTableIndentWidth.");
         GroupHeaderButton = Read<Style>(resources, "ItemTableGroupHeaderButtonStyle");
         GroupTitle = Read<Style>(resources, "ItemTableGroupTitleTextStyle");
+        StatusWorking = Read<Brush>(resources, "ItemTableStatusWorkingBrush");
+        StatusSuccess = Read<Brush>(resources, "ItemTableStatusSuccessBrush");
+        StatusWarning = Read<Brush>(resources, "ItemTableStatusWarningBrush");
+        StatusError = Read<Brush>(resources, "ItemTableStatusErrorBrush");
+        IconCell = Read<Style>(resources, "ItemTableIconCellStyle");
+        IconGlyph = Read<Style>(resources, "ItemTableIconGlyphStyle");
+        IconImage = Read<Style>(resources, "ItemTableIconImageStyle");
         RowTemplate = Read<DataTemplate>(resources, "ItemTableRowTemplate");
+        TileTemplate = Read<DataTemplate>(resources, "ItemTableTileTemplate");
     }
+
+    /// <summary>A working status's caption colour.</summary>
+    internal Brush StatusWorking { get; }
+
+    /// <summary>A successful status's caption colour.</summary>
+    internal Brush StatusSuccess { get; }
+
+    /// <summary>A skipped or warning status's caption colour.</summary>
+    internal Brush StatusWarning { get; }
+
+    /// <summary>A failed status's caption colour.</summary>
+    internal Brush StatusError { get; }
+
+    /// <summary>An icon cell: the 20-DIP holder of its glyph and picture.</summary>
+    internal Style IconCell { get; }
+
+    /// <summary>An icon cell's glyph, also the placeholder behind a picture that has not arrived.</summary>
+    internal Style IconGlyph { get; }
+
+    /// <summary>An icon cell's picture.</summary>
+    internal Style IconImage { get; }
+
+    /// <summary>The template of one row in Thumbnail mode, which shows the row's tile.</summary>
+    internal DataTemplate TileTemplate { get; }
 
     /// <summary>The header strip.</summary>
     internal Style HeaderGrid { get; }

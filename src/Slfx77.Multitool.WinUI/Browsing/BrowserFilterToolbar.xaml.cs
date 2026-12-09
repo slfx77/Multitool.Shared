@@ -120,6 +120,22 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         }
     }
 
+    /// <summary>Whether the sort menu button is shown after the other commands; hidden by default.</summary>
+    /// <remarks>
+    ///     BMT's Assets gallery shows it in both views, so Thumbnail mode, which has no column header, can sort. The
+    ///     application, or the shared table the toolbar belongs to, fills the menu from <see cref="SortMenuOpening" />.
+    /// </remarks>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed and a new value is assigned.</exception>
+    public bool SortCommandVisible
+    {
+        get => SortButton.Visibility == Visibility.Visible;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            SortButton.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
     /// <summary>Disables input immediately and drains all accepted view-setting writes once.</summary>
     /// <returns>The retained shutdown task, including any prior preference-write failure.</returns>
     public ValueTask DisposeAsync()
@@ -138,6 +154,9 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
 
     /// <summary>Forwards the Clear selection command; the application clears its own checks.</summary>
     public event RoutedEventHandler? SelectNoneRequested;
+
+    /// <summary>Raised as the sort menu opens, with the menu to fill; its previous entries are still in it.</summary>
+    public event EventHandler<MenuFlyout>? SortMenuOpening;
 
     /// <summary>Connects live search, filter and action captions once for a native list without thumbnail view controls.</summary>
     /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
@@ -296,6 +315,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Bind(SelectAllButton, ToolTipService.ToolTipProperty, "Selection.All", localization);
         Bind(SelectNoneButton, AutomationProperties.NameProperty, "Selection.None", localization);
         Bind(SelectNoneButton, ToolTipService.ToolTipProperty, "Selection.None", localization);
+        Bind(SortButton, AutomationProperties.NameProperty, "Browser.Sort", localization);
+        Bind(SortButton, ToolTipService.ToolTipProperty, "Browser.Sort", localization);
         DisplayLocalization.SetContext(FiltersHost, localization);
         DisplayLocalization.SetContext(ActionsHost, localization);
         if (Filters is { } filters)
@@ -350,6 +371,17 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         }
     }
 
+    /// <summary>Lets the application or the shared table fill the sort menu just before it shows.</summary>
+    /// <param name="sender">The sort menu.</param>
+    /// <param name="args">Unused.</param>
+    private void OnSortMenuOpening(object sender, object args)
+    {
+        if (!_disposed)
+        {
+            SortMenuOpening?.Invoke(this, SortMenu);
+        }
+    }
+
     /// <summary>Preserves the selector's failure object while exposing the composed toolbar as sender.</summary>
     /// <param name="sender">The existing view selector.</param>
     /// <param name="error">The recoverable read or write failure.</param>
@@ -378,6 +410,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     {
         HideFilters();
         HideActions();
+        SortMenu.Hide();
     }
 
     /// <summary>Closes detached filter and action content even when an already hidden toolbar is unloaded.</summary>
@@ -408,6 +441,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         SettingsFailed = null;
         SelectAllRequested = null;
         SelectNoneRequested = null;
+        SortMenuOpening = null;
         _localization = null;
         await ViewSelector.DisposeAsync();
     }

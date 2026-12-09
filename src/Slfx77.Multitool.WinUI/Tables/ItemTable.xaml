@@ -64,6 +64,31 @@
         </Style>
         <!--  NMT's monospace cells (Hash Reviewer candidates) use Consolas.  -->
         <FontFamily x:Key="ItemTableMonospaceFontFamily">Consolas</FontFamily>
+        <!--  A status cell's caption colour by severity: BMT's status colours (Tabs/Models/BsaFileEntry.cs:25-29,
+              DdxFileEntry.cs:24-29), blue while working, green when done, orange when skipped or cancelled, red on
+              failure. A status without a severity keeps the cell's secondary colour. The mock-ups replace them.  -->
+        <SolidColorBrush x:Key="ItemTableStatusWorkingBrush" Color="DodgerBlue" />
+        <SolidColorBrush x:Key="ItemTableStatusSuccessBrush" Color="Green" />
+        <SolidColorBrush x:Key="ItemTableStatusWarningBrush" Color="Orange" />
+        <SolidColorBrush x:Key="ItemTableStatusErrorBrush" Color="Red" />
+        <!--  An icon cell: BMT's 20-DIP picture in the Details name cell, with the 14-DIP placeholder glyph in the
+              tertiary colour behind it until the picture arrives (AssetBrowserTab.xaml:347-351).  -->
+        <Style x:Key="ItemTableIconCellStyle" TargetType="Grid">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ItemTableIconGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+        </Style>
+        <Style x:Key="ItemTableIconImageStyle" TargetType="Image">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Stretch" Value="Uniform" />
+        </Style>
         <!--  A tree row's chevron: the 12-DIP glyph the Shared rows draw (BrowserRowView, the gallery's group header) in
               a transparent button left of the name, with the 6-DIP gap BrowserRowView leaves; the row, not the
               chevron, keeps the keyboard focus, as in a TreeView. Each level indents by WinUI TreeView's 16-DIP step,
@@ -105,8 +130,33 @@
             <Grid Padding="8,4" MinHeight="32" HorizontalAlignment="Left"
                   DataContextChanged="OnRowDataContextChanged" Loaded="OnRowLoaded" Unloaded="OnRowUnloaded" />
         </DataTemplate>
+        <!--  One row in Thumbnail mode: the row's tile drawn with the gallery's own tile template (its look, hover
+              check and badge unchanged; the owner's mock-ups restyle it). ItemTableGallery fills it.  -->
+        <DataTemplate x:Key="ItemTableTileTemplate">
+            <ContentPresenter HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                              DataContextChanged="OnTileDataContextChanged" />
+        </DataTemplate>
     </UserControl.Resources>
-    <!--  The gallery is the presenter in List mode: its virtualized GridView (ItemsStackPanel, CacheLength 2.0), its
-          per-mode scroll offsets and its List-header geometry, which scrolls a wide table sideways with its header.  -->
-    <browsing:ThumbnailGallery x:Name="Presenter" />
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!--  The gallery is the presenter in both modes: its virtualized GridView (ItemsStackPanel or ItemsWrapGrid,
+              CacheLength 2.0), its per-mode scroll offsets and its List-header geometry, which scrolls a wide table
+              sideways with its header.  -->
+        <browsing:ThumbnailGallery x:Name="Presenter" />
+        <!--  Pages: NMT's Hash Reviewer pager (HashReviewerTab.xaml:149-169), shown only for a paged table.  -->
+        <Grid x:Name="PagerPanel" Grid.Row="1" Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="PreviousPageButton" IsEnabled="False" />
+            <TextBlock x:Name="PageText" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Button x:Name="NextPageButton" Grid.Column="2" IsEnabled="False" />
+        </Grid>
+    </Grid>
 </UserControl>

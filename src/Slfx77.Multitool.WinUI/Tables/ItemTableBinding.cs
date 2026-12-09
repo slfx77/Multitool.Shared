@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: 0BSD
 // Owned BMT adaptation; see NOTICE.md in this folder for source provenance.
 
+using System.Collections;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.Core.Tables;
 using Slfx77.Multitool.WinUI.Browsing;
+using Slfx77.Multitool.WinUI.Images;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Tables;
@@ -27,7 +30,9 @@ namespace Slfx77.Multitool.WinUI.Tables;
 ///     (<see cref="TableOptions.SettingsKey" />) and the table's store (<see cref="ItemTable.Settings" />) the sort, the
 ///     column widths and the hidden columns the user chose are kept across sources and sessions; without the store,
 ///     across sources while the table lives. A row whose children fail to load collapses and is reported by
-///     <c>Projection.LoadFailed</c>. Use on the UI thread.
+///     <c>Projection.LoadFailed</c>. With <see cref="TableViews.ListAndThumbnails" /> the gallery's view switch also shows
+///     the rows as tiles, and with <see cref="TableOptions.PageSize" /> the gallery shows one page of them
+///     (<see cref="Pages" />). Use on the UI thread.
 /// </remarks>
 public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
 {
@@ -40,10 +45,14 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
     private readonly ThumbnailGallery _gallery;
     private readonly ItemTableHeader<TRow> _header;
     private readonly ItemTableKeyboard<TRow> _keyboard;
+    private readonly LocalizationController _localization;
+    private readonly ItemTablePaging<TRow>? _paging;
+    private readonly string _prefix;
     private readonly ItemTableSelection<TRow> _selection;
     private readonly ItemTableRowSync<TRow> _sync;
     private readonly ItemTable _table;
     private readonly Dictionary<string, DataTemplate> _templates;
+    private readonly ItemTableGallery<TRow> _tiles;
     private readonly ItemTableViewState _view;
     private bool _disposed;
 
@@ -51,14 +60,17 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
     internal ItemTableBinding(ItemTable table, ThumbnailGallery gallery, ItemTableStyles styles,
         ItemTableSettings settings, IReadOnlyList<TableColumn<TRow>> columns, ITableRows<TRow> rows,
         TableOptions options, LocalizationController localization, Dictionary<string, DataTemplate> templates,
-        Func<TRow, IEnumerable<string?>>? searchFields, Func<TRow, int>? siblingGroup)
+        Func<TRow, IEnumerable<string?>>? searchFields, Func<TRow, int>? siblingGroup,
+        Func<TRow, ThumbnailTile?>? tileOf)
     {
         _table = table;
         _gallery = gallery;
         _templates = templates;
+        _localization = localization;
         _columnSet = new ItemTableColumnSet<TRow>(columns, options, templates);
         Projection = new TableProjection<TRow>(columns, rows, options, searchFields, siblingGroup);
         var prefix = AutomationProperties.GetAutomationId(table) is { Length: > 0 } id ? id : "Table";
+        _prefix = prefix;
         _view = new ItemTableViewState(settings, options.SettingsKey, ApplyKeptView);
         _checks = new ItemTableCheckCells<TRow>(Projection, options.CheckAll, styles, localization, prefix);
         _expansion = new ItemTableExpansion<TRow>(Projection, localization);
@@ -69,14 +81,21 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         _sync = new ItemTableRowSync<TRow>(gallery, _header, _columns, _factory, Projection);
         _selection = new ItemTableSelection<TRow>(gallery.ItemsView, Projection, options.Selection,
             Projection.IsKnown, RaiseSelectionChanged, () => ItemActivated is not null, RaiseItemActivated);
+        _tiles = new ItemTableGallery<TRow>(gallery, styles, options, _checks, tileOf);
         _copy = new ItemTableCopy<TRow>(gallery.ItemsView, Projection, () => _factory.Columns, localization, prefix,
-            () => !_disposed, RaiseContextRequested);
+            () => !_disposed, () => _tiles.ShowsList, RaiseContextRequested);
         _keyboard = new ItemTableKeyboard<TRow>(gallery.ItemsView, Projection, options.Selection, _checks, _expansion);
         ViewSettings = _view.CreateViewModeSettings();
+        if (options.PageSize > 0)
+        {
+            // Created before the binding follows the projection, so a publication pages the rows before selecting.
+            Pages = new TablePageView<TRow>(Projection, rows, options.PageSize);
+            _paging = new ItemTablePaging<TRow>(table.Pager, Pages, localization, prefix);
+        }
 
         gallery.ListItemTemplate = styles.RowTemplate;
         gallery.ListHeader = _header.Strip;
-        gallery.ViewMode = BrowserViewMode.List;
+        _tiles.Attach();
         AutomationProperties.SetAutomationId(gallery.ItemsView, prefix + ".Rows");
         ShowColumns();
         _sync.Attach();
@@ -84,9 +103,10 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         _selection.Attach();
         _copy.Attach();
         _keyboard.Attach();
-        table.Adopt(this, _sync.ShowRow, _sync.RowLoaded,
-            new ItemTable.ToolbarCommands(_checks.SelectAll, _checks.SelectNone, Search));
-        _selection.Guard(() => gallery.ItemsView.ItemsSource = Projection);
+        table.Adopt(this, _sync.ShowRow, _sync.RowLoaded, _tiles.ShowTile,
+            new ItemTable.ToolbarCommands(_checks.SelectAll, _checks.SelectNone, Search, PopulateSortMenu));
+        _selection.Guard(() => gallery.ItemsView.ItemsSource = (IList?)Pages ?? Projection);
+        _paging?.Attach();
         _header.ShowSort(Projection.EffectiveSort);
         _checks.RefreshHeader();
         _view.Start();
@@ -106,10 +126,16 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
 
     /// <summary>
     ///     The view mode setting kept under the table's settings key, the one Shared's view switch reads and writes
-    ///     (<see cref="BrowserFilterToolbar.InitializeAsync" />), or null without a settings key or store. The table
-    ///     shows its List mode; the switch to Thumbnails reaches it with the table's Thumbnail mode.
+    ///     (<see cref="BrowserFilterToolbar.InitializeAsync" /> with <see cref="ItemTable.Gallery" />), or null without a
+    ///     settings key or store. A table that shows only a list stays in List mode whatever the switch chooses.
     /// </summary>
     public BrowserViewSettings? ViewSettings { get; }
+
+    /// <summary>
+    ///     The page the table shows, with its moves, or null for a table that shows every row
+    ///     (<see cref="TableOptions.PageSize" />). A new search or new rows start again at the first page.
+    /// </summary>
+    public TablePageView<TRow>? Pages { get; }
 
     /// <summary>Expand all, labelled from the Shared catalog, for the application's own menu; it runs while the table expands rows.</summary>
     public XamlUICommand ExpandAllCommand => _expansion.ExpandAllCommand;
@@ -145,8 +171,9 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
     public event EventHandler<TableSort>? SortChanged;
 
     /// <summary>
-    ///     Raised for a right-click, press and hold, the context-menu key or Shift+F10 on a row, for the application to add
-    ///     its menu entries; the table adds its Copy after them. A section header has no menu.
+    ///     Raised for a right-click, press and hold, the context-menu key or Shift+F10 on a row or tile, for the
+    ///     application to add its menu entries; in List mode the table adds its Copy after them. A section header has no
+    ///     menu.
     /// </summary>
     public event EventHandler<ItemTableContextRequestedEventArgs<TRow>>? ContextRequested;
 
@@ -166,8 +193,27 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
     }
 
     /// <summary>
+    ///     Fills a sort menu with this table's choices as it opens, as BMT's Assets gallery fills its own: each shown
+    ///     sortable column, then Ascending and Descending. A choice is the user's, as a header activation is: it is kept
+    ///     and reported by <see cref="SortChanged" />. The table's toolbar calls this for its own sort menu; call it for
+    ///     a sort button of the application's.
+    /// </summary>
+    /// <param name="menu">The opening menu; its entries are replaced.</param>
+    public void PopulateSortMenu(MenuFlyout menu)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        if (_disposed)
+        {
+            menu.Items.Clear();
+            return;
+        }
+
+        ItemTableSortMenu.Populate(menu, Projection, _localization, _prefix, ChooseSort);
+    }
+
+    /// <summary>
     ///     Attaches check boxes for a source opening; every row starts unchecked and the check-all box follows them.
-    ///     Attach through this binding rather than the projection, so the header box follows.
+    ///     Attach through this binding rather than the projection, so the header box and the tiles follow.
     /// </summary>
     /// <param name="snapshot">The source opening the rows belong to.</param>
     /// <param name="exportIdentity">A row's export identity, or null for a row nothing is exported for.</param>
@@ -178,7 +224,9 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(exportIdentity);
-        return _checks.Attach(snapshot, exportIdentity);
+        var checks = _checks.Attach(snapshot, exportIdentity);
+        _tiles.Follow(checks);
+        return checks;
     }
 
     /// <summary>Removes the check boxes' checks; the boxes hide until checks are attached again, as BMT's do.</summary>
@@ -186,6 +234,7 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _checks.Detach();
+        _tiles.Follow(null);
     }
 
     /// <summary>
@@ -196,7 +245,6 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
     /// </summary>
     /// <param name="columns">The columns in display order, hidden ones included.</param>
     /// <exception cref="ArgumentException">The columns break a rule of <see cref="ItemTable.Bind{TRow}" />.</exception>
-    /// <exception cref="NotSupportedException">A column is a status or icon column.</exception>
     public void SetColumns(IReadOnlyList<TableColumn<TRow>> columns)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -311,14 +359,17 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         _copy.Detach();
         _checks.Stop();
         _header.Clear();
+        _paging?.Stop();
         _selection.Detach();
         _selection.Guard(() => _gallery.ItemsView.ItemsSource = null);
+        _tiles.Stop();
         if (!_gallery.IsDisposed)
         {
             _gallery.ListHeader = null;
             _gallery.ListItemTemplate = null;
         }
 
+        Pages?.Dispose();
         Projection.Dispose();
         SelectionChanged = null;
         ItemActivated = null;
@@ -377,32 +428,40 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         }
     }
 
-    /// <summary>Applies a header activation, keeps it as the user's sort and reports it.</summary>
-    /// <param name="columnId">The activated column.</param>
-    private void ToggleSort(string columnId)
+    /// <summary>Applies a header activation: the sorted column reverses, another column sorts ascending.</summary>
+    /// <param name="columnId">The activated column, which the header shows only for a shown sortable column.</param>
+    private void ToggleSort(string columnId) => ChooseSort(Projection.EffectiveSort.Toggle(columnId));
+
+    /// <summary>
+    ///     Applies a sort the user chose by a header activation or the sort menu, keeps it and reports it; a menu choice
+    ///     of the sort already chosen changes nothing, as in BMT's gallery.
+    /// </summary>
+    /// <param name="sort">The chosen sort.</param>
+    private void ChooseSort(TableSort sort)
     {
-        if (_disposed)
+        if (_disposed || sort == Projection.Sort)
         {
             return;
         }
 
-        var sort = Projection.ToggleSort(columnId);
+        Projection.SetSort(sort);
         _header.ShowSort(Projection.EffectiveSort);
         _view.SortChosen(sort, byUser: true);
         SortChanged?.Invoke(this, sort);
     }
 
-    /// <summary>Searches the rows for the toolbar's text.</summary>
+    /// <summary>Searches the rows for the toolbar's text, from the first page of a paged table.</summary>
     /// <param name="query">The search text.</param>
     private void Search(string query)
     {
         if (!_disposed)
         {
             Projection.SetSearch(query);
+            Pages?.MoveFirst();
         }
     }
 
-    /// <summary>After a publication: the sort glyph, the selection and the check-all box follow the shown rows.</summary>
+    /// <summary>After a publication: the sort glyph, the selection, the check-all box and the tiles follow the rows.</summary>
     /// <param name="sender">The projection.</param>
     /// <param name="args">Unused.</param>
     private void Projection_ProjectionChanged(object? sender, EventArgs args)
@@ -415,6 +474,7 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         _header.ShowSort(Projection.EffectiveSort);
         _selection.Restore();
         _checks.RefreshHeader();
+        _tiles.RefreshTiles();
         _sync.QueueSync();
     }
 

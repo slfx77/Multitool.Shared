@@ -45,8 +45,8 @@ at that checkpoint:
 | Donor path | Lifted part | SHA-256 |
 | --- | --- | --- |
 | `src/BethesdaMultitool/App/Styles/TabStyles.xaml` | `ColumnHeaderGridStyle`, `SortableColumnHeaderButtonStyle` and the sort glyph's size (lines 30-62), in `ItemTable.xaml` | `0f679ac2caac36fc18a49868243dc074ebef578ef7bd44583ca60f9a3c7e0064` |
-| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetBrowserTab.xaml` | the Details header's margin, sort buttons and plain captions, and the row's padding, height, cell margins, colours, right-aligned numbers and 32-DIP check box (lines 229-376 and 492-497), in `ItemTable.xaml` and `ItemTableHeader.cs` | `1df06438f66bf36ac27e98cf87a124bc3f3f48664f4ae6f14817094403f7dc91` |
-| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetGalleryTable.cs` | the chevron glyphs and `UpdateIndicators` (the glyph on the sorted column only, each button stating its sort), `ShowColumns` (an equal column set changes nothing; widths dragged by the user kept by column across column sets, the star Name column taking its share again), and `RestoreSortAsync` (the kept sort read off the UI thread, a sort chosen while it is read winning), in `ItemTableHeader.cs`, `ItemTableBinding.cs`, `ItemTableColumnSet.cs`, `ItemTableColumns.cs` and `ItemTableViewState.cs` | `e9230e2aaa53f5a5c46541c5ca72490f0dec8d6cbd954e19810481d4c0d41f00` |
+| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetBrowserTab.xaml` | the Details header's margin, sort buttons and plain captions, and the row's padding, height, cell margins, colours, right-aligned numbers, 32-DIP check box and 20-DIP picture over a 14-DIP placeholder glyph (lines 229-376 and 492-497), in `ItemTable.xaml`, `ItemTableHeader.cs` and `ItemTableIconCell.cs`; the sort menu button (lines 209-216), in `../Browsing/BrowserFilterToolbar.xaml` | `1df06438f66bf36ac27e98cf87a124bc3f3f48664f4ae6f14817094403f7dc91` |
+| `src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetGalleryTable.cs` | the chevron glyphs and `UpdateIndicators` (the glyph on the sorted column only, each button stating its sort), `ShowColumns` (an equal column set changes nothing; widths dragged by the user kept by column across column sets, the star Name column taking its share again), `RestoreSortAsync` (the kept sort read off the UI thread, a sort chosen while it is read winning), and `PopulateSortMenu` with `SetSort` (the sort menu filled as it opens, its choice kept and reported like a header activation), in `ItemTableHeader.cs`, `ItemTableBinding.cs`, `ItemTableColumnSet.cs`, `ItemTableColumns.cs`, `ItemTableSortMenu.cs` and `ItemTableViewState.cs` | `e9230e2aaa53f5a5c46541c5ca72490f0dec8d6cbd954e19810481d4c0d41f00` |
 
 The extraction builds header and rows from one column list instead of authored
 buttons and row cells tagged by column, replaces BMT's sort record with the Core
@@ -66,6 +66,23 @@ value describes the immutable Git blob at that checkpoint:
 The adaptation keeps one last-queued value per setting instead of one writer per
 preference, and holds back a column width until its drag has settled, as the Shared
 `AssetPaneLayoutStore` holds back pane widths.
+
+The status colours in `ItemTable.xaml` are BethesdaMultitool's status colours, and the
+pager in `ItemTable.xaml` and `ItemTablePaging.cs` is NeversoftMultitool's Hash Reviewer
+pager. Donor checkpoints: `6184ef4f55c4ef8a902d0a5c4f1113642e4f7eb5` (BMT) and
+`be3c0c8f7addceccae7df4c9fa6999721c9baa91` (NMT). The donors originated with `slfx77`,
+every commit to them is by `slfx77`, and BethesdaMultitool is itself 0BSD. These
+SHA-256 values describe immutable Git blobs at those checkpoints:
+
+| Donor path | Lifted part | SHA-256 |
+| --- | --- | --- |
+| `src/BethesdaMultitool/App/Tabs/Models/BsaFileEntry.cs` | the status brushes (lines 25-29): dodger blue while working, green when done | `7e02ff76314bed871fee95e4fbaa9e3fd783794b9955822899d43d92e1b91289` |
+| `src/BethesdaMultitool/App/Tabs/Models/DdxFileEntry.cs` | the status brushes (lines 24-29): orange when cancelled, red on failure | `dae8a9cff6a79ff18df2d02810f4b356d0e30a6075ffd92f409627f554dea679` |
+| `src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml` | the pager row (lines 149-169): Previous, the page number centred in the secondary colour, Next, 8 DIPs under the list | `912b2ece9d88d4f793b1bbd012b57fdb08db03cb9cee60392b0e1450c53a6817` |
+
+The adaptation maps the colours to the Core status severities (a status without a
+severity keeps the cell's colour) and names the page size in the button captions from
+the table's options, where NMT's catalog spells "10".
 
 The other item table files are authored Shared code under the repository's 0BSD terms.
 The tree and section cells take their look from Shared's own rows

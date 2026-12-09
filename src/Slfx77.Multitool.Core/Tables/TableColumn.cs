@@ -96,7 +96,10 @@ public sealed record TableColumn<TRow> where TRow : class
     /// <summary>Whether the column can sort: it is sortable and is not a check or icon column.</summary>
     public bool CanSort => Sortable && Kind is not (TableColumnKind.Check or TableColumnKind.Icon);
 
-    /// <summary>A row's display text: <see cref="Text" />, or the value in the current culture, or empty for an unknown value.</summary>
+    /// <summary>
+    ///     A row's display text: <see cref="Text" />, or a status value's caption, or the value in the current culture,
+    ///     or empty for an unknown value. Cell Copy copies this text.
+    /// </summary>
     /// <param name="row">A row of the table.</param>
     /// <returns>The text; never null.</returns>
     /// <exception cref="ArgumentNullException">The row is null.</exception>
@@ -108,6 +111,12 @@ public sealed record TableColumn<TRow> where TRow : class
             return text(row) ?? string.Empty;
         }
 
-        return Convert.ToString(Value(row), CultureInfo.CurrentCulture) ?? string.Empty;
+        var value = Value(row);
+        if (value is TableStatus status)
+        {
+            return status.Text;
+        }
+
+        return Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty;
     }
 }

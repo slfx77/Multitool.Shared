@@ -8,7 +8,10 @@ namespace Slfx77.Multitool.Core.Tests.Tables;
 /// <summary>Checks the table options' defaults, that only defined values are taken, and the sort a table starts with.</summary>
 public sealed class TableOptionsTests
 {
-    /// <summary>A table starts as an unsorted flat list without checks or check-all, with one selectable row.</summary>
+    /// <summary>
+    ///     A table starts as an unsorted flat list without checks or check-all, with one selectable row, shown as a list
+    ///     on one page.
+    /// </summary>
     [Fact]
     public void DefaultsAreAFlatOneRowSelectionListWithoutChecks()
     {
@@ -21,6 +24,20 @@ public sealed class TableOptionsTests
         Assert.Equal(TableSort.None, options.DefaultSort);
         Assert.Null(options.TieBreakColumnId);
         Assert.Null(options.SettingsKey);
+        Assert.Equal(TableViews.List, options.Views);
+        Assert.Equal(0, options.PageSize);
+    }
+
+    /// <summary>Thumbnails and a page size are kept; a negative page size and an undefined view are rejected.</summary>
+    [Fact]
+    public void ViewsAndPageSizeKeepTheirValues()
+    {
+        var options = new TableOptions { Views = TableViews.ListAndThumbnails, PageSize = 10 };
+
+        Assert.Equal(TableViews.ListAndThumbnails, options.Views);
+        Assert.Equal(10, options.PageSize);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new TableOptions { PageSize = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new TableOptions { Views = (TableViews)7 });
     }
 
     /// <summary>A default sort is kept and the projection starts in it; a sort naming a blank column is rejected.</summary>

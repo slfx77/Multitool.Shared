@@ -13,10 +13,12 @@ namespace Slfx77.Multitool.Core.Tables;
 ///     leaves, comes before all of them and is never reversed. Values are read once per row per pass.
 /// </summary>
 /// <remarks>
-///     Text in a <see cref="TableColumnKind.Text" /> column compares naturally ignoring case, as BMT compares names.
-///     Other known values compare through <see cref="DisplayValueComparer" />, whose own null-first rule is never
-///     reached because unknown values are placed here first. Numbers compare as numbers even when they differ in type,
-///     and in a <see cref="TableColumnKind.Number" /> column even when they are shown as text.
+///     Text in a <see cref="TableColumnKind.Text" /> or <see cref="TableColumnKind.Status" /> column compares naturally
+///     ignoring case, as BMT compares names. A <see cref="TableStatus" /> compares by its severity in declaration order
+///     (none, working, success, warning, error), then by its caption the same way. Other known values compare through
+///     <see cref="DisplayValueComparer" />, whose own null-first rule is never reached because unknown values are placed
+///     here first. Numbers compare as numbers even when they differ in type, and in a
+///     <see cref="TableColumnKind.Number" /> column even when they are shown as text.
 /// </remarks>
 internal static class TableValueOrder
 {
@@ -111,9 +113,10 @@ internal static class TableValueOrder
     }
 
     /// <summary>
-    ///     Whether a value is unknown: null, a NaN number, or blank text in a column of quantities (number, size,
-    ///     duration or date), which no source can have meant as a value. Blank text in a text column is a known value,
-    ///     such as the root folder's empty name.
+    ///     Whether a value is unknown: null, a NaN number, blank text in a column of quantities (number, size, duration
+    ///     or date) or of statuses, which no source can have meant as a value, or a status with a blank caption and no
+    ///     severity, such as a row still waiting for its turn, whose cell shows nothing. Blank text in a text column is a
+    ///     known value, such as the root folder's empty name.
     /// </summary>
     /// <param name="value">The column's value for one row.</param>
     /// <param name="kind">The column's kind.</param>
@@ -125,14 +128,16 @@ internal static class TableValueOrder
             null => true,
             double number => double.IsNaN(number),
             float number => float.IsNaN(number),
-            string text => IsQuantity(kind) && string.IsNullOrWhiteSpace(text),
+            string text => (IsQuantity(kind) || kind == TableColumnKind.Status) && string.IsNullOrWhiteSpace(text),
+            TableStatus status => status.Severity == TableStatusSeverity.None && string.IsNullOrWhiteSpace(status.Text),
             _ => false
         };
     }
 
     /// <summary>
-    ///     Compares two known values ascending: text in a text column naturally ignoring case, as BMT's Natural does;
-    ///     numbers as numbers; everything else as the table comparer does.
+    ///     Compares two known values ascending: text in a text or status column naturally ignoring case, as BMT's
+    ///     Natural does; statuses by severity, then caption; numbers as numbers; everything else as the table comparer
+    ///     does.
     /// </summary>
     /// <param name="left">The first known value.</param>
     /// <param name="right">The second known value.</param>
@@ -140,7 +145,13 @@ internal static class TableValueOrder
     /// <returns>A negative value when <paramref name="left" /> comes first.</returns>
     private static int CompareKnown(object left, object right, TableColumnKind kind)
     {
-        if (kind == TableColumnKind.Text && left is string leftText && right is string rightText)
+        if (left is TableStatus || right is TableStatus)
+        {
+            return CompareStatus(left, right);
+        }
+
+        if (kind is (TableColumnKind.Text or TableColumnKind.Status) && left is string leftText &&
+            right is string rightText)
         {
             return NaturalStringComparer.OrdinalIgnoreCase.Compare(leftText, rightText);
         }
@@ -156,6 +167,32 @@ internal static class TableValueOrder
         }
 
         return DisplayValueComparer.Instance.Compare(left, right);
+    }
+
+    /// <summary>
+    ///     Compares two known values of which at least one is a status, ascending: by severity in declaration order, then
+    ///     by caption naturally ignoring case. A value that is not a status reads as its text with no severity.
+    /// </summary>
+    /// <param name="left">The first known value.</param>
+    /// <param name="right">The second known value.</param>
+    /// <returns>A negative value when <paramref name="left" /> comes first.</returns>
+    private static int CompareStatus(object left, object right)
+    {
+        var (leftSeverity, leftText) = StatusKey(left);
+        var (rightSeverity, rightText) = StatusKey(right);
+        var comparison = ((int)leftSeverity).CompareTo((int)rightSeverity);
+        return comparison != 0
+            ? comparison
+            : NaturalStringComparer.OrdinalIgnoreCase.Compare(leftText, rightText);
+    }
+
+    /// <summary>A value's status sort key: a status's severity and caption, or no severity and the value's text.</summary>
+    /// <param name="value">A known value.</param>
+    private static (TableStatusSeverity Severity, string Text) StatusKey(object value)
+    {
+        return value is TableStatus status
+            ? (status.Severity, status.Text)
+            : (TableStatusSeverity.None, Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty);
     }
 
     /// <summary>Reads a value as a number: any numeric type, or text that parses as a number in a number column.</summary>

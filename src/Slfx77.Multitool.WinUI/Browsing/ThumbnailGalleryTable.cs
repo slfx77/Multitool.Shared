@@ -18,6 +18,7 @@ internal sealed class ThumbnailGalleryTable
     private double _tableLeadingInset;
     private double _tableMinimumWidth;
     private double _tableTrailingInset;
+    private DataTemplate? _thumbnailItemTemplate;
 
     internal ThumbnailGalleryTable(ThumbnailGallery gallery) => _gallery = gallery;
 
@@ -25,6 +26,9 @@ internal sealed class ThumbnailGalleryTable
         _tableHeader is not null && ReferenceEquals(_tableHeader, _listHeader);
 
     internal double ExtentWidth => _tableExtentWidth;
+
+    /// <summary>The gallery's own tile, drawn for a tile and its export check in Thumbnail mode.</summary>
+    internal DataTemplate TileTemplate => (DataTemplate)_gallery.Resources["ThumbnailTemplate"];
 
     internal void Initialize()
     {
@@ -38,7 +42,7 @@ internal sealed class ThumbnailGalleryTable
             mode == BrowserViewMode.List ? "ListPanel" : "ThumbnailPanel"];
         _gallery.ItemsView.ItemTemplate = mode == BrowserViewMode.List
             ? _listItemTemplate ?? (DataTemplate)_gallery.Resources["ListTemplate"]
-            : (DataTemplate)_gallery.Resources["ThumbnailTemplate"];
+            : _thumbnailItemTemplate ?? TileTemplate;
         UpdateListHeaderVisibility();
         UpdateTableViewport();
     }
@@ -75,6 +79,36 @@ internal sealed class ThumbnailGalleryTable
             _gallery.ItemsView.ClearValue(ItemsControl.ItemTemplateProperty);
         }
         _listItemTemplate = null;
+        if (_thumbnailItemTemplate is not null &&
+            ReferenceEquals(_gallery.ItemsView.ItemTemplate, _thumbnailItemTemplate))
+        {
+            _gallery.ItemsView.ClearValue(ItemsControl.ItemTemplateProperty);
+        }
+        _thumbnailItemTemplate = null;
+    }
+
+    /// <summary>
+    ///     A shared table's Thumbnail-mode item template, for items that are the table's rows rather than tiles; null
+    ///     draws the gallery's own tile. The table's template shows each row's tile with the gallery's tile template.
+    /// </summary>
+    internal DataTemplate? ThumbnailItemTemplate
+    {
+        get => _thumbnailItemTemplate;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_gallery.IsDisposed, _gallery);
+            if (ReferenceEquals(_thumbnailItemTemplate, value))
+            {
+                return;
+            }
+
+            _gallery.Viewport.InvalidatePublicationScrollRestore();
+            _thumbnailItemTemplate = value;
+            if (_gallery.ViewMode == BrowserViewMode.Thumbnails)
+            {
+                _gallery.ItemsView.ItemTemplate = value ?? TileTemplate;
+            }
+        }
     }
 
     /// <summary>Provides an application's column schema while reusing the gallery's native table and lifecycle.</summary>

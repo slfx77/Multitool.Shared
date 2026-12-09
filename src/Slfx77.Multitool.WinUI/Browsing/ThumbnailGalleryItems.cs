@@ -58,9 +58,11 @@ internal sealed class ThumbnailGalleryItems
 
         if (args.InRecycleQueue)
         {
-            if (args.Item is ThumbnailTile recycled &&
+            // A shared table's items are its rows; the gallery tracks the tile each row shows.
+            var recycledTile = _gallery.TileOf(args.Item);
+            if (recycledTile is not null &&
                 _realizedContainers.TryGetValue(args.ItemContainer, out var current) &&
-                !ReferenceEquals(current, recycled))
+                !ReferenceEquals(current, recycledTile))
             {
                 return;
             }
@@ -68,11 +70,11 @@ internal sealed class ThumbnailGalleryItems
             args.ItemContainer.ClearValue(AutomationProperties.NameProperty);
             args.ItemContainer.ClearValue(AutomationProperties.HelpTextProperty);
             args.ItemContainer.ClearValue(ToolTipService.ToolTipProperty);
-            RetireContainer(args.ItemContainer, args.Item as ThumbnailTile);
+            RetireContainer(args.ItemContainer, recycledTile);
             return;
         }
 
-        if (args.Item is not ThumbnailTile item)
+        if (_gallery.TileOf(args.Item) is not { } item)
         {
             RetireContainer(args.ItemContainer);
             return;
@@ -128,7 +130,7 @@ internal sealed class ThumbnailGalleryItems
     /// <param name="index">The container's item index, which orders the tile's thumbnail work by the view.</param>
     private void RealizeAndRequest(FrameworkElement container, ThumbnailTile item, int index)
     {
-        if (!ReferenceEquals(_gallery.ItemsView.ItemFromContainer(container), item))
+        if (!ReferenceEquals(_gallery.TileOf(_gallery.ItemsView.ItemFromContainer(container)), item))
         {
             return;
         }
@@ -164,7 +166,7 @@ internal sealed class ThumbnailGalleryItems
         for (var index = panel.FirstCacheIndex; index <= last; index++)
         {
             if (_gallery.ItemsView.ContainerFromIndex(index) is not FrameworkElement container ||
-                _gallery.ItemsView.ItemFromContainer(container) is not ThumbnailTile item)
+                _gallery.TileOf(_gallery.ItemsView.ItemFromContainer(container)) is not { } item)
             {
                 continue;
             }
@@ -307,10 +309,16 @@ internal sealed class ThumbnailGalleryItems
             return;
         }
 
-        var absent =
-            new HashSet<ThumbnailTile>(args.OldItems.OfType<ThumbnailTile>(), ReferenceEqualityComparer.Instance);
-        // Read committed source contents, not native collection-view notification timing.
-        TableSourceItems.RemovePresent(absent, _gallery.ItemsView.ItemsSource as IEnumerable ?? _gallery.ItemsView.Items);
+        var absent = new HashSet<ThumbnailTile>(
+            args.OldItems.Cast<object?>().Select(_gallery.TileOf).OfType<ThumbnailTile>(),
+            ReferenceEqualityComparer.Instance);
+        // Read committed source contents, not native collection-view notification timing. A shared table's rows are
+        // unique, so a removed row's tile is absent; scanning its rows for tiles would read every row per change.
+        if (_gallery.TileResolver is null)
+        {
+            TableSourceItems.RemovePresent(absent,
+                _gallery.ItemsView.ItemsSource as IEnumerable ?? _gallery.ItemsView.Items);
+        }
         var realized = _realizedContainers.ToArray();
         foreach (var pair in realized.Where(pair => absent.Contains(pair.Value)))
         {

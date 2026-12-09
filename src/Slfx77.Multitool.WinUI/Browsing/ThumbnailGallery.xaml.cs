@@ -88,6 +88,27 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         set => Table.ItemTemplate = value;
     }
 
+    /// <summary>A shared table's Thumbnail-mode item template for its rows, or null for the gallery's own tile.</summary>
+    internal DataTemplate? ThumbnailItemTemplate
+    {
+        get => Table.ThumbnailItemTemplate;
+        set => Table.ThumbnailItemTemplate = value;
+    }
+
+    /// <summary>The gallery's own tile template, which a shared table draws each row's tile with.</summary>
+    internal DataTemplate TileTemplate => Table.TileTemplate;
+
+    /// <summary>
+    ///     Maps an item of a shared table's source, which is the table's row rather than a tile, to the tile that row
+    ///     shows, or null for a row without one; null when the items are tiles. Set it before the source.
+    /// </summary>
+    internal Func<object?, ThumbnailTile?>? TileResolver { get; set; }
+
+    /// <summary>The tile an item shows: the item itself when it is a tile, else the shared table's tile for its row.</summary>
+    /// <param name="item">An item of the source, or null.</param>
+    /// <returns>The tile, or null for an item without one.</returns>
+    internal ThumbnailTile? TileOf(object? item) => item as ThumbnailTile ?? TileResolver?.Invoke(item);
+
     /// <summary>Whether a requested column fit measures all source rows, including unrealized rows; defaults to true.</summary>
     /// <remarks>
     ///     Set false for a lazy source to measure only the header and realized cells. This does not change

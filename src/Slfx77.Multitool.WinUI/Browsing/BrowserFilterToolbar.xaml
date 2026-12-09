@@ -64,6 +64,17 @@
                     </Flyout>
                 </DropDownButton.Flyout>
             </DropDownButton>
+            <!--  BMT's Assets sort menu (AssetBrowserTab.xaml:209-216), which lets Thumbnail mode sort without a
+                  header; the shared table fills it when it opens.  -->
+            <DropDownButton x:Name="SortButton"
+                            MinWidth="0" MinHeight="0" Height="32" Padding="8,0"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
+                            AutomationProperties.AutomationId="Browser.Sort">
+                <FontIcon Glyph="&#xE8CB;" FontSize="16" />
+                <DropDownButton.Flyout>
+                    <MenuFlyout x:Name="SortMenu" Opening="OnSortMenuOpening" />
+                </DropDownButton.Flyout>
+            </DropDownButton>
         </Grid>
     </Grid>
 </UserControl>

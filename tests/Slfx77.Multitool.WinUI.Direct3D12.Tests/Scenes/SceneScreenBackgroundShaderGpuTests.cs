@@ -382,9 +382,9 @@ public sealed class SceneScreenBackgroundShaderGpuTests
     private static (byte[] Vertex, byte[] Pixel) CompileProduction()
     {
         var source = ProductionSource();
-        return (SceneShaderCompiler.Compile(SceneScreenBackgroundPipeline.ResourceName, source,
+        return (NeutralShaderCompile.Named(SceneScreenBackgroundPipeline.ResourceName, source,
                 SceneScreenBackgroundPipeline.VertexEntry, SceneScreenBackgroundPipeline.VertexProfile),
-            SceneShaderCompiler.Compile(SceneScreenBackgroundPipeline.ResourceName, source,
+            NeutralShaderCompile.Named(SceneScreenBackgroundPipeline.ResourceName, source,
                 SceneScreenBackgroundPipeline.PixelEntry, SceneScreenBackgroundPipeline.PixelProfile));
     }
 

@@ -21,19 +21,6 @@ namespace Slfx77.Multitool.NativeRendering.Sample;
 /// </remarks>
 public sealed class CustomTriangleRenderer : INativeViewportRenderer
 {
-    private const string VertexSource = """
-                                        float4 main(uint id : SV_VertexID) : SV_Position
-                                        {
-                                            float2 positions[3] = { float2(-0.75, -0.75), float2(0, 0.75), float2(0.75, -0.75) };
-                                            return float4(positions[id], 0.5, 1);
-                                        }
-                                        """;
-
-    private const string PixelSource = """
-                                       cbuffer ApplicationColor : register(b7, space2) { uint Color; };
-                                       float4 main() : SV_Target { return Color == 0 ? float4(0, 1, 0, 1) : float4(1, 0, 0, 1); }
-                                       """;
-
     private readonly RetiredResourceDisposal _resources = new();
     private readonly int _threadId = Environment.CurrentManagedThreadId;
     private ResourceResidencyCache<int, TriangleColorResource>? _colors;
@@ -125,7 +112,7 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         {
             _context = Direct3D12RenderContext.FromLease(graphics);
             _context.Prepare(this, static (in context, renderer) =>
-                renderer.CreatePipelines(context.Device));
+                renderer.CreatePipelines(context.Device, context.ShaderPacks));
             SetState(NativeViewportRenderState.Ready);
         }
         catch
@@ -256,7 +243,9 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
 
     /// <summary>Registers pipeline, descriptor and constant-data owners before their fallible native initialization.</summary>
     /// <param name="device">Borrowed device valid within the admitted preparation callback.</param>
-    private void CreatePipelines(ID3D12Device device)
+    /// <param name="packs">The packs beside the executable, holding the sample's bytecode.</param>
+    /// <exception cref="ShaderPackException">The sample's pack is missing or rejected, or it lacks a program.</exception>
+    private void CreatePipelines(ID3D12Device device, ShaderPackFolder packs)
     {
         _pipelines = new ShaderPipelineResources(device, 1);
         _resources.Add(_pipelines, "application triangle pipelines");
@@ -276,10 +265,8 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
             checked((long)device.GetResourceAllocationInfo(0, ResourceDescription.Buffer(256)).SizeInBytes);
         _colors = new ResourceResidencyCache<int, TriangleColorResource>(checked(ColorAllocationBytes * 2), 2);
         _resources.Add(_colors, "application color cache");
-        var vertex = ShaderCompiler.CompileSource(new ShaderSource("application-triangle.vs.hlsl", VertexSource),
-            "main", "vs_5_1");
-        var pixel = ShaderCompiler.CompileSource(new ShaderSource("application-triangle.ps.hlsl", PixelSource), "main",
-            "ps_5_1");
+        var vertex = SampleShaders.Bytecode(packs, SampleShaders.TriangleVertexName, "main", ShaderStage.Vertex);
+        var pixel = SampleShaders.Bytecode(packs, SampleShaders.TrianglePixelName, "main", ShaderStage.Pixel);
         _pipelines.CreateGraphics(0, new GraphicsPipelineStateDescription
         {
             RootSignature = _pipelines.RootSignature,

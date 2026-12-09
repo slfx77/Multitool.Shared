@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: 0BSD
+
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Lifetime;
@@ -185,11 +187,11 @@ internal sealed class ScenePipelineResources : IDisposable
         _resources.Dispose();
     }
 
-    /// <summary>Compiles the embedded shaders and creates the complete bounded native pipeline family.</summary>
+    /// <summary>Takes the scene programs from the <c>neutral</c> pack and creates the complete bounded native pipeline family.</summary>
     /// <exception cref="InvalidOperationException">
-    ///     Initialization was already attempted, the ABI differs, or shader
-    ///     compilation fails.
+    ///     Initialization was already attempted, the ABI differs, or native creation fails.
     /// </exception>
+    /// <exception cref="ShaderPackException">The pack is missing or rejected, or it lacks a program.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal void Initialize()
     {
@@ -208,18 +210,20 @@ internal sealed class ScenePipelineResources : IDisposable
             throw new InvalidOperationException("The native scene input ABI does not match its HLSL layout.");
         }
 
-        var source = SceneShaderCompiler.ReadSource();
-        var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
-        var pixelSource = "#define SCENE_SAMPLE_COUNT " + (_sampleCount == 4 ? "4\n" : "1\n") + source;
-        var pixelShader = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
+        var packs = ShaderPackFolder.Application;
+        var vertexShader = SceneShaderCompiler.SceneBytecode(packs, "VSMain", ShaderStage.Vertex);
+        var pixelShader = SceneShaderCompiler.SceneBytecode(packs, "PSMain", ShaderStage.Pixel,
+            ("SCENE_SAMPLE_COUNT", SceneShaderCompiler.SampleCountDefinition(_sampleCount)));
+        var selectionVertex = SceneShaderCompiler.SceneBytecode(packs, "VSSelection", ShaderStage.Vertex);
+        var selectionPixel = SceneShaderCompiler.SceneBytecode(packs, "PSSelection", ShaderStage.Pixel);
+        var downsampleVertex = SceneShaderCompiler.SceneBytecode(packs, "VSFullscreen", ShaderStage.Vertex);
+        var downsamplePixel = SceneShaderCompiler.SceneBytecode(packs, "PSDownsample", ShaderStage.Pixel);
         InitializeRootSignature();
         CreateScenePipelineFamily(_pipelines, 0, vertexShader, pixelShader);
-        _selectionPipeline = _pipelineResources!.CreateGraphics(PipelineCount, CreateSelectionDescription(
-            SceneShaderCompiler.Compile(source, "VSSelection", "vs_5_1"),
-            SceneShaderCompiler.Compile(source, "PSSelection", "ps_5_1")));
-        _downsamplePipeline = _pipelineResources.CreateGraphics(PipelineCount + 1, CreateDownsampleDescription(
-            SceneShaderCompiler.Compile(source, "VSFullscreen", "vs_5_1"),
-            SceneShaderCompiler.Compile(source, "PSDownsample", "ps_5_1")));
+        _selectionPipeline = _pipelineResources!.CreateGraphics(PipelineCount,
+            CreateSelectionDescription(selectionVertex, selectionPixel));
+        _downsamplePipeline = _pipelineResources.CreateGraphics(PipelineCount + 1,
+            CreateDownsampleDescription(downsampleVertex, downsamplePixel));
         _initialized = true;
     }
 
@@ -240,12 +244,11 @@ internal sealed class ScenePipelineResources : IDisposable
 
         _displayBlendInitializationAttempted = true;
         _device.PrepareResourceUpdates();
-        var source = SceneShaderCompiler.ReadSource();
-        var pixelSource = "#define SCENE_DISPLAY_BLEND 1\n#define SCENE_SAMPLE_COUNT " +
-                          (_sampleCount == 4 ? "4\n" : "1\n") + source;
+        var packs = ShaderPackFolder.Application;
         CreateScenePipelineFamily(_displayBlendPipelines, DisplayBlendFirstSlot,
-            SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1"),
-            SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1"), true);
+            SceneShaderCompiler.SceneBytecode(packs, "VSMain", ShaderStage.Vertex),
+            SceneShaderCompiler.SceneBytecode(packs, "PSMain", ShaderStage.Pixel, ("SCENE_DISPLAY_BLEND", "1"),
+                ("SCENE_SAMPLE_COUNT", SceneShaderCompiler.SampleCountDefinition(_sampleCount))), true);
         _displayBlendInitialized = true;
     }
 
@@ -256,7 +259,7 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="pixelShader">Prepared pixel-frequency or sample-frequency scene bytecode.</param>
     /// <param name="displayBlend">Binds the matching UNORM target for encoded stock shader output; Opaque is skipped.</param>
     private void CreateScenePipelineFamily(ID3D12PipelineState?[] pipelines, int firstSlot,
-        byte[] vertexShader, byte[] pixelShader, bool displayBlend = false)
+        ReadOnlyMemory<byte> vertexShader, ReadOnlyMemory<byte> pixelShader, bool displayBlend = false)
     {
         for (var alpha = 0; alpha <= (int)SceneAlphaMode.Subtractive; alpha++)
         {
@@ -314,10 +317,10 @@ internal sealed class ScenePipelineResources : IDisposable
 
         _device.PrepareResourceUpdates();
         _transmissionInitializationAttempted = true;
-        var source = SceneShaderCompiler.ReadSource();
-        var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
-        var pixelSource = "#define SCENE_SAMPLE_COUNT 4\n#define SCENE_TRANSMISSION_SAMPLES 1\n" + source;
-        var pixelShader = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
+        var packs = ShaderPackFolder.Application;
+        var vertexShader = SceneShaderCompiler.SceneBytecode(packs, "VSMain", ShaderStage.Vertex);
+        var pixelShader = SceneShaderCompiler.SceneBytecode(packs, "PSMain", ShaderStage.Pixel,
+            ("SCENE_SAMPLE_COUNT", "4"), ("SCENE_TRANSMISSION_SAMPLES", "1"));
         CreateScenePipelineFamily(_transmissionPipelines, PipelineCount + InspectionPipelineCount + 2,
             vertexShader, pixelShader);
         _transmissionInitialized = true;
@@ -341,11 +344,11 @@ internal sealed class ScenePipelineResources : IDisposable
 
         _device.PrepareResourceUpdates();
         _viewDepthInitializationAttempted = true;
-        var source = SceneShaderCompiler.ReadSource();
-        var vertex = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
-        var pixelSource = "#define SCENE_VIEW_DEPTH_OFFSET 1\n#define SCENE_SAMPLE_COUNT " +
-                          (_sampleCount == 4 ? "4\n" : "1\n") + source;
-        var pixel = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
+        var packs = ShaderPackFolder.Application;
+        var vertex = SceneShaderCompiler.SceneBytecode(packs, "VSMain", ShaderStage.Vertex);
+        var pixel = SceneShaderCompiler.SceneBytecode(packs, "PSMain", ShaderStage.Pixel,
+            ("SCENE_VIEW_DEPTH_OFFSET", "1"),
+            ("SCENE_SAMPLE_COUNT", SceneShaderCompiler.SampleCountDefinition(_sampleCount)));
         var first = 2 * PipelineCount + InspectionPipelineCount + 2;
         for (var alpha = 0; alpha < 2; alpha++)
         {
@@ -379,9 +382,11 @@ internal sealed class ScenePipelineResources : IDisposable
 
         _device.PrepareResourceUpdates();
         _viewDepthInspectionInitializationAttempted = true;
-        var source = "#define SCENE_VIEW_DEPTH_OFFSET 1\n" + SceneShaderCompiler.ReadSource();
-        var vertex = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
-        var pixel = SceneShaderCompiler.Compile(source, "PSInspection", "ps_5_1");
+        var packs = ShaderPackFolder.Application;
+        var vertex = SceneShaderCompiler.SceneBytecode(packs, "VSMain", ShaderStage.Vertex,
+            ("SCENE_VIEW_DEPTH_OFFSET", "1"));
+        var pixel = SceneShaderCompiler.SceneBytecode(packs, "PSInspection", ShaderStage.Pixel,
+            ("SCENE_VIEW_DEPTH_OFFSET", "1"));
         var first = 2 * PipelineCount + InspectionPipelineCount + ScenePipelineVariants.ViewDepthOffsetCount + 2;
         for (var sided = 0; sided < 2; sided++)
         {
@@ -503,11 +508,11 @@ internal sealed class ScenePipelineResources : IDisposable
         return viewDepthOffset ? _viewDepthInspectionPipelines[index]! : _inspectionPipelines[index]!;
     }
 
-    /// <summary>Compiles one inspection pixel entry and creates every optional variant under pre-registered ownership.</summary>
+    /// <summary>Takes one inspection pixel entry from the pack and creates every optional variant under pre-registered ownership.</summary>
     /// <exception cref="InvalidOperationException">
-    ///     Recording is active, allocation was already attempted, or
-    ///     compilation/native creation fails.
+    ///     Recording is active, allocation was already attempted, or native creation fails.
     /// </exception>
+    /// <exception cref="ShaderPackException">The pack is missing or rejected, or it lacks a program.</exception>
     /// <remarks>
     ///     A failed partial family is never retried or exposed. Its handles stay owned until GPU retirement,
     ///     and the common root remains a prerequisite of both the ordinary and inspection pipeline families.
@@ -521,9 +526,9 @@ internal sealed class ScenePipelineResources : IDisposable
 
         _device.PrepareResourceUpdates();
         _inspectionInitializationAttempted = true;
-        var source = SceneShaderCompiler.ReadSource();
-        var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
-        var pixelShader = SceneShaderCompiler.Compile(source, "PSInspection", "ps_5_1");
+        var packs = ShaderPackFolder.Application;
+        var vertexShader = SceneShaderCompiler.SceneBytecode(packs, "VSMain", ShaderStage.Vertex);
+        var pixelShader = SceneShaderCompiler.SceneBytecode(packs, "PSInspection", ShaderStage.Pixel);
         for (var sided = 0; sided < 2; sided++)
         for (var winding = 0; winding < 2; winding++)
         for (var wireframe = 0; wireframe < 2; wireframe++)
@@ -581,15 +586,16 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="alphaMode">Controls blending and depth writes; shader constants must select the same alpha mode.</param>
     /// <param name="doubleSided">Disables back-face culling for a double-sided source material.</param>
     /// <param name="flipWinding">Reverses the initial counterclockwise screen front convention.</param>
-    /// <param name="vertexShader">Owned managed vertex bytecode retained through this synchronous native creation.</param>
-    /// <param name="pixelShader">Owned managed pixel bytecode retained through this synchronous native creation.</param>
+    /// <param name="vertexShader">The pack's vertex bytecode, kept for the process, read by this synchronous native creation.</param>
+    /// <param name="pixelShader">The pack's pixel bytecode, kept for the process, read by this synchronous native creation.</param>
     /// <param name="sky">Disables depth testing/writing, retaining BMT's authored-sky depth clipping policy.</param>
     /// <param name="wireframe">Uses the cached triangle-edge rasterizer without replacing material shaders.</param>
     /// <param name="sampleCount">One for inspection/downsampling, or the selected visible color/depth sample count.</param>
     /// <param name="displayBlend">Selects the paired UNORM view without changing alpha, coverage or depth policy.</param>
     /// <returns>The complete fixed-function descriptor for one bounded variant.</returns>
     private GraphicsPipelineStateDescription CreateDescription(SceneAlphaMode alphaMode, bool doubleSided,
-        bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky, bool wireframe = false,
+        bool flipWinding, ReadOnlyMemory<byte> vertexShader, ReadOnlyMemory<byte> pixelShader, bool sky,
+        bool wireframe = false,
         uint sampleCount = 1, bool displayBlend = false)
     {
         return new GraphicsPipelineStateDescription
@@ -635,7 +641,8 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="vertexShader">The vertex-ID fullscreen entry with no vertex buffer input.</param>
     /// <param name="pixelShader">The previous-mip filtering entry using t11 and the static s11 sampler.</param>
     /// <returns>A single-sample color-only triangle pipeline sharing the scene root signature.</returns>
-    private GraphicsPipelineStateDescription CreateDownsampleDescription(byte[] vertexShader, byte[] pixelShader)
+    private GraphicsPipelineStateDescription CreateDownsampleDescription(ReadOnlyMemory<byte> vertexShader,
+        ReadOnlyMemory<byte> pixelShader)
     {
         var description = CreateDescription(SceneAlphaMode.Opaque, true, false, vertexShader, pixelShader, true);
         description.InputLayout = new InputLayoutDescription(Array.Empty<InputElementDescription>());
@@ -647,7 +654,8 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="vertexShader">Compiled position-only selection vertex entry.</param>
     /// <param name="pixelShader">Compiled constant-color selection pixel entry.</param>
     /// <returns>A line pipeline matching the visible scene's sample count, declared color view and depth attachment formats.</returns>
-    private GraphicsPipelineStateDescription CreateSelectionDescription(byte[] vertexShader, byte[] pixelShader)
+    private GraphicsPipelineStateDescription CreateSelectionDescription(ReadOnlyMemory<byte> vertexShader,
+        ReadOnlyMemory<byte> pixelShader)
     {
         var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true,
             sampleCount: _sampleCount);

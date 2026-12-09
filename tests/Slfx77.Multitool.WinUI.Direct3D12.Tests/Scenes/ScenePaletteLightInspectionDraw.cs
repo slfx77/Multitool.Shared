@@ -52,9 +52,9 @@ internal static class ScenePaletteLightInspectionDraw
         pipelines.Initialize(new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()),
             cancellationToken: token);
         var source = ScenePaletteLightShaderCompileTests.Source();
-        var vertex = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.VertexEntry,
+        var vertex = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.VertexEntry,
             ScenePaletteLightPipelines.VertexProfile, ScenePaletteLightPipelines.Macros(layout.Signature));
-        var pixel = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.InspectionEntry,
+        var pixel = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.InspectionEntry,
             ScenePaletteLightPipelines.PixelProfile);
         var pipeline = pipelines.CreateGraphics(0, ScenePaletteLightPipelines.Describe(pipelines.RootSignature, vertex,
             pixel, layout.Signature, true, false, true, false, 1, Format.B8G8R8A8_UNorm_SRgb, Format.D32_Float), token);

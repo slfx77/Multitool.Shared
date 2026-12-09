@@ -124,5 +124,16 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />
     <!-- An adoption's shader and pipeline counts read only the shared compiler and a pipeline library; the renderer that takes them needs a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneResourceCounts.cs" Link="Scenes/NativeSceneResourceCounts.cs" />
+    <!--
+      The neutral programs under the renderer's manifest names, so SceneShaderCompiler.Inventory reads them here as the
+      renderer reads its own, and the call sites' lookups run against the pack the target writes beside these tests.
+    -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" Link="Scenes/Shaders/Scene.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Scenes/Shaders/SceneScreenBackground.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Scenes/Shaders/ScenePaletteLight.hlsl" />
+    <!-- The pack tool's compile mapping and atomic writer, linked rather than referenced: the tool is an executable. -->
+    <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderInventoryCompilation.cs" Link="ShaderPackTool/ShaderInventoryCompilation.cs" />
+    <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderPackFile.cs" Link="ShaderPackTool/ShaderPackFile.cs" />
   </ItemGroup>
+  <Import Project="../../build/Multitool.ShaderPack.targets" />
 </Project>

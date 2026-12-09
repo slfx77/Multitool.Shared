@@ -7,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
-/// <summary>Pins how an adoption's counts come from the process shader cache and the device's pipeline library.</summary>
+/// <summary>
+///     Pins how an adoption's counts come from the process shader cache, the application's shader packs and the device's
+///     pipeline library.
+/// </summary>
 /// <remarks>
 ///     Other test classes may compile shaders at the same time, so process-wide counts are checked only as bounds. Near
 ///     miss: reading the library's kept counts without subtracting the earlier reading would report the first owner's
@@ -17,6 +20,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class NativeSceneResourceCountsTests
 {
     private const string WindowsReason = "Pipeline library counts require Windows D3D12 and D3DCompiler.";
+
+    private static readonly ShaderCompilerIdentity[] Compilers =
+    [
+        new(ShaderCompilerFamily.Fxc, "d3dcompiler_47.dll 10.0.26100.1"),
+        new(ShaderCompilerFamily.Dxc, "dxcompiler 1.9.2609.5 (fixture)")
+    ];
 
     private const string ComputeSource = """
                                          RWByteAddressBuffer Output : register(u3, space5);
@@ -34,24 +43,67 @@ public sealed class NativeSceneResourceCountsTests
     [Fact]
     public void SinceSubtractsEachCountAndNeverGoesBelowZero()
     {
-        var earlier = new NativeSceneResourceCounts(10, 20, 5, 7);
-        Assert.Equal(new NativeSceneResourceCounts(2, 3, 1, 4),
-            new NativeSceneResourceCounts(12, 23, 6, 11).Since(earlier));
-        Assert.Equal(new NativeSceneResourceCounts(0, 0, 0, 0),
-            new NativeSceneResourceCounts(9, 20, 0, 0).Since(earlier));
+        var earlier = new NativeSceneResourceCounts(10, 20, 2, 30, 1, 5, 7);
+        Assert.Equal(new NativeSceneResourceCounts(2, 3, 1, 25, 2, 1, 4),
+            new NativeSceneResourceCounts(12, 23, 3, 55, 3, 6, 11).Since(earlier));
+        Assert.Equal(new NativeSceneResourceCounts(0, 0, 0, 0, 0, 0, 0),
+            new NativeSceneResourceCounts(9, 20, 1, 30, 0, 0, 0).Since(earlier));
     }
 
-    /// <summary>A reading without a library counts no pipelines and takes the process shader counts of that moment.</summary>
+    /// <summary>
+    ///     A reading without a library counts no pipelines and takes the process shader counts and the application's pack
+    ///     counts of that moment.
+    /// </summary>
     [Fact]
     public void AReadingWithoutALibraryCountsNoPipelines()
     {
         var before = ShaderCompiler.CacheStatistics;
+        var packsBefore = ShaderPackFolder.Application.Statistics;
         var counts = NativeSceneResourceCounts.Read(null);
         var after = ShaderCompiler.CacheStatistics;
+        var packsAfter = ShaderPackFolder.Application.Statistics;
         Assert.Equal(0, counts.PipelinesCreated);
         Assert.Equal(0, counts.PipelinesReused);
         Assert.InRange(counts.ShaderCompilations, before.Compilations, after.Compilations);
         Assert.InRange(counts.ShaderCacheHits, before.Hits, after.Hits);
+        Assert.InRange(counts.ShaderPacksRead, packsBefore.PacksRead, packsAfter.PacksRead);
+        Assert.InRange(counts.ShaderPackEntriesServed, packsBefore.EntriesServed, packsAfter.EntriesServed);
+        Assert.InRange(counts.ShaderPackFailures, packsBefore.Failures, packsAfter.Failures);
+    }
+
+    /// <summary>
+    ///     Bytecode a renderer reads from packs shows as a pack read and entries served, not as compilations: a cold span
+    ///     reads the pack once, a warm span only serves, and a request the pack cannot answer counts as a failure.
+    /// </summary>
+    [Fact]
+    public void PackReadsAndServedEntriesAreCountedApartFromCompilations()
+    {
+        var inventory = ShaderInventoryPackTests.Inventory();
+        var directory = Directory.CreateTempSubdirectory("multitool-resource-counts-");
+        try
+        {
+            File.WriteAllBytes(Path.Combine(directory.FullName, ShaderInventoryPack.GetFileName(inventory.Identifier)),
+                ShaderInventoryPackTests.Write(inventory, Compilers, ShaderInventoryPackTests.Entries(inventory)));
+            var packs = new ShaderPackFolder(directory.FullName);
+            var start = NativeSceneResourceCounts.Read(null, packs);
+            foreach (var permutation in inventory.Permutations)
+            {
+                packs.GetBytecode(inventory, permutation);
+            }
+
+            var cold = NativeSceneResourceCounts.Read(null, packs).Since(start);
+            var middle = NativeSceneResourceCounts.Read(null, packs);
+            packs.GetBytecode(inventory, inventory.Permutations[0]);
+            Assert.Throws<ShaderPackException>(() => packs.GetBytecode(inventory, "a.hlsl|PSMain|ps_5_1| EXTRA=1"));
+            var warm = NativeSceneResourceCounts.Read(null, packs).Since(middle);
+
+            Assert.Equal((1L, 2L, 0L), (cold.ShaderPacksRead, cold.ShaderPackEntriesServed, cold.ShaderPackFailures));
+            Assert.Equal((0L, 1L, 1L), (warm.ShaderPacksRead, warm.ShaderPackEntriesServed, warm.ShaderPackFailures));
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
     }
 
     /// <summary>

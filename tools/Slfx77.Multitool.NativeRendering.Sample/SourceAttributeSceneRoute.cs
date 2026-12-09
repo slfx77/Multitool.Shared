@@ -26,68 +26,6 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     private const int VariantCount = 8;
     private const int ConstantDwordCount = 32;
 
-    private const string ShaderSourceText = """
-                                            cbuffer RouteConstants : register(b0)
-                                            {
-                                                row_major float4x4 ViewProjection;
-                                                float4 LightDirectionAndIntensity;
-                                                float4 AmbientColor;
-                                                uint InstanceWord;
-                                                uint InspectionFaces;
-                                                uint HasBaseMap;
-                                                uint Lit;
-                                                uint4 Padding;
-                                            };
-                                            Texture2D<float4> BaseTexture : register(t0);
-                                            SamplerState BaseSampler : register(s0);
-                                            struct VertexInput
-                                            {
-                                                float3 Position : POSITION0;
-                                                float3 Normal : NORMAL0;
-                                                float2 TexCoord : TEXCOORD0;
-                                                float4 Color : SOURCECOLOR0;
-                                            };
-                                            struct PixelInput
-                                            {
-                                                float4 Position : SV_Position;
-                                                float3 Normal : NORMAL0;
-                                                float2 TexCoord : TEXCOORD0;
-                                                float4 Color : COLOR0;
-                                            };
-                                            PixelInput VSMain(VertexInput input)
-                                            {
-                                                PixelInput output;
-                                                output.Position = mul(float4(input.Position, 1), ViewProjection);
-                                                output.Normal = input.Normal;
-                                                output.TexCoord = input.TexCoord;
-                                                output.Color = input.Color;
-                                                return output;
-                                            }
-                                            float4 PSColor(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_Target
-                                            {
-                                                // This example deliberately selects exact source color instead of the portable blue factor.
-                                                float3 color = input.Color.rgb;
-                                                if (HasBaseMap != 0)
-                                                    color *= BaseTexture.Sample(BaseSampler, input.TexCoord).rgb;
-                                                if (Lit != 0)
-                                                {
-                                                    float lengthSquared = dot(input.Normal, input.Normal);
-                                                    float3 normal = lengthSquared > 0 ? input.Normal * rsqrt(lengthSquared) : float3(0, 0, 0);
-                                                    if (!frontFace) normal = -normal;
-                                                    float direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0);
-                                                    color *= AmbientColor.rgb + direct;
-                                                }
-                                                return float4(color, 1);
-                                            }
-                                            uint4 PSInspection(PixelInput input, uint triangleIndex : SV_PrimitiveID,
-                                                bool frontFace : SV_IsFrontFace) : SV_Target
-                                            {
-                                                if ((InspectionFaces == 1 && !frontFace) || (InspectionFaces == 2 && frontFace)) discard;
-                                                uint depth = asuint(input.Position.z);
-                                                return uint4(InstanceWord, triangleIndex + 1u, depth, depth);
-                                            }
-                                            """;
-
     private static readonly InputElementDescription[] InputElements =
     [
         new("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset, 0),
@@ -217,12 +155,10 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
                     DescriptorRangeType.Sampler,
                     _baseColorLevelZero ? 1u : NativeSceneMaterialLayout.SamplerCount, 0)), ShaderVisibility.Pixel)
             ], [])));
-        var vertex = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
-            "VSMain", "vs_5_1");
-        var color = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
-            "PSColor", "ps_5_1");
-        var inspection = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
-            "PSInspection", "ps_5_1");
+        var packs = context.ShaderPacks;
+        var vertex = SampleShaders.Bytecode(packs, SampleShaders.RouteName, "VSMain", ShaderStage.Vertex);
+        var color = SampleShaders.Bytecode(packs, SampleShaders.RouteName, "PSColor", ShaderStage.Pixel);
+        var inspection = SampleShaders.Bytecode(packs, SampleShaders.RouteName, "PSInspection", ShaderStage.Pixel);
         for (var variant = 0; variant < VariantCount; variant++)
         {
             _pipelines.CreateGraphics(variant, Describe(variant, false, vertex, color));
@@ -385,10 +321,11 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     /// <summary>Describes one winding, sidedness and wireframe variant using exact host target formats.</summary>
     /// <param name="variant">Bits zero through two select clockwise fronts, double sidedness and wireframe.</param>
     /// <param name="inspection">Whether the target is single-sample uint4 rather than sRGB color.</param>
-    /// <param name="vertex">Compiled position-plus-source-color vertex entry.</param>
-    /// <param name="pixel">Compiled entry matching the exact color or integer target.</param>
+    /// <param name="vertex">The position-plus-source-color vertex entry from the sample's pack.</param>
+    /// <param name="pixel">The entry matching the exact color or integer target, from the sample's pack.</param>
     /// <returns>A complete caller-defined PSO borrowing this route's owned root.</returns>
-    private GraphicsPipelineStateDescription Describe(int variant, bool inspection, byte[] vertex, byte[] pixel)
+    private GraphicsPipelineStateDescription Describe(int variant, bool inspection, ReadOnlyMemory<byte> vertex,
+        ReadOnlyMemory<byte> pixel)
     {
         var wireframe = (variant & 4) != 0;
         var samples = inspection ? 1 : _sampleCount;

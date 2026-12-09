@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 using Vortice.D3DCompiler;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
@@ -78,9 +80,8 @@ public sealed class ShaderCompilerIdentity
             {
                 if (module.BaseAddress == handle)
                 {
-                    var version = module.FileVersionInfo;
-                    return new ShaderCompilerIdentity(ShaderCompilerFamily.Fxc, string.Create(CultureInfo.InvariantCulture,
-                        $"{FxcLibrary} {version.FileMajorPart}.{version.FileMinorPart}.{version.FileBuildPart}.{version.FilePrivatePart}"));
+                    return new ShaderCompilerIdentity(ShaderCompilerFamily.Fxc,
+                        $"{FxcLibrary} {ReadFileVersion(module.FileName)}");
                 }
             }
         }
@@ -90,6 +91,30 @@ public sealed class ShaderCompilerIdentity
         }
 
         throw new InvalidOperationException($"The loaded {FxcLibrary} is not among the process's modules.");
+    }
+
+    /// <summary>The file version recorded in the library's own version resource.</summary>
+    /// <remarks>
+    ///     Not <see cref="FileVersionInfo" />: Windows answers its version query for one of its own files with major and
+    ///     minor version 6.2 when the asking process has no Windows 10 manifest (an xUnit test host has none), so the same
+    ///     compiler would be named two ways, and a pack's fingerprint would change with the program that reads it.
+    /// </remarks>
+    private static string ReadFileVersion(string path)
+    {
+        var image = File.ReadAllBytes(path);
+        var at = image.AsSpan().IndexOf(Encoding.Unicode.GetBytes("VS_VERSION_INFO\0"));
+
+        // VS_VERSIONINFO: three 16-bit fields, the key above, then VS_FIXEDFILEINFO 40 bytes from its start.
+        var fixedInfo = at - 6 + 40;
+        if (at >= 6 && fixedInfo + 16 <= image.Length
+            && BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(fixedInfo)) == 0xFEEF04BD)
+        {
+            var high = BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(fixedInfo + 8));
+            var low = BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(fixedInfo + 12));
+            return string.Create(CultureInfo.InvariantCulture, $"{high >> 16}.{high & 0xFFFF}.{low >> 16}.{low & 0xFFFF}");
+        }
+
+        throw new InvalidOperationException($"{path} carries no version resource.");
     }
 
     /// <inheritdoc />

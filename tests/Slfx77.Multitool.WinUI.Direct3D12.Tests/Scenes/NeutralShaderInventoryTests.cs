@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Text.RegularExpressions;
+using Slfx77.Multitool.ShaderPackTool;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
@@ -53,12 +54,13 @@ public sealed class NeutralShaderInventoryTests
             Assert.Equal(ShaderModel.Model5_1, permutation.ShaderModel);
             Assert.Same(ShaderCompileOptions.Strict, permutation.Options);
         });
-        Assert.Equal(ScenePaletteLightPipelines.Flags, ShaderCompileOptions.Strict.ToFxcFlags());
+        Assert.Equal(NeutralShaderCompile.Flags, ShaderCompileOptions.Strict.ToFxcFlags());
     }
 
     /// <summary>
-    ///     Every request today's call sites make has exactly one entry with the same text, name, entry point, profile,
-    ///     macros and flags, and every entry is some call site's request: the inventory neither misses nor adds one.
+    ///     Every request the call sites made until RC1 part 2 has exactly one entry with the same text, name, entry point,
+    ///     profile, macros and flags, and every entry is some call site's request: the inventory neither misses nor adds
+    ///     one.
     /// </summary>
     [Fact]
     public void InventoryIsExactlyTodaysRequests()
@@ -75,8 +77,9 @@ public sealed class NeutralShaderInventoryTests
     }
 
     /// <summary>
-    ///     The RC1 gate: for every entry, the pack's bytes equal the bytes today's call path produces on this machine.
-    ///     The pack is compiled from the inventory alone, written in format 2, read back and served by the cache.
+    ///     The RC1 gate: for every entry, the pack's bytes equal the bytes the call path of the passes until RC1 part 2
+    ///     produces on this machine. The pack is compiled from the inventory alone by the pack tool's compilation,
+    ///     written in format 2, read back and served by the cache.
     /// </summary>
     /// <remarks>
     ///     <see cref="ShaderCompiler" /> keeps its compilations for the process, so a call-path compile identical to an

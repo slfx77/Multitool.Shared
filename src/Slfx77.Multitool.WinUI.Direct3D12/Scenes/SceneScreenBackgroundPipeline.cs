@@ -72,20 +72,29 @@ internal static class SceneScreenBackgroundPipeline
 
     /// <summary>Describes the pass's one pipeline state for the scene's targets.</summary>
     /// <param name="rootSignature">The root signature created from <see cref="CreateRootDescription" />.</param>
-    /// <param name="vertexShader">Compiled <see cref="VertexEntry" /> bytecode.</param>
-    /// <param name="pixelShader">Compiled <see cref="PixelEntry" /> bytecode.</param>
+    /// <param name="vertexShader"><see cref="VertexEntry" /> bytecode, from the <c>neutral</c> pack or a test's compile.</param>
+    /// <param name="pixelShader"><see cref="PixelEntry" /> bytecode, from the <c>neutral</c> pack or a test's compile.</param>
     /// <param name="sampleCount">The scene's admitted color and depth sample count, one or four.</param>
     /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
     /// <returns>A complete opaque, depth-free, cull-free triangle pipeline description.</returns>
-    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <exception cref="ArgumentNullException">The root signature is null.</exception>
+    /// <exception cref="ArgumentException">A bytecode is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
     internal static GraphicsPipelineStateDescription CreatePipelineDescription(ID3D12RootSignature rootSignature,
-        byte[] vertexShader, byte[] pixelShader, uint sampleCount,
+        ReadOnlyMemory<byte> vertexShader, ReadOnlyMemory<byte> pixelShader, uint sampleCount,
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
         ArgumentNullException.ThrowIfNull(rootSignature);
-        ArgumentNullException.ThrowIfNull(vertexShader);
-        ArgumentNullException.ThrowIfNull(pixelShader);
+        if (vertexShader.IsEmpty)
+        {
+            throw new ArgumentException("The vertex bytecode is empty.", nameof(vertexShader));
+        }
+
+        if (pixelShader.IsEmpty)
+        {
+            throw new ArgumentException("The pixel bytecode is empty.", nameof(pixelShader));
+        }
+
         if (sampleCount is not (1 or 4))
         {
             throw new ArgumentOutOfRangeException(nameof(sampleCount));

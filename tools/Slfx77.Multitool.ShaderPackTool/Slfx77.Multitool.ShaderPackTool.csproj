@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Shared's shader pack tool: compiles a known inventory and writes "{identifier}.shaderpack". Built and started by
+    build/Multitool.ShaderPack.targets as its own build; no application references it, so it enters no application's
+    lock file. It knows its inventories by linking the files that state them, never by copying them, so the texts and
+    permutations it compiles are the ones the applications check their packs against.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Platforms>AnyCPU;x64</Platforms>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Slfx77.Multitool.ShaderPackTool</RootNamespace>
+    <Description>Build-time compiler of Multitool shader inventories into format 2 packs; never shipped or referenced.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+    <ProjectReference Include="../../src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The neutral inventory and the portable declarations it names, as the Direct3D12 tests link them. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderCompiler.cs" Link="Neutral/SceneShaderCompiler.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightPipelines.cs" Link="Neutral/ScenePaletteLightPipelines.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightInputLayout.cs" Link="Neutral/ScenePaletteLightInputLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightConstants.cs" Link="Neutral/ScenePaletteLightConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs" Link="Neutral/NativeSceneVertexLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPipeline.cs" Link="Neutral/SceneScreenBackgroundPipeline.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthFormat.cs" Link="Neutral/NativeSceneDepthFormat.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthPolicy.cs" Link="Neutral/NativeSceneDepthPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneBlendStates.cs" Link="Neutral/SceneBlendStates.cs" />
+    <!-- The same manifest names as the renderer's, so SceneShaderCompiler reads its programs from this assembly. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" Link="Neutral/Scene.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Neutral/SceneScreenBackground.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Neutral/ScenePaletteLight.hlsl" />
+    <!-- The development gallery's and the sample's sets. -->
+    <Compile Include="../Slfx77.Multitool.ControlGallery/Worlds/ComponentProbeShaders.cs" Link="Gallery/ComponentProbeShaders.cs" />
+    <Compile Include="../Slfx77.Multitool.NativeRendering.Sample/SampleShaders.cs" Link="Sample/SampleShaders.cs" />
+  </ItemGroup>
+</Project>

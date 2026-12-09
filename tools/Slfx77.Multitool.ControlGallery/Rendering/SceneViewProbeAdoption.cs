@@ -12,9 +12,11 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <summary>Adopts the same content twice in one actual view and checks the reuse and timing a host can read.</summary>
 /// <remarks>
 ///     The main view has already adopted the same fixture on the window's device, so this view's first adoption, ordinal
-///     1, must already be warm, and its second must compile no shader and create no pipeline. Both adoptions must be
-///     reported once each, in order, with phases that add up to the request-to-present span, and the view's frame
-///     statistics, kept across the two viewports, must count frames for both.
+///     1, must already be warm, and its second must compile no shader and create no pipeline. Shared's passes read their
+///     bytecode from the <c>neutral</c> pack and never ask the compiler, so each adoption must show its bytecode as pack
+///     entries served and fail none, and the second must read no pack again. Both adoptions must be reported once
+///     each, in order, with phases that add up to the request-to-present span, and the view's frame statistics, kept
+///     across the two viewports, must count frames for both.
 /// </remarks>
 internal sealed class SceneViewProbeAdoption
 {
@@ -55,8 +57,12 @@ internal sealed class SceneViewProbeAdoption
             CheckReports(view);
             _probe.Require(_timings[0].ShaderCompilations == 0,
                 "ordinal 1 of a second view on a used device compiles no shader");
-            _probe.Require(shadersAfter.Compilations == shaders.Compilations && _timings[1].ShaderCompilations == 0 &&
-                           _timings[1].ShaderCacheHits > 0, "second adoption answers every shader from memory");
+            _probe.Require(shadersAfter.Compilations == shaders.Compilations && _timings[1].ShaderCompilations == 0,
+                "second adoption compiles no shader");
+            _probe.Require(_timings.TrueForAll(static timing => timing.ShaderPackEntriesServed > 0 &&
+                                                                timing.ShaderPackFailures == 0),
+                "both adoptions take their bytecode from shader packs without a failure");
+            _probe.Require(_timings[1].ShaderPacksRead == 0, "second adoption reads no pack again");
             _probe.Require(pipelinesAfter.Pipelines == pipelines.Pipelines &&
                            pipelinesAfter.PipelineHits > pipelines.PipelineHits && _timings[1].PipelinesCreated == 0 &&
                            _timings[1].PipelinesReused > 0, "second adoption reuses the device's pipelines");
@@ -106,6 +112,9 @@ internal sealed class SceneViewProbeAdoption
                 ["deviceResourcesMilliseconds"] = timing.DeviceResourcesMilliseconds,
                 ["firstFrameMilliseconds"] = timing.FirstFrameMilliseconds,
                 ["shaderCompilations"] = timing.ShaderCompilations, ["shaderCacheHits"] = timing.ShaderCacheHits,
+                ["shaderPacksRead"] = timing.ShaderPacksRead,
+                ["shaderPackEntriesServed"] = timing.ShaderPackEntriesServed,
+                ["shaderPackFailures"] = timing.ShaderPackFailures,
                 ["pipelinesCreated"] = timing.PipelinesCreated, ["pipelinesReused"] = timing.PipelinesReused
             });
         }

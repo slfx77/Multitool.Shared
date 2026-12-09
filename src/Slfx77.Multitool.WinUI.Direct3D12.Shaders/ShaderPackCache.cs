@@ -16,8 +16,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 ///     <para>
 ///         The name differs from the internal <c>ShaderBytecodeCache</c>, which is something else: the process-wide
 ///         memory that <see cref="ShaderCompiler" /> keeps of its own compilations, which compiles on a miss. That cache
-///         stays while callers still compile at run time (Shared's scene, palette-light and background passes until they
-///         read the <c>neutral</c> pack, NMT's routes, the tools and BMT's adapter) and goes with run-time compilation.
+///         stays while callers still compile at run time (NMT's routes and BMT's adapter; the pack tool and compile tests
+///         compile by design) and goes with run-time compilation. Shared's own passes, the gallery and the sample read
+///         their packs through <see cref="ShaderPackFolder" />.
 ///     </para>
 ///     <para>
 ///         Packs stay in memory for the cache's life and nothing is written to disk. Lookups return the pack's own

@@ -14,11 +14,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <para>
 ///         Created resource-free by <see cref="ScenePaletteLightRouteFactory" /> with a plan and a CPU-built arena.
 ///         <see cref="Initialize" /> uploads the arena once into one committed UPLOAD-heap buffer (preflighted against
-///         the 64 MiB limit, immutable afterwards), creates a one-word capture UAV, compiles the program once per input
-///         layout signature under the strict policy and creates every pipeline for D32 and D24S8 depth at the scene's
-///         sample count, in the default color domain. Recording selects the frame's state at the uncorrected eye, packs
-///         the constants (the Instance row and post level evaluated by <see cref="ScenePaletteLightEvaluator" /> at the
-///         node's uncorrected origin), binds the arena as a root SRV and draws the original indices.
+///         the 64 MiB limit, immutable afterwards), creates a one-word capture UAV, takes the program's bytecode for
+///         each input layout signature from the <c>neutral</c> pack and creates every pipeline for D32 and D24S8 depth
+///         at the scene's sample count, in the default color domain. Recording selects the frame's state at the
+///         uncorrected eye, packs the constants (the Instance row and post level evaluated by
+///         <see cref="ScenePaletteLightEvaluator" /> at the node's uncorrected origin), binds the arena as a root SRV and
+///         draws the original indices.
 ///     </para>
 ///     <para>
 ///         Programmed materials are Opaque or Mask, so Shared never sends the split OpaqueOnly or SoftOnly passes; one is
@@ -92,6 +93,10 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     ///     arena exceeds its budget.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is zero.</exception>
+    /// <exception cref="ShaderPackException">
+    ///     The <c>neutral</c> pack beside the executable is missing or rejected, or it lacks a program; nothing is
+    ///     compiled instead.
+    /// </exception>
     /// <remarks>
     ///     An empty plan needs no native resources. For a nonempty plan, native children are retained on this owner as
     ///     they are created; allocation or shader failures propagate for host-managed retirement. Once initialization
@@ -132,11 +137,11 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         _capture = device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
             HeapFlags.None, ResourceDescription.Buffer(256, ResourceFlags.AllowUnorderedAccess),
             ResourceStates.UnorderedAccess);
-        var source = SceneShaderCompiler.ReadSource(ScenePaletteLightPipelines.ResourceName);
-        var color = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.ColorEntry,
-            ScenePaletteLightPipelines.PixelProfile);
-        var inspection = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.InspectionEntry,
-            ScenePaletteLightPipelines.PixelProfile);
+        var packs = context.ShaderPacks;
+        var color = SceneShaderCompiler.PaletteLightBytecode(packs, ScenePaletteLightPipelines.ColorEntry,
+            ShaderStage.Pixel, 0);
+        var inspection = SceneShaderCompiler.PaletteLightBytecode(packs, ScenePaletteLightPipelines.InspectionEntry,
+            ShaderStage.Pixel, 0);
         _pipelines = new ShaderPipelineResources(device,
             _signatures.Length * ScenePaletteLightPipelines.VariantsPerSignature * DepthFormats.Length,
             context.PipelineLibrary);
@@ -144,8 +149,8 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
             new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()));
         for (var index = 0; index < _signatures.Length; index++)
         {
-            var vertex = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.VertexEntry,
-                ScenePaletteLightPipelines.VertexProfile, ScenePaletteLightPipelines.Macros(_signatures[index]));
+            var vertex = SceneShaderCompiler.PaletteLightBytecode(packs, ScenePaletteLightPipelines.VertexEntry,
+                ShaderStage.Vertex, _signatures[index]);
             for (var depth = 0; depth < DepthFormats.Length; depth++)
             {
                 for (var variant = 0; variant < ScenePaletteLightPipelines.VariantsPerSignature; variant++)

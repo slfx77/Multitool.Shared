@@ -128,8 +128,9 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         _state.Publish(outcome);
     }
 
-    /// <summary>Compiles the embedded program and creates the root signature and the one pipeline state.</summary>
-    /// <exception cref="InvalidOperationException">Initialization was attempted before, or compilation fails.</exception>
+    /// <summary>Takes the program from the <c>neutral</c> pack and creates the root signature and the one pipeline state.</summary>
+    /// <exception cref="InvalidOperationException">Initialization was attempted before, or native creation fails.</exception>
+    /// <exception cref="ShaderPackException">The pack is missing or rejected, or it lacks the program.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal void Initialize()
     {
@@ -142,11 +143,11 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
 
         _initializationAttempted = true;
         _device.PrepareResourceUpdates();
-        var source = SceneShaderCompiler.ReadSource(SceneScreenBackgroundPipeline.ResourceName);
-        var vertexShader = SceneShaderCompiler.Compile(SceneScreenBackgroundPipeline.ResourceName, source,
-            SceneScreenBackgroundPipeline.VertexEntry, SceneScreenBackgroundPipeline.VertexProfile);
-        var pixelShader = SceneShaderCompiler.Compile(SceneScreenBackgroundPipeline.ResourceName, source,
-            SceneScreenBackgroundPipeline.PixelEntry, SceneScreenBackgroundPipeline.PixelProfile);
+        var packs = ShaderPackFolder.Application;
+        var vertexShader = SceneShaderCompiler.ScreenBackgroundBytecode(packs,
+            SceneScreenBackgroundPipeline.VertexEntry, ShaderStage.Vertex);
+        var pixelShader = SceneShaderCompiler.ScreenBackgroundBytecode(packs,
+            SceneScreenBackgroundPipeline.PixelEntry, ShaderStage.Pixel);
         _pipelines = new ShaderPipelineResources(_device.Device, 1, _device.PipelineLibrary);
         _pipelines.Initialize(
             new VersionedRootSignatureDescription(SceneScreenBackgroundPipeline.CreateRootDescription()));

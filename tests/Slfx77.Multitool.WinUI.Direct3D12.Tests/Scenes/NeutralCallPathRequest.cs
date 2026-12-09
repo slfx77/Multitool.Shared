@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: 0BSD
 
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.D3DCompiler;
 using Vortice.Direct3D;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 
-/// <summary>One compile request one of today's three call sites makes, and the call that makes it.</summary>
+/// <summary>One request one of Shared's three call sites makes: the compile it made until RC1 part 2 and its pack lookup.</summary>
 /// <param name="SourceName">The source name the call passes to the compiler.</param>
 /// <param name="Text">The exact text the call compiles.</param>
 /// <param name="EntryPoint">The entry point.</param>
@@ -14,18 +15,17 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 /// <param name="Macros">The macros the call passes, in order.</param>
 /// <param name="Flags">The flags the call passes.</param>
 /// <param name="Site">The call site and branch, for failure messages.</param>
-/// <param name="Compile">Compiles through the same helper the call site uses.</param>
+/// <param name="Compile">Compiles as the call site did until RC1 part 2 (<see cref="NeutralShaderCompile" />).</param>
+/// <param name="Lookup">Asks a folder's <c>neutral</c> pack as the call site does now, with the same arguments.</param>
 internal sealed record NeutralCallPathRequest(string SourceName, string Text, string EntryPoint, string Profile,
-    IReadOnlyList<ShaderMacro> Macros, ShaderFlags Flags, string Site, Func<byte[]> Compile)
+    IReadOnlyList<ShaderMacro> Macros, ShaderFlags Flags, string Site, Func<byte[]> Compile,
+    Func<ShaderPackFolder, ReadOnlyMemory<byte>> Lookup)
 {
-    /// <summary>The flags of SceneShaderCompiler, written out as the call sites have them.</summary>
-    private const ShaderFlags SceneFlags = ShaderFlags.EnableStrictness | ShaderFlags.IeeeStrictness |
-                                           ShaderFlags.OptimizationLevel3 | ShaderFlags.WarningsAreErrors;
-
     /// <summary>
     ///     Lists the requests of ScenePipelineResources (both admitted sample counts, every lazy family),
     ///     ScenePaletteLightRoute (every input signature a layout can produce) and SceneScreenBackgroundPass, with the text
-    ///     each builds, copied from the call sites' expressions.
+    ///     each built, copied from the call sites' expressions before RC1 part 2, and the lookup each makes now, copied
+    ///     from the call sites' expressions after it.
     /// </summary>
     /// <param name="read">Reads a program by its manifest name.</param>
     /// <returns>Every request, with repeats where a call site repeats one.</returns>
@@ -36,30 +36,34 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
         foreach (var sampleCount in (uint[])[1, 4])
         {
             var samples = "#define SCENE_SAMPLE_COUNT " + (sampleCount == 4 ? "4\n" : "1\n");
-            Scene(requests, source, "VSMain", "vs_5_1", "Initialize");
-            Scene(requests, samples + source, "PSMain", "ps_5_1", "Initialize");
-            Scene(requests, source, "VSSelection", "vs_5_1", "Initialize");
-            Scene(requests, source, "PSSelection", "ps_5_1", "Initialize");
-            Scene(requests, source, "VSFullscreen", "vs_5_1", "Initialize");
-            Scene(requests, source, "PSDownsample", "ps_5_1", "Initialize");
-            Scene(requests, source, "VSMain", "vs_5_1", "PrepareDisplayBlendPipelines");
+            var count = ("SCENE_SAMPLE_COUNT", SceneShaderCompiler.SampleCountDefinition(sampleCount));
+            Scene(requests, source, "VSMain", "vs_5_1", "Initialize", ShaderStage.Vertex);
+            Scene(requests, samples + source, "PSMain", "ps_5_1", "Initialize", ShaderStage.Pixel, count);
+            Scene(requests, source, "VSSelection", "vs_5_1", "Initialize", ShaderStage.Vertex);
+            Scene(requests, source, "PSSelection", "ps_5_1", "Initialize", ShaderStage.Pixel);
+            Scene(requests, source, "VSFullscreen", "vs_5_1", "Initialize", ShaderStage.Vertex);
+            Scene(requests, source, "PSDownsample", "ps_5_1", "Initialize", ShaderStage.Pixel);
+            Scene(requests, source, "VSMain", "vs_5_1", "PrepareDisplayBlendPipelines", ShaderStage.Vertex);
             Scene(requests, "#define SCENE_DISPLAY_BLEND 1\n" + samples + source, "PSMain", "ps_5_1",
-                "PrepareDisplayBlendPipelines");
+                "PrepareDisplayBlendPipelines", ShaderStage.Pixel, ("SCENE_DISPLAY_BLEND", "1"), count);
             if (sampleCount != 1)
             {
-                Scene(requests, source, "VSMain", "vs_5_1", "PrepareTransmissionPipelines");
+                Scene(requests, source, "VSMain", "vs_5_1", "PrepareTransmissionPipelines", ShaderStage.Vertex);
                 Scene(requests, "#define SCENE_SAMPLE_COUNT 4\n#define SCENE_TRANSMISSION_SAMPLES 1\n" + source,
-                    "PSMain", "ps_5_1", "PrepareTransmissionPipelines");
+                    "PSMain", "ps_5_1", "PrepareTransmissionPipelines", ShaderStage.Pixel, ("SCENE_SAMPLE_COUNT", "4"),
+                    ("SCENE_TRANSMISSION_SAMPLES", "1"));
             }
 
-            Scene(requests, source, "VSMain", "vs_5_1", "PrepareViewDepthOffsetPipelines");
+            Scene(requests, source, "VSMain", "vs_5_1", "PrepareViewDepthOffsetPipelines", ShaderStage.Vertex);
             Scene(requests, "#define SCENE_VIEW_DEPTH_OFFSET 1\n" + samples + source, "PSMain", "ps_5_1",
-                "PrepareViewDepthOffsetPipelines");
+                "PrepareViewDepthOffsetPipelines", ShaderStage.Pixel, ("SCENE_VIEW_DEPTH_OFFSET", "1"), count);
             var depth = "#define SCENE_VIEW_DEPTH_OFFSET 1\n" + source;
-            Scene(requests, depth, "VSMain", "vs_5_1", "InitializeViewDepthInspectionPipelines");
-            Scene(requests, depth, "PSInspection", "ps_5_1", "InitializeViewDepthInspectionPipelines");
-            Scene(requests, source, "VSMain", "vs_5_1", "InitializeInspectionPipelines");
-            Scene(requests, source, "PSInspection", "ps_5_1", "InitializeInspectionPipelines");
+            Scene(requests, depth, "VSMain", "vs_5_1", "InitializeViewDepthInspectionPipelines", ShaderStage.Vertex,
+                ("SCENE_VIEW_DEPTH_OFFSET", "1"));
+            Scene(requests, depth, "PSInspection", "ps_5_1", "InitializeViewDepthInspectionPipelines",
+                ShaderStage.Pixel, ("SCENE_VIEW_DEPTH_OFFSET", "1"));
+            Scene(requests, source, "VSMain", "vs_5_1", "InitializeInspectionPipelines", ShaderStage.Vertex);
+            Scene(requests, source, "PSInspection", "ps_5_1", "InitializeInspectionPipelines", ShaderStage.Pixel);
         }
 
         var palette = read(ScenePaletteLightPipelines.ResourceName);
@@ -67,8 +71,9 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
         {
             requests.Add(new NeutralCallPathRequest(ScenePaletteLightPipelines.ResourceName, palette, entry,
                 ScenePaletteLightPipelines.PixelProfile, ScenePaletteLightPipelines.Macros(0),
-                ScenePaletteLightPipelines.Flags, "ScenePaletteLightRoute.Initialize",
-                () => ScenePaletteLightPipelines.Compile(palette, entry, ScenePaletteLightPipelines.PixelProfile)));
+                NeutralShaderCompile.Flags, "ScenePaletteLightRoute.Initialize",
+                () => NeutralShaderCompile.PaletteLight(palette, entry, ScenePaletteLightPipelines.PixelProfile),
+                packs => SceneShaderCompiler.PaletteLightBytecode(packs, entry, ShaderStage.Pixel, 0)));
         }
 
         for (var signature = 0; signature < 50; signature++)
@@ -81,25 +86,30 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
             }
 
             var macros = ScenePaletteLightPipelines.Macros(signature);
+            var bound = signature;
             requests.Add(new NeutralCallPathRequest(ScenePaletteLightPipelines.ResourceName, palette,
                 ScenePaletteLightPipelines.VertexEntry, ScenePaletteLightPipelines.VertexProfile, macros,
-                ScenePaletteLightPipelines.Flags, $"ScenePaletteLightRoute.Initialize signature {signature}",
-                () => ScenePaletteLightPipelines.Compile(palette, ScenePaletteLightPipelines.VertexEntry,
-                    ScenePaletteLightPipelines.VertexProfile, macros)));
+                NeutralShaderCompile.Flags, $"ScenePaletteLightRoute.Initialize signature {signature}",
+                () => NeutralShaderCompile.PaletteLight(palette, ScenePaletteLightPipelines.VertexEntry,
+                    ScenePaletteLightPipelines.VertexProfile, macros),
+                packs => SceneShaderCompiler.PaletteLightBytecode(packs, ScenePaletteLightPipelines.VertexEntry,
+                    ShaderStage.Vertex, bound)));
         }
 
         var background = read(SceneScreenBackgroundPipeline.ResourceName);
-        (string Entry, string Profile)[] backgroundEntries =
+        (string Entry, string Profile, ShaderStage Stage)[] backgroundEntries =
         [
-            (SceneScreenBackgroundPipeline.VertexEntry, SceneScreenBackgroundPipeline.VertexProfile),
-            (SceneScreenBackgroundPipeline.PixelEntry, SceneScreenBackgroundPipeline.PixelProfile)
+            (SceneScreenBackgroundPipeline.VertexEntry, SceneScreenBackgroundPipeline.VertexProfile,
+                ShaderStage.Vertex),
+            (SceneScreenBackgroundPipeline.PixelEntry, SceneScreenBackgroundPipeline.PixelProfile, ShaderStage.Pixel)
         ];
-        foreach (var (entry, profile) in backgroundEntries)
+        foreach (var (entry, profile, stage) in backgroundEntries)
         {
             requests.Add(new NeutralCallPathRequest(SceneScreenBackgroundPipeline.ResourceName, background, entry,
-                profile, [], SceneFlags, "SceneScreenBackgroundPass.Initialize",
-                () => SceneShaderCompiler.Compile(SceneScreenBackgroundPipeline.ResourceName, background, entry,
-                    profile)));
+                profile, [], NeutralShaderCompile.Flags, "SceneScreenBackgroundPass.Initialize",
+                () => NeutralShaderCompile.Named(SceneScreenBackgroundPipeline.ResourceName, background, entry,
+                    profile),
+                packs => SceneShaderCompiler.ScreenBackgroundBytecode(packs, entry, stage)));
         }
 
         return requests;
@@ -113,15 +123,18 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
 
     /// <summary>Adds one request of ScenePipelineResources.</summary>
     /// <param name="requests">The list.</param>
-    /// <param name="text">The text the call builds.</param>
+    /// <param name="text">The text the call built.</param>
     /// <param name="entryPoint">The entry point.</param>
     /// <param name="profile">The profile.</param>
     /// <param name="site">The method that makes the call.</param>
+    /// <param name="stage">The stage the lookup names.</param>
+    /// <param name="prepended">The definitions the lookup names, in the order the text wrote them.</param>
     private static void Scene(List<NeutralCallPathRequest> requests, string text, string entryPoint, string profile,
-        string site)
+        string site, ShaderStage stage, params (string Name, string Value)[] prepended)
     {
         requests.Add(new NeutralCallPathRequest(SceneShaderCompiler.ResourceName, text, entryPoint, profile, [],
-            SceneFlags, "ScenePipelineResources." + site,
-            () => SceneShaderCompiler.Compile(text, entryPoint, profile)));
+            NeutralShaderCompile.Flags, "ScenePipelineResources." + site,
+            () => NeutralShaderCompile.Scene(text, entryPoint, profile),
+            packs => SceneShaderCompiler.SceneBytecode(packs, entryPoint, stage, prepended)));
     }
 }

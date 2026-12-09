@@ -33,4 +33,9 @@
     <None Update="Rendering/NOTICE.md;Rendering/LICENSE.BMT.txt;Rendering/LICENSE.Vortice.txt;Rendering/LICENSE.SharpGen.txt;Rendering/LICENSE.Vortice.Mathematics.txt"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Beside Shared's neutral pack: the component probe's programs and the referenced sample's. -->
+    <ShaderPackInventory Include="control-gallery;native-rendering-sample" />
+  </ItemGroup>
+  <Import Project="../../build/Multitool.ShaderPack.targets" />
 </Project>

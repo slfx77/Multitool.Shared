@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 
@@ -56,6 +58,27 @@ public readonly ref struct Direct3D12PreparationContext
         {
             VerifyActive();
             return _device!.PipelineLibrary;
+        }
+    }
+
+    /// <summary>Gets the shader packs beside the executable, the only source of a route's bytecode.</summary>
+    /// <remarks>
+    ///     A route looks up every program it draws with here, by its inventory and permutation, while it prepares;
+    ///     nothing is compiled at run time. The pack target writes each inventory's pack beside the executable at build
+    ///     and publish. A missing or rejected pack, or a key the pack lacks, throws <see cref="ShaderPackException" />
+    ///     naming the pack file, the key and the reason; thrown from a route's <c>Initialize</c>, it fails the scene's
+    ///     preparation and reaches the view as its failure message. The folder and its packs live for the process.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     The context is default, expired, foreign to the current callback, or used
+    ///     on another thread.
+    /// </exception>
+    public ShaderPackFolder ShaderPacks
+    {
+        get
+        {
+            VerifyActive();
+            return ShaderPackFolder.Application;
         }
     }
 

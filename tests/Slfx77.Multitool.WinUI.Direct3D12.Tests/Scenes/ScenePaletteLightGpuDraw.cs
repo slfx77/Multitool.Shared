@@ -41,9 +41,9 @@ internal static class ScenePaletteLightGpuDraw
         pipelines.Initialize(new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()),
             cancellationToken: token);
         var source = ScenePaletteLightShaderCompileTests.Source();
-        var vertex = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.VertexEntry,
+        var vertex = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.VertexEntry,
             ScenePaletteLightPipelines.VertexProfile, ScenePaletteLightPipelines.Macros(layout.Signature));
-        var pixel = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.ColorEntry,
+        var pixel = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.ColorEntry,
             ScenePaletteLightPipelines.PixelProfile);
         var pipeline = pipelines.CreateGraphics(0, ScenePaletteLightPipelines.Describe(pipelines.RootSignature, vertex,
             pixel, layout.Signature, false, false, true, false, samples, ColorFormat, Format.D32_Float), token);

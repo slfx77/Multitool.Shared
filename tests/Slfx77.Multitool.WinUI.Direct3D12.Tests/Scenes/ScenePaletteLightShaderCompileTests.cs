@@ -23,7 +23,7 @@ public sealed class ScenePaletteLightShaderCompileTests
     [InlineData(4 + 5 * 4 + 25)]
     public void VertexVariantsCompile(int signature)
     {
-        Assert.NotEmpty(ScenePaletteLightPipelines.Compile(Source(), ScenePaletteLightPipelines.VertexEntry,
+        Assert.NotEmpty(NeutralShaderCompile.PaletteLight(Source(), ScenePaletteLightPipelines.VertexEntry,
             ScenePaletteLightPipelines.VertexProfile, ScenePaletteLightPipelines.Macros(signature)));
     }
 
@@ -34,7 +34,7 @@ public sealed class ScenePaletteLightShaderCompileTests
     [InlineData(ScenePaletteLightPipelines.InspectionEntry)]
     public void PixelEntriesCompile(string entry)
     {
-        Assert.NotEmpty(ScenePaletteLightPipelines.Compile(Source(), entry, ScenePaletteLightPipelines.PixelProfile));
+        Assert.NotEmpty(NeutralShaderCompile.PaletteLight(Source(), entry, ScenePaletteLightPipelines.PixelProfile));
     }
 
     /// <summary>Reads the actual checkout program, never a copy of it.</summary>

@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
-using Vortice.D3DCompiler;
 using Vortice.Direct3D;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
@@ -55,10 +53,6 @@ internal static class ScenePaletteLightPipelines
     /// <summary>Pipelines per input layout signature: two passes, two windings, sidedness and wireframe.</summary>
     internal const int VariantsPerSignature = 16;
 
-    /// <summary>The compiler flags: the scene's strict policy.</summary>
-    internal const ShaderFlags Flags = ShaderFlags.EnableStrictness | ShaderFlags.IeeeStrictness |
-                                       ShaderFlags.OptimizationLevel3 | ShaderFlags.WarningsAreErrors;
-
     /// <summary>Describes the root signature.</summary>
     /// <returns>The description.</returns>
     internal static RootSignatureDescription1 CreateRootDescription()
@@ -85,19 +79,6 @@ internal static class ScenePaletteLightPipelines
             new ShaderMacro("PL_INT0", first > 0 ? "1" : "0"), new ShaderMacro("PL_INT1", second > 0 ? "1" : "0"),
             new ShaderMacro("PL_POSITION", position ? "1" : "0")
         ];
-    }
-
-    /// <summary>Compiles one entry under the strict policy.</summary>
-    /// <param name="source">The program text.</param>
-    /// <param name="entryPoint">The entry.</param>
-    /// <param name="profile">The profile.</param>
-    /// <param name="macros">The definitions, or null.</param>
-    /// <returns>The bytecode.</returns>
-    internal static byte[] Compile(string source, string entryPoint, string profile,
-        IReadOnlyList<ShaderMacro>? macros = null)
-    {
-        return ShaderCompiler.CompileSource(new ShaderSource(ResourceName, source), entryPoint, profile,
-            macros: macros ?? Macros(0), flags: Flags);
     }
 
     /// <summary>The input elements of a signature: the posed position and base UV, then the bound streams.</summary>
@@ -158,9 +139,9 @@ internal static class ScenePaletteLightPipelines
     /// <param name="colorFormat">The color target's view format.</param>
     /// <param name="depthFormat">The depth target's format.</param>
     /// <returns>The description.</returns>
-    internal static GraphicsPipelineStateDescription Describe(ID3D12RootSignature rootSignature, byte[] vertexShader,
-        byte[] pixelShader, int signature, bool inspection, bool clockwise, bool doubleSided, bool wireframe,
-        uint sampleCount, Format colorFormat, Format depthFormat)
+    internal static GraphicsPipelineStateDescription Describe(ID3D12RootSignature rootSignature,
+        ReadOnlyMemory<byte> vertexShader, ReadOnlyMemory<byte> pixelShader, int signature, bool inspection,
+        bool clockwise, bool doubleSided, bool wireframe, uint sampleCount, Format colorFormat, Format depthFormat)
     {
         ArgumentNullException.ThrowIfNull(rootSignature);
         var samples = inspection ? 1u : sampleCount;

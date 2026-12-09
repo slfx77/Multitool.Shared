@@ -1058,13 +1058,12 @@ internal static class WorldViewerProbeSceneComponents
                  new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.Sampler, tableLength, 0)), ShaderVisibility.Pixel)], [])),
                 cancellationToken: CancellationToken.None);
             if (_fault == Fault.Initialize) throw _ownership.Injected;
-            var source = new ShaderSource("component-probe.hlsl",
-                _output == Output.DeclaredMipViews ? Shader + DeclaredMipViewsShader : Shader);
-            var vertex = ShaderCompiler.CompileSource(source, "VSMain", "vs_5_1", cancellationToken: CancellationToken.None);
-            var color = ShaderCompiler.CompileSource(source,
-                _output == Output.DeclaredMipViews ? "PSDeclaredMipViews" : "PSColor", "ps_5_1",
-                cancellationToken: CancellationToken.None);
-            var inspection = ShaderCompiler.CompileSource(source, "PSInspection", "ps_5_1", cancellationToken: CancellationToken.None);
+            var packs = context.ShaderPacks;
+            var mipViews = _output == Output.DeclaredMipViews;
+            var vertex = ComponentProbeShaders.Bytecode(packs, mipViews, "VSMain", ShaderStage.Vertex);
+            var color = ComponentProbeShaders.Bytecode(packs, mipViews, mipViews ? "PSDeclaredMipViews" : "PSColor",
+                ShaderStage.Pixel);
+            var inspection = ComponentProbeShaders.Bytecode(packs, mipViews, "PSInspection", ShaderStage.Pixel);
             for (var winding = 0; winding < 2; winding++)
             {
                 _pipelines.CreateGraphics(winding, Describe(winding, false, vertex, color), CancellationToken.None);
@@ -1127,10 +1126,11 @@ internal static class WorldViewerProbeSceneComponents
         /// <summary>Describes an unculled opaque triangle pipeline with depth writes, fixed vertex layout and the color or integer-inspection target format.</summary>
         /// <param name="winding">Zero selects counterclockwise front faces; other values select clockwise front faces.</param>
         /// <param name="inspection">Whether to use the single-sample integer inspection target.</param>
-        /// <param name="vertex">The compiled vertex shader bytes.</param>
-        /// <param name="pixel">The compiled pass-specific pixel shader bytes.</param>
+        /// <param name="vertex">The vertex shader bytes from the gallery's pack.</param>
+        /// <param name="pixel">The pass-specific pixel shader bytes from the gallery's pack.</param>
         /// <returns>The pipeline description bound to this route root signature.</returns>
-        private GraphicsPipelineStateDescription Describe(int winding, bool inspection, byte[] vertex, byte[] pixel)
+        private GraphicsPipelineStateDescription Describe(int winding, bool inspection, ReadOnlyMemory<byte> vertex,
+            ReadOnlyMemory<byte> pixel)
         {
             var blend = BlendDescription.Opaque; var target = blend.RenderTarget[0]; target.BlendEnable = false; blend.RenderTarget[0] = target;
             return new GraphicsPipelineStateDescription
@@ -1187,53 +1187,5 @@ internal static class WorldViewerProbeSceneComponents
             commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
             context.BindGeometry(); commands.DrawIndexedInstanced((uint)context.Primitive.Indices.Count, 1, 0, 0, 0);
         }
-
-        private const string Shader = """
-            cbuffer Probe : register(b0) { row_major float4x4 ViewProjection; uint InstanceWord; uint Faces; uint Mode; uint Pad; };
-            Texture2D<float4> Original : register(t0);
-            SamplerState Declared : register(s0);
-            struct Vertex { float3 Position : POSITION0; float2 Uv : TEXCOORD0; };
-            struct Pixel { float4 Position : SV_Position; float2 Uv : TEXCOORD0; };
-            Pixel VSMain(Vertex v) { Pixel p; p.Position = mul(float4(v.Position,1), ViewProjection); p.Uv = v.Uv; return p; }
-            float LinearByte(uint b) { float s = b / 255.0; return s <= 0.04045 ? s / 12.92 : pow((s + 0.055) / 1.055, 2.4); }
-            float4 PSColor(Pixel p) : SV_Target
-            {
-                uint width, height; Original.GetDimensions(width, height);
-                // Evaluate Sample and derivatives in uniform control flow; Mode is one draw's root constant.
-                float4 sampled = Original.Sample(Declared, p.Uv);
-                float rho = max(length(ddx(p.Uv) * float2(width,height)), length(ddy(p.Uv) * float2(width,height)));
-                uint cell = uint(p.Position.x) / 2 + (uint(p.Position.y) / 4) * 16;
-                if (Mode == 1) { float b = LinearByte(cell & 255); return float4(b,b,b,1); }
-                if (Mode == 2)
-                {
-                    uint word = cell / 4; uint4 bits = asuint(Original.Load(int3(min(word / 4, width - 1),0,0)));
-                    uint b = (bits[word & 3] >> ((cell & 3) * 8)) & 255;
-                    float encoded = LinearByte(b); return float4(encoded,encoded,encoded,1);
-                }
-                if (Mode == 3)
-                {
-                    if (rho < 4) return float4(1,0,1,1);
-                    if (p.Position.y < 4) return float4(0,1,0,1);
-                    return float4(sampled.rgb,1);
-                }
-                return float4(Original.Load(int3(0,0,0)).rgb,1);
-            }
-            uint4 PSInspection(Pixel p, uint primitiveIndex : SV_PrimitiveID, bool front : SV_IsFrontFace) : SV_Target
-            {
-                if ((Faces == 1 && !front) || (Faces == 2 && front)) discard;
-                uint depth = asuint(p.Position.z); return uint4(InstanceWord, primitiveIndex + 1, depth, depth);
-            }
-            """;
-
-        private const string DeclaredMipViewsShader = """
-
-            Texture2D<float4> LinearData : register(t2);
-            SamplerState LinearDataSampler : register(s2);
-            float4 PSDeclaredMipViews(Pixel p) : SV_Target
-            {
-                if (Pad != 0) return float4(LinearData.SampleLevel(LinearDataSampler, p.Uv, 1).rgb, 1);
-                return float4(Original.SampleLevel(Declared, p.Uv, 1).rgb, 1);
-            }
-            """;
     }
 }

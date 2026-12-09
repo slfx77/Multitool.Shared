@@ -87,6 +87,9 @@ internal sealed class NativeSceneAdoptionTimer(ContentControl host)
         {
             ShaderCompilations = counts.ShaderCompilations,
             ShaderCacheHits = counts.ShaderCacheHits,
+            ShaderPacksRead = counts.ShaderPacksRead,
+            ShaderPackEntriesServed = counts.ShaderPackEntriesServed,
+            ShaderPackFailures = counts.ShaderPackFailures,
             PipelinesCreated = counts.PipelinesCreated,
             PipelinesReused = counts.PipelinesReused
         };

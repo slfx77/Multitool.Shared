@@ -209,11 +209,11 @@ public sealed class ScenePaletteLightGpuTests
         pipelines.Initialize(new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()),
             cancellationToken: TestContext.Current.CancellationToken);
         var source = ScenePaletteLightShaderCompileTests.Source();
-        var vertex = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.VertexEntry,
+        var vertex = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.VertexEntry,
             ScenePaletteLightPipelines.VertexProfile);
-        var color = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.ColorEntry,
+        var color = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.ColorEntry,
             ScenePaletteLightPipelines.PixelProfile);
-        var inspection = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.InspectionEntry,
+        var inspection = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.InspectionEntry,
             ScenePaletteLightPipelines.PixelProfile);
         var colorPipeline = ScenePaletteLightPipelines.Describe(pipelines.RootSignature, vertex, color, 0, false, true,
             false, false, 4, ColorFormat, Format.D32_Float);
@@ -251,9 +251,9 @@ public sealed class ScenePaletteLightGpuTests
         pipelines.Initialize(new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()),
             cancellationToken: token);
         var source = ScenePaletteLightShaderCompileTests.Source();
-        var vertex = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.VertexEntry,
+        var vertex = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.VertexEntry,
             ScenePaletteLightPipelines.VertexProfile, ScenePaletteLightPipelines.Macros(layout.Signature));
-        var pixel = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.ColorEntry,
+        var pixel = NeutralShaderCompile.PaletteLight(source, ScenePaletteLightPipelines.ColorEntry,
             ScenePaletteLightPipelines.PixelProfile);
         var pipeline = pipelines.CreateGraphics(0, ScenePaletteLightPipelines.Describe(pipelines.RootSignature, vertex,
             pixel, layout.Signature, false, false, true, false, samples, ColorFormat, Format.D32_Float), token);

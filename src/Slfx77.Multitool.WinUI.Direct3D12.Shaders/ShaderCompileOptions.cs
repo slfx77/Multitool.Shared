@@ -54,6 +54,16 @@ public sealed class ShaderCompileOptions
     /// <remarks>For FXC these are exactly the flags the scene compiler has always passed.</remarks>
     public static ShaderCompileOptions Strict { get; } = new(2018, true, true, 3, true, false);
 
+    /// <summary>
+    ///     Gets the options of a compile that passes no flags of its own: language 2018, no strictness, optimization level
+    ///     1, warnings allowed, unbounded descriptor tables.
+    /// </summary>
+    /// <remarks>
+    ///     For FXC these are exactly the default flags of <see cref="ShaderCompiler.CompileSource" />, under which the
+    ///     gallery's and the sample's programs have always compiled; level 1 is FXC's own default level.
+    /// </remarks>
+    public static ShaderCompileOptions CompilerDefault { get; } = new(2018, false, false, 1, false, true);
+
     /// <summary>Gets the HLSL language version; FXC ignores it.</summary>
     public int LanguageVersion { get; }
 

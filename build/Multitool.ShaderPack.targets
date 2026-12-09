@@ -1,0 +1,90 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+<Project>
+  <!--
+    Shared's one shader pack target (renderer design v3, sections 3.1 and 3.2, slice RC1). Every project that draws
+    imports it after its items:
+
+      <ItemGroup>
+        <ShaderPackInventory Include="control-gallery" />   (only inventories beyond Shared's own "neutral")
+      </ItemGroup>
+      <Import Project="path/to/Multitool.Shared/build/Multitool.ShaderPack.targets" />
+
+    On a Windows host, after Build, it builds Shared's pack tool as a build of its own (never a reference, so the tool
+    enters no application's lock file) and runs it once for every inventory listed; the tool writes
+    "{identifier}.shaderpack" beside the output. It runs again only when the tool, a library the tool ships or one of
+    Shared's programs is newer than a pack. On Publish the packs go into the publish folder, and a publish for Windows
+    that ends without them fails. Nothing turns this off: a drawing application reads its bytecode only from its packs
+    and never compiles. Packs are written on Windows only, as FXC is part of Windows.
+  -->
+  <PropertyGroup>
+    <_MultitoolShaderPackToolProject>$(MSBuildThisFileDirectory)../tools/Slfx77.Multitool.ShaderPackTool/Slfx77.Multitool.ShaderPackTool.csproj</_MultitoolShaderPackToolProject>
+    <_MultitoolShaderPackNeutralSources>$(MSBuildThisFileDirectory)../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/</_MultitoolShaderPackNeutralSources>
+    <!-- The application's own build settings never reach the tool; it builds as a plain net10.0 console project. -->
+    <_MultitoolShaderPackToolRemovedProperties>TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile;PublishReadyToRun;PublishTrimmed;PublishAot;PublishDir;PublishProtocol;_IsPublishing;_IsPacking;NoBuild;BuildProjectReferences;OutDir;OutputPath;BaseOutputPath;IntermediateOutputPath;BaseIntermediateOutputPath;AssemblyName;RootNamespace;WindowsPackageType;WindowsAppSDKSelfContained</_MultitoolShaderPackToolRemovedProperties>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ShaderPackInventory Include="neutral" />
+  </ItemGroup>
+
+  <!-- The packs this project writes, the folder they go to and the files that make them stale. -->
+  <Target Name="_MultitoolShaderPackItems">
+    <ItemGroup>
+      <_MultitoolShaderPackInventory Include="@(ShaderPackInventory->Distinct())" />
+      <_MultitoolShaderPack Include="@(_MultitoolShaderPackInventory->'$(TargetDir)%(Identity).shaderpack')" />
+      <_MultitoolShaderPackSource Include="$(_MultitoolShaderPackNeutralSources)*.hlsl" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_MultitoolShaderPackFolder>$(TargetDir.TrimEnd('\').TrimEnd('/'))</_MultitoolShaderPackFolder>
+      <_MultitoolShaderPackHost>$(DOTNET_HOST_PATH)</_MultitoolShaderPackHost>
+      <_MultitoolShaderPackHost Condition="'$(_MultitoolShaderPackHost)' == ''">dotnet</_MultitoolShaderPackHost>
+    </PropertyGroup>
+  </Target>
+
+  <!--
+    Restores and builds the tool. The restore runs under a property no build uses, so the build call evaluates the tool
+    again with its restored assets instead of reusing an evaluation made before them. Inside one build both calls are
+    made once however many projects import this file; the tool's own build is incremental.
+  -->
+  <Target Name="_MultitoolBuildShaderPackTool" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <MSBuild Projects="$(_MultitoolShaderPackToolProject)" Targets="Restore"
+             Properties="Configuration=$(Configuration);_MultitoolShaderPackToolRestore=true"
+             RemoveProperties="$(_MultitoolShaderPackToolRemovedProperties)" />
+    <MSBuild Projects="$(_MultitoolShaderPackToolProject)" Targets="Build"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="$(_MultitoolShaderPackToolRemovedProperties)">
+      <Output TaskParameter="TargetOutputs" ItemName="_MultitoolShaderPackTool" />
+    </MSBuild>
+    <PropertyGroup>
+      <_MultitoolShaderPackToolFolder>@(_MultitoolShaderPackTool->'%(RootDir)%(Directory)')</_MultitoolShaderPackToolFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <_MultitoolShaderPackToolFile Include="$(_MultitoolShaderPackToolFolder)*.dll" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Writes every listed inventory's pack beside the output when the tool or a program is newer than a pack. -->
+  <Target Name="WriteShaderPacks" AfterTargets="Build"
+          DependsOnTargets="_MultitoolShaderPackItems;_MultitoolBuildShaderPackTool"
+          Condition="$([MSBuild]::IsOSPlatform('Windows'))"
+          Inputs="@(_MultitoolShaderPackToolFile);@(_MultitoolShaderPackSource)"
+          Outputs="@(_MultitoolShaderPack)">
+    <Exec Command="&quot;$(_MultitoolShaderPackHost)&quot; &quot;@(_MultitoolShaderPackTool->'%(FullPath)')&quot; &quot;$(_MultitoolShaderPackFolder)&quot; @(_MultitoolShaderPackInventory->'%(Identity)', ' ')" />
+  </Target>
+
+  <!-- Publishes the packs beside the executable, outside a single-file bundle. -->
+  <Target Name="_MultitoolPublishShaderPacks" AfterTargets="ComputeResolvedFilesToPublishList"
+          DependsOnTargets="_MultitoolShaderPackItems" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(_MultitoolShaderPack)" RelativePath="%(Filename)%(Extension)"
+                             CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
+  <!-- A publish for Windows, or any publish on Windows, fails when a pack did not reach the publish folder. -->
+  <Target Name="_MultitoolCheckPublishedShaderPacks" AfterTargets="Publish" DependsOnTargets="_MultitoolShaderPackItems"
+          Condition="$([MSBuild]::IsOSPlatform('Windows')) or '$(TargetPlatformIdentifier)' == 'windows'">
+    <Error Condition="!Exists('$(PublishDir)%(_MultitoolShaderPackInventory.Identity).shaderpack')" Code="MTSP0003"
+           Text="The publish folder '$(PublishDir)' lacks the shader pack '%(_MultitoolShaderPackInventory.Identity).shaderpack'. A drawing application reads its bytecode only from its packs, which build/Multitool.ShaderPack.targets writes on Windows." />
+  </Target>
+</Project>

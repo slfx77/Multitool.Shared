@@ -52,12 +52,13 @@ internal sealed class ScenePs1GpuDraw : IDisposable
     [SuppressMessage("Usage", "CA2213", Justification =
         "Owned by the fixture through ShaderPipelineGpuFixture.Own; Dispose disposes the fixture, which disposes it.")]
     private readonly ShaderDescriptorRange _samplers;
-    private readonly Dictionary<(int Variant, bool Sky), int> _slots = [];
+    private readonly Dictionary<(int Variant, bool Sky, bool Corners), int> _slots = [];
     [SuppressMessage("Usage", "CA2213", Justification =
         "Owned by the fixture through ShaderPipelineGpuFixture.Own; Dispose disposes the fixture, which disposes it.")]
     private readonly ShaderDescriptorRange _textures;
     private readonly ReadOnlyMemory<byte> _vertex;
     private readonly int _width;
+    private ReadOnlyMemory<byte> _cornerVertex;
 
     /// <summary>Creates the device, pipelines' root, targets, textures and records, and opens recording.</summary>
     /// <param name="warpOnly">Whether WARP is selected explicitly.</param>
@@ -77,7 +78,7 @@ internal sealed class ScenePs1GpuDraw : IDisposable
             var device = _fixture.Device;
             var commands = _fixture.Commands;
             var ordering = plan.Ordering is not null;
-            _pipelines = _fixture.Own(new ShaderPipelineResources(device, 2 * ScenePs1GpuPipelines.VariantsPerLayer));
+            _pipelines = _fixture.Own(new ShaderPipelineResources(device, 4 * ScenePs1GpuPipelines.VariantsPerLayer));
             _pipelines.Initialize(
                 new VersionedRootSignatureDescription(ScenePs1GpuPipelines.CreateRootDescription(ordering)),
                 cancellationToken: token);
@@ -169,6 +170,20 @@ internal sealed class ScenePs1GpuDraw : IDisposable
         _fixture.Dispose();
     }
 
+    /// <summary>Gets the submission's device, on which a test creates corner streams.</summary>
+    internal ID3D12Device Device => _fixture.Device;
+
+    /// <summary>Draws what follows into one rectangle of the target, such as one frame of several side by side.</summary>
+    /// <param name="left">The first column.</param>
+    /// <param name="top">The first row.</param>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    internal void Viewport(int left, int top, int width, int height)
+    {
+        _fixture.Commands.RSSetViewport(new Viewport(left, top, width, height, 0, 1));
+        _fixture.Commands.RSSetScissorRect(new Vortice.RawRect(left, top, left + width, top + height));
+    }
+
     /// <summary>Records one placed primitive as the route records its colour pass.</summary>
     /// <param name="mesh">The mesh.</param>
     /// <param name="primitive">The primitive.</param>
@@ -178,8 +193,13 @@ internal sealed class ScenePs1GpuDraw : IDisposable
     /// <param name="world">The placing node's world matrix, for the ordering block.</param>
     /// <param name="eye">The uncorrected eye.</param>
     /// <param name="forward">The uncorrected forward axis.</param>
+    /// <param name="corners">The channels a corner source replaces, as the route writes them; none for the stock family.</param>
+    /// <param name="cornerStream">The placement's corner stream, bound at the corner slot when channels are replaced.</param>
+    /// <param name="fillView">The inspection fill's view direction, or null for no fill (O8).</param>
     internal void Draw(int mesh, int primitive, int node, Matrix4x4 viewProjection, IReadOnlyList<Vector3> posed,
-        Matrix4x4 world = default, Vector3 eye = default, Vector3 forward = default)
+        Matrix4x4 world = default, Vector3 eye = default, Vector3 forward = default,
+        ScenePs1CornerChannels corners = ScenePs1CornerChannels.None, VertexBufferView cornerStream = default,
+        Vector4? fillView = null)
     {
         var document = _plan.Document;
         var source = document.Meshes[mesh].Primitives[primitive];
@@ -191,6 +211,12 @@ internal sealed class ScenePs1GpuDraw : IDisposable
         Span<uint> words = stackalloc uint[ScenePs1GpuConstants.Count];
         words.Clear();
         ScenePs1GpuConstants.WriteDraw(words, viewProjection, 1, 0, material.AlphaCutoff);
+        ScenePs1GpuConstants.WriteCorners(words, corners);
+        var fill = fillView is null ? 0u : ScenePs1GpuConstants.InspectionFill;
+        if (fillView is { } view)
+        {
+            ScenePs1GpuConstants.WriteFill(words, view);
+        }
         var commands = _fixture.Commands;
         commands.SetGraphicsRootSignature(_pipelines.RootSignature);
         if (_plan.Ordering is { } ordering)
@@ -234,6 +260,11 @@ internal sealed class ScenePs1GpuDraw : IDisposable
                 (uint)bytes.Length, (uint)source.Attributes[binding.AttributeIndex].ByteStride));
         }
 
+        if (corners != ScenePs1CornerChannels.None)
+        {
+            commands.IASetVertexBuffers(ScenePs1GpuPipelines.CornerSlot, cornerStream);
+        }
+
         var indices = new byte[checked(source.Indices.Count * sizeof(int))];
         for (var index = 0; index < source.Indices.Count; index++)
         {
@@ -246,14 +277,14 @@ internal sealed class ScenePs1GpuDraw : IDisposable
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         for (var step = 0; step < count; step++)
         {
-            ScenePs1GpuConstants.WriteSurface(words, steps[step].SurfaceFlags);
+            ScenePs1GpuConstants.WriteSurface(words, steps[step].SurfaceFlags | fill);
             for (var index = 0; index < words.Length; index++)
             {
                 commands.SetGraphicsRoot32BitConstant(ScenePs1GpuPipelines.ConstantsRootParameter, words[index],
                     (uint)index);
             }
 
-            commands.SetPipelineState(Pipeline(steps[step].Variant, sky));
+            commands.SetPipelineState(Pipeline(steps[step].Variant, sky, corners != ScenePs1CornerChannels.None));
             commands.DrawIndexedInstanced((uint)source.Indices.Count, 1, 0, 0, 0);
         }
     }
@@ -324,17 +355,24 @@ internal sealed class ScenePs1GpuDraw : IDisposable
             flags: NeutralShaderCompile.Flags);
     }
 
-    /// <summary>Creates, once, the pipeline of a variant and layer.</summary>
-    private ID3D12PipelineState Pipeline(int variant, bool sky)
+    /// <summary>Creates, once, the pipeline of a variant, layer and family.</summary>
+    private ID3D12PipelineState Pipeline(int variant, bool sky, bool corners)
     {
-        if (!_slots.TryGetValue((variant, sky), out var slot))
+        if (!_slots.TryGetValue((variant, sky, corners), out var slot))
         {
+            if (corners && _cornerVertex.IsEmpty)
+            {
+                _cornerVertex = Compile(new ShaderSource(ScenePs1GpuPipelines.ResourceName,
+                        NeutralShaderCheckout.ReadProgram(ScenePs1GpuPipelines.ResourceName)),
+                    ScenePs1GpuPipelines.CornerVertexEntry, ScenePs1GpuPipelines.VertexProfile, false);
+            }
+
             slot = _slots.Count;
-            _slots[(variant, sky)] = slot;
-            _pipelines.CreateGraphics(slot, ScenePs1GpuPipelines.Describe(_pipelines.RootSignature, _vertex,
-                ScenePs1GpuPipelines.IsInspection(variant) ? _inspection : _pixel, variant,
-                _plan.Ordering is not null, sky, 1, NativeSceneColorPolicy.TargetFormat(_plan.ColorDomain),
-                Format.D32_Float), TestContext.Current.CancellationToken);
+            _slots[(variant, sky, corners)] = slot;
+            _pipelines.CreateGraphics(slot, ScenePs1GpuPipelines.Describe(_pipelines.RootSignature,
+                corners ? _cornerVertex : _vertex, ScenePs1GpuPipelines.IsInspection(variant) ? _inspection : _pixel,
+                variant, _plan.Ordering is not null, sky, 1, NativeSceneColorPolicy.TargetFormat(_plan.ColorDomain),
+                Format.D32_Float, corners), TestContext.Current.CancellationToken);
         }
 
         return _pipelines.GetPipeline(slot);

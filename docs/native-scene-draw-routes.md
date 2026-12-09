@@ -267,3 +267,28 @@ route. When its primitives carry `ScenePrimitive.Ps1Ordering`, every pixel write
 depth under a strictly-less test (D32 targets only), so faces cover one another as the console's painter left them,
 the sky included; the keys read `UncorrectedEye` and `UncorrectedForward`. GLB and .blend writers ignore programs and
 ordering records alike.
+
+An engine that rewrites corners every frame (colour pulses, texture wibbles, sprite corners, engine lighting) passes
+a supplier of `INativeScenePs1CornerSource` to `ScenePs1GpuRouteFactory.ForDocument(document, corners)`. The
+factory calls the supplier once per route, so each route owns its source. The source names the primitives it touches
+and the channels it replaces (`ScenePs1CornerTarget`: clip position, corner colour, texel address); each route reads
+them once, when the factory runs, and they must be the same every time. For each placement of those primitives in
+each recording the route calls `Write` on its own host's thread with the presentation clock
+(`ScenePoseWorkspace.PresentationTimeSeconds`, which keeps running across clip loops), the borrowed pose, the node's
+world matrix, the draw's view-projection and framing, and the corners to fill. A caller that builds its own factory
+around `ScenePs1GpuRouteFactory.CreateRoute` and hands one source to every route shares it between hosts (a live view
+and a `NativeSceneCapture`), which may call `Write` at the same time; such a source must tolerate concurrent calls.
+
+`World * ViewProjection` places the authored corners of a rigid placement only. A skinned or morphed placement takes
+its posed data from the frame's `Pose`: `GetWorldPositions(InstanceIndex)`, the palette `GetSkinMatrices` returns
+for `Instances[InstanceIndex].SkinIndex`, `GetMorphWeights(NodeIndex)`, and `ClipIndex` with `SampleTimeSeconds` for
+the drawn clip. A replaced position is a clip position, drawn exactly as written, so a CPU twin of a GPU vertex stage
+draws as that stage did; channels not replaced draw from the stored streams. The corner colour means what the
+primitive's program kind reads: for the packet programs, the only kind so far, it is the packet colour the packet
+arithmetic reads. Revision-6 (PC/DC) surfaces have no program on this route yet; their program kind arrives in P2b
+and takes its pulse through the same corner colour channel.
+
+The values go into a bounded upload ring of one block per frame slot, sized for every placement of the touched
+primitives and budgeted by the device's measured allocation; untouched primitives are never restaged
+(`ScenePs1GpuRoute.CornerStatistics`). `ScenePs1GpuRouteOptions.InspectionFill` adds NeversoftMultitool's inspection
+fill to the colour pass; it is off by default because the console does not draw it.

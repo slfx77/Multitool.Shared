@@ -13,8 +13,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.HostTests.Scenes;
 
 /// <summary>
 ///     A PS1 GPU document opened through Shared's own host: <see cref="NativeSceneCapture" /> prepares a
-///     <see cref="NativeSceneInput" /> whose draw route factory is <see cref="ScenePs1GpuRouteFactory.ForDocument" />,
-///     and the scene renderer admits the route and runs its colour and inspection records.
+///     <see cref="NativeSceneInput" /> whose draw route factory is
+///     <see cref="ScenePs1GpuRouteFactory.ForDocument(ModelDocument)" />, and the scene renderer admits the route and
+///     runs its colour and inspection records.
 /// </summary>
 public sealed class ScenePs1GpuHostTests
 {

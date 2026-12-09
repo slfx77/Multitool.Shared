@@ -125,6 +125,16 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuConstants.cs" Link="Scenes/ScenePs1GpuConstants.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuDrawStep.cs" Link="Scenes/ScenePs1GpuDrawStep.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuPipelines.cs" Link="Scenes/ScenePs1GpuPipelines.cs" />
+    <!-- The corner source contract, its options and the corner streams' ring are portable too. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeScenePs1CornerSource.cs" Link="Scenes/INativeScenePs1CornerSource.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1Corner.cs" Link="Scenes/ScenePs1Corner.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerChannels.cs" Link="Scenes/ScenePs1CornerChannels.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerFrame.cs" Link="Scenes/ScenePs1CornerFrame.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerPlacement.cs" Link="Scenes/ScenePs1CornerPlacement.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerStatistics.cs" Link="Scenes/ScenePs1CornerStatistics.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerStreams.cs" Link="Scenes/ScenePs1CornerStreams.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerTarget.cs" Link="Scenes/ScenePs1CornerTarget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuRouteOptions.cs" Link="Scenes/ScenePs1GpuRouteOptions.cs" />
     <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />

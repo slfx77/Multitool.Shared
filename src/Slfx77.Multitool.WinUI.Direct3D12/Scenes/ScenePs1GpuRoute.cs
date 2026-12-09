@@ -28,8 +28,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         first record and the node's sky flag are the draw's constants) and a strict test paints faces in the
 ///         console's order, the sky included. The inspection pass writes the original identities with the projected
 ///         depth and, for an ordered document, the key as the tested depth. Ported from owned NeversoftMultitool code
-///         (PsxV6StaticSceneRoute, PsxOrderingDraw); the v6 pulse table, sprite-corner expansion, per-frame packet surface
-///         streams and the inspection fill stay in NeversoftMultitool.
+///         (PsxV6StaticSceneRoute, PsxOrderingDraw).
+///     </para>
+///     <para>
+///         The engine's per-frame corner work (colour pulses, wibbles, sprite corners) stays in the application and
+///         arrives through its <see cref="INativeScenePs1CornerSource" />: a primitive the source touches draws through
+///         the corner family of pipelines, whose vertex stage takes each replaced channel from the corner stream
+///         (<see cref="ScenePs1CornerStreams" />, enlisted in each recording that draws one), and a placement the source
+///         leaves out is not drawn. Only touched placements are restaged (<see cref="CornerStatistics" />). The
+///         inspection fill (O8) is an option that is off by default (<see cref="ScenePs1GpuRouteOptions.InspectionFill" />).
 ///     </para>
 /// </remarks>
 public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
@@ -45,6 +52,7 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
 
     private readonly Format[] _depthFormats;
     private readonly ScenePs1GpuRoutePlan _plan;
+    private ScenePs1CornerStreams? _corners;
     private bool _initialized;
     private ShaderPipelineResources? _pipelines;
     private ID3D12Resource? _records;
@@ -72,11 +80,17 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
     /// <summary>Whether the document's primitives carry PS1 ordering, so faces paint in the console's order.</summary>
     public bool IsOrdered => _plan.Ordering is not null;
 
+    /// <summary>What the corner streams have restaged: only placements of primitives the corner source touches.</summary>
+    public ScenePs1CornerStatistics CornerStatistics => _corners?.Statistics ?? default;
+
     /// <summary>The colour target's view format.</summary>
     private Format ColorFormat => NativeSceneColorPolicy.TargetFormat(_plan.ColorDomain);
 
-    /// <summary>The pipelines of one depth format.</summary>
-    private int PipelinesPerDepth => (_plan.HasSky ? 2 : 1) * ScenePs1GpuPipelines.VariantsPerLayer;
+    /// <summary>The pipelines of one family: each layer's variants.</summary>
+    private int PipelinesPerFamily => (_plan.HasSky ? 2 : 1) * ScenePs1GpuPipelines.VariantsPerLayer;
+
+    /// <summary>The pipelines of one depth format: the stock family, then the corner family when a source touches a primitive.</summary>
+    private int PipelinesPerDepth => (_plan.Corners is null ? 1 : 2) * PipelinesPerFamily;
 
     /// <summary>Uploads the records and creates the pipelines once.</summary>
     /// <param name="context">Borrowed device access valid only for the host preparation callback.</param>
@@ -118,25 +132,41 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
             ordering);
         var inspection = SceneShaderCompiler.Ps1GpuBytecode(packs, ScenePs1GpuPipelines.InspectionEntry,
             ShaderStage.Pixel, ordering);
+        // A primitive a corner source touches draws through the corner family: the same pixel programs behind the
+        // vertex stage that reads the corner stream.
+        var corner = _plan.Corners is null
+            ? ReadOnlyMemory<byte>.Empty
+            : SceneShaderCompiler.Ps1GpuBytecode(packs, ScenePs1GpuPipelines.CornerVertexEntry, ShaderStage.Vertex,
+                false);
+        if (_plan.Corners is { } source)
+        {
+            _corners = new ScenePs1CornerStreams(device, Document, source, _plan.CornerTargets,
+                NativeFrameRecorder.FramesInFlight);
+        }
+
         _pipelines = new ShaderPipelineResources(device, _depthFormats.Length * PipelinesPerDepth,
             context.PipelineLibrary);
         _pipelines.Initialize(
             new VersionedRootSignatureDescription(ScenePs1GpuPipelines.CreateRootDescription(ordering)));
+        var families = _plan.Corners is null ? 1 : 2;
         for (var depth = 0; depth < _depthFormats.Length; depth++)
         {
-            for (var layer = 0; layer < (_plan.HasSky ? 2 : 1); layer++)
+            for (var family = 0; family < families; family++)
             {
-                for (var variant = 0; variant < ScenePs1GpuPipelines.VariantsPerLayer; variant++)
+                for (var layer = 0; layer < (_plan.HasSky ? 2 : 1); layer++)
                 {
-                    if (ScenePs1GpuPipelines.RateOf(variant) is { } rate && !_plan.BlendRates.Contains(rate))
+                    for (var variant = 0; variant < ScenePs1GpuPipelines.VariantsPerLayer; variant++)
                     {
-                        continue;
-                    }
+                        if (ScenePs1GpuPipelines.RateOf(variant) is { } rate && !_plan.BlendRates.Contains(rate))
+                        {
+                            continue;
+                        }
 
-                    _pipelines.CreateGraphics(Slot(depth, layer, variant), ScenePs1GpuPipelines.Describe(
-                        _pipelines.RootSignature, vertex,
-                        ScenePs1GpuPipelines.IsInspection(variant) ? inspection : color, variant, ordering, layer != 0,
-                        sampleCount, ColorFormat, _depthFormats[depth]));
+                        _pipelines.CreateGraphics(Slot(depth, family, layer, variant),
+                            ScenePs1GpuPipelines.Describe(_pipelines.RootSignature, family == 0 ? vertex : corner,
+                                ScenePs1GpuPipelines.IsInspection(variant) ? inspection : color, variant, ordering,
+                                layer != 0, sampleCount, ColorFormat, _depthFormats[depth], family != 0));
+                    }
                 }
             }
         }
@@ -195,12 +225,15 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
         _pipelines = null;
         _records?.Dispose();
         _records = null;
+        // Kept after disposal so CornerStatistics stays readable; a repeated disposal is harmless.
+        _corners?.Dispose();
     }
 
-    /// <summary>The pipeline slot of a depth format, layer and variant.</summary>
-    private int Slot(int depth, int layer, int variant)
+    /// <summary>The pipeline slot of a depth format, family (0 stock, 1 corner), layer and variant.</summary>
+    private int Slot(int depth, int family, int layer, int variant)
     {
-        return depth * PipelinesPerDepth + layer * ScenePs1GpuPipelines.VariantsPerLayer + variant;
+        return depth * PipelinesPerDepth + family * PipelinesPerFamily +
+               layer * ScenePs1GpuPipelines.VariantsPerLayer + variant;
     }
 
     /// <summary>Records the draws of one primitive.</summary>
@@ -237,6 +270,33 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
         var material = Document.Materials[primitive.MaterialIndex!.Value];
         var program = material.Source!.Ps1Gpu!;
         var sky = _plan.SkyNodes[instance.NodeIndex];
+        // A primitive the corner source touches binds what the source wrote for this placement and view; the source
+        // may leave the placement out of the frame.
+        ScenePs1CornerChannels? channels = null;
+        var cornerView = default(VertexBufferView);
+        if (_corners is { } corners && corners.ChannelsOf(instance.MeshIndex, instance.PrimitiveIndex) is { } replaced)
+        {
+            if (!corners.IsFrameOpen)
+            {
+                var frame = context.Frame;
+                frame.Enlist(corners);
+                corners.BeginFrame(frame.FrameSlotIndex);
+            }
+
+            // The source borrows the host's pose, so a skinned or morphed placement reads what Shared posed.
+            var placement = new ScenePs1CornerPlacement(context.InstanceIndex, instance.NodeIndex,
+                instance.MeshIndex, instance.PrimitiveIndex, context.Pose, context.Pose.PresentationTimeSeconds,
+                context.Pose.WorldMatrices.Span[instance.NodeIndex], context.ViewProjection, context.IsPerspective,
+                context.ViewDirection, context.Framing);
+            if (corners.Stage(in placement) is not { } staged)
+            {
+                return;
+            }
+
+            channels = replaced;
+            cornerView = staged;
+        }
+
         Span<ScenePs1GpuDrawStep> steps = stackalloc ScenePs1GpuDrawStep[ScenePs1GpuDrawStep.MaximumSteps];
         var count = ScenePs1GpuDrawStep.Plan(material, program, inspection, context.WindingClockwise,
             context.Wireframe, steps);
@@ -244,6 +304,14 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
         words.Clear();
         ScenePs1GpuConstants.WriteDraw(words, context.ViewProjection, checked((uint)context.InstanceIndex + 1),
             (uint)context.InspectionFaces, material.AlphaCutoff);
+        ScenePs1GpuConstants.WriteCorners(words, channels ?? ScenePs1CornerChannels.None);
+        // O8: the inspection fill joins the colour pass's surface flags only.
+        var fill = _plan.InspectionFill && !inspection ? ScenePs1GpuConstants.InspectionFill : 0u;
+        if (fill != 0)
+        {
+            ScenePs1GpuConstants.WriteFill(words, context.ViewDirection);
+        }
+
         var commands = context.Commands;
         commands.SetGraphicsRootSignature(_pipelines.RootSignature);
         if (_plan.Ordering is { } ordering)
@@ -262,8 +330,13 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
             ScenePs1GpuPipelines.SamplerRootParameter);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         context.BindGeometry();
+        if (channels is not null)
+        {
+            commands.IASetVertexBuffers(ScenePs1GpuPipelines.CornerSlot, cornerView);
+        }
+
         var indexCount = checked((uint)primitive.Indices.Count);
-        ScenePs1GpuConstants.WriteSurface(words, steps[0].SurfaceFlags);
+        ScenePs1GpuConstants.WriteSurface(words, steps[0].SurfaceFlags | fill);
         for (var index = 0; index < words.Length; index++)
         {
             commands.SetGraphicsRoot32BitConstant(ScenePs1GpuPipelines.ConstantsRootParameter, words[index],
@@ -276,10 +349,11 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
             {
                 // Only the surface flags change between the solid and the blended draw.
                 commands.SetGraphicsRoot32BitConstant(ScenePs1GpuPipelines.ConstantsRootParameter,
-                    steps[step].SurfaceFlags, ScenePs1GpuConstants.SurfaceFlagsWord);
+                    steps[step].SurfaceFlags | fill, ScenePs1GpuConstants.SurfaceFlagsWord);
             }
 
-            commands.SetPipelineState(_pipelines.GetPipeline(Slot(depth, sky ? 1 : 0, steps[step].Variant)));
+            commands.SetPipelineState(_pipelines.GetPipeline(Slot(depth, channels is null ? 0 : 1, sky ? 1 : 0,
+                steps[step].Variant)));
             commands.DrawIndexedInstanced(indexCount, 1, 0, 0, 0);
         }
     }

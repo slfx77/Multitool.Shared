@@ -25,6 +25,9 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightConstants.cs" Link="Neutral/ScenePaletteLightConstants.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuPipelines.cs" Link="Neutral/ScenePs1GpuPipelines.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuConstants.cs" Link="Neutral/ScenePs1GpuConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1Corner.cs" Link="Neutral/ScenePs1Corner.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerChannels.cs" Link="Neutral/ScenePs1CornerChannels.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuRouteOptions.cs" Link="Neutral/ScenePs1GpuRouteOptions.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs" Link="Neutral/NativeSceneVertexLayout.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPipeline.cs" Link="Neutral/SceneScreenBackgroundPipeline.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthFormat.cs" Link="Neutral/NativeSceneDepthFormat.cs" />

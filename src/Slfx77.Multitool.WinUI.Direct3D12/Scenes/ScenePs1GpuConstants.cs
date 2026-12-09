@@ -13,12 +13,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     places a corner with the arithmetic of <see cref="Vector3.Transform(Vector3, Matrix4x4)" />; 32 to 35 the eye and
 ///     the rule's depth scale; 36 to 39 the forward axis and the far entries per doubling; 40 to 43 the primitive's first
 ///     record, the sky flag, the negative-depth rule and the background depth; 44 to 47 the entry count, the entry shift,
-///     the far entries and the sky's entry. The layout is the cbuffer of ScenePs1Gpu.hlsl.
+///     the far entries and the sky's entry; 48 to 51 the inspection fill's view direction (O8) and 52 the channels a
+///     corner source replaces (<see cref="ScenePs1CornerChannels" />). The layout is the cbuffer of ScenePs1Gpu.hlsl.
 /// </remarks>
 internal static class ScenePs1GpuConstants
 {
     /// <summary>The root constant words.</summary>
-    internal const int Count = 48;
+    internal const int Count = 53;
 
     /// <summary>The surface reads its texture.</summary>
     internal const uint Textured = 1;
@@ -47,10 +48,15 @@ internal static class ScenePs1GpuConstants
     /// <summary>The output stays display-encoded for a UNORM target.</summary>
     internal const uint DisplayTarget = 256;
 
+    /// <summary>The colour pass adds the inspection fill (O8, <see cref="ScenePs1GpuRouteOptions.InspectionFill" />).</summary>
+    internal const uint InspectionFill = 512;
+
     /// <summary>The word of the surface flags.</summary>
     internal const uint SurfaceFlagsWord = 18;
 
     private const int OrderingWord = 20;
+    private const int FillWord = 48;
+    private const int CornerWord = 52;
 
     /// <summary>The flags of a material's surface, before any pass flag.</summary>
     /// <param name="material">The material.</param>
@@ -136,5 +142,26 @@ internal static class ScenePs1GpuConstants
         words[at + 5] = (uint)rule.EntryShift;
         words[at + 6] = (uint)rule.FarEntries;
         words[at + 7] = (uint)rule.BackgroundEntry;
+    }
+
+    /// <summary>Writes the inspection fill's view (O8).</summary>
+    /// <param name="words">The constants.</param>
+    /// <param name="viewDirection">The corrected eye (W one) or direction toward it (W zero).</param>
+    internal static void WriteFill(Span<uint> words, Vector4 viewDirection)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(words.Length, Count, nameof(words));
+        words[FillWord] = BitConverter.SingleToUInt32Bits(viewDirection.X);
+        words[FillWord + 1] = BitConverter.SingleToUInt32Bits(viewDirection.Y);
+        words[FillWord + 2] = BitConverter.SingleToUInt32Bits(viewDirection.Z);
+        words[FillWord + 3] = BitConverter.SingleToUInt32Bits(viewDirection.W);
+    }
+
+    /// <summary>Writes the channels a corner source replaces on the primitive (none for an untouched one).</summary>
+    /// <param name="words">The constants.</param>
+    /// <param name="channels">The channels.</param>
+    internal static void WriteCorners(Span<uint> words, ScenePs1CornerChannels channels)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(words.Length, Count, nameof(words));
+        words[CornerWord] = (uint)channels;
     }
 }

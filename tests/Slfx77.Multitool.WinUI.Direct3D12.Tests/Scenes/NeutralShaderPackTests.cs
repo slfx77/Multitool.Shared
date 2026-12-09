@@ -127,7 +127,7 @@ public sealed class NeutralShaderPackTests
     }
 
     /// <summary>
-    ///     The pack the target wrote beside these tests holds all thirty entries, compiled by this machine's FXC, and
+    ///     The pack the target wrote beside these tests holds all thirty-one entries, compiled by this machine's FXC, and
     ///     serves every call site's lookup with exactly the bytes of the compile that call site made before.
     /// </summary>
     [Fact(Skip = "Requires the Windows HLSL compiler and the pack target.", SkipUnless = nameof(IsWindows))]
@@ -136,7 +136,7 @@ public sealed class NeutralShaderPackTests
         var inventory = SceneShaderCompiler.Inventory;
         var path = Path.Combine(AppContext.BaseDirectory, ShaderInventoryPack.GetFileName(inventory.Identifier));
         var pack = ShaderInventoryPack.ReadFile(path, inventory);
-        Assert.Equal(30, pack.Count);
+        Assert.Equal(31, pack.Count);
         Assert.Equal(ShaderCompilerIdentity.ReadFxc().Text, Assert.Single(pack.Compilers).Text);
         var cache = new ShaderPackCache([pack]);
         foreach (var permutation in inventory.Permutations)
@@ -144,7 +144,7 @@ public sealed class NeutralShaderPackTests
             Assert.False(cache.GetBytecode(inventory, permutation).IsEmpty);
         }
 
-        Assert.Equal(30, cache.Statistics.KeysInUse);
+        Assert.Equal(31, cache.Statistics.KeysInUse);
         foreach (var request in NeutralCallPathRequest.All(SceneShaderCompiler.ReadSource))
         {
             Assert.True(request.Lookup(ShaderPackFolder.Application).Span.SequenceEqual(request.Compile()),

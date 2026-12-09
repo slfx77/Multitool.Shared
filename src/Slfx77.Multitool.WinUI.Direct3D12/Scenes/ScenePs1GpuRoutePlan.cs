@@ -83,6 +83,16 @@ internal sealed class ScenePs1GpuRoutePlan
     /// <summary>The ordering records, or null when depth decides what covers what.</summary>
     internal ScenePs1GpuOrderingRecords? Ordering { get; private set; }
 
+    /// <summary>The corner source, or null when none touches a primitive.</summary>
+    internal INativeScenePs1CornerSource? Corners { get; private set; }
+
+    /// <summary>The channels each primitive the corner source touches replaces; empty without one.</summary>
+    internal IReadOnlyDictionary<(int Mesh, int Primitive), ScenePs1CornerChannels> CornerTargets { get; private set; } =
+        new Dictionary<(int Mesh, int Primitive), ScenePs1CornerChannels>().AsReadOnly();
+
+    /// <summary>Whether the colour pass adds the inspection fill (O8, <see cref="ScenePs1GpuRouteOptions.InspectionFill" />).</summary>
+    internal bool InspectionFill { get; private set; }
+
     /// <summary>The colour domain a document's scene input declares, read from its programs without planning.</summary>
     /// <param name="document">The document.</param>
     /// <returns>
@@ -94,6 +104,34 @@ internal sealed class ScenePs1GpuRoutePlan
     {
         ArgumentNullException.ThrowIfNull(document);
         return Domain(document.Materials.Any(static material => material.Source?.Ps1Gpu?.DisplayTarget == true));
+    }
+
+    /// <summary>Plans a route for a document whose corners an application's source rewrites each frame.</summary>
+    /// <param name="document">The exact document.</param>
+    /// <param name="corners">The corner source, or null for none; its targets are read here, once.</param>
+    /// <param name="options">The application's choices.</param>
+    /// <returns>The plan.</returns>
+    /// <exception cref="ArgumentNullException">The document or the options are null.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A refusal; the message names the material, primitive or corner target and the reason.
+    /// </exception>
+    internal static ScenePs1GpuRoutePlan Create(ModelDocument document, INativeScenePs1CornerSource? corners,
+        ScenePs1GpuRouteOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var plan = Create(document);
+        plan.InspectionFill = options.InspectionFill;
+        if (corners is not null)
+        {
+            var targets = ScenePs1CornerStreams.ReadTargets(document, corners.Targets, !plan.IsEmpty);
+            if (targets.Count != 0)
+            {
+                plan.Corners = corners;
+                plan.CornerTargets = targets;
+            }
+        }
+
+        return plan;
     }
 
     /// <summary>Plans a route for a document.</summary>

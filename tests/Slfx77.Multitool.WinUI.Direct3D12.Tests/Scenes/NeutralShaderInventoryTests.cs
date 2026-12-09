@@ -38,20 +38,21 @@ public sealed class NeutralShaderInventoryTests
     }
 
     /// <summary>
-    ///     Thirty FXC entries under the strict options: fifteen scene, eight palette light, two background, five PS1 GPU.
+    ///     Thirty-one FXC entries under the strict options: fifteen scene, eight palette light, two background, six PS1
+    ///     GPU.
     /// </summary>
     [Fact]
-    public void NeutralInventoryHasItsThirtyEntries()
+    public void NeutralInventoryHasItsThirtyOneEntries()
     {
         var inventory = NeutralShaderCheckout.CreateInventory();
         Assert.Equal(SceneShaderCompiler.InventoryIdentifier, inventory.Identifier);
-        Assert.Equal(30, inventory.Permutations.Count);
+        Assert.Equal(31, inventory.Permutations.Count);
         Assert.Equal(15, inventory.Permutations.Count(static p => p.SourceName == SceneShaderCompiler.ResourceName));
         Assert.Equal(8,
             inventory.Permutations.Count(static p => p.SourceName == ScenePaletteLightPipelines.ResourceName));
         Assert.Equal(2,
             inventory.Permutations.Count(static p => p.SourceName == SceneScreenBackgroundPipeline.ResourceName));
-        Assert.Equal(5, inventory.Permutations.Count(static p => p.SourceName == ScenePs1GpuPipelines.ResourceName));
+        Assert.Equal(6, inventory.Permutations.Count(static p => p.SourceName == ScenePs1GpuPipelines.ResourceName));
         Assert.All(inventory.Permutations, static permutation =>
         {
             Assert.Equal(ShaderModel.Model5_1, permutation.ShaderModel);

@@ -8,7 +8,10 @@
 // 254) through the rate's blend state. Per-surface choices are root-constant bits (ScenePs1GpuConstants); the one
 // definition, PS1_ORDERING, adds the pixel depth output: each pixel's depth is its face's ordering-table key, computed
 // exactly as ScenePs1OrderingRule.Key computes it on the CPU, so a strictly-less depth test paints faces in the console's
-// order. The vertex stage draws Shared's posed positions unchanged.
+// order. The vertex stage draws Shared's posed positions unchanged; VSPs1GpuCorner draws a primitive an application's
+// corner source touches (INativeScenePs1CornerSource), taking each replaced channel from the corner stream
+// (ScenePs1Corner) and a replaced position as the clip position itself. The inspection fill (O8) is a surface flag
+// that is off unless the application asks for it.
 
 cbuffer Ps1GpuConstants : register(b0)
 {
@@ -29,6 +32,10 @@ cbuffer Ps1GpuConstants : register(b0)
     uint4 OrderPlace;
     // The entry count, the entry shift, the far entries and the sky's entry in the console's last entry.
     uint4 OrderTable;
+    // O8, the inspection fill's view: the corrected eye (w 1, perspective) or the direction toward it (w 0).
+    float4 FillView;
+    // The channels a corner source replaces on this primitive (PS1_CORNER_*); VSPs1GpuCorner reads it.
+    uint CornerChannels;
 };
 
 Texture2D<float4> SourceTexture : register(t0);
@@ -43,6 +50,12 @@ SamplerState SourceSampler : register(s0);
 #define PS1_PERSPECTIVE_TEXELS 64u
 #define PS1_DITHER 128u
 #define PS1_DISPLAY_TARGET 256u
+#define PS1_INSPECTION_FILL 512u
+
+// The corner channels (ScenePs1CornerChannels).
+#define PS1_CORNER_CLIP 1u
+#define PS1_CORNER_COLOR 2u
+#define PS1_CORNER_TEXCOORD 4u
 
 #ifdef PS1_ORDERING
 // One record per triangle: its face's four corners in its primitive's vertex space, each followed by one word: the bias,
@@ -156,6 +169,8 @@ struct PixelInput
     nointerpolation float3 PrimitiveFlags : TEXCOORD1;
     // The near plane, kept when a sky pipeline turns depth clipping off to draw past the far plane.
     float ClipNear : SV_ClipDistance0;
+    // O8: the surface's world position, which only the inspection fill reads.
+    float3 SurfacePosition : TEXCOORD3;
 };
 
 PixelInput VSPs1Gpu(VertexInput input)
@@ -163,9 +178,45 @@ PixelInput VSPs1Gpu(VertexInput input)
     PixelInput output;
     output.Position = mul(float4(input.Position, 1.0), ViewProjection);
     output.ClipNear = output.Position.z;
+    output.SurfacePosition = input.Position;
     output.TexCoord = input.TexCoord;
     output.AffineTexCoord = input.TexCoord;
     output.PacketColor = input.PacketColor;
+    output.PrimitiveFlags = input.PrimitiveFlags;
+    return output;
+}
+
+// A primitive a corner source touches: the stored inputs, then one corner of the per-frame corner stream.
+struct CornerVertexInput
+{
+    float3 Position : POSITION0;
+    float2 TexCoord : TEXCOORD0;
+    float4 PacketColor : COLOR1;
+    float3 PrimitiveFlags : TEXCOORD1;
+    float4 CornerClip : TEXCOORD5;
+    float4 CornerColor : COLOR5;
+    float2 CornerTexCoord : TEXCOORD6;
+    float3 CornerSurface : TEXCOORD7;
+};
+
+PixelInput VSPs1GpuCorner(CornerVertexInput input)
+{
+    // A channel the source does not replace is computed exactly as VSPs1Gpu computes it. A replaced position is the
+    // clip position the source wrote, so a corner it places with a GPU vertex stage's arithmetic lands where that
+    // stage put it.
+    PixelInput output;
+    output.Position = mul(float4(input.Position, 1.0), ViewProjection);
+    output.SurfacePosition = input.Position;
+    if ((CornerChannels & PS1_CORNER_CLIP) != 0u)
+    {
+        output.Position = input.CornerClip;
+        output.SurfacePosition = input.CornerSurface;
+    }
+
+    output.ClipNear = output.Position.z;
+    output.TexCoord = (CornerChannels & PS1_CORNER_TEXCOORD) != 0u ? input.CornerTexCoord : input.TexCoord;
+    output.AffineTexCoord = output.TexCoord;
+    output.PacketColor = (CornerChannels & PS1_CORNER_COLOR) != 0u ? input.CornerColor : input.PacketColor;
     output.PrimitiveFlags = input.PrimitiveFlags;
     return output;
 }
@@ -224,9 +275,24 @@ float4 Ps1SampleSurface(PixelInput input)
     return texel;
 }
 
+// O8, the inspection fill (NeversoftMultitool's PSX_INSPECTION_FILL), off unless the application asks for it: the
+// packet stream has no lighting normals, so a geometric normal makes the fill respond to the camera while the
+// authored shading stays intact. The console does not draw it.
+float Ps1InspectionFill(float3 position)
+{
+    float3 normal = cross(ddx(position), ddy(position));
+    float3 towardEye = FillView.xyz - position * FillView.w;
+    float lengthProduct = dot(normal, normal) * dot(towardEye, towardEye);
+    float facing = saturate(abs(dot(normal, towardEye)) * rsqrt(max(lengthProduct, 1e-24)));
+    return 0.40 * facing;
+}
+
 float4 PSPs1GpuColor(PixelInput input PS1_ORDER_COLOR_ARGS) : SV_Target
 {
     PS1_ORDER_COLOR_WRITE
+    // O8: taken before any texel is discarded, as NeversoftMultitool takes it; a select, so no gradient is in flow
+    // control.
+    float fill = (SurfaceFlags & PS1_INSPECTION_FILL) != 0u ? Ps1InspectionFill(input.SurfacePosition) : 0.0;
     float4 texel = Ps1SampleSurface(input);
     float3 packet8 = floor(saturate(input.PacketColor.rgb) * 255.0 + 0.0001);
     float dither = (SurfaceFlags & PS1_DITHER) != 0u ? Ps1DitherValue(input.Position.xy) : 0.0;
@@ -240,6 +306,16 @@ float4 PSPs1GpuColor(PixelInput input PS1_ORDER_COLOR_ARGS) : SV_Target
     else
     {
         display = Ps1Quantize5(packet8, input.PrimitiveFlags.y >= 0.5 ? dither : 0.0);
+    }
+
+    if ((SurfaceFlags & PS1_INSPECTION_FILL) != 0u)
+    {
+        // O8: fill in proportion to the texel or untextured packet colour; black stays black, highlights keep
+        // their headroom, and coverage is untouched.
+        float3 surfaceColor = input.PrimitiveFlags.x >= 0.5 ? texel.rgb : packet8 / 255.0;
+        float headroom = 1.0 - max(display.r, max(display.g, display.b));
+        // The sum stays in [0, 1] (the fill takes at most 0.4 of the headroom); saturate states it for pow.
+        display = saturate(display + fill * headroom * surfaceColor);
     }
 
     // A display target stores and blends display values, as the PS1 frame buffer does; otherwise Shared's sRGB target

@@ -126,8 +126,8 @@ internal static class SceneShaderCompiler
     /// <summary>Creates the <c>neutral</c> inventory over a provider of the four programs.</summary>
     /// <param name="sources">Resolves <see cref="SourceNames" /> to the programs' texts.</param>
     /// <returns>
-    ///     Thirty permutations: fifteen of the scene program, eight of palette light, two of the background and five of
-    ///     the PS1 GPU route.
+    ///     Thirty-one permutations: fifteen of the scene program, eight of palette light, two of the background and
+    ///     six of the PS1 GPU route.
     /// </returns>
     /// <remarks>
     ///     The scene's variants keep the definitions their call sites write in front of the text, in the same order; they
@@ -135,7 +135,7 @@ internal static class SceneShaderCompiler
     ///     macros: the three of <see cref="ScenePaletteLightPipelines.Macros" />, which depend only on whether the first
     ///     and second Int32 streams and the position stream are bound. A second Int32 stream is bound only after a first,
     ///     so six of the eight combinations occur, and both pixel entries compile with the definitions of signature 0.
-    ///     The PS1 GPU route's vertex entry takes no definition and its two pixel entries take PS1_ORDERING for an
+    ///     The PS1 GPU route's two vertex entries take no definition and its two pixel entries take PS1_ORDERING for an
     ///     ordered document (<see cref="ScenePs1GpuPipelines.Macros" />), whose pixels write their key as depth.
     /// </remarks>
     internal static ShaderInventory CreateInventory(IShaderSourceProvider sources)
@@ -198,6 +198,8 @@ internal static class SceneShaderCompiler
 
         yield return Ps1GpuPermutation(ScenePs1GpuPipelines.VertexEntry, ShaderStage.Vertex, false,
             "PS1 GPU vertex program");
+        yield return Ps1GpuPermutation(ScenePs1GpuPipelines.CornerVertexEntry, ShaderStage.Vertex, false,
+            "PS1 GPU vertex program of primitives a corner source touches");
         foreach (var ordering in (bool[])[false, true])
         {
             var depth = ordering ? " writing the ordering key as depth" : string.Empty;

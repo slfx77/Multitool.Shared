@@ -14,7 +14,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         base colour level 0 at t0 and its sampler at s0 as pixel tables (Shared's prepared views,
 ///         <c>NativeSceneDrawContext.BindBaseColorLevelZeroAndSampler</c>) and, for an ordered document, the
 ///         ordering records as a pixel root SRV at t1 (a StructuredBuffer). The input layout reads Shared's posed position
-///         and base UV from slot 0, the packet colour stream from slot 1 and the primitive flag stream from slot 2.
+///         and base UV from slot 0, the packet colour stream from slot 1 and the primitive flag stream from slot 2. The
+///         corner family (<see cref="CornerVertexEntry" />, <see cref="CornerInputElements" />) adds the corner
+///         stream of a primitive a corner source touches at slot 3 (<see cref="ScenePs1Corner" />).
 ///     </para>
 ///     <para>
 ///         A layer holds <see cref="VariantsPerLayer" /> pipelines: colour and inspection, each by winding, sidedness and
@@ -35,6 +37,9 @@ internal static class ScenePs1GpuPipelines
 
     /// <summary>The vertex entry.</summary>
     internal const string VertexEntry = "VSPs1Gpu";
+
+    /// <summary>The vertex entry of a primitive a corner source touches.</summary>
+    internal const string CornerVertexEntry = "VSPs1GpuCorner";
 
     /// <summary>The colour pixel entry.</summary>
     internal const string ColorEntry = "PSPs1GpuColor";
@@ -69,6 +74,9 @@ internal static class ScenePs1GpuPipelines
     /// <summary>The input slot of the primitive flag stream.</summary>
     internal const int PrimitiveFlagsSlot = 2;
 
+    /// <summary>The input slot of the corner stream.</summary>
+    internal const int CornerSlot = 3;
+
     /// <summary>Pipelines per layer: 8 colour and 8 inspection variants, then 4 per blend rate.</summary>
     internal const int VariantsPerLayer = 32;
 
@@ -82,6 +90,16 @@ internal static class ScenePs1GpuPipelines
         new("TEXCOORD", 0, Format.R32G32_Float, NativeSceneVertexLayout.BaseColorTexCoordOffset, 0),
         new("COLOR", 1, Format.R32G32B32A32_Float, 0, PacketColorSlot),
         new("TEXCOORD", 1, Format.R32G32B32_Float, 0, PrimitiveFlagsSlot)
+    ];
+
+    /// <summary>Gets the corner family's input elements: the stock ones, then one corner of the corner stream.</summary>
+    internal static InputElementDescription[] CornerInputElements { get; } =
+    [
+        .. InputElements,
+        new("TEXCOORD", 5, Format.R32G32B32A32_Float, ScenePs1Corner.ClipPositionOffset, CornerSlot),
+        new("COLOR", 5, Format.R32G32B32A32_Float, ScenePs1Corner.ColorOffset, CornerSlot),
+        new("TEXCOORD", 6, Format.R32G32_Float, ScenePs1Corner.TexCoordOffset, CornerSlot),
+        new("TEXCOORD", 7, Format.R32G32B32_Float, ScenePs1Corner.SurfacePositionOffset, CornerSlot)
     ];
 
     /// <summary>The definitions of a pixel entry; the vertex entry takes none.</summary>
@@ -162,10 +180,11 @@ internal static class ScenePs1GpuPipelines
     /// <param name="sampleCount">The colour sample count (inspection always one).</param>
     /// <param name="colorFormat">The colour target's view format.</param>
     /// <param name="depthFormat">The depth target's format.</param>
+    /// <param name="corners">Whether the vertex shader is the corner entry, which reads the corner stream.</param>
     /// <returns>The description.</returns>
     internal static GraphicsPipelineStateDescription Describe(ID3D12RootSignature rootSignature,
         ReadOnlyMemory<byte> vertexShader, ReadOnlyMemory<byte> pixelShader, int variant, bool ordering, bool sky,
-        uint sampleCount, Format colorFormat, Format depthFormat)
+        uint sampleCount, Format colorFormat, Format depthFormat, bool corners = false)
     {
         ArgumentNullException.ThrowIfNull(rootSignature);
         ArgumentOutOfRangeException.ThrowIfNegative(variant);
@@ -226,7 +245,7 @@ internal static class ScenePs1GpuPipelines
                 DepthFunc = ordering ? ComparisonFunction.Less : ComparisonFunction.LessEqual,
                 StencilEnable = false
             },
-            InputLayout = new InputLayoutDescription(InputElements),
+            InputLayout = new InputLayoutDescription(corners ? CornerInputElements : InputElements),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
             RenderTargetFormats = [inspection ? Format.R32G32B32A32_UInt : colorFormat],
             DepthStencilFormat = depthFormat,

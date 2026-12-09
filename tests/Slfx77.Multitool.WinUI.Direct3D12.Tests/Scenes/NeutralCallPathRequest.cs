@@ -103,6 +103,8 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
             (string Entry, string Profile, ShaderStage Stage, bool Ordering)[] ps1Entries =
             [
                 (ScenePs1GpuPipelines.VertexEntry, ScenePs1GpuPipelines.VertexProfile, ShaderStage.Vertex, false),
+                (ScenePs1GpuPipelines.CornerVertexEntry, ScenePs1GpuPipelines.VertexProfile, ShaderStage.Vertex,
+                    false),
                 (ScenePs1GpuPipelines.ColorEntry, ScenePs1GpuPipelines.PixelProfile, ShaderStage.Pixel, ordering),
                 (ScenePs1GpuPipelines.InspectionEntry, ScenePs1GpuPipelines.PixelProfile, ShaderStage.Pixel, ordering)
             ];

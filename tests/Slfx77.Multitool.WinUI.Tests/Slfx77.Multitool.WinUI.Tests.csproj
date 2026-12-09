@@ -150,6 +150,11 @@
              Link="Documents/Hex/HexSearchRowFlow.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexNarrowFit.cs"
              Link="Documents/Hex/HexNarrowFit.cs" />
+    <!-- The record view's banding, expansion state and child cap, without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordBandNode.cs" Link="Records/RecordBandNode.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordRowBanding.cs" Link="Records/RecordRowBanding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordRowExpansion.cs" Link="Records/RecordRowExpansion.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordChildCap.cs" Link="Records/RecordChildCap.cs" />
     <!-- Read the hex view's sources and the en-US catalog as text: no partial type, no app namespace, catalog keys
          only, automation ids under the host's prefix, the offset box and the match status on the layout's offset
          base, no stated color, and the column styles and theme kept right under a Windows contrast theme. -->

@@ -367,6 +367,7 @@
   "Data.Placeholder.OpenSource": "Open a source to see its data here.",
   "Data.Placeholder.Loading": "Loading this tab…",
   "Data.Placeholder.Failed": "This tab could not be loaded. Select another tab, then come back to try again.",
+  "Records.MoreRows": "… and {0:N0} more (showing first {1:N0})",
   "Source.Open": "Open",
   "Source.OpenFile": "Open file or archive...",
   "Source.OpenFolder": "Open folder...",

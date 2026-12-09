@@ -7,7 +7,7 @@ using Vortice.Direct3D;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 
-/// <summary>One request one of Shared's three call sites makes: the compile it made until RC1 part 2 and its pack lookup.</summary>
+/// <summary>One request one of Shared's four call sites makes: the compile it made until RC1 part 2 and its pack lookup.</summary>
 /// <param name="SourceName">The source name the call passes to the compiler.</param>
 /// <param name="Text">The exact text the call compiles.</param>
 /// <param name="EntryPoint">The entry point.</param>
@@ -25,7 +25,8 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
     ///     Lists the requests of ScenePipelineResources (both admitted sample counts, every lazy family),
     ///     ScenePaletteLightRoute (every input signature a layout can produce) and SceneScreenBackgroundPass, with the text
     ///     each built, copied from the call sites' expressions before RC1 part 2, and the lookup each makes now, copied
-    ///     from the call sites' expressions after it.
+    ///     from the call sites' expressions after it; and ScenePs1GpuRoute (unordered and ordered), which arrived after
+    ///     RC1 part 2 and whose compile is the strict compile of its text with its definitions.
     /// </summary>
     /// <param name="read">Reads a program by its manifest name.</param>
     /// <returns>Every request, with repeats where a call site repeats one.</returns>
@@ -94,6 +95,26 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
                     ScenePaletteLightPipelines.VertexProfile, macros),
                 packs => SceneShaderCompiler.PaletteLightBytecode(packs, ScenePaletteLightPipelines.VertexEntry,
                     ShaderStage.Vertex, bound)));
+        }
+
+        var ps1 = read(ScenePs1GpuPipelines.ResourceName);
+        foreach (var ordering in (bool[])[false, true])
+        {
+            (string Entry, string Profile, ShaderStage Stage, bool Ordering)[] ps1Entries =
+            [
+                (ScenePs1GpuPipelines.VertexEntry, ScenePs1GpuPipelines.VertexProfile, ShaderStage.Vertex, false),
+                (ScenePs1GpuPipelines.ColorEntry, ScenePs1GpuPipelines.PixelProfile, ShaderStage.Pixel, ordering),
+                (ScenePs1GpuPipelines.InspectionEntry, ScenePs1GpuPipelines.PixelProfile, ShaderStage.Pixel, ordering)
+            ];
+            foreach (var (entry, profile, stage, defined) in ps1Entries)
+            {
+                var macros = ScenePs1GpuPipelines.Macros(defined);
+                requests.Add(new NeutralCallPathRequest(ScenePs1GpuPipelines.ResourceName, ps1, entry, profile, macros,
+                    NeutralShaderCompile.Flags, $"ScenePs1GpuRoute.Initialize ordering {ordering}",
+                    () => ShaderCompiler.CompileSource(new ShaderSource(ScenePs1GpuPipelines.ResourceName, ps1), entry,
+                        profile, macros: macros, flags: NeutralShaderCompile.Flags),
+                    packs => SceneShaderCompiler.Ps1GpuBytecode(packs, entry, stage, defined)));
+            }
         }
 
         var background = read(SceneScreenBackgroundPipeline.ResourceName);

@@ -10,8 +10,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>States the default scene backend's embedded programs as the <c>neutral</c> inventory and serves its pack.</summary>
 /// <remarks>
 ///     <para>
-///         The <c>neutral</c> inventory (<see cref="CreateInventory" />) lists every request the scene, palette-light and
-///         screen-background passes make, with the definitions they write in front of the source text. The passes take
+///         The <c>neutral</c> inventory (<see cref="CreateInventory" />) lists every request the scene, palette-light,
+///         screen-background and PS1 GPU passes make, with the definitions they write in front of the source text. The passes take
 ///         their bytecode from the <c>neutral</c> pack beside the executable through the lookups here, which build each
 ///         request's permutation exactly as the inventory builds it; nothing compiles at run time.
 ///     </para>
@@ -29,7 +29,7 @@ internal static class SceneShaderCompiler
     /// <summary>The identifier of Shared's scene shader set, its inventory and its pack.</summary>
     internal const string InventoryIdentifier = "neutral";
 
-    /// <summary>The names the three programs give their entry points: VS, PS or CS, then a capitalized word.</summary>
+    /// <summary>The names the four programs give their entry points: VS, PS or CS, then a capitalized word.</summary>
     internal const string EntryPointNames = "^(?:VS|PS|CS)[A-Z][A-Za-z0-9_]*$";
 
     /// <summary>The purpose of a lookup's permutation; the key, which is all a lookup uses, does not include it.</summary>
@@ -37,9 +37,12 @@ internal static class SceneShaderCompiler
 
     private static readonly Lazy<ShaderInventory> EmbeddedInventory = new(CreateEmbeddedInventory);
 
-    /// <summary>Gets the manifest resources of the three programs the set ships.</summary>
+    /// <summary>Gets the manifest resources of the four programs the set ships.</summary>
     internal static IReadOnlyList<string> SourceNames { get; } =
-        [ResourceName, ScenePaletteLightPipelines.ResourceName, SceneScreenBackgroundPipeline.ResourceName];
+    [
+        ResourceName, ScenePaletteLightPipelines.ResourceName, SceneScreenBackgroundPipeline.ResourceName,
+        ScenePs1GpuPipelines.ResourceName
+    ];
 
     /// <summary>Gets the <c>neutral</c> inventory over this assembly's embedded programs.</summary>
     internal static ShaderInventory Inventory => EmbeddedInventory.Value;
@@ -98,6 +101,20 @@ internal static class SceneShaderCompiler
         return packs.GetBytecode(Inventory, ScreenBackgroundPermutation(entryPoint, stage, Request));
     }
 
+    /// <summary>Serves a PS1 GPU entry from the <c>neutral</c> pack, as ScenePs1GpuRoute asks for it.</summary>
+    /// <param name="packs">The packs beside the executable.</param>
+    /// <param name="entryPoint">The entry point.</param>
+    /// <param name="stage">The stage.</param>
+    /// <param name="ordering">Whether the pixel entry writes the ordering key as its depth; the vertex entry passes false.</param>
+    /// <returns>The pack's bytecode.</returns>
+    /// <exception cref="ShaderPackException">The pack is missing or rejected, or it lacks the request.</exception>
+    internal static ReadOnlyMemory<byte> Ps1GpuBytecode(ShaderPackFolder packs, string entryPoint, ShaderStage stage,
+        bool ordering)
+    {
+        ArgumentNullException.ThrowIfNull(packs);
+        return packs.GetBytecode(Inventory, Ps1GpuPermutation(entryPoint, stage, ordering, Request));
+    }
+
     /// <summary>The value of SCENE_SAMPLE_COUNT for an admitted sample count.</summary>
     /// <param name="sampleCount">One or four.</param>
     /// <returns>"4" for four samples, otherwise "1".</returns>
@@ -106,15 +123,20 @@ internal static class SceneShaderCompiler
         return sampleCount == 4 ? "4" : "1";
     }
 
-    /// <summary>Creates the <c>neutral</c> inventory over a provider of the three programs.</summary>
+    /// <summary>Creates the <c>neutral</c> inventory over a provider of the four programs.</summary>
     /// <param name="sources">Resolves <see cref="SourceNames" /> to the programs' texts.</param>
-    /// <returns>Twenty-five permutations: fifteen of the scene program, eight of palette light, two of the background.</returns>
+    /// <returns>
+    ///     Thirty permutations: fifteen of the scene program, eight of palette light, two of the background and five of
+    ///     the PS1 GPU route.
+    /// </returns>
     /// <remarks>
     ///     The scene's variants keep the definitions their call sites write in front of the text, in the same order; they
     ///     become ordinary definitions when the set moves to shader model 6.0. Palette light passes its definitions as
     ///     macros: the three of <see cref="ScenePaletteLightPipelines.Macros" />, which depend only on whether the first
     ///     and second Int32 streams and the position stream are bound. A second Int32 stream is bound only after a first,
     ///     so six of the eight combinations occur, and both pixel entries compile with the definitions of signature 0.
+    ///     The PS1 GPU route's vertex entry takes no definition and its two pixel entries take PS1_ORDERING for an
+    ///     ordered document (<see cref="ScenePs1GpuPipelines.Macros" />), whose pixels write their key as depth.
     /// </remarks>
     internal static ShaderInventory CreateInventory(IShaderSourceProvider sources)
     {
@@ -128,7 +150,10 @@ internal static class SceneShaderCompiler
         return CreateInventory(new ShaderSourceTable(SourceNames, ReadSource));
     }
 
-    /// <summary>Lists the requests of ScenePipelineResources, ScenePaletteLightRoute and SceneScreenBackgroundPass.</summary>
+    /// <summary>
+    ///     Lists the requests of ScenePipelineResources, ScenePaletteLightRoute, SceneScreenBackgroundPass and
+    ///     ScenePs1GpuRoute.
+    /// </summary>
     /// <returns>Every distinct request, each once.</returns>
     private static IEnumerable<ShaderPermutation> Permutations()
     {
@@ -170,6 +195,17 @@ internal static class SceneShaderCompiler
             "screen background");
         yield return ScreenBackgroundPermutation(SceneScreenBackgroundPipeline.PixelEntry, ShaderStage.Pixel,
             "screen background");
+
+        yield return Ps1GpuPermutation(ScenePs1GpuPipelines.VertexEntry, ShaderStage.Vertex, false,
+            "PS1 GPU vertex program");
+        foreach (var ordering in (bool[])[false, true])
+        {
+            var depth = ordering ? " writing the ordering key as depth" : string.Empty;
+            yield return Ps1GpuPermutation(ScenePs1GpuPipelines.ColorEntry, ShaderStage.Pixel, ordering,
+                "PS1 GPU color pass" + depth);
+            yield return Ps1GpuPermutation(ScenePs1GpuPipelines.InspectionEntry, ShaderStage.Pixel, ordering,
+                "PS1 GPU inspection pass" + depth);
+        }
     }
 
     /// <summary>Describes one request of the scene program.</summary>
@@ -196,6 +232,19 @@ internal static class SceneShaderCompiler
     {
         return new ShaderPermutation(ScenePaletteLightPipelines.ResourceName, entryPoint, stage, ShaderModel.Model5_1,
             ShaderCompileOptions.Strict, purpose, ScenePaletteLightPipelines.Macros(signature));
+    }
+
+    /// <summary>Describes one request of the PS1 GPU program.</summary>
+    /// <param name="entryPoint">The entry point.</param>
+    /// <param name="stage">The stage.</param>
+    /// <param name="ordering">Whether the call site passes PS1_ORDERING.</param>
+    /// <param name="purpose">Why the request exists.</param>
+    /// <returns>The permutation.</returns>
+    private static ShaderPermutation Ps1GpuPermutation(string entryPoint, ShaderStage stage, bool ordering,
+        string purpose)
+    {
+        return new ShaderPermutation(ScenePs1GpuPipelines.ResourceName, entryPoint, stage, ShaderModel.Model5_1,
+            ShaderCompileOptions.Strict, purpose, ScenePs1GpuPipelines.Macros(ordering));
     }
 
     /// <summary>Describes one request of the screen background program.</summary>

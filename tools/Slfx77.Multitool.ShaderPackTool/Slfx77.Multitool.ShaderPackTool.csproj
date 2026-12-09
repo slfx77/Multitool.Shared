@@ -23,6 +23,8 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightPipelines.cs" Link="Neutral/ScenePaletteLightPipelines.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightInputLayout.cs" Link="Neutral/ScenePaletteLightInputLayout.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightConstants.cs" Link="Neutral/ScenePaletteLightConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuPipelines.cs" Link="Neutral/ScenePs1GpuPipelines.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuConstants.cs" Link="Neutral/ScenePs1GpuConstants.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs" Link="Neutral/NativeSceneVertexLayout.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPipeline.cs" Link="Neutral/SceneScreenBackgroundPipeline.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthFormat.cs" Link="Neutral/NativeSceneDepthFormat.cs" />
@@ -32,6 +34,7 @@
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" Link="Neutral/Scene.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Neutral/SceneScreenBackground.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Neutral/ScenePaletteLight.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1Gpu.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1Gpu.hlsl" Link="Neutral/ScenePs1Gpu.hlsl" />
     <!-- The development gallery's and the sample's sets. -->
     <Compile Include="../Slfx77.Multitool.ControlGallery/Worlds/ComponentProbeShaders.cs" Link="Gallery/ComponentProbeShaders.cs" />
     <Compile Include="../Slfx77.Multitool.NativeRendering.Sample/SampleShaders.cs" Link="Sample/SampleShaders.cs" />

@@ -12,6 +12,12 @@ namespace Slfx77.Multitool.Core.Models;
 ///         by a program carries both vertex streams with the program's layout.
 ///     </para>
 ///     <para>
+///         Ordering (<see cref="ScenePrimitive.Ps1Ordering" />) is all or nothing: when one primitive carries a record,
+///         every primitive with triangles does, each covers its triangles, all share one rule, and none is skinned or
+///         morphed (its corners would not follow the pose). A record needs PS1 GPU programs, as only their route reads
+///         it.
+///     </para>
+///     <para>
 ///         The texel classes of a semi-transparent surface's image need its decoded pixels and are checked by the
 ///         route's plan, which decodes them anyway. <see cref="SceneValidation" /> is unchanged: a document without
 ///         programs validates as before, and this check runs only where a PS1 GPU route is chosen. Time is linear in
@@ -44,6 +50,11 @@ public static class ScenePs1GpuValidation
         var programs = document.Materials.Select(static material => material.Source?.Ps1Gpu).ToArray();
         if (programs.All(static program => program is null))
         {
+            if (document.Meshes.Any(static mesh => mesh.Primitives.Any(static primitive => primitive.Ps1Ordering is not null)))
+            {
+                problems.Add("A primitive carries PS1 ordering in a document without PS1 GPU programs.");
+            }
+
             return problems;
         }
 
@@ -112,7 +123,61 @@ public static class ScenePs1GpuValidation
             }
         }
 
+        CheckOrdering(document, problems);
         return problems;
+    }
+
+    /// <summary>Checks the ordering records of a document drawn by programs.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="problems">Receives each problem.</param>
+    private static void CheckOrdering(ModelDocument document, List<string> problems)
+    {
+        var ordered = document.Meshes.Any(static mesh =>
+            mesh.Primitives.Any(static primitive => primitive.Ps1Ordering is not null));
+        if (!ordered)
+        {
+            return;
+        }
+
+        ScenePs1OrderingRule? rule = null;
+        for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
+        {
+            var mesh = document.Meshes[meshIndex];
+            for (var primitiveIndex = 0; primitiveIndex < mesh.Primitives.Count; primitiveIndex++)
+            {
+                var primitive = mesh.Primitives[primitiveIndex];
+                var triangles = primitive.Indices.Count / 3;
+                if (primitive.Ps1Ordering is not { } ordering)
+                {
+                    if (triangles != 0)
+                    {
+                        problems.Add(
+                            $"Mesh {meshIndex} primitive {primitiveIndex} has no PS1 ordering in a document ordered by one.");
+                    }
+
+                    continue;
+                }
+
+                if (ordering.TriangleCount != triangles)
+                {
+                    problems.Add(
+                        $"Mesh {meshIndex} primitive {primitiveIndex} has {ordering.TriangleCount} PS1 ordering records for {triangles} triangles.");
+                }
+
+                rule ??= ordering.Rule;
+                if (!rule.Equals(ordering.Rule))
+                {
+                    problems.Add(
+                        $"Mesh {meshIndex} primitive {primitiveIndex} orders by another PS1 ordering-table rule than the document's.");
+                }
+
+                if (primitive.SkinInfluences is not null || primitive.MorphTargets.Count != 0)
+                {
+                    problems.Add(
+                        $"Mesh {meshIndex} primitive {primitiveIndex} is skinned or morphed; its PS1 ordering corners would not follow the pose.");
+                }
+            }
+        }
     }
 
     /// <summary>Whether a primitive carries exactly one per-vertex Float32 stream of the semantic and width.</summary>

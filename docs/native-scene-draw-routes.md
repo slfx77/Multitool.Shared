@@ -256,3 +256,14 @@ routed admission, which retains source geometry and materials). It reads the fra
 camera through `NativeSceneDrawContext.UncorrectedEye`, `UncorrectedForward` and `IsPerspective`, which no sky or
 billboard correction rotates. See
 [palette-light-tables.md](palette-light-tables.md).
+
+## PS1 GPU route
+
+`ScenePs1GpuRoute` draws documents whose materials carry a `ScenePs1GpuProgram`: packet colour in screen space,
+affine or perspective texel addresses, the 0/253/254 texel classes, the four ABR blends and the 4x4 dither, on a
+display-encoded target when the programs say so (`ScenePs1GpuRouteFactory.ColorDomain`). Register
+`ScenePs1GpuRouteFactory.Create` as the presenter's `DrawRouteFactory`; a document without programs gets an empty
+route. When its primitives carry `ScenePrimitive.Ps1Ordering`, every pixel writes its face's ordering-table key as
+depth under a strictly-less test (D32 targets only), so faces cover one another as the console's painter left them,
+the sky included; the keys read `UncorrectedEye` and `UncorrectedForward`. GLB and .blend writers ignore programs and
+ordering records alike.

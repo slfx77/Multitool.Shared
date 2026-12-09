@@ -119,6 +119,12 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightInputLayout.cs" Link="Scenes/ScenePaletteLightInputLayout.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightPipelines.cs" Link="Scenes/ScenePaletteLightPipelines.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightConstants.cs" Link="Scenes/ScenePaletteLightConstants.cs" />
+    <!-- The PS1 GPU route's plan, ordering records, constants, draw steps and pipeline declarations are portable; its native owner needs the renderer. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuRoutePlan.cs" Link="Scenes/ScenePs1GpuRoutePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuOrderingRecords.cs" Link="Scenes/ScenePs1GpuOrderingRecords.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuConstants.cs" Link="Scenes/ScenePs1GpuConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuDrawStep.cs" Link="Scenes/ScenePs1GpuDrawStep.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuPipelines.cs" Link="Scenes/ScenePs1GpuPipelines.cs" />
     <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />
@@ -131,6 +137,7 @@
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" Link="Scenes/Shaders/Scene.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Scenes/Shaders/SceneScreenBackground.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Scenes/Shaders/ScenePaletteLight.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1Gpu.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1Gpu.hlsl" Link="Scenes/Shaders/ScenePs1Gpu.hlsl" />
     <!-- The pack tool's compile mapping and atomic writer, linked rather than referenced: the tool is an executable. -->
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderInventoryCompilation.cs" Link="ShaderPackTool/ShaderInventoryCompilation.cs" />
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderPackFile.cs" Link="ShaderPackTool/ShaderPackFile.cs" />

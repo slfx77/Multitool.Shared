@@ -164,6 +164,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneMaterialLayerChannelBlend))]
 [JsonSerializable(typeof(ScenePaletteLightProgram))]
 [JsonSerializable(typeof(ScenePs1GpuProgram))]
+[JsonSerializable(typeof(ScenePs1Ordering))]
+[JsonSerializable(typeof(ScenePs1OrderingRule))]
 [JsonSerializable(typeof(ScenePaletteLightRow))]
 [JsonSerializable(typeof(ScenePaletteLightBaseTerm))]
 [JsonSerializable(typeof(ScenePaletteLightTerm))]

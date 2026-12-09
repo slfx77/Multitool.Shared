@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 
-/// <summary>Holds Shared's three call sites to the <c>neutral</c> pack: the pack the target writes, their keys and their failures.</summary>
+/// <summary>Holds Shared's four call sites to the <c>neutral</c> pack: the pack the target writes, their keys and their failures.</summary>
 /// <remarks>
 ///     The renderer's passes are not loaded here; their lookups are, through <see cref="NeutralCallPathRequest.Lookup" />,
 ///     which copies each call site's expression. The test project imports the pack target, so on Windows the pack the
@@ -127,7 +127,7 @@ public sealed class NeutralShaderPackTests
     }
 
     /// <summary>
-    ///     The pack the target wrote beside these tests holds all twenty-five entries, compiled by this machine's FXC, and
+    ///     The pack the target wrote beside these tests holds all thirty entries, compiled by this machine's FXC, and
     ///     serves every call site's lookup with exactly the bytes of the compile that call site made before.
     /// </summary>
     [Fact(Skip = "Requires the Windows HLSL compiler and the pack target.", SkipUnless = nameof(IsWindows))]
@@ -136,7 +136,7 @@ public sealed class NeutralShaderPackTests
         var inventory = SceneShaderCompiler.Inventory;
         var path = Path.Combine(AppContext.BaseDirectory, ShaderInventoryPack.GetFileName(inventory.Identifier));
         var pack = ShaderInventoryPack.ReadFile(path, inventory);
-        Assert.Equal(25, pack.Count);
+        Assert.Equal(30, pack.Count);
         Assert.Equal(ShaderCompilerIdentity.ReadFxc().Text, Assert.Single(pack.Compilers).Text);
         var cache = new ShaderPackCache([pack]);
         foreach (var permutation in inventory.Permutations)
@@ -144,7 +144,7 @@ public sealed class NeutralShaderPackTests
             Assert.False(cache.GetBytecode(inventory, permutation).IsEmpty);
         }
 
-        Assert.Equal(25, cache.Statistics.KeysInUse);
+        Assert.Equal(30, cache.Statistics.KeysInUse);
         foreach (var request in NeutralCallPathRequest.All(SceneShaderCompiler.ReadSource))
         {
             Assert.True(request.Lookup(ShaderPackFolder.Application).Span.SequenceEqual(request.Compile()),

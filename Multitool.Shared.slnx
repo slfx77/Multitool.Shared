@@ -48,6 +48,9 @@
     <Project Path="tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="tests/Slfx77.Multitool.WinUI.Direct3D12.HostTests/Slfx77.Multitool.WinUI.Direct3D12.HostTests.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
   </Folder>
   <Folder Name="/third_party/">
     <Project Path="third_party/SharpGLTF/SharpGLTF.Core.csproj">

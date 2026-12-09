@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Owned geometry with reader-supplied triangles, optional source topology and exact attribute domains.</summary>
@@ -70,6 +72,8 @@ public sealed class ScenePrimitive
         PrimaryColorAttributeIndex = source.PrimaryColorAttributeIndex;
         Purpose = source.Purpose;
         NormalProvenance = source.NormalProvenance;
+        // A replacement of the same count keeps each triangle's place (a winding flip), so the records stay valid.
+        Ps1Ordering = Indices.Count == source.Indices.Count ? source.Ps1Ordering : null;
     }
 
     /// <summary>The source primitive label.</summary>
@@ -139,6 +143,17 @@ public sealed class ScenePrimitive
 
     /// <summary>Optional source normal provenance, separate from the legacy shading mode.</summary>
     public SceneNormalProvenance? NormalProvenance { get; init; }
+
+    /// <summary>
+    ///     The PlayStation ordering-table inputs of each triangle, for a PS1 GPU route; null for ordinary geometry.
+    /// </summary>
+    /// <remarks>
+    ///     Only a PS1 GPU route reads it (<see cref="ScenePs1GpuValidation" />); GLB and .blend writers ignore it. A
+    ///     copy that replaces the triangle indices keeps it only for the same triangle count. Omitted from model dumps
+    ///     when null.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenePs1Ordering? Ps1Ordering { get; init; }
 
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }

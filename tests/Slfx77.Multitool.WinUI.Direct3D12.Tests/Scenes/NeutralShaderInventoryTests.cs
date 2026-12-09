@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 
-/// <summary>Holds the <c>neutral</c> inventory to the set rules and to today's three call sites, request by request.</summary>
+/// <summary>Holds the <c>neutral</c> inventory to the set rules and to today's four call sites, request by request.</summary>
 public sealed class NeutralShaderInventoryTests
 {
     /// <summary>Whether the native Windows shader compiler is available on this host.</summary>
@@ -34,21 +34,24 @@ public sealed class NeutralShaderInventoryTests
             TimeSpan.FromSeconds(1));
         Assert.Empty(ShaderInventoryValidation.Validate(inventory, NeutralShaderCheckout.EmbeddedPrograms.Keys,
             entryPoints));
-        Assert.Equal(3, inventory.LoadSourceTexts().Count);
+        Assert.Equal(4, inventory.LoadSourceTexts().Count);
     }
 
-    /// <summary>Twenty-five FXC entries under the strict options: fifteen scene, eight palette light, two background.</summary>
+    /// <summary>
+    ///     Thirty FXC entries under the strict options: fifteen scene, eight palette light, two background, five PS1 GPU.
+    /// </summary>
     [Fact]
-    public void NeutralInventoryHasItsTwentyFiveEntries()
+    public void NeutralInventoryHasItsThirtyEntries()
     {
         var inventory = NeutralShaderCheckout.CreateInventory();
         Assert.Equal(SceneShaderCompiler.InventoryIdentifier, inventory.Identifier);
-        Assert.Equal(25, inventory.Permutations.Count);
+        Assert.Equal(30, inventory.Permutations.Count);
         Assert.Equal(15, inventory.Permutations.Count(static p => p.SourceName == SceneShaderCompiler.ResourceName));
         Assert.Equal(8,
             inventory.Permutations.Count(static p => p.SourceName == ScenePaletteLightPipelines.ResourceName));
         Assert.Equal(2,
             inventory.Permutations.Count(static p => p.SourceName == SceneScreenBackgroundPipeline.ResourceName));
+        Assert.Equal(5, inventory.Permutations.Count(static p => p.SourceName == ScenePs1GpuPipelines.ResourceName));
         Assert.All(inventory.Permutations, static permutation =>
         {
             Assert.Equal(ShaderModel.Model5_1, permutation.ShaderModel);

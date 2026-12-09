@@ -14,7 +14,8 @@
     "{identifier}.shaderpack" beside the output. It runs again only when the tool, a library the tool ships or one of
     Shared's programs is newer than a pack. On Publish the packs go into the publish folder, and a publish for Windows
     that ends without them fails. Nothing turns this off: a drawing application reads its bytecode only from its packs
-    and never compiles. Packs are written on Windows only, as FXC is part of Windows.
+    and never compiles. Packs are written on Windows only, as FXC is part of Windows. A project with several target
+    frameworks writes them in each framework's build; its outer build has no output folder and writes none.
   -->
   <PropertyGroup>
     <_MultitoolShaderPackToolProject>$(MSBuildThisFileDirectory)../tools/Slfx77.Multitool.ShaderPackTool/Slfx77.Multitool.ShaderPackTool.csproj</_MultitoolShaderPackToolProject>
@@ -66,7 +67,7 @@
   <!-- Writes every listed inventory's pack beside the output when the tool or a program is newer than a pack. -->
   <Target Name="WriteShaderPacks" AfterTargets="Build"
           DependsOnTargets="_MultitoolShaderPackItems;_MultitoolBuildShaderPackTool"
-          Condition="$([MSBuild]::IsOSPlatform('Windows'))"
+          Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(IsCrossTargetingBuild)' != 'true'"
           Inputs="@(_MultitoolShaderPackToolFile);@(_MultitoolShaderPackSource)"
           Outputs="@(_MultitoolShaderPack)">
     <Exec Command="&quot;$(_MultitoolShaderPackHost)&quot; &quot;@(_MultitoolShaderPackTool->'%(FullPath)')&quot; &quot;$(_MultitoolShaderPackFolder)&quot; @(_MultitoolShaderPackInventory->'%(Identity)', ' ')" />
@@ -74,7 +75,8 @@
 
   <!-- Publishes the packs beside the executable, outside a single-file bundle. -->
   <Target Name="_MultitoolPublishShaderPacks" AfterTargets="ComputeResolvedFilesToPublishList"
-          DependsOnTargets="_MultitoolShaderPackItems" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+          DependsOnTargets="_MultitoolShaderPackItems"
+          Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(IsCrossTargetingBuild)' != 'true'">
     <ItemGroup>
       <ResolvedFileToPublish Include="@(_MultitoolShaderPack)" RelativePath="%(Filename)%(Extension)"
                              CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
@@ -83,7 +85,8 @@
 
   <!-- A publish for Windows, or any publish on Windows, fails when a pack did not reach the publish folder. -->
   <Target Name="_MultitoolCheckPublishedShaderPacks" AfterTargets="Publish" DependsOnTargets="_MultitoolShaderPackItems"
-          Condition="$([MSBuild]::IsOSPlatform('Windows')) or '$(TargetPlatformIdentifier)' == 'windows'">
+          Condition="'$(IsCrossTargetingBuild)' != 'true' and
+                     ($([MSBuild]::IsOSPlatform('Windows')) or '$(TargetPlatformIdentifier)' == 'windows')">
     <Error Condition="!Exists('$(PublishDir)%(_MultitoolShaderPackInventory.Identity).shaderpack')" Code="MTSP0003"
            Text="The publish folder '$(PublishDir)' lacks the shader pack '%(_MultitoolShaderPackInventory.Identity).shaderpack'. A drawing application reads its bytecode only from its packs, which build/Multitool.ShaderPack.targets writes on Windows." />
   </Target>

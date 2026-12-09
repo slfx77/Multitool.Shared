@@ -16,8 +16,23 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 [GeneratedWinRTExposedType]
 public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
 {
-    private readonly ToggleButton _list = new() { Content = new FontIcon { Glyph = "\uE8FD", FontSize = 16 } };
-    private readonly ToggleButton _thumbnails = new() { Content = new FontIcon { Glyph = "\uF0E2", FontSize = 16 } };
+    // Every browser toolbar control is exactly 32 high, as BMT's Assets toolbar.
+    private readonly ToggleButton _list = new()
+    {
+        Content = new FontIcon { Glyph = "\uE8FD", FontSize = 16 },
+        Height = 32,
+        MinHeight = 0,
+        Padding = new Thickness(8, 0, 8, 0)
+    };
+
+    private readonly ToggleButton _thumbnails = new()
+    {
+        Content = new FontIcon { Glyph = "\uF0E2", FontSize = 16 },
+        Height = 32,
+        MinHeight = 0,
+        Padding = new Thickness(8, 0, 8, 0)
+    };
+
     private long _choiceRevision;
     private bool _disposed;
     private ThumbnailGallery? _gallery;

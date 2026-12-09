@@ -15,6 +15,8 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+        <!--  Every toolbar control is 32 high at 100% text size, as BMT's Assets toolbar (AssetBrowserTab.xaml:209); the
+              search box and Filters keep MinHeight 32 so they grow with Windows text scaling instead of clipping.  -->
         <TextBox x:Name="SearchBox" MinWidth="0"
                  VerticalAlignment="Center"
                  AutomationProperties.AutomationId="Browser.Search"
@@ -35,6 +37,7 @@
                 </Button>
             </StackPanel>
             <DropDownButton x:Name="FiltersButton"
+                            MinWidth="0" MinHeight="32" Padding="8,0"
                             HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
                             AutomationProperties.AutomationId="Browser.Filters">
                 <DropDownButton.Flyout>
@@ -49,7 +52,7 @@
                 </DropDownButton.Flyout>
             </DropDownButton>
             <DropDownButton x:Name="ActionsButton"
-                            MinWidth="0" MinHeight="32" Padding="8,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            MinWidth="0" MinHeight="0" Height="32" Padding="8,0" HorizontalAlignment="Left" VerticalAlignment="Center"
                             Visibility="Collapsed"
                             AutomationProperties.AutomationId="Browser.Actions">
                 <SymbolIcon Symbol="More" />

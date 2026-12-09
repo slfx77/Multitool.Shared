@@ -17,7 +17,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
     private readonly string _displayName = string.Empty;
     private bool _broken;
-    private bool _checkRevealed;
+    private ThumbnailCheckReveal _checkReveal;
     private IStringCatalog _catalog = SharedStrings.Create();
     private DocumentText? _declineReason;
     private ThumbnailDecode? _decode;
@@ -108,22 +108,45 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Shows an optional native check control without reserving space for unsupported adapters.</summary>
     public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>The thumbnail check's opacity: opaque while checked, mixed, hovered or focused, otherwise hidden.</summary>
-    /// <remarks>The hidden check stays in place for clicks and keyboard focus, as in the Windows File Explorer.</remarks>
-    public double CheckOpacity => _checkRevealed || ExportCheckState != false ? 1 : 0;
+    /// <summary>
+    ///     The thumbnail check's opacity: opaque while checked or mixed, while the pointer is over the tile, while the
+    ///     tile or its check holds keyboard focus and while the tile is selected; otherwise hidden.
+    /// </summary>
+    /// <remarks>The rule of BMT's Assets gallery (AssetGalleryCheckBehavior) and of the Windows File Explorer.</remarks>
+    public double CheckOpacity => IsCheckShown ? 1 : 0;
 
-    /// <summary>Shows or hides an unchecked thumbnail check for the pointer or keyboard focus over its tile.</summary>
-    /// <param name="revealed">Whether the pointer is over the tile or its check holds keyboard focus.</param>
+    /// <summary>Whether the thumbnail check takes pointer input: only while it is shown.</summary>
+    /// <remarks>A hidden check lets a click or tap on its corner select the tile, as in BMT's Assets gallery.</remarks>
+    public bool CheckHitTestVisible => IsCheckShown;
+
+    private bool IsCheckShown => _checkReveal != ThumbnailCheckReveal.None || ExportCheckState != false;
+
+    /// <summary>Shows or hides an unchecked thumbnail check for the pointer over its tile.</summary>
+    /// <param name="revealed">Whether the pointer is over the tile.</param>
     /// <remarks>Call on the owning UI thread. Check state, selection and artwork are unchanged.</remarks>
     public void RevealCheck(bool revealed)
     {
-        if (_checkRevealed == revealed)
+        RevealCheck(ThumbnailCheckReveal.Pointer, revealed);
+    }
+
+    /// <summary>Adds or removes one reason to show an unchecked thumbnail check.</summary>
+    /// <param name="reason">The pointer, keyboard focus or selection.</param>
+    /// <param name="revealed">Whether that reason now holds.</param>
+    /// <remarks>
+    ///     Call on the owning UI thread. The reasons are kept apart, so the pointer leaving a tile does not hide the
+    ///     check of the tile that is focused or selected.
+    /// </remarks>
+    internal void RevealCheck(ThumbnailCheckReveal reason, bool revealed)
+    {
+        var next = revealed ? _checkReveal | reason : _checkReveal & ~reason;
+        if (next == _checkReveal)
         {
             return;
         }
 
-        _checkRevealed = revealed;
+        _checkReveal = next;
         OnPropertyChanged(nameof(CheckOpacity));
+        OnPropertyChanged(nameof(CheckHitTestVisible));
     }
 
     /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
@@ -374,6 +397,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(IsChecked));
         OnPropertyChanged(nameof(ExportCheckState));
         OnPropertyChanged(nameof(CheckOpacity));
+        OnPropertyChanged(nameof(CheckHitTestVisible));
     }
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>

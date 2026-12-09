@@ -469,9 +469,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnTilePointerExited(object sender, PointerRoutedEventArgs args) => Interaction.RevealCheck(null);
 
     private void OnTileCheckGotFocus(object sender, RoutedEventArgs args) =>
-        Interaction.RevealCheck((sender as FrameworkElement)?.DataContext as ThumbnailTile);
+        Interaction.RevealFocusedCheck((sender as FrameworkElement)?.DataContext as ThumbnailTile);
 
-    private void OnTileCheckLostFocus(object sender, RoutedEventArgs args) => Interaction.RevealCheck(null);
+    private void OnTileCheckLostFocus(object sender, RoutedEventArgs args) => Interaction.RevealFocusedCheck(null);
 
     private void OnHeaderViewportSizeChanged(object sender, SizeChangedEventArgs args)
     {

@@ -16,7 +16,9 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 internal sealed class ThumbnailGalleryInteraction : IDisposable
 {
     private readonly ThumbnailGallery _gallery;
-    private ThumbnailTile? _revealed;
+    private ThumbnailTile? _focused;
+    private ThumbnailTile? _pointed;
+    private ThumbnailTile? _selected;
     private Func<ContextRequestedEventArgs, MenuFlyoutItemBase?>? _tableCopyItem;
 
     internal ThumbnailGalleryInteraction(ThumbnailGallery gallery) => _gallery = gallery;
@@ -26,6 +28,9 @@ internal sealed class ThumbnailGalleryInteraction : IDisposable
         _gallery.ItemsView.ContextRequested += OnTilesContextRequested;
         _gallery.ItemsView.DoubleTapped += OnTilesDoubleTapped;
         _gallery.ItemsView.KeyDown += OnTilesKeyDown;
+        _gallery.ItemsView.GotFocus += OnTilesGotFocus;
+        _gallery.ItemsView.LostFocus += OnTilesLostFocus;
+        _gallery.ItemsView.SelectionChanged += OnTilesSelectionChanged;
     }
 
     public void Dispose()
@@ -33,8 +38,13 @@ internal sealed class ThumbnailGalleryInteraction : IDisposable
         _gallery.ItemsView.ContextRequested -= OnTilesContextRequested;
         _gallery.ItemsView.DoubleTapped -= OnTilesDoubleTapped;
         _gallery.ItemsView.KeyDown -= OnTilesKeyDown;
+        _gallery.ItemsView.GotFocus -= OnTilesGotFocus;
+        _gallery.ItemsView.LostFocus -= OnTilesLostFocus;
+        _gallery.ItemsView.SelectionChanged -= OnTilesSelectionChanged;
         _tableCopyItem = null;
         RevealCheck(null);
+        RevealFocusedCheck(null);
+        Move(ref _selected, null, ThumbnailCheckReveal.Selection);
     }
 
     /// <summary>Raises <see cref="ThumbnailGallery.ItemActivated" /> for a double-click or double-tap on a current tile.</summary>
@@ -80,20 +90,49 @@ internal sealed class ThumbnailGalleryInteraction : IDisposable
         }
     }
 
-    /// <summary>Shows the unchecked thumbnail check of the one tile under the pointer or holding check focus.</summary>
-    /// <param name="tile">The hovered or focused tile, or null when the pointer or focus has left.</param>
+    /// <summary>Shows the unchecked thumbnail check of the one tile under the pointer.</summary>
+    /// <param name="tile">The hovered tile, or null when the pointer has left.</param>
     /// <remarks>Only one tile is revealed at a time, so a recycled container cannot leave an earlier tile's check shown.</remarks>
-    internal void RevealCheck(ThumbnailTile? tile)
+    internal void RevealCheck(ThumbnailTile? tile) => Move(ref _pointed, tile, ThumbnailCheckReveal.Pointer);
+
+    /// <summary>Shows the unchecked thumbnail check of the one tile whose container or check holds keyboard focus.</summary>
+    /// <param name="tile">The focused tile, or null when focus has left the tiles.</param>
+    internal void RevealFocusedCheck(ThumbnailTile? tile) => Move(ref _focused, tile, ThumbnailCheckReveal.Focus);
+
+    /// <summary>Moves one reveal reason from the tile that held it to another tile.</summary>
+    /// <param name="holder">The field naming the tile that holds the reason.</param>
+    /// <param name="tile">The tile that holds it now, or null.</param>
+    /// <param name="reason">The pointer, keyboard focus or selection.</param>
+    private void Move(ref ThumbnailTile? holder, ThumbnailTile? tile, ThumbnailCheckReveal reason)
     {
-        if (ReferenceEquals(_revealed, tile))
+        if (ReferenceEquals(holder, tile))
         {
             return;
         }
 
-        _revealed?.RevealCheck(false);
-        _revealed = _gallery.IsDisposed ? null : tile;
-        _revealed?.RevealCheck(true);
+        holder?.RevealCheck(reason, false);
+        holder = _gallery.IsDisposed ? null : tile;
+        holder?.RevealCheck(reason, true);
     }
+
+    /// <summary>Shows the check of a tile whose container takes keyboard focus, as BMT's Assets gallery does.</summary>
+    /// <remarks>Focus on the check itself is reported by the template, through <see cref="RevealFocusedCheck" />.</remarks>
+    private void OnTilesGotFocus(object sender, RoutedEventArgs args)
+    {
+        // ItemTable's thumbnail items are rows whose container presents the tile, so resolve through the gallery.
+        if (args.OriginalSource is SelectorItem container &&
+            _gallery.TileOf(_gallery.ItemsView.ItemFromContainer(container)) is { } tile)
+        {
+            RevealFocusedCheck(tile);
+        }
+    }
+
+    /// <summary>Hides the focused tile's unchecked check when focus leaves; the next GotFocus shows the new one.</summary>
+    private void OnTilesLostFocus(object sender, RoutedEventArgs args) => RevealFocusedCheck(null);
+
+    /// <summary>Keeps the selected tile's check shown, as the Windows File Explorer and BMT's Assets gallery do.</summary>
+    private void OnTilesSelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        Move(ref _selected, _gallery.TileOf(_gallery.ItemsView.SelectedItem), ThumbnailCheckReveal.Selection);
 
     /// <summary>Initializes a custom list template's check using the same nullable state as built-in templates.</summary>
     /// <param name="checkBox">The realized checkbox whose CheckBoxState binding supplies its display value.</param>

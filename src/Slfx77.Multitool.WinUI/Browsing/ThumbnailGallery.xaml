@@ -83,6 +83,7 @@
                               Loaded="OnCheckLoaded" Click="OnCheckClick"
                               Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
                               Opacity="{x:Bind CheckOpacity, Mode=OneWay}"
+                              IsHitTestVisible="{x:Bind CheckHitTestVisible, Mode=OneWay}"
                               GotFocus="OnTileCheckGotFocus" LostFocus="OnTileCheckLostFocus"
                               Width="32" MinWidth="0" Padding="0" Margin="6,0,0,0"
                               CornerRadius="{ThemeResource ControlCornerRadius}"

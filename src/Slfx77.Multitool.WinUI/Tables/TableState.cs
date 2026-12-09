@@ -28,7 +28,7 @@ internal sealed class TableState : IDisposable
     private readonly List<(ColumnDefinition Column, DependencyProperty Property, long Token)> _columnCallbacks = [];
     private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
 
-    private readonly Dictionary<Grid, (object Value, Binding? Binding)> _galleryRowWidths =
+    private readonly Dictionary<Grid, (object Value, Binding? Binding, object Alignment)> _galleryRowWidths =
         new(ReferenceEqualityComparer.Instance);
 
     private readonly List<HeaderRegistration> _headers = [];
@@ -722,10 +722,16 @@ internal sealed class TableState : IDisposable
                 if (!_galleryRowWidths.ContainsKey(row))
                 {
                     _galleryRowWidths.Add(row, (row.ReadLocalValue(FrameworkElement.WidthProperty),
-                        row.GetBindingExpression(FrameworkElement.WidthProperty)?.ParentBinding));
+                        row.GetBindingExpression(FrameworkElement.WidthProperty)?.ParentBinding,
+                        row.ReadLocalValue(FrameworkElement.HorizontalAlignmentProperty)));
                     row.Loaded += GalleryRow_Loaded;
                     row.SizeChanged += GalleryRow_SizeChanged;
                 }
+
+                // A finite width in a stretched container is centred, which ties the row's start to its width and
+                // the header's leading inset (read from that start) back to the width: each pass moved the left
+                // edge by half the remaining error, a visible slide when a listing opened. The start is fixed.
+                row.HorizontalAlignment = HorizontalAlignment.Left;
 
                 row.Width = cellWidth + row.Padding.Left + row.Padding.Right + row.ColumnSpacing * gapCount;
             }
@@ -964,6 +970,15 @@ internal sealed class TableState : IDisposable
 
         row.Loaded -= GalleryRow_Loaded;
         row.SizeChanged -= GalleryRow_SizeChanged;
+        if (ReferenceEquals(original.Alignment, DependencyProperty.UnsetValue))
+        {
+            row.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+        }
+        else
+        {
+            row.SetValue(FrameworkElement.HorizontalAlignmentProperty, original.Alignment);
+        }
+
         if (original.Binding is { } binding)
         {
             row.SetBinding(FrameworkElement.WidthProperty, binding);

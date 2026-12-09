@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>
 ///     An application states what a tile shows and which way its source faces; it does not choose an angle of its
 ///     own. A source whose materials use another neutral level (PlayStation texture modulation, for example)
-///     passes its own intensities and keeps the direction and camera.
+///     passes its own intensities and keeps the direction and camera. The camera is the portable
+///     <see cref="ThumbnailFraming" /> rule, which a caller without this renderer uses directly.
 /// </remarks>
 public static class NativeSceneThumbnailStyle
 {
@@ -25,7 +26,6 @@ public static class NativeSceneThumbnailStyle
     public const long MaximumReadbackBytes = 64 * Mebibyte;
 
     private const long Mebibyte = 1024L * 1024;
-    private const double MinimumRadius = 0.01;
 
     /// <summary>Ambient light on a lit figure whose materials are neutral at one.</summary>
     public static Vector3 CharacterFill { get; } = new(0.2f);
@@ -77,7 +77,7 @@ public static class NativeSceneThumbnailStyle
             figure ? fill ?? CharacterFill : Vector3.One);
     }
 
-    /// <summary>Frames the complete subject for a tile.</summary>
+    /// <summary>Frames the complete subject for a tile by the portable <see cref="ThumbnailFraming" /> rule.</summary>
     /// <param name="subject">What the tile shows.</param>
     /// <param name="bounds">Bounds of the complete posed subject in document coordinates.</param>
     /// <param name="front">Nonzero direction from the subject toward its front; a level ignores it.</param>
@@ -91,13 +91,11 @@ public static class NativeSceneThumbnailStyle
     /// <exception cref="ArgumentOutOfRangeException">The subject is unknown.</exception>
     public static CameraFrame Frame(NativeSceneThumbnailSubject subject, Bounds3 bounds, Vector3 front, Vector3 up,
         float aspectRatio, PortraitRegion? region = null) => subject switch
-    {
-        NativeSceneThumbnailSubject.Object => PortraitFraming.Create(bounds, front, up, aspectRatio, MinimumRadius,
-            region: null, orientation: PortraitFramingOrientation.ObjectFrontLowerLeft),
-        NativeSceneThumbnailSubject.Character => PortraitFraming.Create(bounds, front, up, aspectRatio, MinimumRadius,
-            region, PortraitFramingOrientation.CharacterFacingRight),
-        // Every component positive is above the ground for any positive up axis.
-        NativeSceneThumbnailSubject.Level => CameraFraming.Orthographic(bounds, Vector3.One, up, aspectRatio, MinimumRadius),
-        _ => throw new ArgumentOutOfRangeException(nameof(subject))
-    };
+        {
+            NativeSceneThumbnailSubject.Object => ThumbnailFraming.FrameObject(bounds, front, up, aspectRatio),
+            NativeSceneThumbnailSubject.Character =>
+                ThumbnailFraming.FrameCharacter(bounds, front, up, aspectRatio, region),
+            NativeSceneThumbnailSubject.Level => ThumbnailFraming.FrameLevel(bounds, up, aspectRatio),
+            _ => throw new ArgumentOutOfRangeException(nameof(subject))
+        };
 }

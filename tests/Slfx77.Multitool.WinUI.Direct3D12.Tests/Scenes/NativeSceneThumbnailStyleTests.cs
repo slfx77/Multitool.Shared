@@ -88,6 +88,28 @@ public sealed class NativeSceneThumbnailStyleTests
         Assert.Equal(new Vector3(.2f, .3f, .4f), authored.Background);
     }
 
+    /// <summary>The style frames every subject by the portable tile rule, so a caller without this renderer matches it.</summary>
+    [Fact]
+    public void FrameForwardsToThePortableRule()
+    {
+        var front = Vector3.UnitY;
+        var up = Vector3.UnitZ;
+        var pairs = new (CameraFrame Style, CameraFrame Portable)[]
+        {
+            (NativeSceneThumbnailStyle.Frame(NativeSceneThumbnailSubject.Object, Box, front, up, 1.5f),
+                ThumbnailFraming.FrameObject(Box, front, up, 1.5f)),
+            (NativeSceneThumbnailStyle.Frame(NativeSceneThumbnailSubject.Character, Box, front, up, 1.5f),
+                ThumbnailFraming.FrameCharacter(Box, front, up, 1.5f)),
+            (NativeSceneThumbnailStyle.Frame(NativeSceneThumbnailSubject.Level, Box, front, up, 1.5f),
+                ThumbnailFraming.FrameLevel(Box, up, 1.5f))
+        };
+        foreach (var (style, portable) in pairs)
+        {
+            Assert.Equal(portable.View, style.View);
+            Assert.Equal(portable.Projection, style.Projection);
+        }
+    }
+
     /// <summary>A figure whose front and up are parallel has no side to light from.</summary>
     [Fact]
     public void ParallelAxesAreRefused()

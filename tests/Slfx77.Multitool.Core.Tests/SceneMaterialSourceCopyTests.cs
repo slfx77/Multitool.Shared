@@ -30,7 +30,7 @@ public sealed class SceneMaterialSourceCopyTests
             "EmissiveColor", "EmissiveMultiplier", "IndexOfRefraction", "MetallicFactor", "RoughnessFactor",
             "SpecularFactor", "NormalScale", "OcclusionStrength", "NormalGreen", "RequiredPreparation",
             "TransmissionFactor", "ClearcoatFactor", "ClearcoatRoughnessFactor", "ClearcoatNormalScale", "LayerStack",
-            "PaletteLight"
+            "PaletteLight", "Ps1Gpu"
         ],
         [typeof(SceneTextureLayer)] =
         [
@@ -118,13 +118,15 @@ public sealed class SceneMaterialSourceCopyTests
         Assert.Same(source.LayerStack, replaced.LayerStack);
         Assert.Same(source.PaletteLight, replaced.PaletteLight);
         Assert.Same(source.PaletteLight, source.MapBindings(binding => binding, token).PaletteLight);
+        Assert.Same(source.Ps1Gpu, replaced.Ps1Gpu);
+        Assert.Same(source.Ps1Gpu, source.MapBindings(binding => binding, token).Ps1Gpu);
         Assert.Equal(["source.Layers"], Differences(source, replaced));
     }
 
     /// <summary>
     ///     Control: the rebuild composition used before this change (the 21-argument source constructor over
-    ///     8-argument layer copies) loses the generator, the vertex factor, the sample clamp, the stack and the palette
-    ///     light program, and the comparison sees all five, so it can fail.
+    ///     8-argument layer copies) loses the generator, the vertex factor, the sample clamp, the stack, the palette
+    ///     light program and the PS1 GPU program, and the comparison sees all six, so it can fail.
     /// </summary>
     [Fact]
     public void LegacyRebuildLosesTheNewMembers()
@@ -141,7 +143,7 @@ public sealed class SceneMaterialSourceCopyTests
         string[] expected =
         [
             "source.LayerStack", "source.Layers[1].ClampSample", "source.Layers[1].CoordinateGenerator",
-            "source.Layers[1].VertexFactor", "source.PaletteLight"
+            "source.Layers[1].VertexFactor", "source.PaletteLight", "source.Ps1Gpu"
         ];
         Assert.Equal(expected, Differences(source, rebuilt).Order(StringComparer.Ordinal));
     }
@@ -225,7 +227,11 @@ public sealed class SceneMaterialSourceCopyTests
         {
             LayerStack = source.LayerStack,
             PaletteLight = ScenePaletteLightFixtures.ConstantProgram(new string('a', 64),
-                ScenePaletteLightValue.FromLiteral(2))
+                ScenePaletteLightValue.FromLiteral(2)),
+            // Every member away from its default: perspective-correct addresses (screen-linear is 0) and a rate.
+            Ps1Gpu = new ScenePs1GpuProgram(new SceneMaterialRule("ps1-gpu.copy", SceneValueProvenance.Assumed,
+                "copy fixture"), SceneTextureCoordinateInterpolation.PerspectiveCorrect, true, true,
+                ScenePs1GpuBlendRate.Subtract)
         };
     }
 

@@ -66,7 +66,8 @@
           PackagePath="notices/Slfx77.Multitool.Core/Documents/Hex/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Documents/Hex/%(Filename)%(Extension)" />
-    <None Update="Models/SceneGranny.NOTICE.md;Models/SceneGamebryo.NOTICE.md;Models/ScenePaletteLight.NOTICE.md" Pack="true"
+    <None Update="Models/SceneGranny.NOTICE.md;Models/SceneGamebryo.NOTICE.md;Models/ScenePaletteLight.NOTICE.md;Models/ScenePs1Gpu.NOTICE.md"
+          Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)" />

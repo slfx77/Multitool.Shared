@@ -133,6 +133,7 @@ public sealed class SceneMaterialSource
         ClearcoatNormalScale = source.ClearcoatNormalScale;
         LayerStack = source.LayerStack;
         PaletteLight = source.PaletteLight;
+        Ps1Gpu = source.Ps1Gpu;
     }
 
     /// <summary>The exact source RGBA factor.</summary>
@@ -233,6 +234,18 @@ public sealed class SceneMaterialSource
     /// </remarks>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ScenePaletteLightProgram? PaletteLight { get; init; }
+
+    /// <summary>
+    ///     An optional PlayStation GPU program: how the console's rasterizer drew the surface's packets; null for an
+    ///     ordinary source.
+    /// </summary>
+    /// <remarks>
+    ///     The portable fields are unchanged by it, so the stock path and every writer draw their fallback. Only a PS1
+    ///     GPU route evaluates it (<see cref="ScenePs1GpuValidation" />). It holds no binding, so
+    ///     <see cref="MapBindings" /> copies it unchanged. Omitted from model dumps when null.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenePs1GpuProgram? Ps1Gpu { get; init; }
 
     /// <summary>Copies every member, init-only ones included, replacing only the texture program.</summary>
     /// <param name="layers">The replacement ordered layer occurrences; null supplies an empty program.</param>

@@ -107,3 +107,10 @@ licensing policy. Newly authored bounded little-endian writes and behavioral tes
 use the same license. NMT keeps format/mip interpretation, existing validation and
 output publication. No ImageSharp, PowerVR decoding or other imported source is
 copied or relicensed, and no application-wide license decision is implied.
+
+## Streaming GIF output
+
+`GifClipTiming.cs` and `StreamingGifWriter.cs` adapt owned 0BSD source from
+NeversoftMultitool `Core/Rendering/GifClipTiming.cs` and
+`Core/Rendering/StreamingGifWriter.cs` at `b4a9421a776ace12f20a397736e79c0b89acae02`.
+Shared uses its existing Magick.NET frame encoder and staged file publication.

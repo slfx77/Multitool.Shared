@@ -109,6 +109,22 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <returns>The tile, or null for an item without one.</returns>
     internal ThumbnailTile? TileOf(object? item) => item as ThumbnailTile ?? TileResolver?.Invoke(item);
 
+    /// <summary>Whether selecting an item also reveals its unchecked thumbnail checkbox after focus leaves.</summary>
+    /// <remarks>Pointer and keyboard focus still reveal the checkbox. Checked items and list checkboxes stay visible.</remarks>
+    public bool RevealUncheckedCheckForSelection
+    {
+        get => _revealUncheckedCheckForSelection;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_revealUncheckedCheckForSelection == value) return;
+            _revealUncheckedCheckForSelection = value;
+            Interaction.RefreshSelectedCheck();
+        }
+    }
+
+    private bool _revealUncheckedCheckForSelection = true;
+
     /// <summary>Whether a requested column fit measures all source rows, including unrealized rows; defaults to true.</summary>
     /// <remarks>
     ///     Set false for a lazy source to measure only the header and realized cells. This does not change

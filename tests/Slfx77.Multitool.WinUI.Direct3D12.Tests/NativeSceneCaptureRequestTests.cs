@@ -9,6 +9,21 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Pins capture request validation and the clip-local time policy.</summary>
 public sealed class NativeSceneCaptureRequestTests
 {
+    /// <summary>Only opted-in requests use the source lines, and opting in requires the source to supply them.</summary>
+    [Fact]
+    public void CollisionOverlayRequiresOptInAndSourceLines()
+    {
+        var overlay = new NativeSceneCollisionOverlay([Vector3.Zero, Vector3.UnitX], Vector3.UnitY);
+        var ordinary = new NativeSceneCaptureRequest(96, 96, Appearance());
+        var enabled = new NativeSceneCaptureRequest(96, 96, Appearance()) { ShowCollisionOverlay = true };
+        Assert.False(ordinary.ShowCollisionOverlay);
+        Assert.Null(ordinary.ResolveCollisionOverlay(null));
+        Assert.Null(ordinary.ResolveCollisionOverlay(overlay));
+        Assert.Same(overlay, enabled.ResolveCollisionOverlay(overlay));
+        var missing = Assert.Throws<ArgumentException>(() => enabled.ResolveCollisionOverlay(null));
+        Assert.Contains("source supplied no collision lines", missing.Message, StringComparison.Ordinal);
+    }
+
     /// <summary>Source framing uses actual fitted pixel dimensions without changing full output dimensions or the lens.</summary>
     /// <param name="aspect">The requested source ratio.</param>
     /// <param name="contentWidth">The literal fitted content width.</param>

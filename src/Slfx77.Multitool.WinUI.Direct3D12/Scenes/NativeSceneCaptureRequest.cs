@@ -121,6 +121,12 @@ public sealed class NativeSceneCaptureRequest
     /// <remarks>The input must supply collision lines when enabled. The inspection image excludes the overlay.</remarks>
     public bool ShowCollisionOverlay { get; init; }
 
+    internal NativeSceneCollisionOverlay? ResolveCollisionOverlay(NativeSceneCollisionOverlay? overlay) =>
+        ShowCollisionOverlay
+            ? overlay ?? throw new ArgumentException(
+                "The capture requested a collision overlay but its source supplied no collision lines.", nameof(overlay))
+            : null;
+
     /// <summary>Gets the scene color contract included in capture identity and checked against the acquired source.</summary>
     /// <remarks>
     ///     Display-space capture requires BackgroundAlpha equal to one, IgnoreOutputAlpha true and no screen background.

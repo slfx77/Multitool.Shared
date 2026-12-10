@@ -380,10 +380,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var collisionOverlay = request.ShowCollisionOverlay
-            ? prepared.CollisionOverlay ?? throw new ArgumentException(
-                "The capture requested a collision overlay but its source supplied no collision lines.", nameof(request))
-            : null;
+        var collisionOverlay = request.ResolveCollisionOverlay(prepared.CollisionOverlay);
         var device = AcquireDevice();
         // Image bindings belong to the prepared rest sample; construct before publishing another pose.
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,

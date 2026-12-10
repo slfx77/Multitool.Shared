@@ -2,6 +2,7 @@
 
 using System.Text;
 using Slfx77.Multitool.Core.Presentation.Reports;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Presentation.Reports;
 

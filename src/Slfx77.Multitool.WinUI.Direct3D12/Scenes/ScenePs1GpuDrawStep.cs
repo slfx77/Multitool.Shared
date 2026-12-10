@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     As NeversoftMultitool's PsxV6StaticSceneRoute records: an opaque surface, inspection and wireframe draw once; a
 ///     surface with a blend rate draws its solid texels through the unblended pipeline, then its STP texels through the
 ///     rate's pipeline; an untextured surface with a rate blends everywhere in one draw. Rate 0 writes half alpha and
-///     rate 3 scales the front colour by a quarter.
+///     rate 3 scales the front colour by a quarter. A Display program has no rate, so it draws once, as NeversoftMultitool
+///     draws a v6 surface.
 /// </remarks>
 internal readonly record struct ScenePs1GpuDrawStep(int Variant, uint SurfaceFlags)
 {

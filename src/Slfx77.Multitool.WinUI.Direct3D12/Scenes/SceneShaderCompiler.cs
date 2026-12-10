@@ -29,7 +29,7 @@ internal static class SceneShaderCompiler
     /// <summary>The identifier of Shared's scene shader set, its inventory and its pack.</summary>
     internal const string InventoryIdentifier = "neutral";
 
-    /// <summary>The names the four programs give their entry points: VS, PS or CS, then a capitalized word.</summary>
+    /// <summary>The names the five programs give their entry points: VS, PS or CS, then a capitalized word.</summary>
     internal const string EntryPointNames = "^(?:VS|PS|CS)[A-Z][A-Za-z0-9_]*$";
 
     /// <summary>The purpose of a lookup's permutation; the key, which is all a lookup uses, does not include it.</summary>
@@ -37,11 +37,11 @@ internal static class SceneShaderCompiler
 
     private static readonly Lazy<ShaderInventory> EmbeddedInventory = new(CreateEmbeddedInventory);
 
-    /// <summary>Gets the manifest resources of the four programs the set ships.</summary>
+    /// <summary>Gets the manifest resources of the five programs the set ships.</summary>
     internal static IReadOnlyList<string> SourceNames { get; } =
     [
         ResourceName, ScenePaletteLightPipelines.ResourceName, SceneScreenBackgroundPipeline.ResourceName,
-        ScenePs1GpuPipelines.ResourceName
+        ScenePs1GpuPipelines.ResourceName, ScenePs1GpuPipelines.DisplayResourceName
     ];
 
     /// <summary>Gets the <c>neutral</c> inventory over this assembly's embedded programs.</summary>
@@ -115,6 +115,19 @@ internal static class SceneShaderCompiler
         return packs.GetBytecode(Inventory, Ps1GpuPermutation(entryPoint, stage, ordering, Request));
     }
 
+    /// <summary>Serves a PS1 GPU display entry from the <c>neutral</c> pack, as ScenePs1GpuRoute asks for one.</summary>
+    /// <param name="packs">The packs beside the executable.</param>
+    /// <param name="entryPoint">The entry point.</param>
+    /// <param name="stage">The stage.</param>
+    /// <returns>The pack's bytecode.</returns>
+    /// <exception cref="ShaderPackException">The pack is missing or rejected, or it lacks the request.</exception>
+    internal static ReadOnlyMemory<byte> Ps1GpuDisplayBytecode(ShaderPackFolder packs, string entryPoint,
+        ShaderStage stage)
+    {
+        ArgumentNullException.ThrowIfNull(packs);
+        return packs.GetBytecode(Inventory, Ps1GpuDisplayPermutation(entryPoint, stage, Request));
+    }
+
     /// <summary>The value of SCENE_SAMPLE_COUNT for an admitted sample count.</summary>
     /// <param name="sampleCount">One or four.</param>
     /// <returns>"4" for four samples, otherwise "1".</returns>
@@ -123,11 +136,11 @@ internal static class SceneShaderCompiler
         return sampleCount == 4 ? "4" : "1";
     }
 
-    /// <summary>Creates the <c>neutral</c> inventory over a provider of the four programs.</summary>
+    /// <summary>Creates the <c>neutral</c> inventory over a provider of the five programs.</summary>
     /// <param name="sources">Resolves <see cref="SourceNames" /> to the programs' texts.</param>
     /// <returns>
-    ///     Thirty-one permutations: fifteen of the scene program, eight of palette light, two of the background and
-    ///     six of the PS1 GPU route.
+    ///     Thirty-five permutations: fifteen of the scene program, eight of palette light, two of the background, six
+    ///     of the PS1 GPU route's packet program and four of its display program.
     /// </returns>
     /// <remarks>
     ///     The scene's variants keep the definitions their call sites write in front of the text, in the same order; they
@@ -136,7 +149,8 @@ internal static class SceneShaderCompiler
     ///     and second Int32 streams and the position stream are bound. A second Int32 stream is bound only after a first,
     ///     so six of the eight combinations occur, and both pixel entries compile with the definitions of signature 0.
     ///     The PS1 GPU route's two vertex entries take no definition and its two pixel entries take PS1_ORDERING for an
-    ///     ordered document (<see cref="ScenePs1GpuPipelines.Macros" />), whose pixels write their key as depth.
+    ///     ordered document (<see cref="ScenePs1GpuPipelines.Macros" />), whose pixels write their key as depth. The
+    ///     display program's four entries take no definition: a Display document is never ordered.
     /// </remarks>
     internal static ShaderInventory CreateInventory(IShaderSourceProvider sources)
     {
@@ -208,6 +222,15 @@ internal static class SceneShaderCompiler
             yield return Ps1GpuPermutation(ScenePs1GpuPipelines.InspectionEntry, ShaderStage.Pixel, ordering,
                 "PS1 GPU inspection pass" + depth);
         }
+
+        yield return Ps1GpuDisplayPermutation(ScenePs1GpuPipelines.DisplayVertexEntry, ShaderStage.Vertex,
+            "PS1 GPU display vertex program");
+        yield return Ps1GpuDisplayPermutation(ScenePs1GpuPipelines.DisplayCornerVertexEntry, ShaderStage.Vertex,
+            "PS1 GPU display vertex program of primitives a corner source touches");
+        yield return Ps1GpuDisplayPermutation(ScenePs1GpuPipelines.DisplayColorEntry, ShaderStage.Pixel,
+            "PS1 GPU display color pass");
+        yield return Ps1GpuDisplayPermutation(ScenePs1GpuPipelines.DisplayInspectionEntry, ShaderStage.Pixel,
+            "PS1 GPU display inspection pass");
     }
 
     /// <summary>Describes one request of the scene program.</summary>
@@ -247,6 +270,17 @@ internal static class SceneShaderCompiler
     {
         return new ShaderPermutation(ScenePs1GpuPipelines.ResourceName, entryPoint, stage, ShaderModel.Model5_1,
             ShaderCompileOptions.Strict, purpose, ScenePs1GpuPipelines.Macros(ordering));
+    }
+
+    /// <summary>Describes one request of the PS1 GPU display program; its entries take no definition.</summary>
+    /// <param name="entryPoint">The entry point.</param>
+    /// <param name="stage">The stage.</param>
+    /// <param name="purpose">Why the request exists.</param>
+    /// <returns>The permutation.</returns>
+    private static ShaderPermutation Ps1GpuDisplayPermutation(string entryPoint, ShaderStage stage, string purpose)
+    {
+        return new ShaderPermutation(ScenePs1GpuPipelines.DisplayResourceName, entryPoint, stage, ShaderModel.Model5_1,
+            ShaderCompileOptions.Strict, purpose);
     }
 
     /// <summary>Describes one request of the screen background program.</summary>

@@ -38,6 +38,7 @@
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Neutral/SceneScreenBackground.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Neutral/ScenePaletteLight.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1Gpu.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1Gpu.hlsl" Link="Neutral/ScenePs1Gpu.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1GpuDisplay.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1GpuDisplay.hlsl" Link="Neutral/ScenePs1GpuDisplay.hlsl" />
     <!-- The development gallery's and the sample's sets. -->
     <Compile Include="../Slfx77.Multitool.ControlGallery/Worlds/ComponentProbeShaders.cs" Link="Gallery/ComponentProbeShaders.cs" />
     <Compile Include="../Slfx77.Multitool.NativeRendering.Sample/SampleShaders.cs" Link="Sample/SampleShaders.cs" />

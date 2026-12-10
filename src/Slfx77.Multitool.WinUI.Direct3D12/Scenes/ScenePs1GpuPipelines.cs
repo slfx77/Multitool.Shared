@@ -16,7 +16,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         ordering records as a pixel root SRV at t1 (a StructuredBuffer). The input layout reads Shared's posed position
 ///         and base UV from slot 0, the packet colour stream from slot 1 and the primitive flag stream from slot 2. The
 ///         corner family (<see cref="CornerVertexEntry" />, <see cref="CornerInputElements" />) adds the corner
-///         stream of a primitive a corner source touches at slot 3 (<see cref="ScenePs1Corner" />).
+///         stream of a primitive a corner source touches at slot 3 (<see cref="ScenePs1Corner" />). A Display document
+///         (<see cref="ScenePs1GpuSurfaceKind.Display" />) takes the display program's entries
+///         (<see cref="DisplayResourceName" />) over the same root signature, slots and pipeline state; its input layout
+///         reads Shared's posed position, linear COLOR_0 and base UV from slot 0 (<see cref="DisplayInputElements" />),
+///         and its corner family adds the corner's clip position, colour and texel address at slot 3. It has no sky
+///         layer (the plan refuses a sky node in a Display document), so its programs write no clip distance, as
+///         NeversoftMultitool's v6 stage writes none.
 ///     </para>
 ///     <para>
 ///         A layer holds <see cref="VariantsPerLayer" /> pipelines: colour and inspection, each by winding, sidedness and
@@ -46,6 +52,21 @@ internal static class ScenePs1GpuPipelines
 
     /// <summary>The inspection pixel entry.</summary>
     internal const string InspectionEntry = "PSPs1GpuInspection";
+
+    /// <summary>The exact manifest resource of the display program (<see cref="ScenePs1GpuSurfaceKind.Display" />).</summary>
+    internal const string DisplayResourceName = "Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1GpuDisplay.hlsl";
+
+    /// <summary>The display program's vertex entry.</summary>
+    internal const string DisplayVertexEntry = "VSPs1GpuDisplay";
+
+    /// <summary>The display program's vertex entry of a primitive a corner source touches.</summary>
+    internal const string DisplayCornerVertexEntry = "VSPs1GpuDisplayCorner";
+
+    /// <summary>The display program's colour pixel entry.</summary>
+    internal const string DisplayColorEntry = "PSPs1GpuDisplay";
+
+    /// <summary>The display program's inspection pixel entry.</summary>
+    internal const string DisplayInspectionEntry = "PSPs1GpuDisplayInspection";
 
     /// <summary>The vertex shader model.</summary>
     internal const string VertexProfile = "vs_5_1";
@@ -100,6 +121,23 @@ internal static class ScenePs1GpuPipelines
         new("COLOR", 5, Format.R32G32B32A32_Float, ScenePs1Corner.ColorOffset, CornerSlot),
         new("TEXCOORD", 6, Format.R32G32_Float, ScenePs1Corner.TexCoordOffset, CornerSlot),
         new("TEXCOORD", 7, Format.R32G32B32_Float, ScenePs1Corner.SurfacePositionOffset, CornerSlot)
+    ];
+
+    /// <summary>Gets the display family's input elements: posed position, linear COLOR_0 and base UV, all from slot 0.</summary>
+    internal static InputElementDescription[] DisplayInputElements { get; } =
+    [
+        new("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset, 0),
+        new("COLOR", 0, Format.R32G32B32A32_Float, NativeSceneVertexLayout.ColorOffset, 0),
+        new("TEXCOORD", 0, Format.R32G32_Float, NativeSceneVertexLayout.BaseColorTexCoordOffset, 0)
+    ];
+
+    /// <summary>Gets the display corner family's input elements: the display ones, then one corner of the corner stream.</summary>
+    internal static InputElementDescription[] DisplayCornerInputElements { get; } =
+    [
+        .. DisplayInputElements,
+        new("TEXCOORD", 5, Format.R32G32B32A32_Float, ScenePs1Corner.ClipPositionOffset, CornerSlot),
+        new("COLOR", 5, Format.R32G32B32A32_Float, ScenePs1Corner.ColorOffset, CornerSlot),
+        new("TEXCOORD", 6, Format.R32G32_Float, ScenePs1Corner.TexCoordOffset, CornerSlot)
     ];
 
     /// <summary>The definitions of a pixel entry; the vertex entry takes none.</summary>
@@ -181,10 +219,11 @@ internal static class ScenePs1GpuPipelines
     /// <param name="colorFormat">The colour target's view format.</param>
     /// <param name="depthFormat">The depth target's format.</param>
     /// <param name="corners">Whether the vertex shader is the corner entry, which reads the corner stream.</param>
+    /// <param name="display">Whether the shaders are the display program's, which read COLOR_0 from slot 0.</param>
     /// <returns>The description.</returns>
     internal static GraphicsPipelineStateDescription Describe(ID3D12RootSignature rootSignature,
         ReadOnlyMemory<byte> vertexShader, ReadOnlyMemory<byte> pixelShader, int variant, bool ordering, bool sky,
-        uint sampleCount, Format colorFormat, Format depthFormat, bool corners = false)
+        uint sampleCount, Format colorFormat, Format depthFormat, bool corners = false, bool display = false)
     {
         ArgumentNullException.ThrowIfNull(rootSignature);
         ArgumentOutOfRangeException.ThrowIfNegative(variant);
@@ -245,12 +284,26 @@ internal static class ScenePs1GpuPipelines
                 DepthFunc = ordering ? ComparisonFunction.Less : ComparisonFunction.LessEqual,
                 StencilEnable = false
             },
-            InputLayout = new InputLayoutDescription(corners ? CornerInputElements : InputElements),
+            InputLayout = new InputLayoutDescription(Layout(corners, display)),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
             RenderTargetFormats = [inspection ? Format.R32G32B32A32_UInt : colorFormat],
             DepthStencilFormat = depthFormat,
             SampleDescription = new SampleDescription(samples, 0),
             SampleMask = uint.MaxValue
         };
+    }
+
+    /// <summary>The input elements of a family.</summary>
+    /// <param name="corners">Whether the vertex shader reads the corner stream.</param>
+    /// <param name="display">Whether the vertex shader is the display program's.</param>
+    /// <returns>The elements.</returns>
+    private static InputElementDescription[] Layout(bool corners, bool display)
+    {
+        if (display)
+        {
+            return corners ? DisplayCornerInputElements : DisplayInputElements;
+        }
+
+        return corners ? CornerInputElements : InputElements;
     }
 }

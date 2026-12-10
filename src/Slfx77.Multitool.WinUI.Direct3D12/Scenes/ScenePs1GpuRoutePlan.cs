@@ -39,7 +39,14 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <para>
 ///         A node is a sky node when it or an ancestor is presented as sky. An ordered document's records are built
 ///         here (<see cref="ScenePs1GpuOrderingRecords" />). Refusals throw <see cref="NotSupportedException" /> naming the
-///         material or primitive and the reason.
+///         material, primitive or node and the reason.
+///     </para>
+///     <para>
+///         A document whose programs are of the <see cref="ScenePs1GpuSurfaceKind.Display" /> kind (<see cref="Kind" />)
+///         declares its primitives with no bound stream, as the display program reads COLOR_0 from Shared's vertex, and
+///         draws on Shared's sRGB target. It has no blend rate and no ordering, so the blend order and sky order rules
+///         find nothing to refuse. The v6 sky is not read from the game yet (NeversoftMultitool's revision-6 route has no
+///         sky layer), so a node presented as sky that places a mesh is refused by name, a named gap. The inspection fill is refused for it by name.
 ///     </para>
 /// </remarks>
 internal sealed class ScenePs1GpuRoutePlan
@@ -66,6 +73,9 @@ internal sealed class ScenePs1GpuRoutePlan
 
     /// <summary>Whether the programs keep display-encoded output for a UNORM target.</summary>
     internal bool DisplayTarget { get; private set; }
+
+    /// <summary>The programs' arithmetic; <see cref="ScenePs1GpuSurfaceKind.Packet" /> for an empty plan.</summary>
+    internal ScenePs1GpuSurfaceKind Kind { get; private set; }
 
     /// <summary>The colour domain the scene input must declare for this route's target.</summary>
     internal NativeSceneColorDomain ColorDomain => Domain(DisplayTarget);
@@ -113,13 +123,20 @@ internal sealed class ScenePs1GpuRoutePlan
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentNullException">The document or the options are null.</exception>
     /// <exception cref="NotSupportedException">
-    ///     A refusal; the message names the material, primitive or corner target and the reason.
+    ///     A refusal; the message names the material, primitive or corner target, or the document for the inspection
+    ///     fill, and the reason.
     /// </exception>
     internal static ScenePs1GpuRoutePlan Create(ModelDocument document, INativeScenePs1CornerSource? corners,
         ScenePs1GpuRouteOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         var plan = Create(document);
+        if (options.InspectionFill && plan.Kind == ScenePs1GpuSurfaceKind.Display)
+        {
+            throw new NotSupportedException(
+                $"The PS1 GPU document '{document.Name}' draws Display surfaces, which have no inspection fill; NeversoftMultitool draws it on revision-4 packets only, so ScenePs1GpuRouteOptions.InspectionFill must stay off.");
+        }
+
         plan.InspectionFill = options.InspectionFill;
         if (corners is not null)
         {
@@ -138,7 +155,9 @@ internal sealed class ScenePs1GpuRoutePlan
     /// <param name="document">The exact document.</param>
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
-    /// <exception cref="NotSupportedException">A refusal; the message names the material or primitive and the reason.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A refusal; the message names the material, primitive or node and the reason.
+    /// </exception>
     internal static ScenePs1GpuRoutePlan Create(ModelDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -161,6 +180,7 @@ internal sealed class ScenePs1GpuRoutePlan
             var material = document.Materials[index];
             var program = material.Source!.Ps1Gpu!;
             plan.DisplayTarget = program.DisplayTarget;
+            plan.Kind = program.Kind;
             if (material.AlphaMode is not (SceneAlphaMode.Opaque or SceneAlphaMode.Mask))
             {
                 throw new NotSupportedException(
@@ -197,6 +217,11 @@ internal sealed class ScenePs1GpuRoutePlan
             }
 
             plan.HasSky |= sky[node] && document.Nodes[node].MeshIndex is not null;
+            if (plan.Kind == ScenePs1GpuSurfaceKind.Display && sky[node] && document.Nodes[node].MeshIndex is not null)
+            {
+                throw new NotSupportedException(
+                    $"PS1 GPU node {node} ({document.Nodes[node].Name}) is presented as sky in a document of Display surfaces; the v6 sky is not read from the game yet, so a Display document's sky node is not drawn.");
+            }
         }
 
         CheckBlendOrder(document, sky);
@@ -210,7 +235,7 @@ internal sealed class ScenePs1GpuRoutePlan
             for (var primitiveIndex = 0; primitiveIndex < mesh.Primitives.Count; primitiveIndex++)
             {
                 var primitive = mesh.Primitives[primitiveIndex];
-                routes.Add(new NativeScenePrimitiveDrawRoute(meshIndex, primitiveIndex, Bindings(primitive),
+                routes.Add(new NativeScenePrimitiveDrawRoute(meshIndex, primitiveIndex, Bindings(primitive, plan.Kind),
                     NativeSceneNormalPolicy.Material, NativeSceneBlendSubmission.StockSplit));
                 declared.Add((meshIndex, primitiveIndex));
             }
@@ -221,6 +246,22 @@ internal sealed class ScenePs1GpuRoutePlan
         plan.SkyNodes = Array.AsReadOnly(sky);
         plan.Primitives = routes.AsReadOnly();
         return plan;
+    }
+
+    /// <summary>The bound streams of one primitive of a program kind: none for a Display surface, which reads COLOR_0.</summary>
+    /// <param name="primitive">A validated primitive.</param>
+    /// <param name="kind">Its program's kind.</param>
+    /// <returns>No binding, or those of <see cref="Bindings(ScenePrimitive)" />.</returns>
+    /// <exception cref="NotSupportedException">A packet stream is missing.</exception>
+    internal static NativeSceneVertexAttributeBinding[] Bindings(ScenePrimitive primitive, ScenePs1GpuSurfaceKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(primitive);
+        if (kind == ScenePs1GpuSurfaceKind.Display)
+        {
+            return [];
+        }
+
+        return Bindings(primitive);
     }
 
     /// <summary>The bound streams of one primitive: packet colour at slot 1, primitive flags at slot 2.</summary>

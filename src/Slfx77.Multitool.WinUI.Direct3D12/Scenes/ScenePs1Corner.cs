@@ -43,10 +43,10 @@ public record struct ScenePs1Corner
 
     /// <summary>Gets or sets the corner colour, whose meaning depends on the primitive's program kind.</summary>
     /// <remarks>
-    ///     For a packet program (the only kind until P2b) it is the packet colour the packet arithmetic reads, as the
-    ///     packet colour stream stores it: byte values over 255, 128 neutral, interpolated in screen space. For the
-    ///     display kind P2b adds for v6 (PC/DC) surfaces it is the portable linear colour that replaces COLOR_0 before
-    ///     the vertex stage converts it to display values; a v6 colour pulse arrives through it.
+    ///     For a packet program it is the packet colour the packet arithmetic reads, as the packet colour stream stores
+    ///     it: byte values over 255, 128 neutral, interpolated in screen space. For a Display program (v6 PC and
+    ///     Dreamcast surfaces) it is the portable linear colour that replaces COLOR_0 before the vertex stage converts it
+    ///     to display values, which interpolate perspective-correct; a v6 colour pulse arrives through it.
     /// </remarks>
     public Vector4 Color { get; set; }
 

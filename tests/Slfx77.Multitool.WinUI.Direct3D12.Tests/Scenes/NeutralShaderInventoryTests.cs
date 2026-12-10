@@ -9,7 +9,11 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 
-/// <summary>Holds the <c>neutral</c> inventory to the set rules and to today's four call sites, request by request.</summary>
+/// <summary>
+///     Holds the <c>neutral</c> inventory to the set rules and, request by request, to its four call sites: the scene
+///     pipelines, the palette light route, the screen background pass and the PS1 GPU route (its packet program,
+///     unordered and ordered, and its display program).
+/// </summary>
 public sealed class NeutralShaderInventoryTests
 {
     /// <summary>Whether the native Windows shader compiler is available on this host.</summary>
@@ -34,25 +38,29 @@ public sealed class NeutralShaderInventoryTests
             TimeSpan.FromSeconds(1));
         Assert.Empty(ShaderInventoryValidation.Validate(inventory, NeutralShaderCheckout.EmbeddedPrograms.Keys,
             entryPoints));
-        Assert.Equal(4, inventory.LoadSourceTexts().Count);
+        Assert.Equal(5, inventory.LoadSourceTexts().Count);
     }
 
     /// <summary>
-    ///     Thirty-one FXC entries under the strict options: fifteen scene, eight palette light, two background, six PS1
-    ///     GPU.
+    ///     Thirty-five FXC entries under the strict options: fifteen scene, eight palette light, two background, six PS1
+    ///     GPU packet and four PS1 GPU display, which take no definition.
     /// </summary>
     [Fact]
-    public void NeutralInventoryHasItsThirtyOneEntries()
+    public void NeutralInventoryHasItsThirtyFiveEntries()
     {
         var inventory = NeutralShaderCheckout.CreateInventory();
         Assert.Equal(SceneShaderCompiler.InventoryIdentifier, inventory.Identifier);
-        Assert.Equal(31, inventory.Permutations.Count);
+        Assert.Equal(35, inventory.Permutations.Count);
         Assert.Equal(15, inventory.Permutations.Count(static p => p.SourceName == SceneShaderCompiler.ResourceName));
         Assert.Equal(8,
             inventory.Permutations.Count(static p => p.SourceName == ScenePaletteLightPipelines.ResourceName));
         Assert.Equal(2,
             inventory.Permutations.Count(static p => p.SourceName == SceneScreenBackgroundPipeline.ResourceName));
         Assert.Equal(6, inventory.Permutations.Count(static p => p.SourceName == ScenePs1GpuPipelines.ResourceName));
+        var display = inventory.Permutations
+            .Where(static p => p.SourceName == ScenePs1GpuPipelines.DisplayResourceName).ToArray();
+        Assert.Equal(4, display.Length);
+        Assert.All(display, static permutation => Assert.Empty(permutation.Definitions));
         Assert.All(inventory.Permutations, static permutation =>
         {
             Assert.Equal(ShaderModel.Model5_1, permutation.ShaderModel);

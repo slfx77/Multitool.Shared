@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.D3DCompiler;
@@ -25,8 +26,9 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
     ///     Lists the requests of ScenePipelineResources (both admitted sample counts, every lazy family),
     ///     ScenePaletteLightRoute (every input signature a layout can produce) and SceneScreenBackgroundPass, with the text
     ///     each built, copied from the call sites' expressions before RC1 part 2, and the lookup each makes now, copied
-    ///     from the call sites' expressions after it; and ScenePs1GpuRoute (unordered and ordered), which arrived after
-    ///     RC1 part 2 and whose compile is the strict compile of its text with its definitions.
+    ///     from the call sites' expressions after it; and ScenePs1GpuRoute (the packet program unordered and ordered,
+    ///     and the display program), which arrived after RC1 part 2 and whose compile is the strict compile of its text
+    ///     with its definitions.
     /// </summary>
     /// <param name="read">Reads a program by its manifest name.</param>
     /// <returns>Every request, with repeats where a call site repeats one.</returns>
@@ -115,8 +117,25 @@ internal sealed record NeutralCallPathRequest(string SourceName, string Text, st
                     NeutralShaderCompile.Flags, $"ScenePs1GpuRoute.Initialize ordering {ordering}",
                     () => ShaderCompiler.CompileSource(new ShaderSource(ScenePs1GpuPipelines.ResourceName, ps1), entry,
                         profile, macros: macros, flags: NeutralShaderCompile.Flags),
-                    packs => SceneShaderCompiler.Ps1GpuBytecode(packs, entry, stage, defined)));
+                    packs => ScenePs1GpuEntries.Bytecode(packs, ScenePs1GpuSurfaceKind.Packet, entry, stage,
+                        defined)));
             }
+        }
+
+        var display = read(ScenePs1GpuPipelines.DisplayResourceName);
+        (string Entry, string Profile, ShaderStage Stage)[] displayEntries =
+        [
+            (ScenePs1GpuPipelines.DisplayVertexEntry, ScenePs1GpuPipelines.VertexProfile, ShaderStage.Vertex),
+            (ScenePs1GpuPipelines.DisplayCornerVertexEntry, ScenePs1GpuPipelines.VertexProfile, ShaderStage.Vertex),
+            (ScenePs1GpuPipelines.DisplayColorEntry, ScenePs1GpuPipelines.PixelProfile, ShaderStage.Pixel),
+            (ScenePs1GpuPipelines.DisplayInspectionEntry, ScenePs1GpuPipelines.PixelProfile, ShaderStage.Pixel)
+        ];
+        foreach (var (entry, profile, stage) in displayEntries)
+        {
+            requests.Add(new NeutralCallPathRequest(ScenePs1GpuPipelines.DisplayResourceName, display, entry, profile,
+                [], NeutralShaderCompile.Flags, "ScenePs1GpuRoute.Initialize display",
+                () => NeutralShaderCompile.Named(ScenePs1GpuPipelines.DisplayResourceName, display, entry, profile),
+                packs => ScenePs1GpuEntries.Bytecode(packs, ScenePs1GpuSurfaceKind.Display, entry, stage, false)));
         }
 
         var background = read(SceneScreenBackgroundPipeline.ResourceName);

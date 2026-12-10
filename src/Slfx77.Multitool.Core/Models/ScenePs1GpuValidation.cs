@@ -1,15 +1,26 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Numerics;
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Checks PS1 GPU programs against their document.</summary>
 /// <remarks>
 ///     <para>
 ///         The rules: a document with one program draws every material through one (a mixed document has no PS1 GPU
-///         route); every program keeps one <see cref="ScenePs1GpuProgram.DisplayTarget" />; a program with a blend rate
-///         is display-encoded, as the PS1 GPU blends frame-buffer values; a program's material has no palette light
-///         program and its texture reads coordinate set 0 with no transform at level 0 nearest; every primitive drawn
-///         by a program carries both vertex streams with the program's layout.
+///         route); every program keeps one <see cref="ScenePs1GpuProgram.Kind" /> and one
+///         <see cref="ScenePs1GpuProgram.DisplayTarget" />; a program with a blend rate is display-encoded, as the PS1
+///         GPU blends frame-buffer values; a program's material has no palette light program and its texture reads
+///         coordinate set 0 with no transform, at level 0 nearest for a packet program; every primitive drawn by a
+///         packet program carries both vertex streams with the program's layout.
+///     </para>
+///     <para>
+///         A <see cref="ScenePs1GpuSurfaceKind.Display" /> program reads COLOR_0, so its primitives need neither stream,
+///         and its texture goes through the material's own sampler, as NeversoftMultitool's v6 route binds it. Its
+///         material is Opaque, or Mask over a texture (the cutoff reads the texel), with a BaseColor factor of one, which
+///         the program does not read; its primitives' COLOR_0 lies in [0, 1] with W 1, as the original's 8-bit colours
+///         do; and its primitives carry no ordering and are neither skinned nor morphed, as that route draws rigid
+///         surfaces by depth alone. These are the constraints NeversoftMultitool's v6 adapter admits.
 ///     </para>
 ///     <para>
 ///         Ordering (<see cref="ScenePrimitive.Ps1Ordering" />) is all or nothing: when one primitive carries a record,
@@ -59,6 +70,7 @@ public static class ScenePs1GpuValidation
         }
 
         bool? displayTarget = null;
+        ScenePs1GpuSurfaceKind? kind = null;
         for (var index = 0; index < programs.Length; index++)
         {
             var material = document.Materials[index];
@@ -66,6 +78,17 @@ public static class ScenePs1GpuValidation
             {
                 problems.Add($"Material {index} ({material.Name}) has no PS1 GPU program in a document drawn by one.");
                 continue;
+            }
+
+            kind ??= program.Kind;
+            if (program.Kind != kind)
+            {
+                problems.Add($"Material {index} ({material.Name}) mixes PS1 GPU surface kinds ({program.Kind} after {kind}).");
+            }
+
+            if (program.Kind == ScenePs1GpuSurfaceKind.Display)
+            {
+                CheckDisplayMaterial(material, index, problems);
             }
 
             displayTarget ??= program.DisplayTarget;
@@ -85,7 +108,8 @@ public static class ScenePs1GpuValidation
                 problems.Add($"Material {index} ({material.Name}) carries both a PS1 GPU and a palette light program.");
             }
 
-            if (material.Texture is { } binding && ((uint)binding.SamplerIndex >= (uint)document.Samplers.Count ||
+            if (program.Kind == ScenePs1GpuSurfaceKind.Packet && material.Texture is { } binding &&
+                ((uint)binding.SamplerIndex >= (uint)document.Samplers.Count ||
                     document.Samplers[binding.SamplerIndex] is not
                     {
                         MinFilter: SceneTextureFilter.Nearest, MagFilter: SceneTextureFilter.Nearest, UsesMipmaps: false
@@ -114,6 +138,12 @@ public static class ScenePs1GpuValidation
                     continue;
                 }
 
+                if (programs[material] is { Kind: ScenePs1GpuSurfaceKind.Display })
+                {
+                    CheckDisplayPrimitive(primitive, meshIndex, primitiveIndex, problems);
+                    continue;
+                }
+
                 if (!HasStream(primitive, ScenePs1GpuProgram.PacketColorSemantic, 4) ||
                     !HasStream(primitive, ScenePs1GpuProgram.PrimitiveFlagsSemantic, 3))
                 {
@@ -123,8 +153,84 @@ public static class ScenePs1GpuValidation
             }
         }
 
-        CheckOrdering(document, problems);
+        // A Display document's primitives were each checked for ordering above.
+        if (kind != ScenePs1GpuSurfaceKind.Display)
+        {
+            CheckOrdering(document, problems);
+        }
+
         return problems;
+    }
+
+    /// <summary>
+    ///     Checks a material a Display program draws: Opaque or Mask, a Mask surface textured, and a BaseColor factor of
+    ///     one, as NeversoftMultitool's v6 adapter admits it.
+    /// </summary>
+    /// <param name="material">The material.</param>
+    /// <param name="index">Its index.</param>
+    /// <param name="problems">Receives each problem.</param>
+    private static void CheckDisplayMaterial(SceneMaterial material, int index, List<string> problems)
+    {
+        if (material.AlphaMode is not (SceneAlphaMode.Opaque or SceneAlphaMode.Mask))
+        {
+            problems.Add(
+                $"Material {index} ({material.Name}) has the alpha mode {material.AlphaMode}; a Display surface is Opaque or Mask.");
+        }
+
+        if (material.AlphaMode == SceneAlphaMode.Mask && material.Texture is null)
+        {
+            problems.Add(
+                $"Material {index} ({material.Name}) is an untextured Mask surface; a Display surface's cutoff reads its texel, so an untextured one is Opaque.");
+        }
+
+        if (material.BaseColor != Vector4.One)
+        {
+            problems.Add(
+                $"Material {index} ({material.Name}) has a BaseColor factor other than one; a Display surface draws its COLOR_0 and texel alone.");
+        }
+    }
+
+    /// <summary>
+    ///     Checks a primitive a Display program draws: no ordering, no skin and no morph targets, and every COLOR_0 in
+    ///     [0, 1] with W 1 (the first vertex outside is named).
+    /// </summary>
+    /// <param name="primitive">The primitive.</param>
+    /// <param name="meshIndex">Its mesh.</param>
+    /// <param name="primitiveIndex">Its index in the mesh.</param>
+    /// <param name="problems">Receives each problem.</param>
+    private static void CheckDisplayPrimitive(ScenePrimitive primitive, int meshIndex, int primitiveIndex,
+        List<string> problems)
+    {
+        if (primitive.Ps1Ordering is not null)
+        {
+            problems.Add(
+                $"Mesh {meshIndex} primitive {primitiveIndex} carries PS1 ordering on a Display surface, which draws by depth.");
+        }
+
+        if (primitive.SkinInfluences is not null || primitive.MorphTargets.Count != 0)
+        {
+            problems.Add(
+                $"Mesh {meshIndex} primitive {primitiveIndex} is skinned or morphed on a Display surface, which draws rigid corners.");
+        }
+
+        for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
+        {
+            var color = primitive.Vertices[vertex].Color;
+            if (color.W != 1f || !IsUnit(color.X) || !IsUnit(color.Y) || !IsUnit(color.Z))
+            {
+                problems.Add(
+                    $"Mesh {meshIndex} primitive {primitiveIndex} vertex {vertex} has a COLOR_0 outside [0, 1] or a W other than 1; a Display surface's colours are the original's 8-bit colours.");
+                break;
+            }
+        }
+    }
+
+    /// <summary>Whether a colour component lies in [0, 1]; NaN does not.</summary>
+    /// <param name="value">The component.</param>
+    /// <returns>True when it lies in the unit range.</returns>
+    private static bool IsUnit(float value)
+    {
+        return value is >= 0 and <= 1;
     }
 
     /// <summary>Checks the ordering records of a document drawn by programs.</summary>

@@ -14,7 +14,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     the rule's depth scale; 36 to 39 the forward axis and the far entries per doubling; 40 to 43 the primitive's first
 ///     record, the sky flag, the negative-depth rule and the background depth; 44 to 47 the entry count, the entry shift,
 ///     the far entries and the sky's entry; 48 to 51 the inspection fill's view direction (O8) and 52 the channels a
-///     corner source replaces (<see cref="ScenePs1CornerChannels" />). The layout is the cbuffer of ScenePs1Gpu.hlsl.
+///     corner source replaces (<see cref="ScenePs1CornerChannels" />). The layout is the cbuffer of ScenePs1Gpu.hlsl and
+///     of ScenePs1GpuDisplay.hlsl, which reads only the draw block, the surface flags (texture and mask) and word 52.
 /// </remarks>
 internal static class ScenePs1GpuConstants
 {
@@ -61,12 +62,19 @@ internal static class ScenePs1GpuConstants
     /// <summary>The flags of a material's surface, before any pass flag.</summary>
     /// <param name="material">The material.</param>
     /// <param name="program">Its PS1 GPU program.</param>
-    /// <returns>The flags.</returns>
+    /// <returns>The flags; for a Display program the texture and mask alone, as NeversoftMultitool's v6 route writes them.</returns>
     internal static uint SurfaceFlags(SceneMaterial material, ScenePs1GpuProgram program)
     {
         ArgumentNullException.ThrowIfNull(material);
         ArgumentNullException.ThrowIfNull(program);
-        return (material.Texture is null ? 0u : Textured) | (material.AlphaMode == SceneAlphaMode.Mask ? Mask : 0u) |
+        var coverage = (material.Texture is null ? 0u : Textured) |
+                       (material.AlphaMode == SceneAlphaMode.Mask ? Mask : 0u);
+        if (program.Kind == ScenePs1GpuSurfaceKind.Display)
+        {
+            return coverage;
+        }
+
+        return coverage |
                (program.TexelAddresses == SceneTextureCoordinateInterpolation.PerspectiveCorrect
                    ? PerspectiveTexels
                    : 0u) | (program.Dither ? Dither : 0u) | (program.DisplayTarget ? DisplayTarget : 0u);

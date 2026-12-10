@@ -38,6 +38,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         leaves out is not drawn. Only touched placements are restaged (<see cref="CornerStatistics" />). The
 ///         inspection fill (O8) is an option that is off by default (<see cref="ScenePs1GpuRouteOptions.InspectionFill" />).
 ///     </para>
+///     <para>
+///         A document of <see cref="ScenePs1GpuSurfaceKind.Display" /> programs takes the display program's entries
+///         (ScenePs1GpuDisplay.hlsl) over the same root signature, pipeline state and corner streams, as
+///         NeversoftMultitool's PsxV6StaticSceneRoute draws a v6 surface: COLOR_0 (or the corner colour) to display
+///         values per corner, perspective-correct interpolation, the texel through the material's own sampler, Shared's
+///         sRGB target, one draw per primitive.
+///     </para>
 /// </remarks>
 public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
 {
@@ -126,18 +133,19 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
         var ordering = _plan.Ordering is not null;
         _records = _plan.Ordering?.Upload(device);
         var packs = context.ShaderPacks;
-        var vertex = SceneShaderCompiler.Ps1GpuBytecode(packs, ScenePs1GpuPipelines.VertexEntry, ShaderStage.Vertex,
-            false);
-        var color = SceneShaderCompiler.Ps1GpuBytecode(packs, ScenePs1GpuPipelines.ColorEntry, ShaderStage.Pixel,
-            ordering);
-        var inspection = SceneShaderCompiler.Ps1GpuBytecode(packs, ScenePs1GpuPipelines.InspectionEntry,
-            ShaderStage.Pixel, ordering);
+        // The plan's kind chooses the program and its entries (ScenePs1GpuEntries, which the WARP harness shares); a
+        // Display document is never ordered.
+        var kind = _plan.Kind;
+        var display = kind == ScenePs1GpuSurfaceKind.Display;
+        var entries = ScenePs1GpuEntries.For(kind);
+        var vertex = ScenePs1GpuEntries.Bytecode(packs, kind, entries.Vertex, ShaderStage.Vertex, false);
+        var color = ScenePs1GpuEntries.Bytecode(packs, kind, entries.Color, ShaderStage.Pixel, ordering);
+        var inspection = ScenePs1GpuEntries.Bytecode(packs, kind, entries.Inspection, ShaderStage.Pixel, ordering);
         // A primitive a corner source touches draws through the corner family: the same pixel programs behind the
         // vertex stage that reads the corner stream.
         var corner = _plan.Corners is null
             ? ReadOnlyMemory<byte>.Empty
-            : SceneShaderCompiler.Ps1GpuBytecode(packs, ScenePs1GpuPipelines.CornerVertexEntry, ShaderStage.Vertex,
-                false);
+            : ScenePs1GpuEntries.Bytecode(packs, kind, entries.CornerVertex, ShaderStage.Vertex, false);
         if (_plan.Corners is { } source)
         {
             _corners = new ScenePs1CornerStreams(device, Document, source, _plan.CornerTargets,
@@ -165,7 +173,7 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
                         _pipelines.CreateGraphics(Slot(depth, family, layer, variant),
                             ScenePs1GpuPipelines.Describe(_pipelines.RootSignature, family == 0 ? vertex : corner,
                                 ScenePs1GpuPipelines.IsInspection(variant) ? inspection : color, variant, ordering,
-                                layer != 0, sampleCount, ColorFormat, _depthFormats[depth], family != 0));
+                                layer != 0, sampleCount, ColorFormat, _depthFormats[depth], family != 0, display));
                     }
                 }
             }

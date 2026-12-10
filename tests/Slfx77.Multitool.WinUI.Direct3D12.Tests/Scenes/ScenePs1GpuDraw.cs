@@ -3,6 +3,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
@@ -22,9 +23,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 ///     colour (top-down BGRA8 rows) and the D32 depth.
 /// </summary>
 /// <remarks>
-///     The harness stands in for Shared's host: it uploads the posed positions it is given, the plan's bound streams and
-///     each document image as RGBA8 UNORM level 0 (as <see cref="NativeSceneDrawContext.BindBaseColorLevelZeroAndSampler" />
-///     binds it), with one point sampler of the document's wrap. One sample, one submission.
+///     The harness stands in for Shared's host: it uploads the posed positions it is given (with the authored COLOR_0
+///     and base UV, as Shared's vertex holds them), the plan's bound streams and each document image as RGBA8 UNORM
+///     level 0 (as <see cref="NativeSceneDrawContext.BindBaseColorLevelZeroAndSampler" />
+///     binds it), with one sampler for the fixture. One sample, one submission.
 /// </remarks>
 internal sealed class ScenePs1GpuDraw : IDisposable
 {
@@ -66,7 +68,8 @@ internal sealed class ScenePs1GpuDraw : IDisposable
     /// <param name="width">The target width.</param>
     /// <param name="height">The target height.</param>
     /// <param name="clear">The colour the target starts with, as the colour domain's view stores it.</param>
-    internal ScenePs1GpuDraw(bool warpOnly, ScenePs1GpuRoutePlan plan, int width, int height, Color4 clear)
+    internal ScenePs1GpuDraw(bool warpOnly, ScenePs1GpuRoutePlan plan, int width, int height, Color4 clear,
+        SamplerDescription? textureSampler = null)
     {
         var token = TestContext.Current.CancellationToken;
         _fixture = new ShaderPipelineGpuFixture(warpOnly);
@@ -82,12 +85,13 @@ internal sealed class ScenePs1GpuDraw : IDisposable
             _pipelines.Initialize(
                 new VersionedRootSignatureDescription(ScenePs1GpuPipelines.CreateRootDescription(ordering)),
                 cancellationToken: token);
-            var source = new ShaderSource(ScenePs1GpuPipelines.ResourceName,
-                NeutralShaderCheckout.ReadProgram(ScenePs1GpuPipelines.ResourceName));
-            _vertex = Compile(source, ScenePs1GpuPipelines.VertexEntry, ScenePs1GpuPipelines.VertexProfile, false);
-            _pixel = Compile(source, ScenePs1GpuPipelines.ColorEntry, ScenePs1GpuPipelines.PixelProfile, ordering);
-            _inspection = Compile(source, ScenePs1GpuPipelines.InspectionEntry, ScenePs1GpuPipelines.PixelProfile,
-                ordering);
+            // The plan's kind chooses the program and its entries as the route chooses them (ScenePs1GpuEntries); a
+            // Display plan's entries take no definition, as it is never ordered.
+            var entries = ScenePs1GpuEntries.For(plan.Kind);
+            var source = ProgramSource(plan.Kind);
+            _vertex = Compile(source, entries.Vertex, ScenePs1GpuPipelines.VertexProfile, false);
+            _pixel = Compile(source, entries.Color, ScenePs1GpuPipelines.PixelProfile, ordering);
+            _inspection = Compile(source, entries.Inspection, ScenePs1GpuPipelines.PixelProfile, ordering);
 
             var images = plan.Document.Images.Count;
             var textureHeap = _fixture.Own(new ShaderDescriptorHeap(device,
@@ -109,7 +113,7 @@ internal sealed class ScenePs1GpuDraw : IDisposable
             var samplerHeap = _fixture.Own(new ShaderDescriptorHeap(device, DescriptorHeapType.Sampler, 1));
             samplerHeap.Initialize(token);
             _samplers = _fixture.Own(samplerHeap.Allocate());
-            var sampler = new SamplerDescription
+            var sampler = textureSampler ?? new SamplerDescription
             {
                 Filter = Filter.MinMagMipPoint,
                 AddressU = TextureAddressMode.Wrap,
@@ -240,6 +244,14 @@ internal sealed class ScenePs1GpuDraw : IDisposable
                 posed[index].Y);
             BinaryPrimitives.WriteSingleLittleEndian(vertices.AsSpan(at + NativeSceneVertexLayout.PositionOffset + 8),
                 posed[index].Z);
+            var color = source.Vertices[index].Color;
+            BinaryPrimitives.WriteSingleLittleEndian(vertices.AsSpan(at + NativeSceneVertexLayout.ColorOffset), color.X);
+            BinaryPrimitives.WriteSingleLittleEndian(vertices.AsSpan(at + NativeSceneVertexLayout.ColorOffset + 4),
+                color.Y);
+            BinaryPrimitives.WriteSingleLittleEndian(vertices.AsSpan(at + NativeSceneVertexLayout.ColorOffset + 8),
+                color.Z);
+            BinaryPrimitives.WriteSingleLittleEndian(vertices.AsSpan(at + NativeSceneVertexLayout.ColorOffset + 12),
+                color.W);
             var uv = source.Vertices[index].TexCoord;
             BinaryPrimitives.WriteSingleLittleEndian(
                 vertices.AsSpan(at + NativeSceneVertexLayout.BaseColorTexCoordOffset), uv.X);
@@ -250,7 +262,7 @@ internal sealed class ScenePs1GpuDraw : IDisposable
         var vertexBuffer = Upload(vertices);
         commands.IASetVertexBuffers(0, new VertexBufferView(vertexBuffer.GPUVirtualAddress, (uint)vertices.Length,
             (uint)NativeSceneVertexLayout.Stride));
-        foreach (var binding in ScenePs1GpuRoutePlan.Bindings(source))
+        foreach (var binding in ScenePs1GpuRoutePlan.Bindings(source, _plan.Kind))
         {
             var bytes = new byte[SceneAttributeVertexPacking.GetByteLength(source, binding.AttributeIndex)];
             SceneAttributeVertexPacking.CopyVertices(source, binding.AttributeIndex, 0, bytes,
@@ -355,6 +367,13 @@ internal sealed class ScenePs1GpuDraw : IDisposable
             flags: NeutralShaderCompile.Flags);
     }
 
+    /// <summary>The checkout's program a surface kind draws with, under its manifest name, as the pack reads it.</summary>
+    private static ShaderSource ProgramSource(ScenePs1GpuSurfaceKind kind)
+    {
+        var name = ScenePs1GpuEntries.For(kind).Resource;
+        return new ShaderSource(name, NeutralShaderCheckout.ReadProgram(name));
+    }
+
     /// <summary>Creates, once, the pipeline of a variant, layer and family.</summary>
     private ID3D12PipelineState Pipeline(int variant, bool sky, bool corners)
     {
@@ -362,9 +381,8 @@ internal sealed class ScenePs1GpuDraw : IDisposable
         {
             if (corners && _cornerVertex.IsEmpty)
             {
-                _cornerVertex = Compile(new ShaderSource(ScenePs1GpuPipelines.ResourceName,
-                        NeutralShaderCheckout.ReadProgram(ScenePs1GpuPipelines.ResourceName)),
-                    ScenePs1GpuPipelines.CornerVertexEntry, ScenePs1GpuPipelines.VertexProfile, false);
+                _cornerVertex = Compile(ProgramSource(_plan.Kind), ScenePs1GpuEntries.For(_plan.Kind).CornerVertex,
+                    ScenePs1GpuPipelines.VertexProfile, false);
             }
 
             slot = _slots.Count;
@@ -372,7 +390,8 @@ internal sealed class ScenePs1GpuDraw : IDisposable
             _pipelines.CreateGraphics(slot, ScenePs1GpuPipelines.Describe(_pipelines.RootSignature,
                 corners ? _cornerVertex : _vertex, ScenePs1GpuPipelines.IsInspection(variant) ? _inspection : _pixel,
                 variant, _plan.Ordering is not null, sky, 1, NativeSceneColorPolicy.TargetFormat(_plan.ColorDomain),
-                Format.D32_Float, corners), TestContext.Current.CancellationToken);
+                Format.D32_Float, corners, _plan.Kind == ScenePs1GpuSurfaceKind.Display),
+                TestContext.Current.CancellationToken);
         }
 
         return _pipelines.GetPipeline(slot);

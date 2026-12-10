@@ -268,6 +268,17 @@ depth under a strictly-less test (D32 targets only), so faces cover one another 
 the sky included; the keys read `UncorrectedEye` and `UncorrectedForward`. GLB and .blend writers ignore programs and
 ordering records alike.
 
+A program's `Kind` chooses its arithmetic, one kind per document. `ScenePs1GpuSurfaceKind.Packet` is the console's
+packet arithmetic above. `ScenePs1GpuSurfaceKind.Display` (`ScenePs1GpuProgram.CreateDisplay`) draws revision-6 (PC
+and Dreamcast) surfaces as NeversoftMultitool's v6 route does: the portable linear `COLOR_0` is converted to display
+values per corner and interpolated perspective-correct, the pixel multiplies the texel (the material's own texture and
+sampler, white when untextured) by it in display values and returns the product linearized, and Shared's sRGB target
+encodes it once. Coverage is the material's Opaque or Mask cutoff, and a Mask surface is textured; the BaseColor
+factor is one, and `COLOR_0` lies in [0, 1] with W 1, as the original's 8-bit colours do (a corner source's colour may
+be any finite value). There is no 128-neutral scale, quantizing, dither, blend rate, ordering or sky layer; its
+primitives need neither packet stream and are neither skinned nor morphed; and a sky node and
+`ScenePs1GpuRouteOptions.InspectionFill` are each refused for a Display document by name.
+
 An engine that rewrites corners every frame (colour pulses, texture wibbles, sprite corners, engine lighting) passes
 a supplier of `INativeScenePs1CornerSource` to `ScenePs1GpuRouteFactory.ForDocument(document, corners)`. The
 factory calls the supplier once per route, so each route owns its source. The source names the primitives it touches
@@ -284,9 +295,9 @@ its posed data from the frame's `Pose`: `GetWorldPositions(InstanceIndex)`, the 
 for `Instances[InstanceIndex].SkinIndex`, `GetMorphWeights(NodeIndex)`, and `ClipIndex` with `SampleTimeSeconds` for
 the drawn clip. A replaced position is a clip position, drawn exactly as written, so a CPU twin of a GPU vertex stage
 draws as that stage did; channels not replaced draw from the stored streams. The corner colour means what the
-primitive's program kind reads: for the packet programs, the only kind so far, it is the packet colour the packet
-arithmetic reads. Revision-6 (PC/DC) surfaces have no program on this route yet; their program kind arrives in P2b
-and takes its pulse through the same corner colour channel.
+primitive's program kind reads: for a packet program it is the packet colour the packet arithmetic reads; for a
+Display program it is the portable linear colour that replaces `COLOR_0` before the conversion to display values, so
+a revision-6 colour pulse arrives through it.
 
 The values go into a bounded upload ring of one block per frame slot, sized for every placement of the touched
 primitives and budgeted by the device's measured allocation; untouched primitives are never restaged

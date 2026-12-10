@@ -127,6 +127,11 @@ internal sealed class ScenePs1CornerStreams : IDisposable, ISubmissionParticipan
     }
 
     /// <summary>Checks a source's targets against the document the route plans.</summary>
+    /// <remarks>
+    ///     Every channel is accepted for either program kind. On a <see cref="ScenePs1GpuSurfaceKind.Display" /> surface
+    ///     the corner colour is the linear colour that replaces COLOR_0 before the vertex stage converts it to display
+    ///     values; the clip position and the texel address mean what they mean on a packet surface.
+    /// </remarks>
     /// <param name="document">The document.</param>
     /// <param name="targets">The source's targets.</param>
     /// <param name="routed">Whether the route draws the document's primitives (it has PS1 GPU programs).</param>

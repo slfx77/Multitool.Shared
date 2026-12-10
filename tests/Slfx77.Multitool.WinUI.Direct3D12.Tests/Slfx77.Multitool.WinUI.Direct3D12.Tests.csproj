@@ -125,6 +125,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuConstants.cs" Link="Scenes/ScenePs1GpuConstants.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuDrawStep.cs" Link="Scenes/ScenePs1GpuDrawStep.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuPipelines.cs" Link="Scenes/ScenePs1GpuPipelines.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuEntries.cs" Link="Scenes/ScenePs1GpuEntries.cs" />
     <!-- The corner source contract, its options and the corner streams' ring are portable too. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeScenePs1CornerSource.cs" Link="Scenes/INativeScenePs1CornerSource.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1Corner.cs" Link="Scenes/ScenePs1Corner.cs" />
@@ -148,6 +149,7 @@
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Scenes/Shaders/SceneScreenBackground.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Scenes/Shaders/ScenePaletteLight.hlsl" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1Gpu.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1Gpu.hlsl" Link="Scenes/Shaders/ScenePs1Gpu.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1GpuDisplay.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1GpuDisplay.hlsl" Link="Scenes/Shaders/ScenePs1GpuDisplay.hlsl" />
     <!-- The pack tool's compile mapping and atomic writer, linked rather than referenced: the tool is an executable. -->
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderInventoryCompilation.cs" Link="ShaderPackTool/ShaderInventoryCompilation.cs" />
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderPackFile.cs" Link="ShaderPackTool/ShaderPackFile.cs" />

@@ -79,8 +79,9 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
         device.VerifyRecording(commands);
         _uses[_publishedSlot].EnlistRead();
         var color = NativeSceneColorPolicy.TargetColor(new Vector3(1, 0.6f, 0.1f), colorDomain);
-        SceneOverlayLines.Draw(commands, pipeline.RootSignature, pipeline.SelectionPipeline, viewProjection,
-            new Vector4(color, 0.95f), _vertices.GpuAddress + (ulong)(_publishedSlot * ByteLength),
-            ByteLength, SceneSelectionGeometry.EdgeVertexCount);
+        SceneOverlayLines.Bind(commands, pipeline.RootSignature, pipeline.SelectionPipeline,
+            _vertices.GpuAddress + (ulong)(_publishedSlot * ByteLength), ByteLength);
+        SceneOverlayLines.Draw(commands, viewProjection, new Vector4(color, 0.95f),
+            SceneSelectionGeometry.EdgeVertexCount);
     }
 }

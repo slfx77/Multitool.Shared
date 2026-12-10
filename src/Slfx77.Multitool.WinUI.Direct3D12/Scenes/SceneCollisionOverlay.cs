@@ -22,10 +22,15 @@ internal sealed class SceneCollisionOverlay(Direct3D12Device device, NativeScene
     {
         device.VerifyRecording(commands);
         _use.EnlistRead();
-        var color = NativeSceneColorPolicy.TargetColor(source.Color, colorDomain);
         var pipeline = useRasterDepth ? pipelines.CollisionPipeline : pipelines.SelectionPipeline;
-        SceneOverlayLines.Draw(commands, pipelines.RootSignature, pipeline, viewProjection,
-            new Vector4(color, 1), _vertices.GpuAddress, source.ByteLength, source.Vertices.Length);
+        SceneOverlayLines.Bind(commands, pipelines.RootSignature, pipeline, _vertices.GpuAddress, source.ByteLength);
+        var startVertex = 0;
+        foreach (var run in source.ColorRuns)
+        {
+            var color = NativeSceneColorPolicy.TargetColor(run.Color, colorDomain);
+            SceneOverlayLines.Draw(commands, viewProjection, new Vector4(color, 1), run.VertexCount, startVertex);
+            startVertex += run.VertexCount;
+        }
     }
 
     public void Dispose() => _vertices.Dispose();

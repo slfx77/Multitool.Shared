@@ -27,10 +27,11 @@
           PackagePath="notices/WinUI/LICENSE.0BSD.txt"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.WinUI/LICENSE.0BSD.txt" />
-    <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"
+    <None Update="**/LICENSE.*;**/NOTICE.md;CommunityToolkit/THIRD-PARTY-NOTICES.Common.txt"
+          Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.WinUI/%(RecursiveDir)%(Filename)%(Extension)" />
-    <None Update="Maps/NOTICE.md" ExcludeFromSingleFile="true" />
+    <None Update="Maps/NOTICE.md;CommunityToolkit/**/*" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup Condition="'$(PkgMicrosoft_Graphics_Win2D)' != ''">
     <None Include="$(PkgMicrosoft_Graphics_Win2D)/LICENSE.txt" Link="notices/Win2D/LICENSE.MIT.txt"

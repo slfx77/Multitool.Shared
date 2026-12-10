@@ -56,6 +56,9 @@ public sealed record ConversationLine(ConversationKey Key, ConversationKey Topic
     /// <summary>Gets the line's own label, such as "1b"; null shows the 1-based position.</summary>
     public string? NumberText { get; init; }
 
+    /// <summary>Gets the chronology supplied by the source, such as a quest stage, when available.</summary>
+    public int? StoryOrder { get; init; }
+
     /// <summary>Gets the speaker as the line names it, or null.</summary>
     public ConversationSpeakerRef? Speaker { get; init; }
 

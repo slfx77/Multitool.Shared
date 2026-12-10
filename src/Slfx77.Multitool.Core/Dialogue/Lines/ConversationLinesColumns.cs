@@ -28,12 +28,22 @@ public static class ConversationLinesColumns
     /// <summary>The shown id column's identity.</summary>
     public const string IdId = "id";
 
+    /// <summary>The optional story order column's identity.</summary>
+    public const string StoryOrderId = "storyOrder";
+
     /// <summary>The columns in display order: number, line, speaker, when, then, voice and the hidden id.</summary>
     /// <param name="showSpeaker">Whether the speaker column is shown.</param>
     /// <returns>A new list; the app may append its own columns that read row.Line.</returns>
-    public static IReadOnlyList<TableColumn<ConversationLinesRow>> Create(bool showSpeaker)
+    public static IReadOnlyList<TableColumn<ConversationLinesRow>> Create(bool showSpeaker) =>
+        Create(showSpeaker, showStoryOrder: false);
+
+    /// <summary>Creates the Lines columns with an optional numeric story order alongside the authored number.</summary>
+    /// <param name="showSpeaker">Whether the speaker column is shown.</param>
+    /// <param name="showStoryOrder">Whether the selected source provides chronology.</param>
+    /// <returns>The columns the application can bind to its ordinary table.</returns>
+    public static IReadOnlyList<TableColumn<ConversationLinesRow>> Create(bool showSpeaker, bool showStoryOrder)
     {
-        return new List<TableColumn<ConversationLinesRow>>
+        var columns = new List<TableColumn<ConversationLinesRow>>
         {
             new(NumberId, ConversationLinesText.ColumnNumberKey, TableColumnKind.Number, row => row.Number)
             {
@@ -59,6 +69,14 @@ public static class ConversationLinesColumns
                 Visible = false
             }
         };
+
+        if (showStoryOrder)
+        {
+            columns.Insert(1, new TableColumn<ConversationLinesRow>(StoryOrderId,
+                ConversationLinesText.ColumnStoryOrderKey, TableColumnKind.Number, row => row.Line?.StoryOrder));
+        }
+
+        return columns;
     }
 
     /// <summary>Pass to TableProjection / ItemTable.Bind as searchFields: Text, Speaker, When, Then, Id.</summary>
@@ -78,14 +96,20 @@ public static class ConversationLinesColumns
     /// <param name="settingsKey">The name the table's view is kept under, or null to keep nothing.</param>
     /// <returns>New options.</returns>
     /// <exception cref="ArgumentException">The key is not a valid table settings key.</exception>
-    public static TableOptions Options(string? settingsKey)
+    public static TableOptions Options(string? settingsKey) => Options(settingsKey, TableSort.None);
+
+    /// <summary>Creates Lines options with a starting sort that the table's usual sort commands can override.</summary>
+    /// <param name="settingsKey">The name the table's view is kept under, or null to keep nothing.</param>
+    /// <param name="defaultSort">The initial sort for the selected source or anchor.</param>
+    /// <returns>The Lines table options.</returns>
+    public static TableOptions Options(string? settingsKey, TableSort defaultSort)
     {
         return new TableOptions
         {
             Checks = TableCheckMode.None,
             Expansion = TableExpansion.Groups,
             Selection = TableSelection.One,
-            DefaultSort = TableSort.None,
+            DefaultSort = defaultSort,
             TieBreakColumnId = NumberId,
             SettingsKey = settingsKey
         };

@@ -42,7 +42,10 @@ public enum ConversationTargetKind
     Speaker,
 
     /// <summary>A media file or a piece of one.</summary>
-    Media
+    Media,
+
+    /// <summary>A source resource opened through the application's existing navigation.</summary>
+    Resource
 }
 
 /// <summary>Something a view can navigate to; Text is the link's shown words (an id or name), or null.</summary>

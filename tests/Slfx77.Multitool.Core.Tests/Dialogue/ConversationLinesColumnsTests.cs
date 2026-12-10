@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Dialogue;
 using Slfx77.Multitool.Core.Dialogue.Lines;
 using Slfx77.Multitool.Core.Records;
 using Slfx77.Multitool.Core.Settings;
@@ -56,6 +57,38 @@ public sealed class ConversationLinesColumnsTests
         await table.ExpandAsync(rows.Roots[0]);
         table.SetSort(new TableSort(section.Id, true));
         Assert.Equal(["first", "second", "missing"], table.Rows.Skip(1).Select(row => row.Item.Line!.Key.Value));
+    }
+
+    /// <summary>The ordinary sort keeps authored numbering and retains the original script and resource link.</summary>
+    [Fact]
+    public async Task StoryOrderUsesTheTableSortAndRetainsLineDetails()
+    {
+        var resource = new ConversationTarget(ConversationTargetKind.Resource, Key("sound\\quest.wav"));
+        var script = new ConversationEffect("Journal Quest 10", resource, IsCode: true);
+        var topic = Topic(Topic1, "Topic",
+            Line("late", Topic1) with { NumberText = "1", StoryOrder = 20 },
+            Line("unordered", Topic1) with { NumberText = "2" },
+            Line("early", Topic1) with { NumberText = "3", StoryOrder = 10, Effects = [script] });
+        var rows = new ConversationLinesRows(Index(topic), [topic.Key], null, Strings());
+        var columns = ConversationLinesColumns.Create(true, showStoryOrder: true);
+        using var table = new TableProjection<ConversationLinesRow>(columns, rows,
+            ConversationLinesColumns.Options(null, new TableSort(ConversationLinesColumns.StoryOrderId, true)));
+        await table.ExpandAsync(rows.Roots[0]);
+
+        Assert.Equal(["early", "late", "unordered"], table.Rows.Skip(1).Select(row => row.Item.Line!.Key.Value));
+        var early = table.Rows[1].Item;
+        Assert.Equal("3", early.NumberText);
+        Assert.Equal(script.Text, early.Then);
+        var retained = Assert.Single(early.Line!.Effects);
+        Assert.Same(script, retained);
+        Assert.True(retained.IsCode);
+        Assert.Same(resource, retained.Target);
+        Assert.Null(Index(topic).Resolve(resource));
+
+        table.ToggleSort(ConversationLinesColumns.StoryOrderId);
+        Assert.Equal(["late", "early", "unordered"], table.Rows.Skip(1).Select(row => row.Item.Line!.Key.Value));
+        table.ToggleSort(ConversationLinesColumns.NumberId);
+        Assert.Equal(["late", "unordered", "early"], table.Rows.Skip(1).Select(row => row.Item.Line!.Key.Value));
     }
 
     /// <summary>Lines use topic groups and preserve their stored order until sorted.</summary>

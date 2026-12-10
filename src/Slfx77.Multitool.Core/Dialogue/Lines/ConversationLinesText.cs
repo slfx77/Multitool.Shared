@@ -12,6 +12,7 @@ namespace Slfx77.Multitool.Core.Dialogue.Lines;
 internal static class ConversationLinesText
 {
     internal const string ColumnNumberKey = "Dialogue.Column.Number";
+    internal const string ColumnStoryOrderKey = "Dialogue.Column.StoryOrder";
     internal const string ColumnLineKey = "Dialogue.Column.Line";
     internal const string ColumnSpeakerKey = "Dialogue.Column.Speaker";
     internal const string ColumnWhenKey = "Dialogue.Column.When";
@@ -37,7 +38,7 @@ internal static class ConversationLinesText
     /// <summary>Every catalog key the Lines types use.</summary>
     internal static IReadOnlyList<string> Keys { get; } =
     [
-        ColumnNumberKey, ColumnLineKey, ColumnSpeakerKey, ColumnWhenKey, ColumnThenKey, ColumnVoiceKey, ColumnIdKey,
+        ColumnNumberKey, ColumnStoryOrderKey, ColumnLineKey, ColumnSpeakerKey, ColumnWhenKey, ColumnThenKey, ColumnVoiceKey, ColumnIdKey,
         SeparatorKey, OneLineKey, LineCountKey, EndsKey, ChoiceKey, UnlocksKey, FollowUpKey, NextKey, SharesTextKey,
         VoiceResolvedKey, VoiceMissingKey, VoiceAmbiguousKey, VoiceUnsupportedKey, VoiceOtherSourceOnlyKey,
         VoiceVariantNotFoundKey

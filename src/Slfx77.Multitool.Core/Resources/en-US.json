@@ -799,6 +799,7 @@
   "Layouts.Unavailable": "This layout could not be displayed.",
   "OutputFolder.AbsolutePathRequired": "Enter an absolute output folder path.",
   "Dialogue.Column.Number": "#",
+  "Dialogue.Column.StoryOrder": "Story order",
   "Dialogue.Column.Line": "Line",
   "Dialogue.Column.Speaker": "Speaker",
   "Dialogue.Column.When": "When",

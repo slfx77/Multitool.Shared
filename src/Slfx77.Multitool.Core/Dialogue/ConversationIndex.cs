@@ -214,8 +214,8 @@ public sealed class ConversationIndex
     /// <summary>Finds what a target names.</summary>
     /// <param name="target">The target.</param>
     /// <returns>
-    ///     The anchor, topic, line or speaker with the target's key, or null when unknown. Record and media targets
-    ///     return null: the index holds no record or media keys.
+    ///     The anchor, topic, line or speaker with the target's key, or null. The application resolves record,
+    ///     resource and media targets through its existing navigation.
     /// </returns>
     public object? Resolve(ConversationTarget target)
     {

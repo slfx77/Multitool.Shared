@@ -53,6 +53,7 @@ internal sealed class SceneTexturePixels
     /// </param>
     /// <param name="mipChains">Private requested color/data chains, each borrowing its already owned level zero.</param>
     /// <param name="display">The display policy's chains and report; empty under the declared policy.</param>
+    /// <param name="applicationTextures">Validated application texture bindings that share the source upload lifetime.</param>
     private SceneTexturePixels(ScenePoseWorkspace pose, Dictionary<int, SceneTextureLevel> images, long pixelBytes,
         Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>> mipChains,
         DisplayPreparation display, NativeSceneTextureDeclarations? applicationTextures)

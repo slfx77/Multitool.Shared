@@ -294,10 +294,6 @@ internal sealed class HexToolbar : UserControl
         }
     }
 
-    /// <summary>Two controls that wrap together, such as Previous and Next.</summary>
-    /// <param name="first">The left control.</param>
-    /// <param name="second">The right control.</param>
-    /// <returns>A horizontal pair with AWE's spacing.</returns>
     /// <summary>
     ///     The toolbar's or Go's width changed: the offset box takes HexNarrowFit's width for the row beside Go, so the
     ///     offset pair fits a 288 DIP pane. Set only when it changes.
@@ -311,6 +307,10 @@ internal sealed class HexToolbar : UserControl
         }
     }
 
+    /// <summary>Two controls that wrap together, such as Previous and Next.</summary>
+    /// <param name="first">The left control.</param>
+    /// <param name="second">The right control.</param>
+    /// <returns>A horizontal pair with AWE's spacing.</returns>
     private static StackPanel Pair(FrameworkElement first, FrameworkElement second)
     {
         var pair = new StackPanel { Orientation = Orientation.Horizontal, Spacing = PairSpacing };

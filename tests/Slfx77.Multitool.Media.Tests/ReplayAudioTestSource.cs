@@ -1,10 +1,9 @@
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Produces deterministic complete PCM frames with controllable extent, cancellation and cleanup failures.</summary>
-internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalysisIdentityProvider
+internal sealed class ReplayAudioTestSource : ISeekableAudioSource
 {
     /// <summary>Creates a fixed-length source, with optional deliberate disagreement between actual and declared extent.</summary>
     /// <param name="frames">Declared frame count, including invalid metadata used by admission tests.</param>
@@ -42,12 +41,6 @@ internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalys
     /// <summary>Whether source cleanup eventually completed.</summary>
     public bool IsDisposed { get; private set; }
 
-    /// <summary>The renderer's actual dependency identity, when available.</summary>
-    public AudioWaveformCacheKey? Identity { get; init; }
-
-    /// <summary>Counts identity queries to detect accidental reads or unnecessary reopening.</summary>
-    public int IdentityCalls { get; private set; }
-
     /// <inheritdoc />
     public int SampleRate { get; set; } = 48000;
 
@@ -63,18 +56,6 @@ internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalys
 
     /// <inheritdoc />
     public long FramePosition { get; set; }
-
-    /// <inheritdoc />
-    /// <summary>Counts a live identity query and returns the configured identity without reading or moving PCM.</summary>
-    /// <param name="cancellationToken">Cancellation checked after disposal admission and before counting the query.</param>
-    /// <returns>The same configured identity reference, or null when none was supplied.</returns>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        ObjectDisposedException.ThrowIf(IsDisposed, this);
-        cancellationToken.ThrowIfCancellationRequested();
-        IdentityCalls++;
-        return ValueTask.FromResult(Identity);
-    }
 
     /// <inheritdoc />
     /// <summary>

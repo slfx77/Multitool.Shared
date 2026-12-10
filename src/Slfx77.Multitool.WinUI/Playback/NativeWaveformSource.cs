@@ -15,8 +15,8 @@ internal sealed class NativeWaveformSource : IAudioSource
         Source = source;
     }
 
-    /// <summary>Borrows the owned source only while preparing its optional analysis-cache identity.</summary>
-    internal IAudioSource Source { get; }
+    /// <summary>The independently owned PCM source.</summary>
+    private IAudioSource Source { get; }
 
     /// <summary>The terminal release failure, observed after generator completion even when the source was canceled.</summary>
     internal Exception? DisposalFailure { get; private set; }
@@ -45,7 +45,7 @@ internal sealed class NativeWaveformSource : IAudioSource
         }
     }
 
-    /// <summary>Performs exactly one decoder retirement shared by generator and cache-lookup cleanup.</summary>
+    /// <summary>Performs the decoder retirement shared by generator and job cleanup.</summary>
     private async Task RetireAsync()
     {
         await Task.Yield();

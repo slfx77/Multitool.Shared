@@ -5,9 +5,6 @@ namespace Slfx77.Multitool.Media.Audio;
 /// <summary>Immutable memory and resolution limits for progressive waveform processing.</summary>
 public sealed class AudioWaveformOptions
 {
-    /// <summary>The min/max, clipping and adaptive-bin recipe revision required in persistent cache identities.</summary>
-    public const int RecipeVersion = 1;
-
     /// <summary>Validates fixed bin and read-buffer limits before opening a PCM source.</summary>
     /// <param name="maximumBins">An even bin capacity between two and 16,384; default 4,096.</param>
     /// <param name="readBufferFrames">Complete PCM frames per read, between one and 65,536; default 4,096.</param>

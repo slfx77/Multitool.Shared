@@ -1,15 +1,14 @@
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Adds transactional replay seeking to independently reopened, fixed-length PCM cursors.</summary>
 /// <remarks>
-///     Callers serialize reads, seeks, identity inspection and disposal. The factory must reopen the same immutable
+///     Callers serialize reads, seeks and disposal. The factory must reopen the same immutable
 ///     content and interpretation at frame zero, with a new independently owned cursor on every call. Replay retains
 ///     only one bounded scratch block, not rendered audio. Failed reads require a successful seek before reading again.
 /// </remarks>
-public sealed class ReplayAudioSource : ISeekableAudioSource, IAudioAnalysisIdentityProvider
+public sealed class ReplayAudioSource : ISeekableAudioSource
 {
     /// <summary>The maximum complete frames requested or returned by one underlying read.</summary>
     public const int MaximumReadFrames = 4096;
@@ -58,23 +57,6 @@ public sealed class ReplayAudioSource : ISeekableAudioSource, IAudioAnalysisIden
 
     /// <summary>The next frame after the last successfully completed read or seek.</summary>
     public long FramePosition { get; private set; }
-
-    /// <summary>Forwards the actual active renderer's identity without reading samples or changing its position.</summary>
-    /// <param name="cancellationToken">Cancels renderer identity work and its publication after it drains.</param>
-    /// <returns>The renderer's complete identity, or null when it cannot supply one.</returns>
-    /// <remarks>Replay and chunk limiting do not transform samples, so this wrapper adds no sample-altering recipe.</remarks>
-    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
-        CancellationToken cancellationToken = default)
-    {
-        VerifyActive(cancellationToken);
-        ValidateMetadata(_source);
-        var identity = _source is IAudioAnalysisIdentityProvider provider
-            ? await provider.GetAnalysisIdentityAsync(cancellationToken).ConfigureAwait(false)
-            : null;
-        VerifyActive(cancellationToken);
-        ValidateMetadata(_source);
-        return identity;
-    }
 
     /// <summary>Reads one bounded complete-frame block and verifies the declared endpoint before publishing its final samples.</summary>
     /// <param name="samples">A positive whole-frame destination; at most 4096 frames are filled.</param>

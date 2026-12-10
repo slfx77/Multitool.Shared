@@ -314,7 +314,6 @@
         "src/Slfx77.Multitool.Media/Models/Import/",
         "src/Slfx77.Multitool.Media/Playback/FfmpegAdmittedTrack.cs",
         "src/Slfx77.Multitool.Media/Playback/FfmpegAnalysisIdentity.cs",
-        "src/Slfx77.Multitool.Media/Playback/FfmpegAudioAnalysisIdentity.cs",
         "src/Slfx77.Multitool.Media/Playback/FfmpegDecodedPacket.cs",
         "src/Slfx77.Multitool.Media/Playback/FfmpegDecodedTrack.cs",
         "src/Slfx77.Multitool.Media/Playback/FfmpegDecodedTrackCommand.cs",

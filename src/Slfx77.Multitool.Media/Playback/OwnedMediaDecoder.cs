@@ -9,7 +9,7 @@ namespace Slfx77.Multitool.Media.Playback;
 ///     This adapter adds ordered ownership only, without introducing another playback clock or decode queue.
 ///     Failed retirement is retryable and never releases input while decoder disposal remains incomplete.
 /// </remarks>
-public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider,
+public sealed class OwnedMediaDecoder : IDecodedMediaDecoder,
     IVideoAnalysisIdentityProvider
 {
     private readonly IDecodedMediaDecoder _decoder;
@@ -39,20 +39,6 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     /// <inheritdoc />
     /// <summary>Returns the underlying decoder's currently aligned track selection.</summary>
     public DecodedMediaTrackSelection Selection => _decoder.Selection;
-
-    /// <inheritdoc />
-    /// <summary>Forwards optional audio identity inspection while decoder retirement has not started.</summary>
-    /// <param name="cancellationToken">Checked before delegation and passed to the identity provider.</param>
-    /// <returns>The underlying provider's identity result, or null when the decoder exposes no audio identity provider.</returns>
-    /// <exception cref="ObjectDisposedException">Retirement has started, including after an unsuccessful retirement attempt.</exception>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        ThrowIfRetiring();
-        cancellationToken.ThrowIfCancellationRequested();
-        return _decoder is IAudioAnalysisIdentityProvider identity
-            ? identity.GetAnalysisIdentityAsync(cancellationToken)
-            : ValueTask.FromResult<AudioWaveformCacheKey?>(null);
-    }
 
     /// <inheritdoc />
     /// <summary>Forwards a video read to the decoder after rejecting work once retirement starts.</summary>

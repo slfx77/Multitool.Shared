@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Media.Playback;
 ///     one full stream cannot hold the decoder lock while the other needs to advance. Callers must dispose samples
 ///     before awaiting session shutdown. Failed or canceled seeks require a subsequent successful seek before reads.
 /// </remarks>
-public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisIdentityProvider,
+public sealed class DecodedMediaSession : IDecodedMediaSession,
     IVideoAnalysisIdentityProvider
 {
     private readonly SemaphoreSlim _audioCapacity;
@@ -75,27 +75,6 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
             {
                 return _generation;
             }
-        }
-    }
-
-    /// <summary>Serializes optional identity inspection with decoding and drains it before source retirement.</summary>
-    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
-        CancellationToken cancellationToken = default)
-    {
-        using var operation = BeginOperation(cancellationToken);
-        await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
-        try
-        {
-            VerifyCurrent(operation);
-            var identity = _decoder is IAudioAnalysisIdentityProvider provider
-                ? await provider.GetAnalysisIdentityAsync(operation.Token).ConfigureAwait(false)
-                : null;
-            VerifyCurrent(operation);
-            return identity;
-        }
-        finally
-        {
-            _decoderGate.Release();
         }
     }
 

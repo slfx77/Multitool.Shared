@@ -10,7 +10,7 @@ public sealed class AudioWaveformEnvelope
     /// <summary>The maximum supported channel count, matching the portable PCM exporter.</summary>
     public const int MaximumChannels = 32;
 
-    /// <summary>The maximum number of time bins accepted from processing or future persistent storage.</summary>
+    /// <summary>The maximum number of time bins accepted from processing.</summary>
     public const int MaximumBins = 16384;
 
     private readonly AudioWaveformPeak[] _peaks;

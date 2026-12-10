@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks video dependency evidence, unchanged audio keys and retirement through real session ownership gates.</summary>
+/// <summary>Checks video dependency evidence and retirement through real session ownership gates.</summary>
 public sealed class VideoAnalysisIdentityTests
 {
     private const string StaticVersion = "ffmpeg version fixture\n" +
@@ -17,18 +17,14 @@ public sealed class VideoAnalysisIdentityTests
                                          "libswresample 6.1.0 / 6.1.0\n" +
                                          "libswscale 9.1.0 / 9.1.0";
 
-    /// <summary>Audio keeps its pre-extraction canonical digest; pixels require scaler evidence and a different recipe.</summary>
+    /// <summary>Pixel identity requires complete scaler build evidence.</summary>
     [Fact]
-    public void VideoRequiresScalerEvidenceWhileAudioCanonicalBytesStayCompatible()
+    public void VideoRequiresScalerEvidence()
     {
         var binary = new byte[32];
         var version = Encoding.UTF8.GetBytes(StaticVersion);
-        var audio = Assert.IsType<AudioWaveformCacheKey>(
-            FfmpegAudioAnalysisIdentity.CreateKey(binary, version, "X64", "X64", "Test OS 1"));
-        Assert.Equal("01fa2e67f5bb2814c65c0384ef5e3bc7f4aaaf06bfd721a67cc0f069d6728b7d", audio.Digest);
         var video = Assert.IsType<ThumbnailCacheKey>(
             FfmpegVideoAnalysisIdentity.CreateKey(binary, version, "X64", "X64", "Test OS 1"));
-        Assert.NotEqual(audio.Digest, video.Digest);
         Assert.Null(VideoKey(StaticVersion.Replace("libswscale", "missing-scaler", StringComparison.Ordinal)));
         Assert.Null(VideoKey(StaticVersion.Replace("9.1.0 / 9.1.0", "9.1.0 / ?", StringComparison.Ordinal)));
         Assert.Null(VideoKey(StaticVersion + "\nlibswscale 9.1.0 / 9.1.0"));
@@ -67,7 +63,6 @@ public sealed class VideoAnalysisIdentityTests
         var calls = 0;
         var decoder = new DecodedMediaIdentityTestDecoder
         {
-            Identity = _ => ValueTask.FromResult<AudioWaveformCacheKey?>(null),
             VideoIdentity = async _ =>
             {
                 if (++calls == 1)
@@ -103,7 +98,6 @@ public sealed class VideoAnalysisIdentityTests
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read);
             await retirement.WaitAsync(TestContext.Current.CancellationToken);
             Assert.Equal(2, decoder.VideoIdentityCalls);
-            Assert.Equal(0, decoder.IdentityCalls);
             Assert.Equal(0, decoder.VideoReads);
             Assert.Equal(0, decoder.AudioReads);
             Assert.Equal(1, decoder.Disposals);

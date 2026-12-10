@@ -6,7 +6,7 @@ using Slfx77.Multitool.Media.Processes;
 
 namespace Slfx77.Multitool.Media.Playback;
 
-/// <summary>Builds bounded canonical decoder identity shared by audio and video analysis.</summary>
+/// <summary>Builds bounded canonical decoder identity from executable and runtime evidence.</summary>
 /// <remarks>
 ///     Shared separately hashes the primary bytes and selection. No input path, temporary filename or display text
 ///     enters this identity. Shared-library builds, script wrappers and containers with unresolved external references

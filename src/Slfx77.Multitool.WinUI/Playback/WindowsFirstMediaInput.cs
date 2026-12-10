@@ -19,7 +19,6 @@ public static class WindowsFirstMediaInput
     /// <param name="input">The immutable encoded input with its original occurrence identity.</param>
     /// <param name="inputOwner">Ownership transfers on entry, including cancellation and failed admission.</param>
     /// <param name="providers">Providers implementing the explicit interpretation, such as a selected MIDI sound bank.</param>
-    /// <param name="waveformCache">Optional persistence keyed by the actual decoder and its admitted dependencies.</param>
     /// <param name="cancellationToken">Cancels source preparation and retains prerequisite-safe retirement.</param>
     /// <returns>A source for the same native player, transport, bounded delivery and independent waveform owner.</returns>
     /// <remarks>
@@ -27,10 +26,9 @@ public static class WindowsFirstMediaInput
     ///     options that a native file source cannot honor.
     /// </remarks>
     public static Task<PreparedMediaInput> CreateDecodedAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain providers, MediaWaveformCacheOptions? waveformCache = null,
-        CancellationToken cancellationToken = default)
+        DecodedMediaProviderChain providers, CancellationToken cancellationToken = default)
     {
-        return PrepareDecodedAsync(input, inputOwner, providers, waveformCache, cancellationToken);
+        return PrepareDecodedAsync(input, inputOwner, providers, cancellationToken);
     }
 
     /// <summary>Transfers one retained input through native admission or the ordered FFmpeg/application decoder chain.</summary>
@@ -55,29 +53,12 @@ public static class WindowsFirstMediaInput
     }
 
     /// <summary>
-    ///     Prepares Windows-first playback and defers optional waveform persistence until the actual analysis decoder
-    ///     opens.
-    /// </summary>
-    /// <param name="input">Immutable prepared content and original source occurrence.</param>
-    /// <param name="inputOwner">Transferred input ownership, including failed preparation.</param>
-    /// <param name="fallback">Ordered decoded providers used only after Windows declines.</param>
-    /// <param name="waveformCache">Per-application storage; unknown decoder identity leaves waveform generation uncached.</param>
-    /// <param name="cancellationToken">Cancels preparation and retains prerequisite-safe disposal.</param>
-    public static Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
-        CancellationToken cancellationToken = default)
-    {
-        return CreateAsync(input, inputOwner, fallback, waveformCache, null, cancellationToken);
-    }
-
-    /// <summary>
     ///     Optionally registers application recovery for a clean final decoded-provider decline after native playback
     ///     fails.
     /// </summary>
     /// <param name="input">The exact immutable prepared input and existing source identity.</param>
     /// <param name="inputOwner">Ownership transfers on entry, including cancellation and failed native admission.</param>
     /// <param name="fallback">Ordered decoded providers, consulted only when Windows explicitly declines.</param>
-    /// <param name="waveformCache">Optional persistence for the actual analysis decoder.</param>
     /// <param name="finalDeclineRecovery">Optional late recovery; initial admission keeps its existing exception behavior.</param>
     /// <param name="cancellationToken">The selected-source lifetime.</param>
     /// <returns>The existing owning native or decoded input; recovered inputs have no automatic recursive registration.</returns>
@@ -87,7 +68,7 @@ public static class WindowsFirstMediaInput
     ///     input lease and must retire or transfer it even when canceled, throwing, or returning null.
     /// </remarks>
     public static async Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
+        DecodedMediaProviderChain fallback,
         NativeMediaFinalDeclineRecovery? finalDeclineRecovery, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
@@ -113,7 +94,7 @@ public static class WindowsFirstMediaInput
             catch (NativeMediaUnsupportedException failure) when (!HasPendingRetirement(failure))
             {
                 retained = null;
-                return await PrepareDecodedAsync(input, sharedOwner, fallback, waveformCache, cancellationToken)
+                return await PrepareDecodedAsync(input, sharedOwner, fallback, cancellationToken)
                     .ConfigureAwait(false);
             }
 
@@ -121,12 +102,11 @@ public static class WindowsFirstMediaInput
             var native = PreparedMediaInput.FromFile(input.PreparedPath, sharedOwner);
             retained = native;
             native.MediaMetadata = metadata;
-            native.EnableFallback(input, sharedOwner, fallback, waveformCache, finalDeclineRecovery);
+            native.EnableFallback(input, sharedOwner, fallback, finalDeclineRecovery);
             native.WithNativeWaveformSource((track, catalog, token) =>
                     NativeWaveformDecoderFallback.OpenAsync(input, sharedOwner, fallback, track, catalog,
                         (lease, nativeToken) => NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog,
-                            lease, nativeToken), token),
-                createSourceCache: waveformCache is null ? null : source => waveformCache.CreateNative(input, source));
+                            lease, nativeToken), token));
             retained = null;
             return native;
         }
@@ -145,7 +125,6 @@ public static class WindowsFirstMediaInput
     /// <param name="input">The unchanged prepared path and original asset identity.</param>
     /// <param name="inputOwner">A root or acquired lease, transferred on entry even when preparation fails or is canceled.</param>
     /// <param name="fallback">The ordered decoded providers.</param>
-    /// <param name="waveformCache">Optional application storage, used only with complete decoder identity.</param>
     /// <param name="cancellationToken">Current preparation lifetime.</param>
     /// <param name="nativeSelection">Optional complete native observations whose selected tracks must survive fallback.</param>
     /// <returns>A prepared decoded bridge with verified metadata and no further fallback registration.</returns>
@@ -155,7 +134,7 @@ public static class WindowsFirstMediaInput
     /// </remarks>
     internal static async Task<PreparedMediaInput> PrepareDecodedAsync(MediaDecoderInput input,
         IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
+        DecodedMediaProviderChain fallback,
         CancellationToken cancellationToken,
         NativeMediaFallbackSelection? nativeSelection = null)
     {
@@ -210,10 +189,7 @@ public static class WindowsFirstMediaInput
                 return OpenIndependentAsync(input, scanOwner, fallback, token);
             }
 
-            decoded.WithDecodedWaveformSource(OpenIndependent,
-                createSourceCache: waveformCache is null
-                    ? null
-                    : (track, source) => waveformCache.CreateDecoded(input, session.Description, track, source));
+            decoded.WithDecodedWaveformSource(OpenIndependent);
             if (session.Description.Duration is null)
             {
                 decoded.WithTimelineSource(OpenIndependent);

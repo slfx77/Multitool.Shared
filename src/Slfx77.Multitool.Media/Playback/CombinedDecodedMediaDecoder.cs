@@ -12,7 +12,7 @@ namespace Slfx77.Multitool.Media.Playback;
 ///     synchronization between unrelated inputs. A failed repositioning requires a successful complete seek before
 ///     reads resume. Successful construction transfers both child owners and the supplied prerequisites.
 /// </remarks>
-public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider,
+public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder,
     IVideoAnalysisIdentityProvider
 {
     private readonly IDecodedMediaDecoder _audio;
@@ -82,17 +82,6 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
 
     /// <summary>The last successfully aligned pair, including either kind disabled by an explicit seek.</summary>
     public DecodedMediaTrackSelection Selection { get; private set; }
-
-    /// <summary>Forwards the selected audio renderer's identity without consuming either child.</summary>
-    /// <param name="cancellationToken">Cancels optional renderer identity inspection.</param>
-    /// <returns>The audio child's complete identity, or null when unavailable or audio is disabled.</returns>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        VerifyReady(cancellationToken);
-        return Selection.AudioTrackId is not null && _audio is IAudioAnalysisIdentityProvider provider
-            ? provider.GetAnalysisIdentityAsync(cancellationToken)
-            : ValueTask.FromResult<AudioWaveformCacheKey?>(null);
-    }
 
     /// <summary>Returns the child's borrowed pixels unchanged, or EOF while video is disabled.</summary>
     /// <param name="cancellationToken">Cancels child decoding and requires its work to drain before return.</param>

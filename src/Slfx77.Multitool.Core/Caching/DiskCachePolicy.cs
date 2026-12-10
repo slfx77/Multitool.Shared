@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.Core.Caching;
 /// </param>
 internal sealed record DiskCachePolicy(bool RefuseWhenFull, TimeSpan RecencyResolution)
 {
-    /// <summary>Waveforms: evict the least recently used entry and record every hit (the original rule).</summary>
+    /// <summary>Evicts the least recently used entry and records every hit.</summary>
     public static DiskCachePolicy Evicting { get; } = new(false, TimeSpan.Zero);
 
     /// <summary>Thumbnails: stop saving at the limit and record use at most once a day per entry.</summary>

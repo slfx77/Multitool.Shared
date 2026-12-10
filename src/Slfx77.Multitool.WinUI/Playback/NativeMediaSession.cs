@@ -93,17 +93,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
                                        ? _nativeTracksReady
                                        : _decoded is not null && _input?.DecodedStream?.CanSeek == true);
 
-    /// <summary>Whether the current waveform used a verified persistent envelope; null while no lookup has completed.</summary>
-    public bool? WaveformCacheHit => _waveform?.CacheHit;
-
     /// <summary>The current independent waveform failure, kept separate from native playback availability.</summary>
     public Exception? WaveformFailure => _waveform?.Failure;
 
-    /// <summary>Whether the current waveform job finished its source cleanup and optional cache write.</summary>
+    /// <summary>Whether the current waveform job finished generation and source cleanup.</summary>
     public bool IsWaveformPreparationComplete => _waveform?.Completion.IsCompleted == true;
-
-    /// <summary>Why optional waveform persistence was unavailable, separately from decoding and playback failures.</summary>
-    public string? WaveformCacheUnavailableReason => _waveform?.CacheUnavailableReason;
 
     /// <summary>Rejects new work immediately, then drains decoded requests, detaches playback and releases all owners.</summary>
     /// <returns>The same shutdown operation for repeated calls.</returns>
@@ -953,8 +947,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try
         {
             var waveform = new NativeWaveformPreparation(openWaveform,
-                (envelope, token) => PublishWaveformAsync(player, version, epoch, envelope, token), sourceLifetime,
-                _input.WaveformCache, _input.WaveformSourceCache);
+                (envelope, token) => PublishWaveformAsync(player, version, epoch, envelope, token), sourceLifetime);
             _waveform = waveform;
             _ = ObserveWaveformAsync(waveform, player, version, epoch);
         }

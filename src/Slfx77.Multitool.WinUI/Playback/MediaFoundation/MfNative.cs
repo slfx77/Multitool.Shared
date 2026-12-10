@@ -45,7 +45,6 @@ internal static unsafe partial class MfNative
     private static readonly Guid MediaSourceInterface = new("279a808d-aec7-40c8-9c6b-a6b492c78a66");
     private static readonly Guid AsyncCallback = new("1e3dbeac-bb43-4c35-b507-cd644464c965");
     private static readonly Guid DisconnectSource = new("56b67165-219e-456d-a22e-2d3004c7fe56");
-    private static readonly Guid ExtendedReader = new("7b981cf0-560e-4116-9875-b099895f23d7");
 
     /// <summary>Acquires one full Media Foundation initialization reference for the owning cursor.</summary>
     internal static void Startup()
@@ -393,117 +392,6 @@ internal static unsafe partial class MfNative
             ((delegate* unmanaged[Stdcall]<nint, int>)Table(source)[12])(source));
     }
 
-    /// <summary>Obtains an owned extended reader for inspection before the first sample request.</summary>
-    internal static nint ExtendedSourceReader(nint reader)
-    {
-        var id = ExtendedReader;
-        nint value = 0;
-        var result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Table(reader)[0])(reader, &id, &value);
-        return RequireOwned(result, value);
-    }
-
-    /// <summary>Returns an owned, ordered reader transform, or zero only at the documented end of its chain.</summary>
-    /// <remarks>The caller may inspect this transform but must not change its types or process samples.</remarks>
-    internal static nint ReaderTransform(nint extendedReader, uint stream, uint index, out Guid category)
-    {
-        nint value = 0;
-        Guid actualCategory = default;
-        var result = ((delegate* unmanaged[Stdcall]<nint, uint, uint, Guid*, nint*, int>)Table(extendedReader)[16])(
-            extendedReader, stream, index, &actualCategory, &value);
-        category = actualCategory;
-        if (result == unchecked((int)0xC00D36BF))
-        {
-            Release(value);
-            return 0;
-        }
-
-        return RequireOwned(result, value);
-    }
-
-    /// <summary>Identifies the loaded module containing an actual COM method without calling that method.</summary>
-    /// <returns>The module path, bounded loaded PE headers and method offset; no native reference escapes.</returns>
-    internal static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? MethodModule(nint instance,
-        int slot)
-    {
-        var address = (nint)Table(instance)[slot];
-        if (address == 0 || GetModuleHandleExW(4, address, out var module) == 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            return ModuleEvidence(module, address);
-        }
-        finally
-        {
-            _ = FreeLibrary(module);
-        }
-    }
-
-    /// <summary>Observes an already-loaded pipeline DLL, without loading a replacement or probing registrations.</summary>
-    internal static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? LoadedModule(string name)
-    {
-        fixed (char* text = name)
-        {
-            if (GetModuleHandleExW(0, (nint)text, out var module) == 0)
-            {
-                return null;
-            }
-
-            try
-            {
-                return ModuleEvidence(module, 0);
-            }
-            finally
-            {
-                _ = FreeLibrary(module);
-            }
-        }
-    }
-
-    /// <summary>Copies at most one page of PE headers while the loader reference is held, rejecting unusual layouts.</summary>
-    private static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? ModuleEvidence(nint module,
-        nint method)
-    {
-        var name = new char[32768];
-        uint length;
-        fixed (char* text = name)
-        {
-            length = GetModuleFileNameW(module, text, (uint)name.Length);
-        }
-
-        if (length == 0 || length >= name.Length || Marshal.ReadInt16(module) != 0x5a4d)
-        {
-            return null;
-        }
-
-        var peOffset = Marshal.ReadInt32(module, 0x3c);
-        if (peOffset is < 64 or > 1024 || Marshal.ReadInt32(module, peOffset) != 0x4550)
-        {
-            return null;
-        }
-
-        var optional = peOffset + 24;
-        var magic = (ushort)Marshal.ReadInt16(module, optional);
-        if (magic is not (0x10b or 0x20b))
-        {
-            return null;
-        }
-
-        var headerSize = Marshal.ReadInt32(module, optional + 60);
-        var imageSize = (uint)Marshal.ReadInt32(module, optional + 56);
-        var offset = method == 0 ? 0UL : (nuint)method - (ulong)(nuint)module;
-        if (headerSize < optional + 68 || headerSize > 4096 || offset >= imageSize)
-        {
-            return null;
-        }
-
-        var headers = new byte[headerSize];
-        Marshal.Copy(module, headers, 0, headers.Length);
-        return (new string(name, 0, (int)length), headers, (uint)offset, (nuint)module);
-    }
-
     /// <summary>Reads an event's operation status without confusing it with the status of the attribute call itself.</summary>
     /// <param name="mediaEvent">A borrowed IMFMediaEvent valid during the source-reader callback.</param>
     /// <returns>The event's exact HRESULT, including a failure for the callback owner to propagate.</returns>
@@ -660,18 +548,4 @@ internal static unsafe partial class MfNative
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial int MFCreateSourceReaderFromMediaSource(nint source, nint attributes, out nint reader);
 
-    /// <summary>Acquires a transient module reference by loaded name or by an address inside its image.</summary>
-    [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleExW")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial int GetModuleHandleExW(uint flags, nint nameOrAddress, out nint module);
-
-    /// <summary>Copies the loader-recorded filename into a bounded caller buffer.</summary>
-    [LibraryImport("kernel32.dll", EntryPoint = "GetModuleFileNameW")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial uint GetModuleFileNameW(nint module, char* filename, uint capacity);
-
-    /// <summary>Balances the transient reference acquired while observing a loaded module.</summary>
-    [LibraryImport("kernel32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial int FreeLibrary(nint module);
 }

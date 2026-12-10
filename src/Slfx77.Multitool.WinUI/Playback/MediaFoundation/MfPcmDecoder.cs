@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback.MediaFoundation;
@@ -9,7 +8,7 @@ namespace Slfx77.Multitool.WinUI.Playback.MediaFoundation;
 ///     The shared decoded session serializes reads and drains them before disposal. This adapter never
 ///     shares a player, changes its selection, transcodes a file, or derives timestamps from a timer.
 /// </remarks>
-internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
+internal sealed class MfPcmDecoder : IDecodedMediaDecoder
 {
     private const uint MaximumSampleBytes = 4 * 1024 * 1024;
     private readonly IAsyncDisposable _inputOwner;
@@ -49,23 +48,6 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
     /// <exception cref="InvalidOperationException">The requested native metadata has not been initialized.</exception>
     public DecodedMediaTrackSelection Selection =>
         _selection ?? throw new InvalidOperationException("The native PCM source has not opened.");
-
-    /// <summary>Fingerprints only this negotiated reader before its first PCM request; unknown paths disable persistence.</summary>
-    /// <remarks>
-    ///     The owning decoded session serializes this call with reads and retirement, retaining native owners until
-    ///     hashing drains.
-    /// </remarks>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (_reader == 0 || _source == 0 || _fileGuard is null || _callback is null || _callback.HasRequested ||
-            _retirement is not null)
-        {
-            return ValueTask.FromResult<AudioWaveformCacheKey?>(null);
-        }
-
-        return MfPcmAnalysisIdentity.ReadAsync(_source, _reader, _fileGuard, Track, cancellationToken);
-    }
 
     /// <inheritdoc />
     /// <summary>Copies complete PCM frames from one retained native packet, requesting another packet when needed.</summary>

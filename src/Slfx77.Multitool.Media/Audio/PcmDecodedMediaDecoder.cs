@@ -1,4 +1,3 @@
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Playback;
 
@@ -10,7 +9,7 @@ namespace Slfx77.Multitool.Media.Audio;
 ///     dependent owners only after the PCM source drains successfully. Retirement permanently closes admission;
 ///     a later explicit disposal retries only the failed prerequisite and its remaining dependents.
 /// </remarks>
-public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
+public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder
 {
     private readonly MediaInputOwner _inputOwner;
     private readonly IAudioSource _source;
@@ -87,21 +86,6 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
 
     /// <summary>The one selected audio track; this adapter does not invent a video stream.</summary>
     public DecodedMediaTrackSelection Selection { get; }
-
-    /// <summary>Forwards the actual PCM renderer's complete identity without reading or repositioning samples.</summary>
-    /// <param name="cancellationToken">Cancels identity inspection before or after the underlying operation drains.</param>
-    /// <returns>The retained source's identity, or null when the source cannot establish one.</returns>
-    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
-        CancellationToken cancellationToken = default)
-    {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
-        cancellationToken.ThrowIfCancellationRequested();
-        var identity = _source is IAudioAnalysisIdentityProvider provider
-            ? await provider.GetAnalysisIdentityAsync(cancellationToken).ConfigureAwait(false)
-            : null;
-        cancellationToken.ThrowIfCancellationRequested();
-        return identity;
-    }
 
     /// <summary>Reports the absence of video without advancing audio.</summary>
     /// <param name="cancellationToken">Cancels the request before returning.</param>

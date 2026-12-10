@@ -2,7 +2,7 @@ using Slfx77.Multitool.Core.Caching;
 
 namespace Slfx77.Multitool.Media.Playback;
 
-/// <summary>Identifies normalized FFmpeg video pixels using the same bounded executable evidence as audio analysis.</summary>
+/// <summary>Identifies normalized FFmpeg video pixels using bounded executable evidence.</summary>
 /// <remarks>
 ///     Only NUT currently has self-contained video admission. MOV/MP4 may use external data references;
 ///     AVI and Matroska require their own reference review before inclusion. Incomplete identity leaves poster

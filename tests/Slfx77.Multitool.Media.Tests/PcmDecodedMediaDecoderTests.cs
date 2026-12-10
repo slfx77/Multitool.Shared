@@ -325,8 +325,6 @@ public sealed class PcmDecodedMediaDecoderTests
         Assert.Equal("source", Assert.Single(events));
         Assert.Equal(0, owner.DisposeCalls);
         await Assert.ThrowsAsync<ObjectDisposedException>(() =>
-            decoder.GetAnalysisIdentityAsync(TestContext.Current.CancellationToken).AsTask());
-        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
             decoder.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
         await Assert.ThrowsAsync<ObjectDisposedException>(() =>
             decoder.ReadAudioAsync(new float[1], TestContext.Current.CancellationToken).AsTask());

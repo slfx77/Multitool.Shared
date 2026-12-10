@@ -1,4 +1,3 @@
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback.MediaFoundation;
@@ -10,11 +9,11 @@ namespace Slfx77.Multitool.WinUI.Playback;
 ///     The native reader supplies timestamps to the shared decoded PCM cursor. Gaps, preroll and overlap
 ///     use its existing timeline rules. This source has no player or playback clock and never transcodes a file.
 /// </remarks>
-public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityProvider
+public sealed class NativeFilePcmSource : IAudioSource
 {
     private readonly DecodedMediaAudioSource _source;
 
-    /// <summary>Takes the completed waveform cursor and immutable native identity evidence.</summary>
+    /// <summary>Takes the completed waveform cursor and immutable native track binding evidence.</summary>
     private NativeFilePcmSource(DecodedMediaAudioSource source, NativeFilePcmTrack track,
         DecodedMediaDescription description)
     {
@@ -26,7 +25,7 @@ public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityPr
     /// <summary>The actual Media Foundation source descriptor bound through complete, unambiguous catalog correspondence.</summary>
     public NativeFilePcmTrack SourceTrack { get; }
 
-    /// <summary>The exact independent reader timeline and source-track metadata used for waveform identity.</summary>
+    /// <summary>The exact independent reader timeline and source-track metadata used for PCM extraction.</summary>
     public DecodedMediaDescription Description { get; }
 
     /// <inheritdoc />
@@ -40,15 +39,6 @@ public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityPr
     /// <inheritdoc />
     /// <summary>Gets the declared presentation duration projected to frames, or null when absent or outside Int64 range.</summary>
     public long? FrameCount => _source.FrameCount;
-
-    /// <inheritdoc />
-    /// <summary>Delegates decoder-identity discovery to the owned independent cursor without advancing its audio position.</summary>
-    /// <param name="cancellationToken">Cancellation passed to the cursor's serialized identity operation.</param>
-    /// <returns>The admitted decoder/dependency fingerprint, or null when persistent identity is unavailable.</returns>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        return _source.GetAnalysisIdentityAsync(cancellationToken);
-    }
 
     /// <inheritdoc />
     /// <summary>Reads bounded interleaved PCM through the owned cursor's gap, preroll and overlap handling.</summary>

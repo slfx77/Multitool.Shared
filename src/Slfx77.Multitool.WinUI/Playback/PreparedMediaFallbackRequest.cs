@@ -1,5 +1,4 @@
 using Slfx77.Multitool.Core.Media;
-using Slfx77.Multitool.Media.Audio;
 using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -11,55 +10,32 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// </remarks>
 internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
 {
-    private readonly MediaWaveformCacheOptions? _cacheOptions;
     private readonly NativeMediaFinalDeclineRecovery? _finalDeclineRecovery;
     private readonly Lock _gate = new();
     private readonly MediaDecoderInput _input;
     private readonly MediaInputLease _lease;
     private readonly DecodedMediaProviderChain _providers;
     private readonly NativeMediaFallbackSelection? _selection;
-    private readonly AudioWaveformCacheRequest? _waveformCache;
     private readonly Func<CancellationToken, ValueTask<IAudioSource>>? _waveformSource;
     private bool _disposed;
     private Task? _retirement;
     private bool _transferred;
-
-    /// <summary>Snapshots exact-input preparation context and acquires a lease before the native input can be disposed.</summary>
-    /// <param name="owner">The still-active root retained by the original native input.</param>
-    /// <param name="input">The original immutable-file and source context.</param>
-    /// <param name="providers">The ordered fallback providers.</param>
-    /// <param name="waveformSource">An independent PCM factory over the same retained bytes, when configured.</param>
-    /// <param name="waveformCache">The matching optional waveform cache request.</param>
-    /// <param name="cacheOptions">Application storage for the actual fallback decoder's independent analysis cursor.</param>
-    /// <param name="selection">The last complete native selection, captured before source retirement.</param>
-    internal PreparedMediaFallbackRequest(MediaInputOwner owner, MediaDecoderInput input,
-        DecodedMediaProviderChain providers,
-        Func<CancellationToken, ValueTask<IAudioSource>>? waveformSource, AudioWaveformCacheRequest? waveformCache,
-        MediaWaveformCacheOptions? cacheOptions = null, NativeMediaFallbackSelection? selection = null)
-        : this(owner, input, providers, waveformSource, waveformCache, cacheOptions, selection, null)
-    {
-    }
 
     /// <summary>Snapshots the existing single-use request plus one optional application preparation callback.</summary>
     /// <param name="owner">The active root retained until this request acquires its lease.</param>
     /// <param name="input">The exact immutable input context.</param>
     /// <param name="providers">The existing ordered decoded providers.</param>
     /// <param name="waveformSource">Optional independent analysis over the original bytes.</param>
-    /// <param name="waveformCache">The matching optional waveform cache identity.</param>
-    /// <param name="cacheOptions">Optional application analysis storage.</param>
     /// <param name="selection">The last complete observed native selection, or null before observation.</param>
     /// <param name="finalDeclineRecovery">Optional late recovery after cleanup-safe final decoded decline.</param>
     internal PreparedMediaFallbackRequest(MediaInputOwner owner, MediaDecoderInput input,
         DecodedMediaProviderChain providers,
-        Func<CancellationToken, ValueTask<IAudioSource>>? waveformSource, AudioWaveformCacheRequest? waveformCache,
-        MediaWaveformCacheOptions? cacheOptions, NativeMediaFallbackSelection? selection,
+        Func<CancellationToken, ValueTask<IAudioSource>>? waveformSource, NativeMediaFallbackSelection? selection,
         NativeMediaFinalDeclineRecovery? finalDeclineRecovery)
     {
         _input = input;
         _providers = providers;
         _waveformSource = waveformSource;
-        _waveformCache = waveformCache;
-        _cacheOptions = cacheOptions;
         _selection = selection;
         _finalDeclineRecovery = finalDeclineRecovery;
         // Acquire last: no later construction step may fail after taking this live reference.
@@ -133,7 +109,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
         }
 
         var prepared = await WindowsFirstMediaInput
-            .PrepareDecodedAsync(_input, _lease, _providers, _cacheOptions, cancellationToken, _selection)
+            .PrepareDecodedAsync(_input, _lease, _providers, cancellationToken, _selection)
             .ConfigureAwait(false);
         try
         {
@@ -141,7 +117,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
             // supplies an independent cursor bound to the restored selected audio occurrence.
             if (_selection is null && _waveformSource is not null)
             {
-                prepared.WithWaveformSource(_waveformSource, _waveformCache);
+                prepared.WithWaveformSource(_waveformSource);
             }
 
             return prepared;
@@ -173,7 +149,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
                 // Decoded admission owns only this child. The request root retains the immutable input
                 // even after the decoded chain has drained and released every declined attempt.
                 prepared = await WindowsFirstMediaInput.PrepareDecodedAsync(_input, owner.AcquireLease(),
-                    _providers, _cacheOptions, cancellationToken, _selection).ConfigureAwait(false);
+                    _providers, cancellationToken, _selection).ConfigureAwait(false);
             }
             catch (MediaDecoderProvidersDeclinedException decline) when (CanRecover(decline))
             {
@@ -197,7 +173,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
             // A converted replacement cannot inherit analysis factories or cache identity over the original bytes.
             if (!recovered && _selection is null && _waveformSource is not null)
             {
-                result.WithWaveformSource(_waveformSource, _waveformCache);
+                result.WithWaveformSource(_waveformSource);
             }
 
             try

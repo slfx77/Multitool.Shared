@@ -235,7 +235,7 @@ internal sealed class NativeMediaFinalDeclineProbe(
         NativeMediaFinalDeclineRecovery recovery, MediaDecoderInput? input = null)
     {
         var prepared = await WindowsFirstMediaInput.CreateAsync(input ?? new MediaDecoderInput(_path, "tone.wav"),
-            new MediaInputOwner(owner), providers, null, recovery, token);
+            new MediaInputOwner(owner), providers, recovery, token);
         IAsyncDisposable? request = null;
         try
         {

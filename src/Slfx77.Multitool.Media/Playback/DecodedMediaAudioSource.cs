@@ -1,4 +1,3 @@
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Playback;
@@ -10,7 +9,7 @@ namespace Slfx77.Multitool.Media.Playback;
 ///     trimmed. Timestamps are projected to the nearest sample boundary, with half frames rounded away from zero,
 ///     preserving frame boundaries quantized to 100 ns. Failed or canceled reads are terminal; reopen to retry.
 /// </remarks>
-public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdentityProvider
+public sealed class DecodedMediaAudioSource : IAudioSource
 {
     /// <summary>Exception data key retaining the exact independent session when failed opening cannot safely retire it.</summary>
     public const string RetainedSessionDataKey = "DecodedMediaAudioSource.RetainedSession";
@@ -92,36 +91,6 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
     /// <summary>Declared presentation duration projected to frames, or null when absent or outside Int64 frame range.</summary>
     /// <remarks>A known duration includes trailing silence after audio ends; unknown duration stops at actual EOF.</remarks>
     public long? FrameCount { get; }
-
-    /// <summary>Obtains optional decoder/dependency identity without advancing this independent PCM cursor.</summary>
-    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
-        CancellationToken cancellationToken = default)
-    {
-        CancellationTokenSource operation;
-        lock (_state)
-        {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
-        }
-
-        using (operation)
-        {
-            await _reader.WaitAsync(operation.Token).ConfigureAwait(false);
-            try
-            {
-                Validate(operation.Token);
-                var identity = _session is IAudioAnalysisIdentityProvider provider
-                    ? await provider.GetAnalysisIdentityAsync(operation.Token).ConfigureAwait(false)
-                    : null;
-                Validate(operation.Token);
-                return identity;
-            }
-            finally
-            {
-                _reader.Release();
-            }
-        }
-    }
 
     /// <summary>Returns complete frames, retaining at most one decoded sample and filling gaps in bounded chunks.</summary>
     /// <param name="samples">Caller-owned output with positive length divisible by Channels.</param>

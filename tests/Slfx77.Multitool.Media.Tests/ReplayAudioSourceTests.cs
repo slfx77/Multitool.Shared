@@ -1,4 +1,3 @@
-using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Audio;
 using Xunit;
@@ -291,26 +290,4 @@ public sealed class ReplayAudioSourceTests
         Assert.Equal(2, cursors.Count);
     }
 
-    /// <summary>Both replay and the PCM decoder expose the actual renderer identity without consuming audio.</summary>
-    [Fact]
-    public async Task RendererIdentityFlowsThroughPcmDecoderWithoutReadingSamples()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var key = new AudioWaveformCacheKey("actual-renderer-and-bank-v1"u8);
-        var cursor = new ReplayAudioTestSource(20) { Identity = key };
-        var replay = await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
-        await using var decoder = new PcmDecodedMediaDecoder(replay, "audio-0", "fixture.pcm");
-        Assert.Same(key, await replay.GetAnalysisIdentityAsync(token));
-        Assert.Same(key, await decoder.GetAnalysisIdentityAsync(token));
-        Assert.Equal(2, cursor.IdentityCalls);
-        Assert.Empty(cursor.ReadRequests);
-        Assert.Equal(0, replay.FramePosition);
-#pragma warning disable S5034 // Each method call creates a new ValueTask; this result is converted once and only its Task is awaited.
-        var canceledIdentity = decoder.GetAnalysisIdentityAsync(new CancellationToken(true)).AsTask();
-#pragma warning restore S5034
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => canceledIdentity);
-        Assert.Equal(2, cursor.IdentityCalls);
-        await decoder.DisposeAsync();
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => decoder.GetAnalysisIdentityAsync(token).AsTask());
-    }
 }

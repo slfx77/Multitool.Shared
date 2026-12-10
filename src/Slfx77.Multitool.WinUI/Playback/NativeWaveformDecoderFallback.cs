@@ -9,8 +9,6 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <remarks>
 ///     This has no player, clock, scheduler or source owner. A fallback session owns only a fresh lease over the same
 ///     bytes.
-///     Native waveform cache factories intentionally leave fallback sources uncached rather than attach a native decoder
-///     identity.
 /// </remarks>
 internal static class NativeWaveformDecoderFallback
 {

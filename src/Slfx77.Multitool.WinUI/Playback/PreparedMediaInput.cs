@@ -1,7 +1,6 @@
 using Windows.Media.Core;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Playback;
-using Slfx77.Multitool.Media.Audio;
 using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -18,17 +17,12 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     private readonly object _retirementGate = new();
     private NativeDecodedPresentation? _decodedPresentation;
     private IDecodedMediaSession? _decodedSession;
-    private Func<DecodedMediaTrack, IAudioSource, AudioWaveformCacheRequest?>? _decodedSourceCache;
-    private Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? _decodedWaveformCache;
     private bool _disposed;
     private MediaDecoderInput? _fallbackInput;
     private MediaInputOwner? _fallbackOwner;
     private DecodedMediaProviderChain? _fallbackProviders;
     private bool _fallbackRequested;
-    private MediaWaveformCacheOptions? _fallbackWaveformCache;
     private NativeMediaFinalDeclineRecovery? _finalDeclineRecovery;
-    private Func<IAudioSource, AudioWaveformCacheRequest?>? _nativeSourceCache;
-    private Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? _nativeWaveformCache;
     private int _nextOwner;
     private Func<CancellationToken, ValueTask<IDecodedMediaSession>>? _openDecodedWaveform;
 
@@ -113,12 +107,6 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     ///     Sound-bank, companion and synthesis choices must match the native preparation's actual inputs.
     /// </remarks>
     public Func<CancellationToken, ValueTask<IAudioSource>>? OpenWaveformSource { get; private set; }
-
-    /// <summary>Optional deferred persistence for the same retained inputs and decoder used by the waveform source.</summary>
-    public AudioWaveformCacheRequest? WaveformCache { get; private set; }
-
-    /// <summary>Optional persistence configured from the actual independently opened decoder before audio reads.</summary>
-    public Func<IAudioSource, AudioWaveformCacheRequest?>? WaveformSourceCache { get; private set; }
 
     /// <summary>
     ///     Retires the native source before its prerequisites, sharing active attempts and permitting explicit failure
@@ -229,26 +217,13 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         }
     }
 
-    /// <summary>Registers one decoded fallback over the same retained input before native-session adoption.</summary>
-    /// <param name="input">The unchanged prepared-file and source identity.</param>
-    /// <param name="owner">The active root retained by this native input.</param>
-    /// <param name="providers">Providers consulted only after native unsupported-codec failure.</param>
-    /// <param name="waveformCache">Optional application storage carried into a decoded replacement.</param>
-    /// <exception cref="InvalidOperationException">Fallback is already registered or the input is a decoded bridge.</exception>
-    internal void EnableFallback(MediaDecoderInput input, MediaInputOwner owner, DecodedMediaProviderChain providers,
-        MediaWaveformCacheOptions? waveformCache = null)
-    {
-        EnableFallback(input, owner, providers, waveformCache, null);
-    }
-
     /// <summary>Registers optional application preparation without changing the native session's replacement ownership.</summary>
     /// <param name="input">The exact prepared input retained by this registration.</param>
     /// <param name="owner">The active root whose lease is acquired before native retirement.</param>
     /// <param name="providers">Ordered providers used only after native unsupported-codec failure.</param>
-    /// <param name="waveformCache">Optional analysis persistence.</param>
     /// <param name="finalDeclineRecovery">One late application attempt after clean final decoded decline, or null.</param>
     internal void EnableFallback(MediaDecoderInput input, MediaInputOwner owner, DecodedMediaProviderChain providers,
-        MediaWaveformCacheOptions? waveformCache, NativeMediaFinalDeclineRecovery? finalDeclineRecovery)
+        NativeMediaFinalDeclineRecovery? finalDeclineRecovery)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(owner);
@@ -264,7 +239,6 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             _fallbackInput = input;
             _fallbackOwner = owner;
             _fallbackProviders = providers;
-            _fallbackWaveformCache = waveformCache;
             _finalDeclineRecovery = finalDeclineRecovery;
         }
     }
@@ -286,9 +260,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             }
 
             var request = new PreparedMediaFallbackRequest(_fallbackOwner, _fallbackInput!, _fallbackProviders!,
-                _openNativeWaveform is null ? OpenWaveformSource : null,
-                _openNativeWaveform is null ? WaveformCache : null, _fallbackWaveformCache, selection,
-                _finalDeclineRecovery);
+                _openNativeWaveform is null ? OpenWaveformSource : null, selection, _finalDeclineRecovery);
             _fallbackRequested = true;
             return request;
         }
@@ -366,8 +338,6 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(replacement._disposed, replacement);
             replacement.OpenWaveformSource = unchangedAudio ? OpenWaveformSource : null;
-            replacement.WaveformCache = unchangedAudio ? WaveformCache : null;
-            replacement.WaveformSourceCache = unchangedAudio ? WaveformSourceCache : null;
             if (!sameSource)
             {
                 return;
@@ -381,30 +351,20 @@ public sealed class PreparedMediaInput : IAsyncDisposable
 
             if (_openDecodedWaveform is not null)
             {
-                replacement.WithDecodedWaveformSource(_openDecodedWaveform, _decodedWaveformCache, _decodedSourceCache);
+                replacement.WithDecodedWaveformSource(_openDecodedWaveform);
             }
         }
     }
 
     /// <summary>Registers independent waveform sessions for each supported audio occurrence before native adoption.</summary>
     /// <param name="openSource">Opens a fresh owning session over the exact retained source bytes, never the playback session.</param>
-    /// <param name="createCache">
-    ///     Optional track-specific persistence with the complete decoder, source and companion identity.
-    ///     <param name="createSourceCache">
-    ///         Optional deferred identity configured from the independently opened decoder before
-    ///         sample reads.
-    ///     </param>
-    ///     Null leaves persistence disabled rather than inventing a decoder or interpretation fingerprint.
-    /// </param>
     /// <returns>This prepared input; waveform opening and scanning remain asynchronous and independent of playback.</returns>
     /// <remarks>
     ///     Source ownership must outlive the returned cursor. Selection changes reopen this factory with the
     ///     new audio occurrence; explicit WithWaveformSource calls replace this selectable configuration.
     /// </remarks>
     public PreparedMediaInput WithDecodedWaveformSource(
-        Func<CancellationToken, ValueTask<IDecodedMediaSession>> openSource,
-        Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? createCache = null,
-        Func<DecodedMediaTrack, IAudioSource, AudioWaveformCacheRequest?>? createSourceCache = null)
+        Func<CancellationToken, ValueTask<IDecodedMediaSession>> openSource)
     {
         ArgumentNullException.ThrowIfNull(openSource);
         lock (_retirementGate)
@@ -415,17 +375,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             var audio = bridge.Description.Tracks.SingleOrDefault(track => track.Id == bridge.Selection.AudioTrackId &&
                                                                            track.Kind == DecodedMediaKind.Audio &&
                                                                            track.IsSupported);
-            var cache = audio is null ? null : createCache?.Invoke(audio);
             _openNativeWaveform = null;
-            _nativeWaveformCache = null;
             _openDecodedWaveform = openSource;
-            _decodedWaveformCache = createCache;
-            _decodedSourceCache = createSourceCache;
-            _nativeSourceCache = null;
-            WaveformSourceCache = audio is null || createSourceCache is null
-                ? null
-                : source => createSourceCache(audio, source);
-            WaveformCache = cache;
             OpenWaveformSource = audio is null
                 ? null
                 : token => DecodedMediaAudioSource.OpenAsync(openSource, bridge.Description, audio.Id, token);
@@ -439,14 +390,6 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     ///     Returns an owning cursor over the same retained bytes, given the selected occurrence and
     ///     complete native catalog for explicit source binding.
     /// </param>
-    /// <param name="createCache">
-    ///     Optional complete track/decoder/input identity; no native item or temporary-path key is
-    ///     synthesized.
-    /// </param>
-    /// <param name="createSourceCache">
-    ///     Optional deferred identity configured from the independently opened decoder before
-    ///     sample reads.
-    /// </param>
     /// <returns>This input, with no file access or decoding performed during registration.</returns>
     /// <remarks>
     ///     The catalog supplies track identity after opening. A native-to-decoded fallback establishes its
@@ -454,9 +397,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// </remarks>
     public PreparedMediaInput WithNativeWaveformSource(
         Func<DecodedMediaTrack, IReadOnlyList<DecodedMediaTrack>, CancellationToken, ValueTask<IAudioSource>>
-            openSource,
-        Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? createCache = null,
-        Func<IAudioSource, AudioWaveformCacheRequest?>? createSourceCache = null)
+            openSource)
     {
         ArgumentNullException.ThrowIfNull(openSource);
         lock (_retirementGate)
@@ -468,14 +409,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             }
 
             _openNativeWaveform = openSource;
-            _nativeWaveformCache = createCache;
-            _nativeSourceCache = createSourceCache;
-            _decodedSourceCache = null;
-            WaveformSourceCache = null;
             _openDecodedWaveform = null;
-            _decodedWaveformCache = null;
             OpenWaveformSource = null;
-            WaveformCache = null;
         }
 
         return this;
@@ -497,11 +432,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
                 selected = null;
             }
 
-            var cache = selected is null ? null : _nativeWaveformCache?.Invoke(selected);
             var tracks = catalog.ToArray();
             OpenWaveformSource = selected is null ? null : token => openSource(selected, tracks, token);
-            WaveformSourceCache = selected is null ? null : _nativeSourceCache;
-            WaveformCache = cache;
         }
     }
 
@@ -511,29 +443,13 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <remarks>Configure only during preparation, before adoption. Existing FromWaveAsync behavior is unchanged.</remarks>
     public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource)
     {
-        return WithWaveformSource(openSource, null);
-    }
-
-    /// <summary>Attaches waveform decoding and optional deferred persistence before transferring ownership.</summary>
-    /// <param name="openSource">Independent decoder for the same retained native playback inputs.</param>
-    /// <param name="cacheRequest">Complete input identity and envelope options, resolved only on the background scan.</param>
-    /// <returns>This input, with no preparation, hashing or file access performed here.</returns>
-    public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
-        AudioWaveformCacheRequest? cacheRequest)
-    {
         ArgumentNullException.ThrowIfNull(openSource);
         lock (_retirementGate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             _openDecodedWaveform = null;
-            _decodedWaveformCache = null;
             _openNativeWaveform = null;
-            _nativeWaveformCache = null;
             OpenWaveformSource = openSource;
-            WaveformCache = cacheRequest;
-            _decodedSourceCache = null;
-            _nativeSourceCache = null;
-            WaveformSourceCache = null;
         }
 
         return this;

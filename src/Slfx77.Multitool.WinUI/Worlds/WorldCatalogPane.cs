@@ -38,6 +38,7 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     private readonly Action<WorldEntry> _requestEntry;
     private WorldCatalog? _catalog;
     private bool _disposed;
+    private IStringCatalog? _groupStrings;
     private string? _selectedEntryId;
     private IStringCatalog _strings = SharedStrings.Create();
 
@@ -155,10 +156,12 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     }
 
     /// <summary>Applies a display catalog to every label and accessible name.</summary>
-    /// <param name="strings">The display catalog.</param>
-    internal void SetStrings(IStringCatalog strings)
+    /// <param name="strings">The Shared display catalog.</param>
+    /// <param name="groupStrings">The window catalog for consumer-supplied group labels, when mounted.</param>
+    internal void SetStrings(IStringCatalog strings, IStringCatalog? groupStrings)
     {
         _strings = strings;
+        _groupStrings = groupStrings;
         RefreshText();
         foreach (var (node, item) in _items)
         {
@@ -366,7 +369,7 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     private string Label(object item)
     {
         return item is WorldCatalogGroup group
-            ? WorldCatalogFilter.FormatGroupLabel(group, _strings)
+            ? WorldCatalogFilter.FormatGroupLabel(group, _groupStrings ?? _strings)
             : WorldCatalogFilter.FormatEntryCaption((WorldEntry)item, _strings);
     }
 

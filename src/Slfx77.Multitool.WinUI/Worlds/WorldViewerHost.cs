@@ -2116,7 +2116,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         Caption(_exportItem, "World.Panel.Export");
         _placeholder.Text = _strings.GetString("World.Empty");
         _exportPlaceholder.Text = _strings.GetString("World.Export.Unavailable");
-        _catalog.SetStrings(_strings);
+        _catalog.SetStrings(_strings, _localization?.Language.Catalog);
         RenderStatus();
     }
 

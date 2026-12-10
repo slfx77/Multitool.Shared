@@ -39,6 +39,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRasterInspectionResults.cs" Link="Scenes/SceneRasterInspectionResults.cs" />
     <!-- The whole-frame inspection capture's pixel decoding and step order are portable; its targets and pass need the renderer. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionImage.cs" Link="Scenes/NativeSceneInspectionImage.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCollisionOverlay.cs" Link="Scenes/NativeSceneCollisionOverlay.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionFrameOrder.cs" Link="Scenes/SceneInspectionFrameOrder.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAuthoredMipAdmission.cs" Link="Scenes/SceneAuthoredMipAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneEncodedMipLevel.cs" Link="Scenes/SceneEncodedMipLevel.cs" />

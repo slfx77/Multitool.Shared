@@ -41,6 +41,7 @@ internal sealed class ScenePipelineResources : IDisposable
 
     private const int DisplayBlendFirstSlot = 2 * PipelineCount + 2 * InspectionPipelineCount +
                                               ScenePipelineVariants.ViewDepthOffsetCount + 2;
+    private const int CollisionSlot = DisplayBlendFirstSlot + PipelineCount;
 
     /// <summary>Private immutable input declarations reused by the bounded native creation calls.</summary>
     private static readonly InputElementDescription[] VertexElements =
@@ -76,6 +77,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly RetiredResourceDisposal _resources = new();
     private readonly uint _sampleCount;
+    private ID3D12PipelineState? _collisionPipeline;
 
     /// <summary>The exact immutable output view expected from the containing frame-target owner.</summary>
     private readonly Format[] _targetFormats;
@@ -164,6 +166,16 @@ internal sealed class ScenePipelineResources : IDisposable
         }
     }
 
+    /// <summary>Gets the prepared depth-tested collision line pipeline when the scene requested one.</summary>
+    internal ID3D12PipelineState CollisionPipeline
+    {
+        get
+        {
+            VerifyReady();
+            return _collisionPipeline ?? throw new InvalidOperationException("The scene has no collision line pipeline.");
+        }
+    }
+
     /// <summary>Gets the depth-free fullscreen opaque-color mip pipeline using the same root signature and descriptor heaps.</summary>
     internal ID3D12PipelineState DownsamplePipeline
     {
@@ -188,12 +200,13 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Takes the scene programs from the <c>neutral</c> pack and creates the complete bounded native pipeline family.</summary>
+    /// <param name="collisionLines">Whether the source needs the depth-tested collision overlay pipeline.</param>
     /// <exception cref="InvalidOperationException">
     ///     Initialization was already attempted, the ABI differs, or native creation fails.
     /// </exception>
     /// <exception cref="ShaderPackException">The pack is missing or rejected, or it lacks a program.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    internal void Initialize()
+    internal void Initialize(bool collisionLines = false)
     {
         _device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
@@ -218,12 +231,17 @@ internal sealed class ScenePipelineResources : IDisposable
         var selectionPixel = SceneShaderCompiler.SceneBytecode(packs, "PSSelection", ShaderStage.Pixel);
         var downsampleVertex = SceneShaderCompiler.SceneBytecode(packs, "VSFullscreen", ShaderStage.Vertex);
         var downsamplePixel = SceneShaderCompiler.SceneBytecode(packs, "PSDownsample", ShaderStage.Pixel);
-        InitializeRootSignature();
+        InitializeRootSignature(collisionLines);
         CreateScenePipelineFamily(_pipelines, 0, vertexShader, pixelShader);
         _selectionPipeline = _pipelineResources!.CreateGraphics(PipelineCount,
-            CreateSelectionDescription(selectionVertex, selectionPixel));
+            CreateLineDescription(selectionVertex, selectionPixel, depthTest: false));
         _downsamplePipeline = _pipelineResources.CreateGraphics(PipelineCount + 1,
             CreateDownsampleDescription(downsampleVertex, downsamplePixel));
+        if (collisionLines)
+        {
+            _collisionPipeline = _pipelineResources.CreateGraphics(CollisionSlot,
+                CreateLineDescription(selectionVertex, selectionPixel, depthTest: true));
+        }
         _initialized = true;
     }
 
@@ -573,11 +591,11 @@ internal sealed class ScenePipelineResources : IDisposable
     ///     Serialization fails or returns no signature; diagnostics are retained in
     ///     the exception.
     /// </exception>
-    private void InitializeRootSignature()
+    private void InitializeRootSignature(bool collisionLines)
     {
         _pipelineResources =
             new ShaderPipelineResources(_device.Device,
-                DisplayBlendFirstSlot + PipelineCount, _device.PipelineLibrary);
+                CollisionSlot + (collisionLines ? 1 : 0), _device.PipelineLibrary);
         _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
         _rootSignature = _pipelineResources.RootSignature;
     }
@@ -650,14 +668,15 @@ internal sealed class ScenePipelineResources : IDisposable
         return description;
     }
 
-    /// <summary>Applies Bethesda's final, depth-independent line policy using the existing root-constant layout.</summary>
+    /// <summary>Uses the existing root-constant layout for depth-tested or depth-independent lines.</summary>
     /// <param name="vertexShader">Compiled position-only selection vertex entry.</param>
     /// <param name="pixelShader">Compiled constant-color selection pixel entry.</param>
+    /// <param name="depthTest">Whether to test the visible scene depth without writing to it.</param>
     /// <returns>A line pipeline matching the visible scene's sample count, declared color view and depth attachment formats.</returns>
-    private GraphicsPipelineStateDescription CreateSelectionDescription(ReadOnlyMemory<byte> vertexShader,
-        ReadOnlyMemory<byte> pixelShader)
+    private GraphicsPipelineStateDescription CreateLineDescription(ReadOnlyMemory<byte> vertexShader,
+        ReadOnlyMemory<byte> pixelShader, bool depthTest)
     {
-        var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true,
+        var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, !depthTest,
             sampleCount: _sampleCount);
         var blend = SceneBlendStates.Create(SceneAlphaMode.Blend);
         blend.RenderTarget[0].DestinationBlendAlpha = Blend.Zero;
@@ -701,6 +720,7 @@ internal sealed class ScenePipelineResources : IDisposable
         Array.Clear(_viewDepthPipelines);
         Array.Clear(_viewDepthInspectionPipelines);
         _selectionPipeline = null;
+        _collisionPipeline = null;
         _downsamplePipeline = null;
         _rootSignature = null;
     }

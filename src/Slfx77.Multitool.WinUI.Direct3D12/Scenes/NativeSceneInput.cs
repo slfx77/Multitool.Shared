@@ -96,6 +96,9 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <summary>Gets optional stock display-blend materials bound to this exact source and scene.</summary>
     public NativeSceneDisplayBlends? DisplayBlends { get; init; }
 
+    /// <summary>Gets the optional collision wireframe for interactive presentation of this scene.</summary>
+    public NativeSceneCollisionOverlay? CollisionOverlay { get; init; }
+
     /// <summary>Gets the initial state of named layer sets, applied over the source defaults when the scene is prepared.</summary>
     /// <remarks>
     ///     Null keeps every set at its default. An identity the document does not declare is ignored. The table is

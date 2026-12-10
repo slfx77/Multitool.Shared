@@ -47,7 +47,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer, INativeVi
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
             appearance.CreateParameters(_camera), 4, prepared.DrawRouteFactory,
             prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends,
-            prepared.Layers);
+            prepared.Layers, prepared.CollisionOverlay);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 
@@ -329,6 +329,16 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer, INativeVi
         CameraFailure = null;
         _cameraDirty = true;
         NotifyState();
+    }
+
+    /// <summary>Whether the retained source's collision lines are displayed.</summary>
+    internal bool CollisionOverlayVisible => _renderer.CollisionOverlayVisible;
+
+    /// <summary>Redraws the overlay for the current source while retaining playback and camera.</summary>
+    internal bool SetCollisionOverlayVisible(bool visible)
+    {
+        VerifyIdle();
+        return !_sourceCancellation.IsCancellationRequested && _renderer.SetCollisionOverlayVisible(visible);
     }
 
     /// <summary>Forwards the existing inspection selection without changing pose, camera or playback position.</summary>

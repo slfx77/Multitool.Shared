@@ -358,6 +358,15 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Gets the state of every layer set of the shown scene by identity, or an empty table; a snapshot.</summary>
     public IReadOnlyDictionary<string, bool> LayerSetStates => CameraController.LayerSetStates;
 
+    /// <summary>Gets whether the shown source supplied an optional collision wireframe.</summary>
+    public bool HasCollisionOverlay => CameraController.HasCollisionOverlay;
+
+    /// <summary>Shows or hides the collision wireframe without reloading or moving the camera.</summary>
+    /// <param name="visible">Whether the wireframe should appear in the current view and frame captures.</param>
+    /// <returns>Whether the view changed.</returns>
+    /// <exception cref="InvalidOperationException">There is no prepared scene or the call is off the owning thread.</exception>
+    public bool SetCollisionOverlayVisible(bool visible) => CameraController.SetCollisionOverlayVisible(visible);
+
     /// <summary>Shows or hides one layer set of the shown scene with one redraw: no reload, resample or camera change.</summary>
     /// <param name="id">The layer set's exact identity; showing it hides the other sets of its exclusive group.</param>
     /// <param name="shown">True to show the set, false to hide it.</param>

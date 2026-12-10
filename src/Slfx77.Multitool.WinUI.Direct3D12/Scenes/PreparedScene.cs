@@ -66,6 +66,9 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <summary>Gets the exact stock display-blend declaration retained by the prepared input.</summary>
     internal NativeSceneDisplayBlends? DisplayBlends => _input.DisplayBlends;
 
+    /// <summary>Gets the optional collision wireframe retained with the interactive input.</summary>
+    internal NativeSceneCollisionOverlay? CollisionOverlay => _input.CollisionOverlay;
+
     /// <summary>
     ///     Gets the one layer state of this preparation, shared by reference with every consumer, or null when the
     ///     document declares no layer set.

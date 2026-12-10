@@ -102,6 +102,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeResources registers the overlay in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneSelectionOverlay? _selectionOverlay;
+    private readonly NativeSceneCollisionOverlay? _collisionSource;
+    private SceneCollisionOverlay? _collisionOverlay;
+    private bool _collisionOverlayVisible;
 
     private Matrix4x4 _skyProjection;
     private bool _stopping;
@@ -133,6 +136,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="layers">
     ///     The prepared input's shared layer state, or null to draw the source defaults of any declared layer sets.
     /// </param>
+    /// <param name="collisionOverlay">Optional immutable geometry for the interactive collision wireframe.</param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
@@ -140,7 +144,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
         NativeSceneDrawSchedule? drawSchedule = null,
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
-        NativeSceneDisplayBlends? displayBlends = null, SceneLayerVisibility? layers = null)
+        NativeSceneDisplayBlends? displayBlends = null, SceneLayerVisibility? layers = null,
+        NativeSceneCollisionOverlay? collisionOverlay = null)
         : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain,
             drawSchedule, depthFormat, displayBlends, layers)
     {
@@ -152,6 +157,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 
         _samples = samples;
         _drawRouteFactory = drawRouteFactory;
+        _collisionSource = collisionOverlay;
     }
 
     /// <summary>Retains one privately prepared scene domain and its explicit native rendering limits.</summary>
@@ -418,6 +424,23 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Whether the current renderer draws its source's collision lines.</summary>
+    internal bool CollisionOverlayVisible => _collisionOverlayVisible;
+
+    /// <summary>Changes the displayed overlay while retaining the already prepared scene and camera.</summary>
+    internal bool SetCollisionOverlayVisible(bool visible)
+    {
+        VerifyIdle();
+        if (_collisionSource is null || _collisionOverlayVisible == visible)
+        {
+            return false;
+        }
+
+        _collisionOverlayVisible = visible;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     /// <summary>Changes only the outline's original node index within this renderer's exact source document.</summary>
     /// <param name="nodeIndex">Selected placement, or null to remove the outline.</param>
     /// <exception cref="ArgumentOutOfRangeException">The index is outside this source's nodes.</exception>
@@ -580,28 +603,37 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
 
         var attributeBytes = _attributeBuffers?.AllocationBytes ?? 0;
-        var selectionBytes = checked(attributeBytes +
-                                     SceneUploadBuffer.GetAllocationSize(device,
-                                         SceneSelectionOverlay.AllocationByteLength));
-        if (selectionBytes > _budget.GeometryBytes)
+        var collisionBytes = _collisionSource is { } collision
+            ? SceneUploadBuffer.GetAllocationSize(device, collision.ByteLength)
+            : 0;
+        var reservedBytes = checked(attributeBytes + collisionBytes +
+                                    SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.AllocationByteLength));
+        if (reservedBytes > _budget.GeometryBytes)
         {
-            throw new InvalidOperationException(
-                "The scene geometry budget cannot admit source attributes and its fixed selection outline.");
+            throw new InvalidOperationException(_collisionSource is null
+                ? "The scene geometry budget cannot admit source attributes and its fixed selection outline."
+                : "The scene geometry budget cannot admit source attributes and overlays.");
         }
 
         _geometry = new SceneGeometryBuffers(device, _pose);
         _resources.Add(_geometry, "scene geometry");
-        _geometry.Initialize(_budget.GeometryBytes - selectionBytes, default);
+        _geometry.Initialize(_budget.GeometryBytes - reservedBytes, default);
         _attributeBuffers?.Initialize(default);
         _drawRoute?.Initialize(in context, SampleCount);
         _selectionOverlay = new SceneSelectionOverlay(device);
         _resources.Add(_selectionOverlay, "scene selection outline");
         _selectionOverlay.Initialize();
+        if (_collisionSource is { } wireframe)
+        {
+            _collisionOverlay = new SceneCollisionOverlay(device, wireframe);
+            _resources.Add(_collisionOverlay, "scene collision wireframe");
+            _collisionOverlay.Initialize();
+        }
         _resources.Add(_textureResources, "scene texture graphs");
         InitializeTextures(_budget.TextureBytes, default);
         _pipeline = new ScenePipelineResources(device, SampleCount, _colorDomain, _depthFormat);
         _resources.Add(_pipeline, "scene pipelines");
-        _pipeline.Initialize();
+        _pipeline.Initialize(_collisionOverlay is not null);
         if (_displayBlends is not null)
         {
             _pipeline.PrepareDisplayBlendPipelines();
@@ -1155,6 +1187,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
         }
 
+        if (_collisionOverlayVisible)
+        {
+            // Ordered PS1 pixels store an ordering-table key in the depth target. The collision wireframe
+            // passes through those surfaces for inspection because this target has no comparable geometric depth.
+            var useRasterDepth = _drawRoute is not ScenePs1GpuRoute { IsOrdered: true };
+            _collisionOverlay?.Draw(commands, _pipeline!, _parameters.ViewProjection, _colorDomain, useRasterDepth);
+        }
         _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection, _colorDomain);
         _targets.ResolveTo(commands, color);
         readback?.Record(commands, color, ResourceStates.RenderTarget);

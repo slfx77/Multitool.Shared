@@ -1,7 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
-using Vortice.Direct3D;
 using Vortice.Direct3D12;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -69,7 +68,7 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     /// <param name="pipeline">Borrowed initialized scene pipeline family, including its selection variant.</param>
     /// <param name="viewProjection">The same world-to-clip camera matrix used by the visible world.</param>
     /// <param name="colorDomain">The immutable target arithmetic, preserving the selection color's linear UI definition.</param>
-    internal unsafe void Draw(ID3D12GraphicsCommandList commands, ScenePipelineResources pipeline,
+    internal void Draw(ID3D12GraphicsCommandList commands, ScenePipelineResources pipeline,
         Matrix4x4 viewProjection, NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         if (!_visible)
@@ -80,15 +79,8 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
         device.VerifyRecording(commands);
         _uses[_publishedSlot].EnlistRead();
         var color = NativeSceneColorPolicy.TargetColor(new Vector3(1, 0.6f, 0.1f), colorDomain);
-        var constants = new SceneShaderConstants(viewProjection, new Vector4(color, 0.95f),
-            default, default, default);
-        commands.SetGraphicsRootSignature(pipeline.RootSignature);
-        commands.SetPipelineState(pipeline.SelectionPipeline);
-        commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
-            SceneShaderConstants.DwordCount, &constants, 0);
-        commands.IASetPrimitiveTopology(PrimitiveTopology.LineList);
-        var view = new VertexBufferView(_vertices.GpuAddress + (ulong)(_publishedSlot * ByteLength), ByteLength, 12);
-        commands.IASetVertexBuffers(0, 1, &view);
-        commands.DrawInstanced(SceneSelectionGeometry.EdgeVertexCount, 1, 0, 0);
+        SceneOverlayLines.Draw(commands, pipeline.RootSignature, pipeline.SelectionPipeline, viewProjection,
+            new Vector4(color, 0.95f), _vertices.GpuAddress + (ulong)(_publishedSlot * ByteLength),
+            ByteLength, SceneSelectionGeometry.EdgeVertexCount);
     }
 }

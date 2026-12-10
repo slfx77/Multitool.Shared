@@ -1107,6 +1107,30 @@ internal sealed class NativeSceneController : IAsyncDisposable
         }
     }
 
+    internal bool HasCollisionOverlay
+    {
+        get
+        {
+            VerifyAccess();
+            return _current is { IsRetiring: false, Prepared.CollisionOverlay: not null };
+        }
+    }
+
+    internal bool SetCollisionOverlayVisible(bool visible)
+    {
+        var request = RequirePrepared();
+        var playback = request.Playback!;
+        if (request.Prepared!.CollisionOverlay is null || playback.CollisionOverlayVisible == visible)
+        {
+            return false;
+        }
+
+        request.Viewport!.ResetPresentation();
+        var changed = playback.SetCollisionOverlayVisible(visible);
+        QueueState();
+        return changed;
+    }
+
     /// <summary>Shows or hides one layer set of the current source without sampling, restaging or moving the camera.</summary>
     /// <param name="id">The layer set's exact identity.</param>
     /// <param name="shown">True to show the set; showing it hides the other sets of its exclusive group.</param>

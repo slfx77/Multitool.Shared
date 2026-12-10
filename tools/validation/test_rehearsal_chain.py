@@ -309,6 +309,8 @@ class GateTests(unittest.TestCase):
     def test_runner_admission(self):
         admitted = self.admitted + "Build slot 2/2; session x; physical available 9 GiB.\r\ndotnet build ...\r\n"
         self.assertEqual(self.classify("awe.build", admitted, 0), ("pass", ""))
+        three_slot_runner = self.admitted + "Build slot 3/3; session x; physical available 9 GiB.\r\n"
+        self.assertEqual(self.classify("awe.build", three_slot_runner, 0), ("pass", ""))
         self.assertEqual(self.classify("awe.build", admitted, 1), ("fail", "exit 1"))
         waited = self.classify("awe.build", self.admitted + "REHEARSAL-LINK: the runner stopped: Timed out waiting for build admission.\n", 1)
         self.assertEqual(waited[0], "refused")
@@ -317,6 +319,7 @@ class GateTests(unittest.TestCase):
 
     def test_hold_slot_admission_and_timeout(self):
         self.assertEqual(self.classify("otv.smoke-cli", self.admitted + "REHEARSAL-LINK: admitted, slot 2/2\n", 0)[0], "pass")
+        self.assertEqual(self.classify("otv.smoke-cli", self.admitted + "REHEARSAL-LINK: admitted, slot 3/3\n", 0)[0], "pass")
         self.assertEqual(self.classify("otv.smoke-cli", self.admitted + "REHEARSAL-LINK: not admitted to the second slot\n", 4)[0], "refused")
         self.assertEqual(self.classify("bmt.linux-phase", self.admitted, None, timed_out=True)[0], "timeout")
         self.assertEqual(self.classify("awe.source-archive", "", 0), ("pass", ""))
@@ -753,12 +756,12 @@ class FakeLauncher:
             code = 4
         else:
             if link["gate"]:
-                lines += ["REHEARSAL-GATE: admitted, chain slot 1/2", f"REHEARSAL-GATE: started the link {link['id']}"]
+                lines += ["REHEARSAL-GATE: admitted, chain slot 1/3", f"REHEARSAL-GATE: started the link {link['id']}"]
             if link["runner"]:
-                lines.append("Build slot 2/2; session x; physical available 9 GiB (minimum 4 GiB).")
+                lines.append("Build slot 3/3; session x; physical available 9 GiB (minimum 4 GiB).")
                 lines.append("dotnet " + " ".join(link["runner"]["dotnet"][:2]))
             if link["hold_slot"]:
-                lines.append("REHEARSAL-LINK: admitted, slot 2/2")
+                lines.append("REHEARSAL-LINK: admitted, slot 3/3")
             code = 1 if outcome == "fail" else 0
         (attempt_dir / "console.log").write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
         if outcome == "timeout":

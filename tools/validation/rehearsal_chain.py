@@ -61,8 +61,8 @@ SHARED = "shared/Multitool.Shared"
 OUTCOMES = ("pass", "fail", "refused", "timeout")
 WORDS = ("pass", "fail", "not run")
 PLACEHOLDER = re.compile(r"\{(attempt|attempt_n|python|pwsh|wsl|fact:[A-Za-z0-9:._-]+)\}")
-RUNNER_ADMITTED = re.compile(r"^Build slot (\d)/2\b", re.MULTILINE)
-HOLD_ADMITTED = re.compile(r"^REHEARSAL-LINK: admitted, slot (\d)/2\b", re.MULTILINE)
+RUNNER_ADMITTED = re.compile(r"^Build slot [1-9]\d*/[1-9]\d*;", re.MULTILINE)
+HOLD_ADMITTED = re.compile(r"^REHEARSAL-LINK: admitted, slot [1-9]\d*/[1-9]\d*[ \t\r]*$", re.MULTILINE)
 GATE_LINE = re.compile(r"^REHEARSAL-GATE: (HELD|NOT ADMITTED|admitted|started)\b(.*)$", re.MULTILINE)
 DOTNET_LINE = re.compile(r"^dotnet (?:restore|build|publish|test|pack) .*$", re.MULTILINE)
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
@@ -717,7 +717,7 @@ def classify(link: dict, *, exit_code: int | None, timed_out: bool, console: str
             return "refused", "not admitted: the runner found no build slot within its admission time"
         return "fail", f"exit {exit_code}: the runner stopped before admission (see console.log)"
     if link["hold_slot"] and not HOLD_ADMITTED.search(console):
-        return "refused", "not admitted: the link's child found the second build slot taken"
+        return "refused", "not admitted: the link's child could not acquire an additional build slot"
     if exit_code == 0:
         return "pass", ""
     return "fail", f"exit {exit_code}"
@@ -1689,17 +1689,17 @@ def plan_text(table: dict, context: dict, links: list[dict], state: dict, facts:
         lines.append(f"{number:2}. {link['id']}" + ("   [decides row 2]" if link["row2"] else ""))
         lines.append(f"    needs    {', '.join(link['depends']) or 'nothing'}")
         if link["gate"]:
-            second = ("the runner (build.ps1) takes the second slot, admission within "
+            second = ("the runner (build.ps1) takes an additional slot, admission within "
                       f"{defaults['admission_minutes']} min" if link["runner"] else
-                      "the link's child holds the second slot while its commands run" if link["hold_slot"] else
-                      "run-linux-acceptance.ps1 takes the second slot (module defaults) for the guest phase"
+                      "the link's child holds an additional slot while its commands run" if link["hold_slot"] else
+                      "run-linux-acceptance.ps1 takes an additional slot (module defaults) for the guest phase"
                       if link["kind"] == "linux-phase" else
-                      "no second slot is taken (the dry runs after the extraction take no lock)" if link["kind"] == "windows-source"
-                      else "no second slot is taken (the preflight's dry runs take no lock)")
+                      "no additional slot is taken (the dry runs after the extraction take no lock)" if link["kind"] == "windows-source"
+                      else "no additional slot is taken (the preflight's dry runs take no lock)")
             lines.append(f"    gate     Invoke-RehearsalLink.ps1: no running {', '.join(busy)}; one build slot for the chain "
                          f"keyed by the run folder, admitted within {defaults['gate_timeout_seconds']} s at "
                          f"{link['min_free_gb']} GiB free physical memory and {link['min_commit_gb']} GiB commit headroom; "
-                         f"the other slot free; look again; then {second}")
+                         f"one additional slot available; look again; then {second}")
         else:
             lines.append("    gate     none: no build slot and no memory floor (git, Python and file work only)")
         lines.append(f"    limit    {link['timeout_minutes']} min wall clock; estimate {lo} to {hi} min")

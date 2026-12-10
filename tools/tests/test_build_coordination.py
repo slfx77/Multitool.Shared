@@ -79,6 +79,7 @@ class BuildCoordinationTests(unittest.TestCase):
         """ + MEMORY_FIXTURE + """
             $lease = Enter-MultitoolBuildSlot -RepoRoot $env:TEST_CHECKOUT -TimeoutSeconds 20 -MinFreeGB 0 -MultitoolBuildSessionId $env:TEST_SESSION_ID
             try {
+                if ($lease.SlotCount -ne 3) { throw 'Incorrect pool size on the lease' }
                 [IO.File]::WriteAllText($env:TEST_READY, "$($lease.SlotIndex)")
                 while (-not (Test-Path -LiteralPath $env:TEST_RELEASE)) { Start-Sleep -Milliseconds 50 }
             } finally { Exit-MultitoolBuildSlot $lease }
@@ -304,8 +305,8 @@ class BuildCoordinationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
-    def test_legacy_v1_holder_keeps_the_same_two_slot_limit(self):
-        """An unchanged old wrapper still occupies the existing global capacity."""
+    def test_legacy_v1_holder_shares_the_current_pool(self):
+        """An old wrapper holding slot one shares the three-slot pool with current wrappers."""
         env = {**self.env, "TEST_READY": str(self.root / "legacy.ready"),
                "TEST_RELEASE": str(self.root / "legacy.release")}
         script = """
@@ -322,15 +323,17 @@ class BuildCoordinationTests(unittest.TestCase):
                                   creationflags=subprocess.CREATE_NO_WINDOW)
         self.children.append(legacy)
         self.assertEqual(self.wait_ready("legacy", legacy), 1)
-        current, slot = self.worker("current")
-        self.assertEqual(slot, 2)
+        current, first = self.worker("current")
+        next_current, second = self.worker("next-current")
+        self.assertEqual({first, second}, {2, 3})
         result = self.invoke("""
             try {
                 Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.4 -MinFreeGB 0
-                throw 'Third build exceeded v1 capacity'
+                throw 'Fourth build exceeded the shared pool capacity'
             } catch { if ($_.Exception.Message -like '*Timed out*') { exit 0 }; throw }
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.release_worker("next-current", next_current)
         self.release_worker("current", current)
         self.release_worker("legacy", legacy)
 
@@ -766,17 +769,18 @@ class BuildCoordinationTests(unittest.TestCase):
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_two_checkouts_run_and_third_waits(self):
-        """Two distinct checkouts share the pool; a third cannot exceed its fixed capacity."""
+    def test_three_checkouts_run_and_fourth_waits(self):
+        """Three distinct checkouts share the pool; a fourth waits for one to release its slot."""
         _, first = self.worker("a")
         _, second = self.worker("b")
-        self.assertNotEqual(first, second)
-        (self.root / "c").mkdir()
+        _, third = self.worker("c")
+        self.assertEqual({first, second, third}, {1, 2, 3})
+        (self.root / "d").mkdir()
         result = self.invoke("""
-            try { $lease=Enter-MultitoolBuildSlot -RepoRoot (Join-Path $env:TEST_BUILD_ROOT c) -TimeoutSeconds 0.4 -MinFreeGB 0 }
+            try { $lease=Enter-MultitoolBuildSlot -RepoRoot (Join-Path $env:TEST_BUILD_ROOT d) -TimeoutSeconds 0.4 -MinFreeGB 0 }
             catch { if ($_.Exception.Message -like '*Timed out*') { exit 0 }; throw }
             Exit-MultitoolBuildSlot $lease
-            throw 'Third checkout exceeded pool capacity'
+            throw 'Fourth checkout exceeded pool capacity'
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
 

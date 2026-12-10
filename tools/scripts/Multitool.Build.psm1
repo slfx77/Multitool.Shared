@@ -319,7 +319,8 @@ function Enter-MultitoolBuildSlot {
     $key = Get-MultitoolBuildKey $RepoRoot
     $lease = [pscustomobject]@{
         Key = $key; Checkout = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.repo.$key")
-        CheckoutHeld = $false; Slot = $null; SlotIndex = 0; FreeGB = 0.0; Released = $false
+        CheckoutHeld = $false; Slot = $null; SlotIndex = 0; SlotCount = $script:MultitoolBuildSlotCount
+        FreeGB = 0.0; Released = $false
         CommittedGB = $null; CommitLimitGB = $null; CommitHeadroomGB = $null
         MinFreeGB = $MinFreeGB
         MinCommitHeadroomGB = $(if ($IsWindows) { $MinCommitHeadroomGB } else { $null })

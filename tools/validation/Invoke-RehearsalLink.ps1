@@ -8,15 +8,14 @@ its output in the attempt's console.log. The gate (docs/chain-rehearsal.md, sect
  2. Take one build slot for the chain with the build module's own Enter-MultitoolBuildSlot, keyed by the run
     folder (so no repository's checkout lock is held), admitted within spec.gate.timeout_seconds only with the
     link's floor of free physical memory and commit headroom. Otherwise "REHEARSAL-GATE: NOT ADMITTED", exit 4.
- 3. See that the other slot is free: a child process (-Probe) takes and releases it. It runs in a child because a
+ 3. See that another slot is free: a child process (-Probe) takes and releases it. It runs in a child because a
     mutex this thread already holds would be granted to it again. Not free: exit 4.
  4. Look again, then start the link's own command in a child process (-Child) and wait for it.
 
-The chain's slot is released when the child ends, whatever its result. While a link runs the chain holds both
-slots: the runner (build.ps1) takes the second one, or the child holds it (spec.hold_slot), or for a guest phase
-run-linux-acceptance.ps1 takes it.
+The chain's slot is released when the child ends. A guarded build, guest phase or command with spec.hold_slot
+also takes a build slot for its own execution.
 
--Child decides nothing: with spec.hold_slot it holds the second slot; it splats spec.runner.parameters onto
+-Child decides nothing: with spec.hold_slot it holds an additional slot; it splats spec.runner.parameters onto
 spec.runner.wrapper; then it runs each command of spec.commands in order and stops at the first non-zero exit code.
 
 Run under pwsh 7 with -NoProfile. It changes no setting, ends no process, deletes nothing and opens no window. The
@@ -57,7 +56,7 @@ if ($Probe) {
             Write-Host "REHEARSAL-GATE: probe: $($_.Exception.Message)"
             exit 4
         }
-        Write-Host "REHEARSAL-GATE: probe took slot $($probeLease.SlotIndex)/2 and releases it."
+        Write-Host "REHEARSAL-GATE: probe took slot $($probeLease.SlotIndex)/$($probeLease.SlotCount) and releases it."
         exit 0
     }
     finally {
@@ -81,10 +80,10 @@ if ($Child) {
                     -MinFreeGB 0 -MinCommitHeadroomGB 0 -MultitoolBuildSessionId $spec.hold_slot.session_id
             }
             catch {
-                Write-Host "REHEARSAL-LINK: not admitted to the second slot: $($_.Exception.Message)"
+                Write-Host "REHEARSAL-LINK: not admitted to an additional build slot: $($_.Exception.Message)"
                 exit 4
             }
-            Write-Host "REHEARSAL-LINK: admitted, slot $($hold.SlotIndex)/2"
+            Write-Host "REHEARSAL-LINK: admitted, slot $($hold.SlotIndex)/$($hold.SlotCount)"
         }
         if ($spec.runner) {
             $parameters = @{}
@@ -150,14 +149,14 @@ try {
         Write-Host "REHEARSAL-GATE: NOT ADMITTED: $($_.Exception.Message)"
         exit 4
     }
-    Write-Host ('REHEARSAL-GATE: admitted, chain slot {0}/2; physical available {1:N2} GiB (minimum {2}); commit headroom {3:N2} GiB (minimum {4}).' -f `
-            $lease.SlotIndex, $lease.FreeGB, $gate.min_free_gb, $lease.CommitHeadroomGB, $gate.min_commit_gb)
+    Write-Host ('REHEARSAL-GATE: admitted, chain slot {0}/{1}; physical available {2:N2} GiB (minimum {3}); commit headroom {4:N2} GiB (minimum {5}).' -f `
+            $lease.SlotIndex, $lease.SlotCount, $lease.FreeGB, $gate.min_free_gb, $lease.CommitHeadroomGB, $gate.min_commit_gb)
     $probeArguments = @('-NoProfile', '-NonInteractive', '-File', $PSCommandPath, '-Probe', '-LeaseRoot', $gate.probe_root,
         '-ModulePath', $gate.module, '-TimeoutSeconds', "$($gate.probe_timeout_seconds)")
     if ($gate.session_id) { $probeArguments += @('-SessionId', $gate.session_id) }
     & $pwsh @probeArguments
     if ($LASTEXITCODE -ne 0) {
-        Write-Host 'REHEARSAL-GATE: NOT ADMITTED: the other build slot is in use (another session builds or waits).'
+        Write-Host 'REHEARSAL-GATE: NOT ADMITTED: no additional build slot was available (another session builds or waits).'
         exit 4
     }
     $running = Get-RehearsalBusyProcess -Pattern $gate.busy

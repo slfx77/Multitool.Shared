@@ -1,5 +1,6 @@
 using Windows.Foundation;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
@@ -49,6 +50,7 @@ public sealed partial class ApplicationShell : UserControl
     private bool _titleWidthConstrained;
     private ContentPresenter? _trailingTitleActionsPresenter;
     private double _unconstrainedTitleMaxWidth;
+    private (double Compact, double Expanded)? _previousAssetsThresholds;
 
     /// <summary>Creates the shared native navigation, title bar, workspace presenter and collapsed empty status row.</summary>
     public ApplicationShell()
@@ -108,6 +110,9 @@ public sealed partial class ApplicationShell : UserControl
 
     /// <summary>The common navigation control; the host registers implemented destination items and selection handling.</summary>
     public NavigationView Navigation => MainNavigation;
+
+    /// <summary>Uses the Assets workspace layout thresholds for its registered navigation destinations.</summary>
+    public bool UseAssetsNavigationThresholds { get; set; }
 
     /// <summary>The shared Explore group accepting persistent Data, Maps and Assets items.</summary>
     public NavigationViewItem ExploreNavigationItem => ExploreGroup;
@@ -241,6 +246,21 @@ public sealed partial class ApplicationShell : UserControl
     private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         DismissTransientUiRequested?.Invoke(this, EventArgs.Empty);
+        if (!UseAssetsNavigationThresholds) return;
+
+        var id = args.SelectedItem is NavigationViewItem item ? AutomationProperties.GetAutomationId(item) : null;
+        if (id == "Explore.assets" || id?.StartsWith("Explore.assets.", StringComparison.Ordinal) == true)
+        {
+            _previousAssetsThresholds ??= (sender.CompactModeThresholdWidth, sender.ExpandedModeThresholdWidth);
+            sender.CompactModeThresholdWidth = 761;
+            sender.ExpandedModeThresholdWidth = 1440;
+        }
+        else if (_previousAssetsThresholds is { } previous)
+        {
+            _previousAssetsThresholds = null;
+            sender.CompactModeThresholdWidth = previous.Compact;
+            sender.ExpandedModeThresholdWidth = previous.Expanded;
+        }
     }
 
     /// <summary>Adapts the existing object-valued title actions without creating a second window or remounting the workspace.</summary>

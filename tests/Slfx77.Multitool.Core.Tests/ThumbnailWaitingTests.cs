@@ -193,6 +193,49 @@ public sealed class ThumbnailWaitingTests
         Assert.Equal(1, dispatcher.Enqueued);
     }
 
+    /// <summary>Replacement can serve the current tile while it drains an old producer that is still reading.</summary>
+    [Fact]
+    public async Task AwaitedOldProductionCannotPublishToAReusedTile()
+    {
+        using var dispatcher = new DispatcherQueue();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var testToken = TestContext.Current.CancellationToken;
+        await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
+        await loader.BeginContentSessionAsync(async (_, _, token) =>
+        {
+            using var cancellation = token.Register(() => canceled.TrySetResult());
+            entered.SetResult();
+            await release.Task.WaitAsync(testToken);
+            return Image();
+        }, testToken);
+
+        var item = Item(1);
+        Task replacement;
+        try
+        {
+            loader.Request(item);
+            await entered.Task.WaitAsync(WaitLimit, testToken);
+            replacement = loader.BeginContentSessionAsync((_, _, _) => ValueTask.FromResult<ThumbnailContent?>(Image()),
+                testToken).AsTask();
+            await canceled.Task.WaitAsync(WaitLimit, testToken);
+            Assert.False(replacement.IsCompleted);
+            Assert.False(item.IsWaiting);
+            loader.Request(item);
+            await dispatcher.DispatchNextAsync(testToken).WaitAsync(WaitLimit, testToken);
+            Assert.NotNull(item.Thumbnail);
+            Assert.False(item.IsWaiting);
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        await replacement.WaitAsync(WaitLimit, testToken);
+        Assert.Equal(1, dispatcher.Enqueued);
+    }
+
     /// <summary>A request a full queue evicts ends its tile's wait at the next request; the count excludes it.</summary>
     [Fact]
     public async Task EvictedRequestEndsItsTilesWait()

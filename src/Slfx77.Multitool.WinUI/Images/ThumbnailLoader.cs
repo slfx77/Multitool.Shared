@@ -193,12 +193,30 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         ArgumentNullException.ThrowIfNull(decode);
         ObjectDisposedException.ThrowIf(_disposed, this);
         ThrowIfSynchronousRetirementReentry();
-        var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken,
+        ReplaceContentSession((reference, pixels, token) => ValueTask.FromResult(decode(reference, pixels, token)),
+            dedicatedThread: true, cancellationToken).GetAwaiter().GetResult();
+    }
+
+    /// <summary>Installs an asynchronous source producer and drains the previous source.</summary>
+    /// <remarks>The producer runs off the UI thread. Its returned work covers every access to the captured source.</remarks>
+    internal ValueTask BeginContentSessionAsync(
+        Func<TReference, int, CancellationToken, ValueTask<ThumbnailContent?>> decode,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(decode);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        return new ValueTask(ReplaceContentSession(decode, dedicatedThread: false, cancellationToken));
+    }
+
+    private Task ReplaceContentSession(Func<TReference, int, CancellationToken, ValueTask<ThumbnailContent?>> decode,
+        bool dedicatedThread, CancellationToken cancellationToken)
+    {
+        var next = new ThumbnailSession<TReference>(decode, WorkAsync, dedicatedThread, cancellationToken,
             _maximumCacheEntries, _maximumCacheBytes, _waiting.Dropped);
         _sessions.Add(next);
         var previous = Interlocked.Exchange(ref _session, next);
         _waiting.EndAll();
-        RetireAsync(previous).GetAwaiter().GetResult();
+        return RetireAsync(previous);
     }
 
     /// <summary>Stops decoding before the source owner releases its resources.</summary>
@@ -370,7 +388,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     ///     obsolete; a tile realized again meanwhile is queued again. Unexpected faults remain observable through the
     ///     worker.
     /// </remarks>
-    private void Work(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
+    private async ValueTask WorkAsync(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
     {
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity))
         {
@@ -388,7 +406,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
             {
                 session.Token.ThrowIfCancellationRequested();
                 decode = new ThumbnailDecode(session.Token);
-                content = Decode(session, item, decode);
+                content = await DecodeAsync(session, item, decode).ConfigureAwait(false);
                 session.Token.ThrowIfCancellationRequested();
                 // A decoder that ignored or outran its tile's cancellation still produced nothing that tile wants.
                 decode.ThrowIfCanceled();
@@ -436,7 +454,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="decode">The decode's cancellation, released when the decoder returns.</param>
     /// <returns>The decoder's result.</returns>
     /// <exception cref="OperationCanceledException">The tile was recycled before the decode began.</exception>
-    private ThumbnailContent? Decode(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item,
+    private async ValueTask<ThumbnailContent?> DecodeAsync(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item,
         ThumbnailDecode decode)
     {
         item.BeginDecode(decode);
@@ -449,7 +467,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
             }
 
             decode.Token.ThrowIfCancellationRequested();
-            return session.Decode(item.Reference, _cellPixels, decode.Token);
+            return await session.Decode(item.Reference, _cellPixels, decode.Token).ConfigureAwait(false);
         }
         finally
         {

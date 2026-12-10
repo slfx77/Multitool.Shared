@@ -21,15 +21,33 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
         Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken,
         int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024,
         Action<ThumbnailItem<TReference>>? dropped = null)
+        : this((reference, pixels, token) => ValueTask.FromResult(decode(reference, pixels, token)),
+            (session, item) =>
+            {
+                work(session, item);
+                return ValueTask.CompletedTask;
+            }, true, cancellationToken, maximumCacheEntries, maximumCacheBytes, dropped)
+    {
+    }
+
+    internal ThumbnailSession(Func<TReference, int, CancellationToken, ValueTask<ThumbnailContent?>> decode,
+        Func<ThumbnailSession<TReference>, ThumbnailItem<TReference>, ValueTask> work, bool dedicatedThread,
+        CancellationToken cancellationToken, int maximumCacheEntries, long maximumCacheBytes,
+        Action<ThumbnailItem<TReference>>? dropped)
     {
         Cache = new BoundedLruCache<TReference, ThumbnailContent?>(maximumCacheEntries, maximumCacheBytes,
             static content => content?.EstimatedCacheBytes ?? 1);
         Decode = decode;
-        Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item), 512, item =>
+        var drop = (ThumbnailItem<TReference> item) =>
         {
             item.EndRequest(Identity);
             dropped?.Invoke(item);
-        }, static item => item.ViewRank);
+        };
+        Worker = dedicatedThread
+            ? new NewestFirstWorker<ThumbnailItem<TReference>>(
+                (item, _) => work(this, item).GetAwaiter().GetResult(), 512, drop, static item => item.ViewRank)
+            : NewestFirstWorker<ThumbnailItem<TReference>>.CreateAsync(
+                (item, _) => work(this, item), 512, drop, static item => item.ViewRank);
         _sourceCancellation = cancellationToken.Register(Worker.Cancel);
     }
 
@@ -38,7 +56,7 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     ///     result, and a declined content is the producer's deliberate refusal.
     /// </summary>
     /// <remarks>The token it receives is its decode's own, linked to <see cref="Token" />.</remarks>
-    public Func<TReference, int, CancellationToken, ThumbnailContent?> Decode { get; }
+    public Func<TReference, int, CancellationToken, ValueTask<ThumbnailContent?>> Decode { get; }
 
     /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
     public object Identity { get; } = new();

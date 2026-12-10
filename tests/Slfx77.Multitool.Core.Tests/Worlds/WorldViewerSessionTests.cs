@@ -57,6 +57,32 @@ public sealed class WorldViewerSessionTests
         Assert.Equal(WorldCapabilities.None, session.View);
     }
 
+    /// <summary>A refresh invalidates in-flight loads without reopening the catalog or changing its UI state.</summary>
+    [Fact]
+    public void RefreshKeepsEntryViewAndSelectionButSupersedesOlderLoads()
+    {
+        var session = new WorldViewerSession();
+        Assert.Throws<InvalidOperationException>(() => session.BeginRefresh());
+        var catalog = Catalog();
+        session.Reset(catalog);
+        var entry = Find(catalog, "both");
+        var initial = session.BeginEntry(entry, WorldCapabilities.Scene3D);
+        session.TrySetSplitView(true);
+        session.TrySetCover(true);
+        session.Select(42);
+
+        var refreshed = session.BeginRefresh();
+        Assert.False(session.IsCurrent(initial, Generation));
+        Assert.True(session.IsCurrent(refreshed, Generation));
+        Assert.False(session.IsCurrent(refreshed, Generation + 1));
+        Assert.Same(catalog, session.Catalog);
+        Assert.Same(entry, session.Entry);
+        Assert.Equal(WorldCapabilities.Scene3D, session.View);
+        Assert.True(session.IsSplitView);
+        Assert.True(session.IsCoverShown);
+        Assert.Equal(42UL, session.SelectedElementId);
+    }
+
     /// <summary>Only entries of the current catalog that offer a view can be opened.</summary>
     [Fact]
     public void EntriesMustBelongToTheCatalogAndOfferAView()

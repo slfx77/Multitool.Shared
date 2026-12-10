@@ -128,6 +128,19 @@ public sealed class WorldViewerSession
         return ++Request;
     }
 
+    /// <summary>Invalidates outstanding loads while keeping the open entry, view, and selection.</summary>
+    /// <returns>The request for the refreshed presentations.</returns>
+    /// <exception cref="InvalidOperationException">No entry is open.</exception>
+    public long BeginRefresh()
+    {
+        if (Entry is null)
+        {
+            throw new InvalidOperationException("A world entry must be open before refreshing it.");
+        }
+
+        return ++Request;
+    }
+
     /// <summary>Tests whether a load's request is still current for the source as currently loaded.</summary>
     /// <param name="request">The request the load captured.</param>
     /// <param name="sourceGeneration">The source's current generation.</param>

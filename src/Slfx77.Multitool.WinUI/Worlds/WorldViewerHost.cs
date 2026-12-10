@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
@@ -149,12 +150,14 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private bool _disposed;
     private CancellationTokenSource? _entryCancellation;
     private Task<bool>? _entryLoad;
+    private CancellationTokenSource? _entryRefresh;
     private FrameworkElement? _inspectionContent;
     private LocalizationController? _localization;
     private MapViewOptions _mapOptions = MapViewOptions.WorldMap;
     private Dictionary<ulong, MapMarker>? _markers;
     private IWorldViewerPanelProvider? _panelProvider;
     private bool _reloading;
+    private (WorldScenePresentation Presentation, CameraNavigationState Camera, bool Bound)? _refreshedCamera;
     private bool _retiring;
     private bool _retryThumbnailDisposal;
     private Func<WorldScenePresentation, IWorldScenePresenter?>? _sceneFactory;
@@ -559,6 +562,191 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         return StartEntryAsync(entry, mode is { } view ? ToView(view) : null, cancellationToken);
+    }
+
+    /// <summary>Reloads presentations of the open entry using the current adapter settings.</summary>
+    /// <param name="cancellationToken">Cancels preparation before the refreshed presentation is installed.</param>
+    /// <returns>False if no current entry can be refreshed, preparation was canceled, or a load or bind failed.</returns>
+    /// <remarks>
+    ///     Call on the owning UI thread after updating the source's settings snapshot. The catalog, active pane and
+    ///     split state stay open. Map and scene cameras carry over when their coordinate frames agree. A newer refresh
+    ///     or entry selection supersedes an earlier load. A failed source load leaves the current view available.
+    /// </remarks>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public Task<bool> RefreshCurrentEntryAsync(CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (cancellationToken.IsCancellationRequested || _source is not { } source ||
+            _sourceCancellation is not { } sourceLifetime || _session.Entry is not { } entry ||
+            !_session.IsCurrent(_session.Request, source.CurrentGeneration))
+        {
+            return Task.FromResult(false);
+        }
+
+        CancelEntryRefresh();
+        var refresh = CancellationTokenSource.CreateLinkedTokenSource(sourceLifetime.Token);
+        _entryRefresh = refresh;
+        return Track(RefreshEntryAsync(source, entry, _session.Request, refresh, cancellationToken));
+    }
+
+    private async Task<bool> RefreshEntryAsync(IWorldDocumentSource source, WorldEntry entry, long request,
+        CancellationTokenSource refresh, CancellationToken callerToken)
+    {
+        var token = refresh.Token;
+        var installed = false;
+        using var callerRegistration = callerToken.Register(refresh.Cancel);
+        try
+        {
+            if (_entryLoad is { IsCompleted: false } opening)
+            {
+                await opening.WaitAsync(token);
+            }
+
+            if (!IsCurrentRefresh(source, request, refresh))
+            {
+                return false;
+            }
+
+            // Borrow the retained source until both required presentations are validated. Failed preparation keeps
+            // the map and camera usable, and the user can keep navigating while an adapter reads the new settings.
+            WorldMapPresentation? map = null;
+            if (entry.HasMap2D)
+            {
+                map = await Task.Run(() => source.LoadMapAsync(entry, token).AsTask(), token);
+                if (!IsCurrentRefresh(source, request, refresh))
+                {
+                    return false;
+                }
+
+                if (map is null)
+                {
+                    SetViewStatus(WorldCapabilities.Map2D, "World.NoMap", WorldCatalogFilter.GetEntryName(entry));
+                    return false;
+                }
+
+                RequirePresentationEntry(entry, map.Entry, "map");
+            }
+
+            WorldScenePresentation? scene = null;
+            if (entry.HasScene3D && (IsSplitView || Mode == WorldViewerMode.Scene3D || ScenePresentation is not null))
+            {
+                scene = await Task.Run(() => source.LoadSceneAsync(entry, token).AsTask(), token);
+                if (!IsCurrentRefresh(source, request, refresh))
+                {
+                    return false;
+                }
+
+                if (scene is null)
+                {
+                    SetViewStatus(WorldCapabilities.Scene3D, "World.NoScene", WorldCatalogFilter.GetEntryName(entry));
+                    return false;
+                }
+
+                RequirePresentationEntry(entry, scene.Entry, "scene");
+            }
+
+            callerRegistration.Dispose();
+            if (callerToken.IsCancellationRequested || !IsCurrentRefresh(source, request, refresh))
+            {
+                return false;
+            }
+
+            var camera = CaptureRefreshCamera(scene);
+            request = _session.BeginRefresh();
+            _entryRefresh = null;
+            InstallRefreshedEntry(entry, map, refresh);
+            installed = true;
+            return scene is null
+                ? MapPresentation is not null
+                : await EnsureSceneAsync(request, token, scene, camera);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested || _disposed || request != _session.Request)
+        {
+            return false;
+        }
+        catch (Exception failure)
+        {
+            if (!_disposed && _session.IsCurrent(request, source.CurrentGeneration) &&
+                (installed || ReferenceEquals(_entryRefresh, refresh)))
+            {
+                SetViewStatus(_session.View, "World.LoadFailed", WorldCatalogFilter.GetEntryName(entry), failure.Message);
+            }
+
+            return false;
+        }
+        finally
+        {
+            if (!installed && !ReferenceEquals(refresh, _entryCancellation))
+            {
+                if (ReferenceEquals(_entryRefresh, refresh))
+                {
+                    _entryRefresh = null;
+                }
+
+                callerRegistration.Dispose();
+                refresh.Dispose();
+            }
+        }
+    }
+
+    private bool IsCurrentRefresh(IWorldDocumentSource source, long request, CancellationTokenSource refresh) =>
+        !_disposed && ReferenceEquals(_source, source) && ReferenceEquals(_entryRefresh, refresh) &&
+        !refresh.IsCancellationRequested && _session.IsCurrent(request, source.CurrentGeneration);
+
+    private void CancelEntryRefresh()
+    {
+        var pending = _entryRefresh;
+        _entryRefresh = null;
+        pending?.Cancel();
+    }
+
+    private void InstallRefreshedEntry(WorldEntry entry, WorldMapPresentation? map, CancellationTokenSource refresh)
+    {
+        _retiring = true;
+        try
+        {
+            Retire(ref _entryCancellation);
+            _entryCancellation = refresh;
+            _entryLoad = null;
+            _sceneLoad = null;
+            _sceneRequested = false;
+            _refreshedCamera = null;
+            ScenePresentation = null;
+            _sceneWarning = null;
+            _viewStatuses.Clear();
+            _inspectionContent = null;
+            _sceneInspection.Present(null, null, null, false, _strings, CancellationToken.None);
+            if (map is not null)
+            {
+                InstallMap(entry, map, refresh.Token, refreshView: true);
+            }
+        }
+        finally
+        {
+            _retiring = false;
+        }
+
+        SetLoading(false);
+        UpdateView();
+    }
+
+    private CameraNavigationState? CaptureRefreshCamera(WorldScenePresentation? next)
+    {
+        if (next is null || ScenePresentation is not { } previous ||
+            !previous.Document.Coordinates.HasSameFrame(next.Document.Coordinates) ||
+            previous.Document.WorldUp != next.Document.WorldUp || !previous.Document.Units.Equals(next.Document.Units))
+        {
+            return null;
+        }
+
+        if (_refreshedCamera is { } pending && ReferenceEquals(pending.Presentation, previous))
+        {
+            return pending.Camera;
+        }
+
+        return Scene is { } presenter && ReferenceEquals(presenter.Presentation, previous)
+            ? presenter.CaptureCamera()
+            : null;
     }
 
     /// <summary>Waits for the retained entry rather than resetting a live map, camera or in-flight load.</summary>
@@ -1083,7 +1271,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     }
 
     /// <summary>Shares one scene preparation between entry opening and view changes in the same lifetime.</summary>
-    private Task<bool> EnsureSceneAsync(long request, CancellationToken token)
+    private Task<bool> EnsureSceneAsync(long request, CancellationToken token,
+        WorldScenePresentation? refreshedScene = null, CameraNavigationState? refreshedCamera = null)
     {
         if (!IsEntryCurrent(request, token))
         {
@@ -1106,7 +1295,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             return Task.FromResult(Scene is { IsReady: true });
         }
 
-        _sceneLoad = Track(LoadSceneAsync(request, token));
+        _sceneLoad = Track(LoadSceneAsync(request, token, refreshedScene, refreshedCamera));
         return _sceneLoad;
     }
 
@@ -1114,21 +1303,30 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <param name="entry">The open entry.</param>
     /// <param name="presentation">The loaded map.</param>
     /// <param name="token">The entry lifetime, which also retires the map document.</param>
+    /// <param name="refreshView">Whether to keep the viewport when the old and new maps share a frame.</param>
     /// <exception cref="InvalidDataException">The source returned the map of another entry.</exception>
-    private void InstallMap(WorldEntry entry, WorldMapPresentation presentation, CancellationToken token)
+    private void InstallMap(WorldEntry entry, WorldMapPresentation presentation, CancellationToken token,
+        bool refreshView = false)
     {
-        if (!string.Equals(presentation.Entry.Id, entry.Id, StringComparison.Ordinal) ||
-            presentation.Entry.SourceGeneration != entry.SourceGeneration)
-        {
-            throw new InvalidDataException("The world source returned the map of another entry.");
-        }
+        RequirePresentationEntry(entry, presentation.Entry, "map");
+        var previous = MapPresentation?.Document;
+        var preserve = refreshView && previous is not null &&
+            previous.Coordinates.HasSameFrame(presentation.Document.Coordinates);
+        var view = preserve ? Map.ViewState : null;
 
         MapPresentation = presentation;
         _markers = null;
         Map.ViewOptions = presentation.ViewOptions ?? _mapOptions;
-        Map.SetDocument(presentation.Document, presentation.ResolveInspection(), presentation.Describe, false, token);
+        Map.SetDocument(presentation.Document, presentation.ResolveInspection(), presentation.Describe, preserve, token);
         Map.SetHoverDescriber(presentation.DescribeHover);
-        if (entry.DefaultFrame is { } frame)
+        if (view is not null)
+        {
+            if (!ReferenceEquals(previous!.Domain, presentation.Document.Domain))
+            {
+                Map.TrySetView(view.Center, view.Scale);
+            }
+        }
+        else if (entry.DefaultFrame is { } frame)
         {
             Map.FrameArea(frame);
         }
@@ -1137,11 +1335,23 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         ApplyMapSelection();
     }
 
+    private static void RequirePresentationEntry(WorldEntry entry, WorldEntry presented, string view)
+    {
+        if (!string.Equals(presented.Id, entry.Id, StringComparison.Ordinal) ||
+            presented.SourceGeneration != entry.SourceGeneration)
+        {
+            throw new InvalidDataException($"The world source returned the {view} of another entry.");
+        }
+    }
+
     /// <summary>Loads the open entry's scene once and shows it through the presenter the factory supplies.</summary>
     /// <param name="request">The entry request.</param>
     /// <param name="token">The entry lifetime.</param>
+    /// <param name="refreshedScene">The already loaded scene of a refresh, if any.</param>
+    /// <param name="refreshedCamera">The camera captured for a compatible refreshed scene.</param>
     /// <returns>Whether the scene is shown.</returns>
-    private async Task<bool> LoadSceneAsync(long request, CancellationToken token)
+    private async Task<bool> LoadSceneAsync(long request, CancellationToken token,
+        WorldScenePresentation? refreshedScene, CameraNavigationState? refreshedCamera)
     {
         if (_session.Entry is not { } entry || _source is not { } source || _sceneRequested)
         {
@@ -1157,7 +1367,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             SetViewStatus(WorldCapabilities.Scene3D, "World.SceneLoading", name);
             SetLoading(true);
-            var presentation = await Task.Run(() => source.LoadSceneAsync(entry, token).AsTask(), token);
+            var presentation = refreshedScene ?? await Task.Run(() => source.LoadSceneAsync(entry, token).AsTask(), token);
             if (!IsEntryCurrent(request, token))
             {
                 return false;
@@ -1171,13 +1381,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
                 return false;
             }
 
-            if (!string.Equals(presentation.Entry.Id, entry.Id, StringComparison.Ordinal) ||
-                presentation.Entry.SourceGeneration != entry.SourceGeneration)
-            {
-                throw new InvalidDataException("The world source returned the scene of another entry.");
-            }
+            RequirePresentationEntry(entry, presentation.Entry, "scene");
 
             ScenePresentation = presentation;
+            // Keep the captured pose available to a newer refresh even while the presenter is replacing its scene.
+            _refreshedCamera = refreshedCamera is { } replacement ? (presentation, replacement, false) : null;
             if (AdoptPresenter(presentation) is not { } presenter)
             {
                 _sceneRequested = false;
@@ -1205,6 +1413,12 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _sceneWarning = null;
             ShowSceneWarnings(presenter);
             prepared = true;
+            if (refreshedCamera is { } camera)
+            {
+                _refreshedCamera = (presentation, camera, true);
+                ApplyRefreshCamera(presenter);
+            }
+
             ApplySceneFocus();
             return true;
         }
@@ -1446,6 +1660,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             }
             else if (scene.IsReady)
             {
+                ApplyRefreshCamera(scene);
                 ApplySceneFocus();
             }
         }
@@ -1455,6 +1670,20 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             ShowSceneWarnings(scene);
         }
+    }
+
+    private void ApplyRefreshCamera(IWorldScenePresenter scene)
+    {
+        if (!scene.IsReady || _refreshedCamera is not { Bound: true } pending ||
+            !ReferenceEquals(pending.Presentation, ScenePresentation) ||
+            !ReferenceEquals(pending.Presentation, scene.Presentation))
+        {
+            return;
+        }
+
+        // Applying a camera can raise StateChanged synchronously.
+        _refreshedCamera = null;
+        scene.TryApplyCamera(pending.Camera);
     }
 
     /// <summary>Presents the 3D selection in the inspection card and publishes it.</summary>
@@ -1963,6 +2192,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _retiring = true;
         try
         {
+            CancelEntryRefresh();
+            _refreshedCamera = null;
             _focusCoverOnSettle = null;
             _sceneCover.SetCover(null);
             _sceneCover.SetCoverVisible(false);
@@ -2118,6 +2349,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _localization = null;
         try
         {
+            CancelEntryRefresh();
             Retire(ref _entryCancellation);
             Retire(ref _sourceCancellation);
         }

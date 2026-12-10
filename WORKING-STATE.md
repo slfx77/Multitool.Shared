@@ -873,7 +873,7 @@ The [owner's December 10 notes and revised boards](TestOutput/foundation-handoff
 
 - Maps retain Bethesda's single right sidebar and its existing settings and exports. AWE and Neversoft check their existing map and render controls. Oregon Trail checks an unobstructed map and scrubber at half width, selectable landmark, crossing and hunting details, legible overlays, transparent wagon art and complete animal frames.
 - Records and Dialogue retain working links into records and resources. Native Dialogue checks include visible result scripts, ordinary table sorting for Fargoth, and comparison with the original game. `SeventySix.esm` and `Starfield.esm` are present on the local D: installs. Reader support still requires evidence.
-- The [hosted Concepts review](https://claude.ai/artifact/5gjr2QUaGLDf3gE9aWXogt) is the remote review destination. The checked browser reached its sign-in prompt. Unused Content remains a proposal pending the owner's choice of Shared-first or Bethesda-first implementation.
+- Use the [private ChatGPT Concepts review](https://multitool-concept-review.shadyrice1024.chatgpt.site) for the boards and per-update notes. The live Site was active and its feedback table contained zero rows when checked December 10. Read the separate [Claude Concepts review](https://claude.ai/artifact/5gjr2QUaGLDf3gE9aWXogt) for feedback posted there. The checked browser reached Claude's sign-in prompt. Post running-build captures to each app's existing review page. Unused Content remains a proposal pending the owner's choice of Shared-first or Bethesda-first implementation.
 
 ### December 10 integration evidence
 

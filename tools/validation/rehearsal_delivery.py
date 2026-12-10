@@ -1098,12 +1098,15 @@ def command_windows_source(arguments) -> int:
         evidence["action"] = "the folder was already there: checked, nothing written into it"
     findings = verify_build_tree(root, rows, blobs)
     # The preflight reads the SDK each tree selects with `dotnet --version` in the checkout: that stands for the build
-    # folder only if the checkout's global.json is the committed one the folder holds.
+    # folder only if both selectors match. Git may give the checkout CRLF while the archive retains the LF blob.
     selector = next((row for row in rows if row["path"] == "global.json" and row.get("blob")), None)
     checkout_selector = Path(tree) / "global.json"
     if selector is None:
         findings.append("the archive holds no global.json at its root: nothing pins the SDK of the build folder")
-    elif not checkout_selector.is_file() or file_blob_id(checkout_selector) != selector["blob"]:
+    elif not checkout_selector.is_file() or (
+        file_blob_id(checkout_selector) != selector["blob"]
+        and git_blob_id(checkout_selector.read_bytes().replace(b"\r\n", b"\n")) != selector["blob"]
+    ):
         findings.append("global.json of the checkout is not the committed one: the preflight's SDK check does not stand "
                         "for the build folder")
     if findings:

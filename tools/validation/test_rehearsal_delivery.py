@@ -633,6 +633,20 @@ class WindowsSourceTests(unittest.TestCase):
         self.assertEqual([Path(item["written"]).name for item in evidence["archives"]],
                          [f"NeversoftMultitool-{self.head[:8]}.tar.gz", f"NeversoftMultitool-{self.head[:8]}.shared-{self.shared[:8]}.tar.gz"])
 
+    def test_checkout_sdk_selector_allows_crlf_but_refuses_a_changed_sdk(self):
+        selector = self.tree / "global.json"
+        original = self.APP_FILES["global.json"]
+        selector.write_bytes(original.replace(b"\n", b"\r\n"))
+        code, evidence, printed = self.windows_source("a1")
+        self.assertEqual((code, evidence["failures"]), (0, []), printed)
+        self.assertEqual((self.root / "global.json").read_bytes(), original)
+
+        selector.write_bytes(selector.read_bytes().replace(b"10.0.401", b"10.0.404"))
+        code, evidence, _ = self.windows_source("a2")
+        self.assertEqual(code, 1)
+        self.assertIn("global.json of the checkout is not the committed one", evidence["failures"][0])
+        self.assertEqual((self.root / "global.json").read_bytes(), original)
+
     def test_a_folder_already_there_is_checked_and_never_rewritten(self):
         self.assertEqual(self.windows_source("a1")[0], 0)
         (self.root / "src" / "obj").mkdir()

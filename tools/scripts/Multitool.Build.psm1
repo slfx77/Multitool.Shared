@@ -665,6 +665,29 @@ function Get-MultitoolOwnedCompiler {
         Where-Object { $_.CommandLine -match 'VBCSCompiler\.(dll|exe)' -and $_.CommandLine -match $pipePattern }
 }
 
+function Get-MultitoolCompilerShutdownCommand {
+    <# .SYNOPSIS Resolves an observed server's compiler DLL and the host that can load its SDK runtime. #>
+    param([Parameter(Mandatory)]$Server)
+    $compiler = $null
+    $dotnetHost = $Server.ExecutablePath
+    if ($Server.Name -eq 'VBCSCompiler.exe' -and $dotnetHost) {
+        $compiler = [IO.Path]::ChangeExtension($dotnetHost, '.dll')
+        $compilerDirectory = [IO.Path]::GetDirectoryName($compiler)
+        $dotnetHost = [IO.Path]::GetFullPath((Join-Path $compilerDirectory '../../../../dotnet.exe'))
+    }
+    elseif ($Server.Name -eq 'dotnet.exe' -and
+        $Server.CommandLine -match '(?:"([^"]*VBCSCompiler\.dll)"|(\S*VBCSCompiler\.dll))') {
+        $compiler = if ($Matches[1]) { $Matches[1] } else { $Matches[2] }
+    }
+    if (-not $compiler -or -not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
+        throw 'The owned compiler executable could not be identified for targeted shutdown.'
+    }
+    if (-not $dotnetHost -or -not (Test-Path -LiteralPath $dotnetHost -PathType Leaf)) {
+        throw 'The owned compiler SDK host could not be identified for targeted shutdown.'
+    }
+    return [pscustomobject]@{ Host = $dotnetHost; Compiler = $compiler }
+}
+
 function Stop-MultitoolOwnedCompiler {
     <# .SYNOPSIS Requests shutdown of this checkout's idle pipe while its exclusive lease is held. #>
     param([Parameter(Mandatory)]$Lease, [Parameter(Mandatory)][string]$Pipe)
@@ -672,15 +695,9 @@ function Stop-MultitoolOwnedCompiler {
         throw 'Compiler retirement requires the matching live checkout lease.'
     }
     foreach ($server in @(Get-MultitoolOwnedCompiler $Pipe)) {
-        $compiler = $null
-        if ($server.Name -eq 'VBCSCompiler.exe') { $compiler = [IO.Path]::ChangeExtension($server.ExecutablePath, '.dll') }
-        elseif ($server.CommandLine -match '(?:"([^"]*VBCSCompiler\.dll)"|(\S*VBCSCompiler\.dll))') {
-            $compiler = if ($Matches[1]) { $Matches[1] } else { $Matches[2] }
-        }
-        if (-not $compiler -or -not (Test-Path -LiteralPath $compiler)) {
-            throw 'The owned compiler executable could not be identified for targeted shutdown.'
-        }
-        & dotnet exec $compiler "-pipename:$Pipe" '-shutdown' | Out-Host
+        $shutdown = Get-MultitoolCompilerShutdownCommand $server
+        # The next build can select an SDK whose runtime cannot load this server's compiler DLL.
+        & $shutdown.Host exec $shutdown.Compiler "-pipename:$Pipe" '-shutdown' | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Owned compiler shutdown failed with exit $LASTEXITCODE." }
     }
 }

@@ -1126,6 +1126,36 @@ class BuildCoordinationTests(unittest.TestCase):
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_targeted_retirement_selects_the_compiler_servers_sdk_host(self):
+        """Rotating to a different SDK must still launch the old SDK's shutdown client with its own host."""
+        result = self.invoke(r"""
+            & (Get-Module Multitool.Build) {
+                $previous = Join-Path $env:TEST_BUILD_ROOT 'previous dotnet'
+                $compilerDirectory = Join-Path $previous 'sdk/10.0.404/Roslyn/bincore'
+                [void][IO.Directory]::CreateDirectory($compilerDirectory)
+                $expectedHost = Join-Path $previous 'dotnet.exe'
+                $expectedCompiler = Join-Path $compilerDirectory 'VBCSCompiler.dll'
+                $appHost = Join-Path $compilerDirectory 'VBCSCompiler.exe'
+                [IO.File]::WriteAllBytes($expectedHost, [byte[]]@())
+                [IO.File]::WriteAllBytes($expectedCompiler, [byte[]]@())
+                foreach ($server in @(
+                    [pscustomobject]@{ Name='dotnet.exe'; ExecutablePath=$expectedHost;
+                        CommandLine="`"$expectedHost`" `"$expectedCompiler`" -pipename:fake" },
+                    [pscustomobject]@{ Name='VBCSCompiler.exe'; ExecutablePath=$appHost }
+                )) {
+                    $command = Get-MultitoolCompilerShutdownCommand $server
+                    if ($command.Host -ne $expectedHost -or $command.Compiler -ne $expectedCompiler) {
+                        throw "Did not resolve the server's previous SDK from $($server.Name)."
+                    }
+                }
+                $unknown = [pscustomobject]@{ Name='dotnet.exe'; ExecutablePath='';
+                    CommandLine="dotnet `"$expectedCompiler`" -pipename:fake" }
+                try { Get-MultitoolCompilerShutdownCommand $unknown; throw 'Accepted an unidentified SDK host' }
+                catch { if ($_.Exception.Message -notlike '*SDK host could not be identified*') { throw } }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_failed_targeted_retirement_does_not_publish_new_policy(self):
         """An old server cannot become trusted by writing metadata after its retirement failed."""
         result = self.invoke("""

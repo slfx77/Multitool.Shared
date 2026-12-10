@@ -2,6 +2,7 @@
 // Owned BMT adaptation; see NOTICE.md in this folder for source provenance.
 
 using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
@@ -30,6 +31,10 @@ internal abstract class AssetTreeBinding
     /// <summary>The files the source's filter shows.</summary>
     internal abstract int ShownFileCount { get; }
 
+    /// <summary>The source's localized count line, if supplied.</summary>
+    /// <param name="strings">The pane's display catalog.</param>
+    internal abstract string? CountLine(IStringCatalog strings);
+
     /// <summary>Whether a node belongs to the source's current opening and tree.</summary>
     /// <param name="node">A row's node.</param>
     /// <returns>False for a node of another type or opening, or one the source has dropped.</returns>
@@ -54,6 +59,10 @@ internal abstract class AssetTreeBinding
     /// <param name="node">A node of this tree.</param>
     /// <returns>The name.</returns>
     internal abstract string Name(object node);
+
+    /// <summary>The secondary text and the additional spoken text of a current node.</summary>
+    /// <param name="node">A node of this tree.</param>
+    internal abstract (string? Detail, string? SpokenDetail) Details(object node);
 
     /// <summary>Whether a row's check is enabled.</summary>
     /// <param name="node">A node whose row is being made.</param>
@@ -124,6 +133,9 @@ internal sealed class AssetTreeBinding<TNode> : AssetTreeBinding where TNode : c
     internal override int ShownFileCount => _source.ShownFileCount;
 
     /// <inheritdoc />
+    internal override string? CountLine(IStringCatalog strings) => _source.CountLine(strings);
+
+    /// <inheritdoc />
     internal override bool Contains(object node)
     {
         return !_detached && node is TNode typed && _source.Contains(typed);
@@ -151,6 +163,13 @@ internal sealed class AssetTreeBinding<TNode> : AssetTreeBinding where TNode : c
     internal override string Name(object node)
     {
         return _source.Name(Typed(node));
+    }
+
+    /// <inheritdoc />
+    internal override (string? Detail, string? SpokenDetail) Details(object node)
+    {
+        var typed = Typed(node);
+        return (_source.Detail(typed), _source.SpokenDetail(typed));
     }
 
     /// <inheritdoc />

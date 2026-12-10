@@ -313,7 +313,7 @@ public sealed partial class AssetTreePane : UserControl
             catalog => catalog.GetString(TreeKey));
     }
 
-    /// <summary>Shows the source label and the file count ("shown of total" under a filter), or no source.</summary>
+    /// <summary>Shows the source label and its custom count or file counts, or the no-source message.</summary>
     private void UpdateStatus()
     {
         if (_binding is not { } binding)
@@ -328,7 +328,7 @@ public sealed partial class AssetTreePane : UserControl
         var shownFileCount = binding.ShownFileCount;
         AssetTreeCommands.SetDisplay(_localization, AssetTreeSourceText, TextBlock.TextProperty, binding.SourceLabel);
         AssetTreeCommands.BindShared(_localization, AssetTreeStatusText, TextBlock.TextProperty,
-            catalog => BrowserTreeStatus.Line(catalog, fileCount, shownFileCount));
+            catalog => binding.CountLine(catalog) ?? BrowserTreeStatus.Line(catalog, fileCount, shownFileCount));
     }
 
     /// <summary>Stops following the old source's checks, then clears the selection silently and every row.</summary>

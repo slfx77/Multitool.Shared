@@ -31,7 +31,7 @@
             <TreeView.ItemTemplate>
                 <DataTemplate x:DataType="TreeViewNode">
                     <Grid ColumnSpacing="8" VerticalAlignment="Center"
-                          AutomationProperties.Name="{x:Bind ((browsing:AssetTreeRow)Content).Name}">
+                          AutomationProperties.Name="{x:Bind ((browsing:AssetTreeRow)Content).AccessibleName, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -42,9 +42,12 @@
                                   IsEnabled="{x:Bind ((browsing:AssetTreeRow)Content).IsCheckable}"
                                   AutomationProperties.Name="{x:Bind ((browsing:AssetTreeRow)Content).Name}"
                                   Padding="0" MinWidth="0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind ((browsing:AssetTreeRow)Content).Name}"
-                                   VerticalAlignment="Center" TextLineBounds="Tight" FontSize="12"
-                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" TextLineBounds="Tight" FontSize="12"
+                                   TextTrimming="CharacterEllipsis">
+                            <Run Text="{x:Bind ((browsing:AssetTreeRow)Content).Name}" />
+                            <Run Text="{x:Bind ((browsing:AssetTreeRow)Content).DetailText, Mode=OneWay}"
+                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </TextBlock>
                     </Grid>
                 </DataTemplate>
             </TreeView.ItemTemplate>

@@ -74,7 +74,7 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         _view = new ItemTableViewState(settings, options.SettingsKey, ApplyKeptView);
         _checks = new ItemTableCheckCells<TRow>(Projection, options.CheckAll, styles, localization, prefix);
         _expansion = new ItemTableExpansion<TRow>(Projection, localization);
-        var tree = new ItemTableTreeCells<TRow>(options, styles, _checks, localization, prefix, _expansion.Toggle);
+        var tree = new ItemTableTreeCells<TRow>(rows, options, styles, _checks, localization, prefix, _expansion.Toggle);
         _header = new ItemTableHeader<TRow>(styles, localization, _checks, ToggleSort, prefix);
         _columns = new ItemTableColumns<TRow>(_header.Strip, localization, _view.WidthChosen);
         _factory = new ItemTableRowFactory<TRow>(styles, templates, _checks, tree, prefix);

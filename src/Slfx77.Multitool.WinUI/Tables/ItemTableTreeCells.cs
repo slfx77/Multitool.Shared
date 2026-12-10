@@ -33,21 +33,24 @@ internal sealed class ItemTableTreeCells<TRow> where TRow : class
     private readonly bool _hasChecks;
     private readonly LocalizationController _localization;
     private readonly string _prefix;
+    private readonly ITableRows<TRow> _rows;
     private readonly ItemTableStyles _styles;
     private readonly Action<TableRow<TRow>> _toggle;
     private double? _checkWidth;
     private double? _expanderWidth;
 
     /// <summary>Creates the shape cells of one binding.</summary>
+    /// <param name="rows">The source of section details.</param>
     /// <param name="options">The table's options: its expansion and whether it has checks.</param>
     /// <param name="styles">The table's look.</param>
     /// <param name="checks">The check cells, which supply a section header's check box.</param>
     /// <param name="localization">The window's localization.</param>
     /// <param name="prefix">The table's automation identity.</param>
     /// <param name="toggle">Expands a collapsed row or collapses an expanded one.</param>
-    internal ItemTableTreeCells(TableOptions options, ItemTableStyles styles, ItemTableCheckCells<TRow> checks,
-        LocalizationController localization, string prefix, Action<TableRow<TRow>> toggle)
+    internal ItemTableTreeCells(ITableRows<TRow> rows, TableOptions options, ItemTableStyles styles,
+        ItemTableCheckCells<TRow> checks, LocalizationController localization, string prefix, Action<TableRow<TRow>> toggle)
     {
+        _rows = rows;
         _expansion = options.Expansion;
         _hasChecks = options.Checks != TableCheckMode.None;
         _styles = styles;
@@ -176,22 +179,26 @@ internal sealed class ItemTableTreeCells<TRow> where TRow : class
 
         var glyph = new FontIcon { Style = _styles.ChevronGlyph, Glyph = CollapsedGlyph };
         var title = new TextBlock { Style = _styles.GroupTitle };
+        var detail = new TextBlock { Style = _styles.Cell, MaxLines = 1, Visibility = Visibility.Collapsed };
+        var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        labels.Children.Add(title);
+        labels.Children.Add(detail);
         var content = new Grid { ColumnSpacing = 8 };
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        Grid.SetColumn(title, 1);
+        Grid.SetColumn(labels, 1);
         content.Children.Add(glyph);
-        content.Children.Add(title);
+        content.Children.Add(labels);
         var button = new Button { Style = _styles.GroupHeaderButton, Content = content };
         AutomationProperties.SetAutomationId(button, _prefix + ".GroupHeader");
         button.Click += Toggle_Click;
         Grid.SetColumn(button, 1);
         header.Children.Add(button);
-        header.Tag = new GroupHeader(check, button, glyph, title);
+        header.Tag = new GroupHeader(check, button, glyph, title, detail);
         return header;
     }
 
-    /// <summary>Shows a section header row: its check, title, chevron and tooltip.</summary>
+    /// <summary>Shows a section header row: its check, title, detail, chevron and tooltip.</summary>
     /// <param name="cell">A cell from <see cref="CreateHeader" />; any other cell is left alone.</param>
     /// <param name="row">The shown header row.</param>
     /// <param name="name">The section's title: the naming column's text for the row.</param>
@@ -209,9 +216,13 @@ internal sealed class ItemTableTreeCells<TRow> where TRow : class
         }
 
         parts.Title.Text = name;
+        var detail = _rows.GroupDetail(row.Item);
+        var hasDetail = !string.IsNullOrWhiteSpace(detail);
+        parts.Detail.Text = detail ?? string.Empty;
+        parts.Detail.Visibility = hasDetail ? Visibility.Visible : Visibility.Collapsed;
         parts.Glyph.Glyph = row.IsExpanded ? ExpandedGlyph : CollapsedGlyph;
         parts.Glyph.Visibility = row.CanExpand ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName(parts.Button, name);
+        AutomationProperties.SetName(parts.Button, hasDetail ? $"{name}, {detail}" : name);
         _localization.Bind(parts.Button, AutomationProperties.HelpTextProperty,
             row.IsExpanded ? "Table.Collapse" : "Table.Expand", name);
         if (tip is { Length: > 0 })
@@ -251,5 +262,6 @@ internal sealed class ItemTableTreeCells<TRow> where TRow : class
     /// <param name="Button">The button across the row.</param>
     /// <param name="Glyph">The chevron glyph.</param>
     /// <param name="Title">The section's title.</param>
-    private sealed record GroupHeader(Border? Check, Button Button, FontIcon Glyph, TextBlock Title);
+    /// <param name="Detail">The optional second line below the title.</param>
+    private sealed record GroupHeader(Border? Check, Button Button, FontIcon Glyph, TextBlock Title, TextBlock Detail);
 }

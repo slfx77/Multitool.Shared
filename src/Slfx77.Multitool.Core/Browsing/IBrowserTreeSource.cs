@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Localization;
+
 namespace Slfx77.Multitool.Core.Browsing;
 
 /// <summary>
@@ -39,6 +41,10 @@ public interface IBrowserTreeSource<TNode> where TNode : class
     ///     A different number makes the second status line read "shown of total".
     /// </summary>
     int ShownFileCount { get; }
+
+    /// <summary>A localized second status line, or null to use the standard file counts.</summary>
+    /// <param name="strings">The pane's display catalog.</param>
+    string? CountLine(IStringCatalog strings) => null;
 
     /// <summary>
     ///     The check owner of this opening, or null while the source offers no checks (not prepared yet, or retired).
@@ -93,6 +99,14 @@ public interface IBrowserTreeSource<TNode> where TNode : class
     /// <param name="node">A node of the tree.</param>
     /// <returns>The name.</returns>
     string Name(TNode node);
+
+    /// <summary>Optional secondary text shown after the name and included in the row's accessible name.</summary>
+    /// <param name="node">A listed node still in the source. The pane reads this again when it refreshes.</param>
+    string? Detail(TNode node) => null;
+
+    /// <summary>Optional additional text included only in the row's accessible name.</summary>
+    /// <param name="node">A listed node still in the source. The pane reads this again when it refreshes.</param>
+    string? SpokenDetail(TNode node) => null;
 
     /// <summary>Whether a node is a level the gallery lists, such as a folder; a file shows in its parent's.</summary>
     /// <param name="node">A node of the tree.</param>

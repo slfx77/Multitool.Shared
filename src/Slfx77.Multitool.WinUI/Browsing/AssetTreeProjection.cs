@@ -136,7 +136,7 @@ internal sealed class AssetTreeProjection
 
     /// <summary>
     ///     Re-lists every row that is open or lists children, and gives each other row the expander the source answers
-    ///     now. The pane restores the selection afterwards.
+    ///     now. Updates the details of retained rows. The pane restores the selection afterwards.
     /// </summary>
     internal void Reproject()
     {
@@ -160,6 +160,11 @@ internal sealed class AssetTreeProjection
             else
             {
                 item.HasUnrealizedChildren = binding.HasChildren(node);
+            }
+
+            if (item.Content is AssetTreeRow row && binding.Contains(node))
+            {
+                row.RefreshDetails();
             }
         }
     }

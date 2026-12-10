@@ -40,6 +40,10 @@ public interface ITableRows<TRow> where TRow : class
     /// <returns>The status, or null.</returns>
     TableStatus? Status(TRow row);
 
+    /// <summary>Optional second line under a section header in a table using <see cref="TableExpansion.Groups" />.</summary>
+    /// <param name="row">The section's header row.</param>
+    string? GroupDetail(TRow row) => null;
+
     /// <summary>Raised on the presentation thread after the roots or any row's children changed.</summary>
     event EventHandler? RowsChanged;
 }

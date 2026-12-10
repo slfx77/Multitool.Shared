@@ -11,12 +11,14 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 /// </summary>
 /// <remarks>
 ///     The pane creates a row the first time it lists a node and keeps it while the source stays bound, so a row hidden
-///     by a filter and shown again keeps its expansion; a row whose node the source drops is released. Only the check
-///     state changes; the pane updates it on the UI thread from the check owner's notifications.
+///     by a filter and shown again keeps its expansion; a row whose node the source drops is released. The pane updates
+///     details on refresh and check state on the UI thread from the check owner's notifications.
 /// </remarks>
 [GeneratedWinRTExposedType]
 public sealed class AssetTreeRow : INotifyPropertyChanged
 {
+    private static readonly PropertyChangedEventArgs AccessibleNameChangedArgs = new(nameof(AccessibleName));
+    private static readonly PropertyChangedEventArgs DetailTextChangedArgs = new(nameof(DetailText));
     private static readonly PropertyChangedEventArgs IsCheckedChangedArgs = new(nameof(IsChecked));
 
     private bool? _isChecked;
@@ -32,8 +34,10 @@ public sealed class AssetTreeRow : INotifyPropertyChanged
         Binding = binding;
         Node = node;
         Name = name;
+        AccessibleName = name;
         IsCheckable = isCheckable;
         _isChecked = isChecked;
+        RefreshDetails();
     }
 
     /// <summary>The application's node, as its source listed it.</summary>
@@ -42,17 +46,55 @@ public sealed class AssetTreeRow : INotifyPropertyChanged
     /// <summary>The row's label and its check's accessible name.</summary>
     public string Name { get; }
 
+    /// <summary>The row's name, followed by any visible and spoken details.</summary>
+    public string AccessibleName { get; private set; }
+
+    /// <summary>The row's secondary text, with a space before it when present.</summary>
+    public string DetailText { get; private set; } = string.Empty;
+
     /// <summary>Whether the row's check is enabled.</summary>
     public bool IsCheckable { get; }
 
     /// <summary>The check owner's last committed state for the node; null means mixed.</summary>
     public bool? IsChecked => _isChecked;
 
-    /// <summary>Raised when <see cref="IsChecked" /> changes.</summary>
+    /// <summary>Raised when the row's details or check state change.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>The binding that listed the node; a row of an earlier binding is stale.</summary>
     internal AssetTreeBinding Binding { get; }
+
+    /// <summary>Reads the source's current descriptions while keeping the original row name.</summary>
+    internal void RefreshDetails()
+    {
+        var (detail, spokenDetail) = Binding.Details(Node);
+        var accessibleName = Name;
+        var detailText = string.Empty;
+        if (!string.IsNullOrWhiteSpace(detail))
+        {
+            accessibleName = $"{accessibleName}, {detail}";
+            detailText = $"  {detail}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(spokenDetail))
+        {
+            accessibleName = $"{accessibleName}, {spokenDetail}";
+        }
+
+        var detailChanged = DetailText != detailText;
+        var nameChanged = AccessibleName != accessibleName;
+        DetailText = detailText;
+        AccessibleName = accessibleName;
+        if (detailChanged)
+        {
+            PropertyChanged?.Invoke(this, DetailTextChangedArgs);
+        }
+
+        if (nameChanged)
+        {
+            PropertyChanged?.Invoke(this, AccessibleNameChangedArgs);
+        }
+    }
 
     /// <summary>Copies a committed check state without propagating it; the check owner did that.</summary>
     /// <param name="value">The committed state.</param>

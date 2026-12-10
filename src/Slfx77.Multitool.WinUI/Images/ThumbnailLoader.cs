@@ -198,8 +198,14 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     }
 
     /// <summary>Installs an asynchronous source producer and drains the previous source.</summary>
-    /// <remarks>The producer runs off the UI thread. Its returned work covers every access to the captured source.</remarks>
-    internal ValueTask BeginContentSessionAsync(
+    /// <param name="decode">Produces a fitted thumbnail and optional metadata for an exact reference.</param>
+    /// <param name="cancellationToken">The source snapshot's retirement token.</param>
+    /// <returns>Completion after any previous session drains. Opening the first session completes synchronously.</returns>
+    /// <remarks>
+    ///     Call on the owning UI thread. The producer runs off that thread and its returned work covers every access
+    ///     to the captured source. The producer must finish without waiting for UI dispatch or loader retirement.
+    /// </remarks>
+    public ValueTask BeginContentSessionAsync(
         Func<TReference, int, CancellationToken, ValueTask<ThumbnailContent?>> decode,
         CancellationToken cancellationToken = default)
     {

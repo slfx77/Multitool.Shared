@@ -203,13 +203,15 @@ public sealed class ThumbnailWaitingTests
         var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var testToken = TestContext.Current.CancellationToken;
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
-        await loader.BeginContentSessionAsync(async (_, _, token) =>
+        var opening = loader.BeginContentSessionAsync(async (_, _, token) =>
         {
             using var cancellation = token.Register(() => canceled.TrySetResult());
             entered.SetResult();
             await release.Task.WaitAsync(testToken);
             return Image();
         }, testToken);
+        Assert.True(opening.IsCompletedSuccessfully);
+        await opening;
 
         var item = Item(1);
         Task replacement;

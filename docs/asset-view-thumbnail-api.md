@@ -58,11 +58,20 @@ public interface IAssetThumbnailProvider<TAsset> where TAsset : notnull
 
 public interface IPreparedThumbnail : IAsyncDisposable
 {
-    ValueTask<AssetThumbnailResult> ProduceAsync(CancellationToken cancellationToken);
+    ThumbnailWorkClass WorkClass { get; }
+    ValueTask<ThumbnailAttempt> ProduceAsync(CancellationToken cancellationToken);
+}
+
+public enum ThumbnailWorkClass { Picture, Scene, Media }
+
+public abstract record ThumbnailAttempt
+{
+    public sealed record Completed(AssetThumbnailResult Result) : ThumbnailAttempt;
+    public sealed record Declined(DocumentText? Diagnostic) : ThumbnailAttempt;
 }
 ```
 
-Register providers against the opened source. A provider returns null from `TryPrepare` when it has no matching facet. An accepted plan captures the exact typed handle, recipe and source lease needed for its worker. For example, a mesh provider captures a scene factory and later calls `NativeSceneThumbnailProducer.GetAsync`; a texture provider hands its existing capped decoder the occurrence and pixel edge. The session owns the prepared plan and disposes it even when work is dropped before execution. A provider can use an async cache lookup inside the worker before acquiring the full scene.
+Register providers against the opened source. A provider returns null from `TryPrepare` when it has no matching facet. An accepted plan captures the exact typed handle, recipe and source lease needed for its worker. For example, a mesh provider captures a scene factory and later calls `NativeSceneThumbnailProducer.GetAsync`; a texture provider hands its existing capped decoder the occurrence and pixel edge. The session owns the prepared plan and disposes it even when work is dropped before execution. The plan declares its work class for admission. A provider can use an async cache lookup inside the worker before acquiring the full scene. It can decline its facet after reading the source. The caller receives a terminal result when an eligible producer finishes or the ordered candidates run out.
 
 ## How each thumbnail is made
 
@@ -82,7 +91,7 @@ Register providers against the opened source. A provider returns null from `TryP
 
 1. **Capture.** On the source owner's thread, capture the occurrence, immutable provider inputs and a short-lived source lease. Use the app's classification and explicit role to choose candidate producers. This step performs no file I/O. A path-only legacy reference is valid only where its source can resolve it unambiguously.
 2. **Schedule.** Admit work through the existing bounded scheduler. Visible tiles take priority over nearby prefetch. Preserve separate admission for expensive GPU or video jobs so scrolling past a mesh cannot stall ordinary textures. The caller can release interest when a tile leaves the viewport.
-3. **Resolve.** A provider prepares a cheap recipe and produces artwork on its assigned worker. For Auto, an unclaimed facet can fall through to the next advertised one. An explicit Portrait or Level request can fall back to its own glyph. A corrupt selected stream retains its error. A PSX level should never silently acquire an unrelated texture's thumbnail.
+3. **Resolve.** A provider prepares a cheap recipe and produces artwork on its assigned worker. For Auto, an unclaimed or declined candidate can fall through to the next authorized facet of the same occurrence. A texture-only PSX can decline in the scene lane and try the picture lane at the tile’s current priority. The source can authorize that same route after a compound model scan fails when picture data is advertised. Release the old lane before queuing the next one. A model-only failure or corrupt claimed picture completes with its diagnostic. Preserve the first meaningful diagnostic when no candidate succeeds. An explicit Portrait or Level request stays on its requested role and can return its own glyph.
 4. **Cache.** In memory, scope results to the exact source session, occurrence, rendition and size. A disk key includes stable source and occurrence identity, actual primary and companion content, requested dimensions and every pixel-affecting recipe input. Examples include palette, pose, equipment, camera, renderer revision and poster position. A provider without a complete key still produces an uncached result. Persist successful verified artwork only. Disk failure leaves decoding available.
 5. **Deliver.** The worker returns a result independently of the UI dispatcher. On the UI thread, verify the session, tile realization, exact binding, role and size again before assigning a bitmap. A recycled row or an earlier DPI request can finish late. Discard its result for that tile. Release request resources on success, failure and cancellation. Retiring a source cancels and drains outstanding work before disposing the provider or its leases.
 
@@ -122,4 +131,4 @@ Reuse the Shared shell's 224-DIP labeled pane, 48-DIP compact rail and hamburger
 
 Use the prototype's 1440, 1000 and 761 DIP transitions as starting values for native measurement. Apply the shell transition to the window's effective client width. Decide whether the tree docks from the width left for Assets after the shell, its splitters and measured pane minima. At the 1280 × 1440 snap, the expected native layout is rail, tree, browser and Preview at 100% and an on-demand tree beside browser and Preview at 150%. At 2560 × 1440, the labeled rail and docked tree should fit at both scales. At the narrowest width, keep the title-area hamburger and use one workspace pane at a time. Repeat against the real WinUI client area on each side of the transitions before settling the numbers. [Shared shell](../src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml)
 
-The first native gate uses three checked items and a fourth previewed item through Gallery, Details, the file-tree toggle, and the four width and scale combinations. The first producer gate uses same-named occurrences, a recycled tile during capture, a DPI and recipe change during a warm hit, two cancelable waiters, and a corrupt input with readable metadata, and an ordinary picture completing while a model is held. The Neversoft baseline passed all 64 focused browser cases. The current boards are design references.
+The first native gate uses three checked items and a fourth previewed item through Gallery, Details, the file-tree toggle, and the four width and scale combinations. The first producer gate uses same-named occurrences, a recycled tile during capture, a DPI and recipe change during a warm hit, two cancelable waiters, a corrupt input with readable metadata, and an ordinary picture completing while a model is held. The Neversoft baseline passed all 64 focused browser cases. The current boards are design references.

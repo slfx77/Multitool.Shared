@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: 0BSD -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Records.RecordBrowserView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing"
+    xmlns:records="using:Slfx77.Multitool.WinUI.Records"
+    xmlns:tables="using:Slfx77.Multitool.WinUI.Tables"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" MinWidth="250" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="3*" MinWidth="260" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Style="{StaticResource MultitoolCardBorderStyle}" Padding="8">
+            <Grid RowSpacing="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <browsing:BrowserFilterToolbar x:Name="Toolbar"
+                                               SelectionCommandsVisible="False"
+                                               SortCommandVisible="True"
+                                               AutomationProperties.AutomationId="Records.Search" />
+                <tables:ItemTable x:Name="Records" Grid.Row="1"
+                                  AutomationProperties.AutomationId="Records.Browse" />
+                <TextBlock x:Name="SearchStatus" Grid.Row="2"
+                           AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="Records.SearchStatus" />
+            </Grid>
+        </Border>
+        <toolkit:GridSplitter Grid.Column="1" Style="{StaticResource MultitoolColumnSplitterStyle}" />
+        <Border Grid.Column="2" Style="{StaticResource MultitoolCardBorderStyle}" Padding="8">
+            <Grid RowSpacing="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <InfoBar x:Name="Failure" Severity="Error"
+                         AutomationProperties.AutomationId="Records.LoadError" />
+                <ContentPresenter x:Name="CommandSlot" Grid.Row="1" />
+                <records:RecordView x:Name="Details" Grid.Row="2"
+                                    AutomationProperties.AutomationId="Records.Details" />
+                <ContentPresenter x:Name="ExtraSlot" Grid.Row="3" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

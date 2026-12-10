@@ -50,6 +50,8 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGroup.cs" Link="Browsing/ThumbnailGroup.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/ThumbnailScaleState.cs" Link="Browsing/ThumbnailScaleState.cs" />
     <PackageReference Include="xunit.v3" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Layouts/LayoutPageWork.cs" Link="Layouts/LayoutPageWork.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordSelection.cs" Link="Records/RecordSelection.cs" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
   </ItemGroup>

@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Tables;
+
+namespace Slfx77.Multitool.Core.Dialogue.Lines;
+
+/// <summary>The Lines table's columns, search fields and options.</summary>
+public static class ConversationLinesColumns
+{
+    /// <summary>The number column's identity.</summary>
+    public const string NumberId = "number";
+
+    /// <summary>The line text column's identity; it names each row.</summary>
+    public const string LineId = "line";
+
+    /// <summary>The speaker column's identity.</summary>
+    public const string SpeakerId = "speaker";
+
+    /// <summary>The conditions column's identity.</summary>
+    public const string WhenId = "when";
+
+    /// <summary>The column's identity for what follows a line.</summary>
+    public const string ThenId = "then";
+
+    /// <summary>The voice status column's identity.</summary>
+    public const string VoiceId = "voice";
+
+    /// <summary>The shown id column's identity.</summary>
+    public const string IdId = "id";
+
+    /// <summary>The columns in display order: number, line, speaker, when, then, voice and the hidden id.</summary>
+    /// <param name="showSpeaker">Whether the speaker column is shown.</param>
+    /// <returns>A new list; the app may append its own columns that read row.Line.</returns>
+    public static IReadOnlyList<TableColumn<ConversationLinesRow>> Create(bool showSpeaker)
+    {
+        return new List<TableColumn<ConversationLinesRow>>
+        {
+            new(NumberId, ConversationLinesText.ColumnNumberKey, TableColumnKind.Number, row => row.Number)
+            {
+                Text = row => row.NumberText,
+                Width = 56
+            },
+            new(LineId, ConversationLinesText.ColumnLineKey, TableColumnKind.Text, row => row.Text)
+            {
+                Width = 1,
+                Star = true,
+                ToolTip = row => row.Detail
+            },
+            new(SpeakerId, ConversationLinesText.ColumnSpeakerKey, TableColumnKind.Text, row => row.Speaker)
+            {
+                Visible = showSpeaker
+            },
+            new(WhenId, ConversationLinesText.ColumnWhenKey, TableColumnKind.Text, row => row.When),
+            new(ThenId, ConversationLinesText.ColumnThenKey, TableColumnKind.Text, row => row.Then),
+            new(VoiceId, ConversationLinesText.ColumnVoiceKey, TableColumnKind.Status, row => row.Voice),
+            new(IdId, ConversationLinesText.ColumnIdKey, TableColumnKind.Text, row => row.Id)
+            {
+                Monospace = true,
+                Visible = false
+            }
+        };
+    }
+
+    /// <summary>Pass to TableProjection / ItemTable.Bind as searchFields: Text, Speaker, When, Then, Id.</summary>
+    /// <param name="row">A row of the table.</param>
+    /// <returns>The row's searchable texts; a missing one is null.</returns>
+    /// <exception cref="ArgumentNullException">The row is null.</exception>
+    public static IEnumerable<string?> SearchFields(ConversationLinesRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return [row.Text, row.Speaker, row.When, row.Then, row.Id];
+    }
+
+    /// <summary>
+    ///     The Lines table's options: no checks, topic groups, one selected row, stored order until the user sorts, and
+    ///     ties ordered by number.
+    /// </summary>
+    /// <param name="settingsKey">The name the table's view is kept under, or null to keep nothing.</param>
+    /// <returns>New options.</returns>
+    /// <exception cref="ArgumentException">The key is not a valid table settings key.</exception>
+    public static TableOptions Options(string? settingsKey)
+    {
+        return new TableOptions
+        {
+            Checks = TableCheckMode.None,
+            Expansion = TableExpansion.Groups,
+            Selection = TableSelection.One,
+            DefaultSort = TableSort.None,
+            TieBreakColumnId = NumberId,
+            SettingsKey = settingsKey
+        };
+    }
+}

@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Models/SceneGranny2NumericSamples.json" />
+    <EmbeddedResource Include="Dialogue/BlockedWords.txt" />
     <!-- Exercise the actual shared export caption factories and catalog routing without constructing native controls. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Operations/ExportStatusText.cs" Link="Operations/ExportStatusText.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Operations/ExportProgressSummary.cs" Link="Operations/ExportProgressSummary.cs" />

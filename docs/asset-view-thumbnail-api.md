@@ -19,7 +19,7 @@ The names below are proposed C# contracts. A session is opened for one source sn
 
 ```csharp
 public sealed record ThumbnailRequest<TAsset>(
-    TAsset Asset, ThumbnailRole Role, int PixelEdge) where TAsset : notnull;
+    TAsset Asset, ThumbnailRole Role, int PixelEdge, long RenditionRevision = 0) where TAsset : notnull;
 
 public enum ThumbnailRole { Auto, Image, Texture, VideoPoster, AudioArt,
     Waveform, Mesh, Level, Portrait }
@@ -35,7 +35,7 @@ var request = new ThumbnailRequest<AssetReference>(actorReference, ThumbnailRole
 var result = await session.RequestAsync(request, tileLifetime);
 ```
 
-`PixelEdge` is the positive bounding edge in **device pixels**. A 96-DIP tile on a 150% display asks for 144 pixels. Producers preserve aspect ratio. The caller uses the resulting dimensions. The request never takes a display label, export checkbox, window, file-system path as a substitute for identity, or a handle to the playing preview.
+`PixelEdge` is the positive bounding edge in **device pixels**. A 96-DIP tile on a 150% display asks for 144 pixels. Producers preserve aspect ratio. The caller uses the resulting dimensions. The rendition revision changes when a recipe setting such as actor pose or appearance changes in the current snapshot. The request never takes a display label, export checkbox, window, file-system path as a substitute for identity, or a handle to the playing preview.
 
 ### Result and fallback
 
@@ -58,20 +58,32 @@ public interface IAssetThumbnailProvider<TAsset> where TAsset : notnull
 
 public interface IPreparedThumbnail : IAsyncDisposable
 {
-    ThumbnailWorkClass WorkClass { get; }
+    ThumbnailAdmission Admission { get; }
     ValueTask<ThumbnailAttempt> ProduceAsync(CancellationToken cancellationToken);
 }
 
+public readonly record struct ThumbnailAdmission(
+    long SnapshotGeneration, AssetReference Occurrence, ThumbnailRole RequestedRole,
+    int PixelEdge, ThumbnailWorkClass WorkClass, string CandidateId, long RenditionRevision);
+
 public enum ThumbnailWorkClass { Picture, Scene, Media }
+public enum ThumbnailRetryPolicy { StableForRecipe, Retryable }
+public enum ThumbnailDeclineReason { FacetAbsent, MissingCompanion, ProbeFailed }
+
+public sealed record ThumbnailResolvedRecipe(
+    ThumbnailRole ActualRole, string RenditionId, ThumbnailCacheKey? PersistentKey);
 
 public abstract record ThumbnailAttempt
 {
-    public sealed record Completed(AssetThumbnailResult Result) : ThumbnailAttempt;
-    public sealed record Declined(DocumentText? Diagnostic) : ThumbnailAttempt;
+    public sealed record Completed(AssetThumbnailResult Result, ThumbnailResolvedRecipe? Recipe,
+        ThumbnailRetryPolicy RetryPolicy) : ThumbnailAttempt;
+
+    public sealed record Declined(ThumbnailDeclineReason Reason, DocumentText? Diagnostic,
+        ThumbnailRetryPolicy RetryPolicy) : ThumbnailAttempt;
 }
 ```
 
-Register providers against the opened source. A provider returns null from `TryPrepare` when it has no matching facet. An accepted plan captures the exact typed handle, recipe and source lease needed for its worker. For example, a mesh provider captures a scene factory and later calls `NativeSceneThumbnailProducer.GetAsync`; a texture provider hands its existing capped decoder the occurrence and pixel edge. The session owns the prepared plan and disposes it even when work is dropped before execution. The plan declares its work class for admission. A provider can use an async cache lookup inside the worker before acquiring the full scene. It can decline its facet after reading the source. The caller receives a terminal result when an eligible producer finishes or the ordered candidates run out.
+Register providers against the opened source. A provider returns null from `TryPrepare` when it has no matching facet. An accepted plan captures the exact typed handle, source snapshot and known recipe settings. It exposes the snapshot generation, occurrence, size, role, lane and candidate identity before any dependent reads. For example, a mesh provider captures a scene factory and later calls `NativeSceneThumbnailProducer.GetAsync`; a texture provider hands its existing capped decoder the occurrence and pixel edge. The session owns the prepared plan and disposes it even when work is dropped before execution. After admission, the worker can resolve actual content and companions, construct the final recipe key, and check the cache before acquiring the full scene. The completed result carries the chosen recipe and retry policy. Leave the persistent key empty when required identity inputs are unavailable. It can decline its facet after reading the source. The caller receives a terminal result when an eligible producer finishes or the ordered candidates run out.
 
 ## How each thumbnail is made
 
@@ -90,10 +102,10 @@ Register providers against the opened source. A provider returns null from `TryP
 ## From request to screen
 
 1. **Capture.** On the source owner's thread, capture the occurrence, immutable provider inputs and a short-lived source lease. Use the app's classification and explicit role to choose candidate producers. This step performs no file I/O. A path-only legacy reference is valid only where its source can resolve it unambiguously.
-2. **Schedule.** Admit work through the existing bounded scheduler. Visible tiles take priority over nearby prefetch. Preserve separate admission for expensive GPU or video jobs so scrolling past a mesh cannot stall ordinary textures. The caller can release interest when a tile leaves the viewport.
+2. **Schedule.** Admit work through the existing bounded scheduler. Visible tiles take priority over nearby prefetch. Use the admission value within its owning snapshot to track a queued candidate. Coalesce only when the candidate and rendition revision prove equivalent work. Preserve separate admission for expensive GPU or video jobs so scrolling past a mesh cannot stall ordinary textures. The caller can release interest when a tile leaves the viewport.
 3. **Resolve.** A provider prepares a cheap recipe and produces artwork on its assigned worker. For Auto, an unclaimed or declined candidate can fall through to the next authorized facet of the same occurrence. A texture-only PSX can decline in the scene lane and try the picture lane at the tile’s current priority. The source can authorize that same route after a compound model scan fails when picture data is advertised. Release the old lane before queuing the next one. A model-only failure or corrupt claimed picture completes with its diagnostic. Preserve the first meaningful diagnostic when no candidate succeeds. An explicit Portrait or Level request stays on its requested role and can return its own glyph.
-4. **Cache.** In memory, scope results to the exact source session, occurrence, rendition and size. A disk key includes stable source and occurrence identity, actual primary and companion content, requested dimensions and every pixel-affecting recipe input. Examples include palette, pose, equipment, camera, renderer revision and poster position. A provider without a complete key still produces an uncached result. Persist successful verified artwork only. Disk failure leaves decoding available.
-5. **Deliver.** The worker returns a result independently of the UI dispatcher. On the UI thread, verify the session, tile realization, exact binding, role and size again before assigning a bitmap. A recycled row or an earlier DPI request can finish late. Discard its result for that tile. Release request resources on success, failure and cancellation. Retiring a source cancels and drains outstanding work before disposing the provider or its leases.
+4. **Cache.** In memory, scope results to the exact source snapshot, occurrence, resolved rendition and size. Keep the scheduling identity available for finding pending work. A disk key includes stable source and occurrence identity, actual primary and companion content, requested dimensions and every pixel-affecting recipe input. Examples include palette, pose, equipment, camera, renderer revision and poster position. A provider without a complete key still produces an uncached result. Persist successful verified artwork only. Disk failure leaves decoding available.
+5. **Deliver.** The worker returns a result independently of the UI dispatcher. Capture a binding revision for each realized row. On the UI thread, verify that revision, the source snapshot, occurrence, requested role and size before assigning a bitmap, including on a warm hit. A recycled row or an earlier DPI request can finish late. Discard its result for that tile. Release request resources on success, failure and cancellation. Retiring a source cancels and drains its queued and active reads before disposing the provider and releasing the corresponding source and dependent owners.
 
 If two tiles request the same recipe concurrently, they may share one production job. Each waiter has independent cancellation. Canceling one waiter must leave the other eligible for delivery. Checkbox changes, sorting and filtering never invalidate source content. Newly visible rows simply request what they need.
 
@@ -125,10 +137,18 @@ The first implementation can extend the existing loader with an awaitable conten
 - Bind the memory and in-flight key to the snapshot generation, exact occurrence, requested role, actual recipe inputs and physical size. Reuse `AssetReference.OccurrenceId` or resolve legacy references once to an unambiguous occurrence. The current loader's reference-only memory key is valid within its fixed-size session. Use the existing versioned `ThumbnailCacheKey` for disk entries. Include the actual produced dimensions and all content and pixel-affecting inputs. Native capture already checks both stored dimensions. Evaluate aspect fit and the size limit before admitting the request. [Occurrence identity](../src/Slfx77.Multitool.Core/Assets/AssetReference.cs) · [Cache key](../src/Slfx77.Multitool.Core/Caching/ThumbnailCacheKey.cs)
 - The disk store currently persists `DecodedImage` pixels. For the first slice, reconstruct metadata and approximation information from the same verified recipe or skip disk persistence for that result. A later format can persist the extra facts with the image under one versioned identity. A `DecodedImage` holds a read-only view over the supplied buffer. The producer must transfer stable memory or copy pooled or borrowed pixels before it releases the lease. Recheck the live binding, role and size on the dispatcher before publishing. [Disk cache](../src/Slfx77.Multitool.Core/Caching/ThumbnailDiskCache.cs) · [Pixel buffer](../src/Slfx77.Multitool.Core/Media/DecodedImage.cs)
 
+### Consumer occurrence and ownership
+
+| Consumer | Identity and lifetime requirements |
+| --- | --- |
+| Bethesda | Identify the exact nested archive member. An actor recipe uses the winning record, load-order appearance dependencies and pose. Drain archive-backed and actor work before retiring their respective owners. |
+| AWE | Keep the catalog and exact member identity. The recipe depends on the OMT directory fingerprint, companion inputs and portrait or render settings. Reuse the async producer currently called from the synchronous callback. |
+| Oregon Trail | Keep the registered scan node tied to its scan generation and container. Include the numeric or named resource and language. Drain reads before releasing the registry and dependent palette data. |
+
 ### Window behavior
 
-Reuse the Shared shell's 224-DIP labeled pane, 48-DIP compact rail and hamburger. The Assets workspace owns a separate file-tree toggle. Keep the export checkbox visible in every Gallery tile and Details row. Preview uses the focused occurrence, while export uses the checked occurrences even when rows move, filter out or switch views.
+Reuse the Shared shell's 224-DIP labeled pane, 48-DIP compact rail and hamburger. The Assets workspace owns a separate file-tree toggle. Keep the export checkbox visible in every Gallery tile and Details row. Preview uses the focused occurrence, while export uses the checked occurrences even when rows move, filter out or switch views. Keep the apps’ existing check ownership. Remove Bethesda’s hover-only checkbox style and qualify independent tree controls in AWE and Oregon Trail.
 
 Use the prototype's 1440, 1000 and 761 DIP transitions as starting values for native measurement. Apply the shell transition to the window's effective client width. Decide whether the tree docks from the width left for Assets after the shell, its splitters and measured pane minima. At the 1280 × 1440 snap, the expected native layout is rail, tree, browser and Preview at 100% and an on-demand tree beside browser and Preview at 150%. At 2560 × 1440, the labeled rail and docked tree should fit at both scales. At the narrowest width, keep the title-area hamburger and use one workspace pane at a time. Repeat against the real WinUI client area on each side of the transitions before settling the numbers. [Shared shell](../src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml)
 
-The first native gate uses three checked items and a fourth previewed item through Gallery, Details, the file-tree toggle, and the four width and scale combinations. The first producer gate uses same-named occurrences, a recycled tile during capture, a DPI and recipe change during a warm hit, two cancelable waiters, a corrupt input with readable metadata, and an ordinary picture completing while a model is held. The Neversoft baseline passed all 64 focused browser cases. The current boards are design references.
+The first native gate uses three checked items and a fourth previewed item through Gallery, Details, the file-tree toggle, and the four width and scale combinations. The first producer gate uses same-named occurrences and two languages of one resource, a recycled tile during capture, a DPI and recipe change during a warm hit, two cancelable waiters, a corrupt input with readable metadata, and an ordinary picture completing while a model is held. The Neversoft baseline passed all 64 focused browser cases. The current boards are design references.

@@ -117,6 +117,10 @@ public sealed class NativeSceneCaptureRequest
     /// </remarks>
     public bool IgnoreOutputAlpha { get; init; }
 
+    /// <summary>Draws the acquired source's collision wireframe in the color capture when explicitly enabled.</summary>
+    /// <remarks>The input must supply collision lines when enabled. The inspection image excludes the overlay.</remarks>
+    public bool ShowCollisionOverlay { get; init; }
+
     /// <summary>Gets the scene color contract included in capture identity and checked against the acquired source.</summary>
     /// <remarks>
     ///     Display-space capture requires BackgroundAlpha equal to one, IgnoreOutputAlpha true and no screen background.

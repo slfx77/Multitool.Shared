@@ -41,11 +41,11 @@ internal static class NativeSceneThumbnailIdentity
     /// <summary>Bounds the optional layer-state tag and its SHA-256 digest; requests without layer states add nothing.</summary>
     private const int LayerVisibilityAllowance = 64;
 
-    /// <summary>Hashes a complete bounded capture recipe, or disables persistence when its layer identity exceeds the bound.</summary>
+    /// <summary>Hashes a complete bounded capture recipe, or disables persistence when it cannot identify all its pixels.</summary>
     /// <param name="key">The adapter's complete source, scene, companion and custom recipe digest.</param>
     /// <param name="request">Immutable capture state; custom callbacks are identified by the adapter without invocation.</param>
     /// <param name="cancellationToken">Cancellation before allocation, during layer encoding and before publishing the digest.</param>
-    /// <returns>A stable storage key, or null when the complete ordered layer identity cannot fit without truncation.</returns>
+    /// <returns>A stable storage key, or null for an enabled collision overlay or an unbounded layer identity.</returns>
     /// <exception cref="ArgumentNullException">The source key or request is null.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled before the complete identity was published.</exception>
     /// <remarks>
@@ -59,6 +59,12 @@ internal static class NativeSceneThumbnailIdentity
         ArgumentNullException.ThrowIfNull(request);
         NativeSceneColorPolicy.ValidateCapture(request);
         cancellationToken.ThrowIfCancellationRequested();
+        // A caller's scene recipe does not necessarily identify the optional collision geometry and color runs.
+        if (request.ShowCollisionOverlay)
+        {
+            return null;
+        }
+
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
         var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance) +

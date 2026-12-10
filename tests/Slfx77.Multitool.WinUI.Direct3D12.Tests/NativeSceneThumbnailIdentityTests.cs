@@ -19,6 +19,22 @@ public sealed class NativeSceneThumbnailIdentityTests
 {
     private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 640) / 12;
 
+    /// <summary>An opted-in capture cannot read or store the scene's ordinary thumbnail.</summary>
+    [Fact]
+    public void CollisionOverlayUsesNoPersistentThumbnailKey()
+    {
+        var key = SourceKey("collision overlay");
+        var appearance = Appearance();
+        var token = TestContext.Current.CancellationToken;
+        var ordinary = new NativeSceneCaptureRequest(96, 96, appearance);
+        var disabled = new NativeSceneCaptureRequest(96, 96, appearance) { ShowCollisionOverlay = false };
+        var enabled = new NativeSceneCaptureRequest(96, 96, appearance) { ShowCollisionOverlay = true };
+        Assert.NotNull(NativeSceneThumbnailIdentity.Create(key, ordinary, token));
+        Assert.Equal(NativeSceneThumbnailIdentity.Create(key, ordinary, token),
+            NativeSceneThumbnailIdentity.Create(key, disabled, token));
+        Assert.Null(NativeSceneThumbnailIdentity.Create(key, enabled, token));
+    }
+
     /// <summary>Optional source framing is an exact-double policy identity while clearing it restores the legacy key.</summary>
     [Fact]
     public void PreferredAspectChangesOnlyOptedInIdentity()

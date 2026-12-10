@@ -380,6 +380,10 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var collisionOverlay = request.ShowCollisionOverlay
+            ? prepared.CollisionOverlay ?? throw new ArgumentException(
+                "The capture requested a collision overlay but its source supplied no collision lines.", nameof(request))
+            : null;
         var device = AcquireDevice();
         // Image bindings belong to the prepared rest sample; construct before publishing another pose.
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
@@ -387,7 +391,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
                 request.Appearance.CreateFrame((uint)request.Width, (uint)request.Height),
                 request.BackgroundAlpha), 4, prepared.DrawRouteFactory,
             prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends,
-            prepared.Layers), 2);
+            prepared.Layers, collisionOverlay), 2);
         if (request.Appearance.ScreenBackground is { } background)
         {
             // A capture is a pure function of its request: the background draws its explicit or first frame.
@@ -400,6 +404,10 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var target = resources.Own(new Direct3D12OffscreenTarget(device), 1);
         var readback = resources.Own(new Direct3D12TargetReadback(device), 0);
         renderer.InitializeOffscreen(device);
+        if (collisionOverlay is not null)
+        {
+            renderer.SetCollisionOverlayVisible(true);
+        }
         target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes, prepared.ColorDomain,
             prepared.DisplayBlends is not null);
         readback.Initialize(target.CurrentTarget().Buffer, request.MaximumReadbackBytes);

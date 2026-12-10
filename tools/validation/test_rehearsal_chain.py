@@ -467,9 +467,9 @@ class RecordTests(unittest.TestCase):
         observations = {"trees": {"nmt": {"head": "c" * 40, "gitlink": SHARED, "dirty_inputs": []}},
                         "sdk": {"nmt": "10.0.401", "shared": "10.0.401"}, "guest": {"sdk": {"nmt": "10.0.401"}}}
         text = chain.record_markdown(self.links, {}, observations, {**CONTEXT, "run_id": "reh-1", "now": "t"}, "end of chain")
-        self.assertIn("exact SDK 10.0.401 of C:/dev/tools/dotnet10.0.401", text)
+        self.assertIn("The Windows SDK configured for this rehearsal is 10.0.401 at C:/dev/tools/dotnet10.0.401", text)
         self.assertIn("DOTNET_MULTILEVEL_LOOKUP=0", text)
-        self.assertIn("Trees select: nmt 10.0.401, shared 10.0.401. Guest: nmt 10.0.401.", text)
+        self.assertIn("SDKs observed in the input trees: nmt 10.0.401, shared 10.0.401. Guest: nmt 10.0.401.", text)
         document = chain.record_document(self.links, {}, observations, CONTEXT, "end", {"left_running": ["x"]})
         self.assertEqual(document["inputs"]["toolchain"]["environment"]["DOTNET_MULTILEVEL_LOOKUP"], "0")
         self.assertEqual(document["left_running"], ["x"])
@@ -664,14 +664,16 @@ class ArchiveRootTests(unittest.TestCase):
                              [f"not the committed blob {manifest['files'][0]['blob']}: src/packages.lock.json"])
             self.assertEqual(chain.manifest_lock_findings(root, {"files": []}), ["the manifest lists no lock file"])
 
-    def test_the_record_says_which_tree_nmt_built(self):
+    def test_the_record_identifies_the_archive_without_claiming_a_build(self):
         head = "986df3c5db639e38947c6f597be6c0970c4ee2db"
         observations = {"trees": {"nmt": {"head": head, "gitlink": SHARED, "dirty_inputs": ["src/a.cs"] * 136},
                                   "otv": {"head": "e" * 40, "gitlink": SHARED, "dirty_inputs": ["src/b.cs"]}}}
         text = chain.record_markdown(self.links, {}, observations, {**CONTEXT, "run_id": "reh-1", "now": "t"}, "end of chain")
-        self.assertIn(f"- nmt: its Windows links built the committed archive at {head} (with Shared S's allowlisted paths), "
-                      "extracted to C:/dev/Multitool/_rehearsal-sources-20261203/nmt-986df3c5db63, not the live checkout; "
-                      "its 136 uncommitted build inputs are recorded but did not enter the build.", text)
+        self.assertIn(f"- nmt Windows source: committed archive at {head} with Shared S's allowlisted paths. "
+                      "Extraction destination is C:/dev/Multitool/_rehearsal-sources-20261203/nmt-986df3c5db63. "
+                      "The live checkout has 136 uncommitted build inputs outside the archive.", text)
+        self.assertIn("| nmt.windows-source | not run |", text)
+        self.assertIn("| nmt.build | not run |", text)
         self.assertIn(f"| nmt | {head} | pin S | 136 uncommitted build inputs (recorded; not built) |", text)
         self.assertIn(f"| otv | {'e' * 40} | pin S | 1 uncommitted build inputs |", text)
         self.assertNotIn("- otv:", text)
@@ -729,9 +731,9 @@ class ArchiveRootTests(unittest.TestCase):
         head = "72ec6414d7788ea805ad96d9b31f07d6f801e633"
         observations = {"trees": {"nmt": {"head": head, "revision": head, "gitlink": SHARED, "dirty_inputs": []}}}
         text = chain.record_markdown(self.links, {}, observations, {**CONTEXT, "run_id": "reh-1", "now": "t"}, "end of chain")
-        self.assertIn(f"- nmt: its Windows links built the committed archive at {head} (given by --revision, not the "
-                      "checkout's HEAD) (with Shared S's allowlisted paths), extracted to "
-                      "C:/dev/Multitool/_rehearsal-sources-20261203/nmt-72ec6414d778, not the live checkout;", text)
+        self.assertIn(f"- nmt Windows source: committed archive at {head} (selected by --revision) "
+                      "with Shared S's allowlisted paths. Extraction destination is "
+                      "C:/dev/Multitool/_rehearsal-sources-20261203/nmt-72ec6414d778.", text)
 
 
 # ------------------------------------------------------------------------------------------- the driver
@@ -835,12 +837,14 @@ class DriverTests(unittest.TestCase):
         self.assertTrue(all(records[link]["status"] == "pass" for link in launcher.ran))
         self.assertTrue((Path(self.run_root) / "rehearsal-result.md").is_file())
         record = (Path(self.delivery) / "REHEARSAL-RESULT.md").read_text(encoding="utf-8")
-        self.assertIn("exact SDK 10.0.401 of C:/dev/tools/dotnet10.0.401", record)
+        self.assertIn("The Windows SDK configured for this rehearsal is 10.0.401 at C:/dev/tools/dotnet10.0.401", record)
         self.assertIn("Links: 58 pass, 0 fail, 0 not run.", record)
         self.assertTrue((Path(self.delivery) / "README.md").is_file())
         self.assertEqual(records["otv.restore"]["dotnet"], [r"dotnet restore C:\x\OTWINRe\OregonTrailViewer.slnx".replace(
             r"C:\x", self.workspace.replace("/", "\\"))])
-        self.assertIn("- nmt: its Windows links built the committed archive at " + "nmt" * 13 + "0", record)
+        self.assertIn("- nmt Windows source: committed archive at " + "nmt" * 13 + "0", record)
+        self.assertIn("| nmt.windows-source | pass |", record)
+        self.assertIn("| nmt.build | pass |", record)
         second = FakeLauncher()
         self.assertEqual(self.drive(second), 0)
         self.assertEqual(second.ran, [])
@@ -909,6 +913,12 @@ class DriverTests(unittest.TestCase):
     def test_not_admitted_is_exit_four(self):
         self.assertEqual(self.drive(FakeLauncher({"preflight": "not admitted"})), 4)
         self.assertEqual(self.state()["records"]["preflight"]["status"], "not run")
+        record = (Path(self.run_root) / "rehearsal-result.md").read_text(encoding="utf-8")
+        self.assertIn("The Windows SDK configured for this rehearsal is 10.0.401", record)
+        self.assertIn("- nmt Windows source: committed archive at ", record)
+        self.assertIn("| nmt.windows-source | not run |", record)
+        self.assertIn("| nmt.build | not run |", record)
+        self.assertNotIn("Windows links built", record)
 
     def test_resume_after_a_failed_link_reruns_only_that_link(self):
         first = FakeLauncher({"nmt.build": "fail"})

@@ -804,10 +804,10 @@ def eligibility_of(observations: dict) -> dict:
 def toolchain_statement(context: dict, observations: dict) -> str:
     selected = ", ".join(f"{tree} {version}" for tree, version in sorted(observations.get("sdk", {}).items())) or "not read"
     guest = ", ".join(f"{key} {value}" for key, value in sorted(observations.get("guest", {}).get("sdk", {}).items())) or "not read"
-    return (f"Every dotnet command of this rehearsal ran with the exact SDK {context.get('sdk_version')} of "
-            f"{context.get('dotnet_root')}: DOTNET_ROOT set to that folder, DOTNET_MULTILEVEL_LOOKUP=0 and that folder "
-            f"first on PATH, in the rehearsal's own child processes only (no machine setting changed). "
-            f"Trees select: {selected}. Guest: {guest}.")
+    return (f"The Windows SDK configured for this rehearsal is {context.get('sdk_version')} at "
+            f"{context.get('dotnet_root')}. The rehearsal sets DOTNET_ROOT to that folder, sets DOTNET_MULTILEVEL_LOOKUP=0 "
+            f"and puts that folder first on PATH for its child processes. "
+            f"SDKs observed in the input trees: {selected}. Guest: {guest}.")
 
 
 def archive_builds(links: list[dict], observations: dict) -> dict:
@@ -828,11 +828,11 @@ def archive_builds(links: list[dict], observations: dict) -> dict:
 
 
 def archive_build_lines(links: list[dict], observations: dict) -> list[str]:
-    """What the result page says of each such application: which tree its Windows links built."""
-    return [f"- {key}: its Windows links built the committed archive at {item['commit'] or '(HEAD not read)'}"
-            + (" (given by --revision, not the checkout's HEAD)" if item.get("revision") else "")
-            + f" (with Shared S's allowlisted paths), extracted to {item['root']}, not the live checkout; its "
-            f"{item['uncommitted_build_inputs']} uncommitted build inputs are recorded but did not enter the build."
+    """Describe the archive inputs. The link table records extraction and build outcomes."""
+    return [f"- {key} Windows source: committed archive at {item['commit'] or '(HEAD not read)'}"
+            + (" (selected by --revision)" if item.get("revision") else "")
+            + f" with Shared S's allowlisted paths. Extraction destination is {item['root']}. "
+            f"The live checkout has {item['uncommitted_build_inputs']} uncommitted build inputs outside the archive."
             for key, item in sorted(archive_builds(links, observations).items())]
 
 

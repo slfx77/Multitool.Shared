@@ -867,6 +867,14 @@ consumer pins. Bethesda resumed October 26 and prepares row12/BMT row14 parity
 packages source-only for Foundation integration; it owns README/CLAUDE catch-up.
 Foundation retains actor portraits, actor/HKX/speech and all Shared changes.
 
+### December 10 integration evidence
+
+| Row | Implementation | Consumer integration | Acceptance still due |
+| --- | --- | --- | --- |
+| 2 | Shared `24aefa639` adds optional tree counts, row details and table group details. The [Shared WinUI build](TestOutput/foundation-codex-20261210/tree-interfaces-build.log) passed. | Starting revisions and pins are AWE `2064873910` / `d66f40e8`, BMT `0178157d57` / `2279030d`, NMT `d83c433598` / `f8bb48df`, and Oregon Trail `848faf2b27` / `53132c3d`. The first BMT pin targets `a225e430`, before the GPU warm-up. The first NMT pin targets `f1014d2c` after the pending app drafts and PS1 tiles. AWE RecordView, Oregon Trail pane registration and the SH-3 Records package use `24aefa639` as their development base. | One Shared checkpoint across all four shipped candidates, followed by the exact-revision Windows GUI/CLI and Linux CLI rehearsal. |
+| 6 | The matrix recorded 19 additional cells as seen at `0178157d57`. Bethesda reports 42 cells ready for verdicts at the checkpoint. | Build 96 [build and suite receipt](../BethesdaMultitool/TestOutput/bethesda-builds-20261116/b96/run2-status.txt). [F](../BethesdaMultitool/TestOutput/bethesda-builds-20261116/b95/looks-f/RESULT.txt), [G](../BethesdaMultitool/TestOutput/bethesda-builds-20261116/b95/looks-g/RESULT.txt) and [P5](../BethesdaMultitool/TestOutput/bethesda-builds-20261116/b95/looks-p5/RESULT.txt) identify `6e79ca292`. [H](../BethesdaMultitool/TestOutput/bethesda-builds-20261116/b96/looks-h/RESULT.txt) identifies `f36f589aa`. Both revisions pin `2279030d` and differ only in the README. | Owner verdicts, Battlespire CD-root videos, listening, the Skyrim SE 3D stall and the remaining Records, Save and Map cases. |
+| 12 | Stormhold and Dawnstar have the Original Art selector in BMT `b592a790e`. | [Build 96 P5](../BethesdaMultitool/TestOutput/bethesda-builds-20261116/b95/looks-p5/RESULT.txt) at `6e79ca292` / `2279030d` witnessed both selectors and Stormhold view restore and doorway buttons. [Shadowkey Records](TestOutput/foundation-aux/takeover-20261203/sandbox-b88/Mobile/shadowkey-menu-slice3/runs/smnu01/INSPECTION.md) and [Oblivion PSP Records](../BethesdaMultitool/TestOutput/mobile-20261111/LOOK-REQUESTS/LR-01-records-psp-shadowkey/results-b88/) retain their own earlier evidence. | P5 mouse, keyboard, open-in-3D picks and stale highlight, plus the outstanding Shadowkey and PSP native rendering parity. Stormhold saves have a separate integration receipt. |
+
 November11 owner clarification: all consumers must converge on the latest canonical
 Shared implementation. Consumer-specific backport lines are temporary migration
 history, not a supported long-term version split. Foundation integrates one exact

@@ -327,6 +327,7 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     {
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
+        var documentStrings = _localization?.Language.Catalog ?? _strings;
         _heading.Text = _strings.GetString("Map.Layers");
         AutomationProperties.SetName(this, _heading.Text);
         Label(_grid, _strings.GetString("Map.Grid"));
@@ -341,11 +342,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
             switch (toggle.Tag)
             {
                 case MapLayer layer:
-                    Label(toggle, layer.LabelResourceKey is { } key ? _strings.GetString(key) : layer.Label);
+                    Label(toggle, layer.LabelResourceKey is { } key ? documentStrings.GetString(key) : layer.Label);
                     break;
                 case MapCategory category:
                     var label = category.LabelResourceKey is { } resource
-                        ? _strings.GetString(resource)
+                        ? documentStrings.GetString(resource)
                         : category.Label;
                     Label(toggle, label);
                     AutomationProperties.SetHelpText(toggle, _strings.Format("Map.Legend.CategoryHelp", label));

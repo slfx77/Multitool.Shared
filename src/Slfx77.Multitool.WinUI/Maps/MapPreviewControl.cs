@@ -66,7 +66,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
 
     private readonly LayerSelectionControl _layerChoices = new()
     {
-        ShowBulkActions = false, ShowSummary = false, UseSharedLabels = true,
+        ShowBulkActions = false, ShowSummary = false,
         LayerAutomationIdPrefix = "Map.Layer."
     };
 
@@ -1007,6 +1007,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
 
         _tileStatusEntries.Clear();
+        var documentStrings = _localization?.Language.Catalog ?? _strings;
         foreach (var (layer, status) in _tileStatusLayers)
         {
             var drawn = VisibleLayers.Contains(layer.Id) && !document.Layers.Any(other =>
@@ -1019,7 +1020,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
                 _ => MapTileStatusText.LayerStatus.Ready
             };
             _tileStatusEntries.Add(new MapTileStatusText.Layer(
-                layer.LabelResourceKey is { } key ? _strings.GetString(key) : layer.Label, drawn, state,
+                layer.LabelResourceKey is { } key ? documentStrings.GetString(key) : layer.Label, drawn, state,
                 status.Message));
         }
 
@@ -1692,10 +1693,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             heading.Text = _strings.GetString("Map.Layers.Background");
         }
 
+        var documentStrings = _localization?.Language.Catalog ?? _strings;
         foreach (var radio in ExclusiveRadios())
         {
             var layer = (MapLayer)radio.Tag;
-            var label = layer.LabelResourceKey is { } key ? _strings.GetString(key) : layer.Label;
+            var label = layer.LabelResourceKey is { } key ? documentStrings.GetString(key) : layer.Label;
             radio.Content = label;
             AutomationProperties.SetName(radio, label);
         }

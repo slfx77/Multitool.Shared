@@ -27,8 +27,9 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     <c>WorldView3DControl</c>), driven by an <see cref="IWorldDocumentSource" /> adapter. Three columns: the catalog
 ///     (300 DIPs, at least 200, hideable), the viewer (at least 400) and the side panel (520, at least 380 when expanded),
 ///     with
-///     splitters between them. The side panel starts collapsed to its accessible 36-DIP strip, retains its content and
-///     expanded width across toggles, and never persists its layout. Opening an entry cancels the previous load, loads its
+///     splitters between them. The side panel starts open unless the app requests its accessible 36-DIP strip via
+///     <see cref="IsInspectorPanelCollapsed" />. It retains its content and expanded width across toggles and never
+///     persists its layout. Opening an entry cancels the previous load, loads its
 ///     map first and its scene when the 3D pane is shown (immediately in a preferred split), and keeps both while the entry stays open;
 ///     every result is checked against
 ///     the request and the source's current generation before it is shown. The 2D/3D choice appears only for entries
@@ -311,6 +312,14 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _catalogColumn.Width = new GridLength(value ? CatalogWidth : 0);
             _catalogGap.Width = new GridLength(value ? 8 : 0);
         }
+    }
+
+    /// <summary>Gets or sets whether the Settings, Inspection and Export panel shows its collapsed strip.</summary>
+    /// <remarks>The panel starts open. Hosts can set this at construction and leave later changes to the user.</remarks>
+    public bool IsInspectorPanelCollapsed
+    {
+        get => _panelCollapse.IsCollapsed;
+        set => _panelCollapse.SetCollapsed(value);
     }
 
     /// <summary>Retires loads, the map, the panels and the 3D presenter; waits for native retirement.</summary>

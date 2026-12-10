@@ -291,6 +291,7 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     {
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
+        var documentStrings = _localization?.Language.Catalog ?? _strings;
         _title.Text = _strings.GetString("Map.Legend");
         var toggleName = _strings.GetString(_expanded ? "Map.Legend.Collapse" : "Map.Legend.Expand");
         AutomationProperties.SetName(_toggle, toggleName);
@@ -299,7 +300,7 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
         foreach (var row in _rows.Children.OfType<ToggleButton>())
         {
             var category = (MapCategory)row.Tag;
-            var label = category.LabelResourceKey is { } key ? _strings.GetString(key) : category.Label;
+            var label = category.LabelResourceKey is { } key ? documentStrings.GetString(key) : category.Label;
             ((TextBlock)((StackPanel)row.Content).Children[1]).Text = label;
             var help = _strings.Format("Map.Legend.CategoryHelp", label);
             AutomationProperties.SetName(row, label);

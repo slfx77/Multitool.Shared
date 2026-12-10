@@ -173,10 +173,20 @@ struct PixelInput
     float3 SurfacePosition : TEXCOORD3;
 };
 
+// Preserve the packet renderer's multiply-add sequence under the neutral pack's strict compiler options.
+// At narrow triangle edges, separate rounding can change point-sampled texel addresses under multisampling.
+float4 Ps1PacketClipPosition(float3 position)
+{
+    float4 clip = position.y * ViewProjection[1];
+    clip = mad(position.x, ViewProjection[0], clip);
+    clip = mad(position.z, ViewProjection[2], clip);
+    return clip + ViewProjection[3];
+}
+
 PixelInput VSPs1Gpu(VertexInput input)
 {
     PixelInput output;
-    output.Position = mul(float4(input.Position, 1.0), ViewProjection);
+    output.Position = Ps1PacketClipPosition(input.Position);
     output.ClipNear = output.Position.z;
     output.SurfacePosition = input.Position;
     output.TexCoord = input.TexCoord;
@@ -205,7 +215,7 @@ PixelInput VSPs1GpuCorner(CornerVertexInput input)
     // clip position the source wrote, so a corner it places with a GPU vertex stage's arithmetic lands where that
     // stage put it.
     PixelInput output;
-    output.Position = mul(float4(input.Position, 1.0), ViewProjection);
+    output.Position = Ps1PacketClipPosition(input.Position);
     output.SurfacePosition = input.Position;
     if ((CornerChannels & PS1_CORNER_CLIP) != 0u)
     {
@@ -280,7 +290,10 @@ float4 Ps1SampleSurface(PixelInput input)
 // authored shading stays intact. The console does not draw it.
 float Ps1InspectionFill(float3 position)
 {
-    float3 normal = cross(ddx(position), ddy(position));
+    float3 dx = ddx(position);
+    float3 dy = ddy(position);
+    // The original packet shader fuses the cross product's subtraction into its first multiply.
+    float3 normal = mad(dx.yzx, dy.zxy, -(dx.zxy * dy.yzx));
     float3 towardEye = FillView.xyz - position * FillView.w;
     float lengthProduct = dot(normal, normal) * dot(towardEye, towardEye);
     float facing = saturate(abs(dot(normal, towardEye)) * rsqrt(max(lengthProduct, 1e-24)));

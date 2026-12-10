@@ -52,6 +52,7 @@
     <PackageReference Include="xunit.v3" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Layouts/LayoutPageWork.cs" Link="Layouts/LayoutPageWork.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordSelection.cs" Link="Records/RecordSelection.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordTableRows.cs" Link="Records/RecordTableRows.cs" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
   </ItemGroup>

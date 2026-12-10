@@ -81,7 +81,8 @@ public sealed partial class RecordBrowserView : UserControl, IAsyncDisposable
         {
             Expansion = TableExpansion.Rows,
             DefaultSort = new TableSort("name", true)
-        }, localization, searchFields: row => [row.DisplayName, row.Id, row.Kind, row.Detail]);
+        }, localization, searchFields: RecordTableRows.SearchFields);
+        Toolbar.SearchChanged += OnSearchChanged;
         _binding.SelectionChanged += OnSelectionChanged;
         _binding.ItemActivated += OnRecordInvoked;
         _binding.Projection.LoadFailed += OnLoadFailed;
@@ -103,6 +104,7 @@ public sealed partial class RecordBrowserView : UserControl, IAsyncDisposable
         Details.Show(null);
         Failure.IsOpen = false;
         _rows.Replace(roots);
+        RevealSearchMatches();
     }
 
     /// <summary>Publishes detail only for the selection request that started the read.</summary>
@@ -129,6 +131,7 @@ public sealed partial class RecordBrowserView : UserControl, IAsyncDisposable
 
         _disposed = true;
         _selection.Replace(null);
+        Toolbar.SearchChanged -= OnSearchChanged;
         if (_binding is { } binding)
         {
             binding.SelectionChanged -= OnSelectionChanged;
@@ -164,6 +167,16 @@ public sealed partial class RecordBrowserView : UserControl, IAsyncDisposable
     }
 
     private void OnProjectionChanged(object? sender, EventArgs args) => UpdateSearchStatus();
+
+    private void OnSearchChanged(object? sender, EventArgs args) => RevealSearchMatches();
+
+    private void RevealSearchMatches()
+    {
+        if (_binding is { } binding)
+        {
+            _rows.RevealKnownMatches(binding.Projection, Toolbar.Query);
+        }
+    }
 
     private void UpdateSearchStatus()
     {

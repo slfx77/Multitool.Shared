@@ -452,6 +452,24 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <exception cref="ArithmeticException">The selected geometry or fitted camera is not representable.</exception>
     public void FrameSelection()
     {
+        FrameSelectionCore();
+    }
+
+    internal bool TryFrameSelection()
+    {
+        VerifyAccess();
+        try
+        {
+            return FrameSelectionCore();
+        }
+        catch (Exception failure) when (IsCameraCommandRefusal(failure))
+        {
+            return false;
+        }
+    }
+
+    private bool FrameSelectionCore()
+    {
         var domain = BeginCameraCommand();
         var binding = _binding;
         var selected = _view.Inspection;
@@ -467,8 +485,39 @@ public sealed class NativeSceneCameraInput : IDisposable
             throw new OperationCanceledException("The selected placement or camera changed before framing.");
         }
 
-        PublishCamera(domain, binding, candidate);
+        return PublishCamera(domain, binding, candidate);
     }
+
+    internal bool TryApplyCamera(CameraNavigationState camera)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(camera);
+        try
+        {
+            var domain = BeginCameraCommand();
+            var binding = _binding;
+            var previous = _state;
+            var motion = _motion!;
+            var result = CameraMotion.Advance(camera, motion, default, 0, _collision, _sourceCancellation);
+            RequireCurrent(domain, binding);
+            if (!ReferenceEquals(_state, previous) || !ReferenceEquals(_motion, motion) ||
+                !PublishCamera(domain, binding, result.Camera))
+            {
+                return false;
+            }
+
+            _motion = result.Motion;
+            return true;
+        }
+        catch (Exception failure) when (IsCameraCommandRefusal(failure))
+        {
+            return false;
+        }
+    }
+
+    private static bool IsCameraCommandRefusal(Exception failure) =>
+        failure is ArgumentException or InvalidOperationException or ArithmeticException or OperationCanceledException
+            or InvalidDataException or NotSupportedException;
 
     /// <summary>Applies current-domain map focus through the existing camera command owner, preserving height and lens.</summary>
     /// <param name="focus">The retained source-bound map center and optional selected placement.</param>
@@ -1273,24 +1322,28 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="domain">Exact current source/native domain.</param>
     /// <param name="binding">Original input generation.</param>
     /// <param name="candidate">Validated camera, including the explicit roll of named pole views.</param>
-    private void PublishCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
+    /// <returns>True when the camera is already current or the controller accepted it.</returns>
+    private bool PublishCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
     {
         if (ReferenceEquals(candidate, _state))
         {
-            return;
+            return true;
         }
 
-        if (_controller.TrySetCamera(this, domain, binding, candidate))
+        if (!_controller.TrySetCamera(this, domain, binding, candidate))
         {
-            _publishedCameras++;
-            _state = candidate;
-            if (candidate.Lens.IsPerspective)
-            {
-                _perspectiveFieldOfView = candidate.Lens.VerticalExtent;
-            }
-
-            QueueState();
+            return false;
         }
+
+        _publishedCameras++;
+        _state = candidate;
+        if (candidate.Lens.IsPerspective)
+        {
+            _perspectiveFieldOfView = candidate.Lens.VerticalExtent;
+        }
+
+        QueueState();
+        return true;
     }
 
     /// <summary>Detects named pole views outside the ordinary fixed-up mouse interval.</summary>

@@ -919,6 +919,22 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             : null;
     }
 
+    /// <summary>Applies a camera in the current scene's coordinate frame while retaining its movement mode.</summary>
+    /// <param name="camera">The requested free camera and lens.</param>
+    /// <returns>True if accepted by the current binding; false when navigation is unavailable or refused.</returns>
+    /// <remarks>Call on the owning UI thread. Walk mode seats the eye using the scene's current collision provider.</remarks>
+    /// <exception cref="ArgumentNullException">The camera is null.</exception>
+    public bool TryApplyCamera(CameraNavigationState camera)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        return !_disposed && _input.TryApplyCamera(camera);
+    }
+
+    /// <summary>Frames the current native selection in the current animation pose.</summary>
+    /// <returns>True if the framing camera was accepted; false if selection or navigation is unavailable.</returns>
+    /// <remarks>Call on the owning UI thread. The current source, selected placement and playback remain bound.</remarks>
+    public bool TryFrameSelection() => !_disposed && _input.TryFrameSelection();
+
     /// <summary>Stops playback on navigation while retaining the native camera and prepared source.</summary>
     /// <param name="active">Whether the existing preview is presented by its owning pane.</param>
     public void SetPresentationActive(bool active)

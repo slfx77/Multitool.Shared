@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Localization;
@@ -17,7 +16,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneAnimationControls : UserControl, IDisposable
 {
     private readonly Grid _clipCommands = new() { ColumnSpacing = 8 };
-    private readonly ToggleButton _loop = new();
+    private readonly CheckBox _loop = new() { MinWidth = 0 };
     private readonly Button _rest = new();
     private readonly ComboBox _selector = new() { MinWidth = 120, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };

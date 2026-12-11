@@ -182,6 +182,8 @@ by changing Bethesda's `GlbWriter` alone.
 | **Oblivion PSP** | The measured format layer exposes archives/chunks without decoded mesh geometry. Reader implementation and fixture validation precede neutral adaptation; this remains outstanding. |
 | **Existing Granny paths** | Preserve current geometry, skinning, animation and material behavior during adapter/exporter consolidation at each application's actual boundary. Existing code is not evidence of shared migration. |
 
+**December 10 implementation update.** Bethesda `815afdca` produces textured Oblivion PSP world and placed-object model documents for native composition and scene export. The exact Windows CLI `53f21de9` on Shared `010a88c0` exported `Rhalta_2` from the original January 31 CHD and extracted tree as byte-identical 5,300,684-byte GLBs with 82 textures. The writer reports blend approximations. Row 12 fidelity acceptance and wider coverage remain open. [Export parity receipt](../../BethesdaMultitool/TestOutput/mobile-20261111/row12-s2-retail-20261210/psp-rhalta2-export/parity.json)
+
 These figures are retained implementation evidence, not fresh corpus executions
 from the [handoff reconciliation](handoff-reconciliation-2026-09-12.md). An adapter
 that declines an input does not satisfy that input's conversion acceptance.

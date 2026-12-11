@@ -85,7 +85,7 @@ internal sealed class HexToolbar : UserControl
     /// <summary>
     ///     Builds the row with Hex and UTF-8 selected and every command off; it is named by <see cref="Initialize" />.
     /// </summary>
-    public HexToolbar()
+    public HexToolbar(bool alignBrowserCommands = false)
     {
         foreach (var choice in HexToolbarChoices.Modes)
         {
@@ -103,10 +103,23 @@ internal sealed class HexToolbar : UserControl
         var row = new ResponsiveCommandPanel();
         row.Children.Add(_mode);
         row.Children.Add(_encoding);
-        row.Children.Add(Pair(_previous, _next));
-        row.Children.Add(Pair(_offset, _go));
-        row.Children.Add(_cancel);
-        Content = row;
+        if (alignBrowserCommands)
+        {
+            _offset.Width = double.NaN;
+            row.Children.Add(_cancel);
+            var commands = new StackPanel { Spacing = HexCommandColumns.Gap, MinWidth = 0 };
+            commands.Children.Add(row);
+            commands.Children.Add(HexCommandColumns.Pair(_previous, _next));
+            commands.Children.Add(HexCommandColumns.Pair(_offset, _go));
+            Content = commands;
+        }
+        else
+        {
+            row.Children.Add(Pair(_previous, _next));
+            row.Children.Add(Pair(_offset, _go));
+            row.Children.Add(_cancel);
+            Content = row;
+        }
         IsTabStop = false;
         _mode.SelectionChanged += OnModeSelected;
         _encoding.SelectionChanged += OnEncodingSelected;
@@ -114,8 +127,11 @@ internal sealed class HexToolbar : UserControl
         _next.Click += (_, _) => NextRequested?.Invoke(this, EventArgs.Empty);
         _go.Click += (_, _) => GoRequested?.Invoke(this, EventArgs.Empty);
         _cancel.Click += (_, _) => CancelRequested?.Invoke(this, EventArgs.Empty);
-        SizeChanged += (_, _) => FitOffsetBox();
-        _go.SizeChanged += (_, _) => FitOffsetBox();
+        if (!alignBrowserCommands)
+        {
+            SizeChanged += (_, _) => FitOffsetBox();
+            _go.SizeChanged += (_, _) => FitOffsetBox();
+        }
         SetCommandState(false, false, false, false);
     }
 

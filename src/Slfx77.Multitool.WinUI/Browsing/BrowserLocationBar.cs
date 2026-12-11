@@ -44,6 +44,14 @@ public sealed partial class BrowserLocationBar : UserControl
         Padding = new Thickness(0)
     };
 
+    private readonly Button _selectFolderContents = new()
+    {
+        MinWidth = 0, MinHeight = 32, HorizontalAlignment = HorizontalAlignment.Left,
+        Visibility = Visibility.Collapsed
+    };
+
+    private readonly BrowserLocationChips _children = new();
+
     private UIElement? _acceleratorScope;
     private LocalizationController? _localization;
     private KeyboardAccelerator? _upAccelerator;
@@ -65,13 +73,19 @@ public sealed partial class BrowserLocationBar : UserControl
         row.Children.Add(_location);
         Grid.SetColumn(_includeSubfolders, 2);
         row.Children.Add(_includeSubfolders);
-        Content = row;
+        var layout = new StackPanel { Spacing = 4, MinWidth = 0 };
+        layout.Children.Add(row);
+        layout.Children.Add(_children.View);
+        layout.Children.Add(_selectFolderContents);
+        Content = layout;
         Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(_up, "Browser.Up");
         AutomationProperties.SetAutomationId(_location, "Browser.Location");
         AutomationProperties.SetAutomationId(_includeSubfolders, "Browser.IncludeSubfolders");
+        AutomationProperties.SetAutomationId(_selectFolderContents, "Browser.SelectFolderContents");
         BindCaptions();
         _up.Click += OnUpClick;
+        _selectFolderContents.Click += OnSelectFolderContentsClick;
         _includeSubfolders.Checked += OnIncludeSubfoldersToggled;
         _includeSubfolders.Unchecked += OnIncludeSubfoldersToggled;
     }
@@ -131,6 +145,17 @@ public sealed partial class BrowserLocationBar : UserControl
         }
     }
 
+    /// <summary>Shows the recursive export selection command when the application can resolve this location.</summary>
+    public bool SelectFolderContentsVisible
+    {
+        get => _selectFolderContents.Visibility == Visibility.Visible;
+        set
+        {
+            _selectFolderContents.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            UpdateVisibility();
+        }
+    }
+
     /// <summary>
     ///     The Include subfolders choice. Setting it does not raise <see cref="IncludeSubfoldersChanged" />; only the
     ///     person's change does. Defaults to true.
@@ -175,6 +200,10 @@ public sealed partial class BrowserLocationBar : UserControl
     /// <summary>Raised on the UI thread when the person changes the Include subfolders check box.</summary>
     public event EventHandler? IncludeSubfoldersChanged;
 
+    /// <summary>Requests every exportable file in this location and its nested folders and containers, including filtered files.</summary>
+    /// <remarks>The application checks exact entries against the current source. The request leaves the current preview unchanged.</remarks>
+    public event EventHandler? SelectFolderContentsRequested;
+
     /// <summary>Uses the window's language owner for the Up command and Include subfolders captions.</summary>
     /// <param name="localization">The existing window display controller.</param>
     /// <exception cref="ArgumentNullException">The controller is null.</exception>
@@ -198,6 +227,18 @@ public sealed partial class BrowserLocationBar : UserControl
         UpDestination = offer.DestinationName;
     }
 
+    /// <summary>Shows the exact child folders and containers of the current location.</summary>
+    /// <remarks>Activation opens the caller's original node. Pass an empty list to clear the previous source.</remarks>
+    public void ShowChildLocations<TNode>(IReadOnlyList<TNode> locations, Func<TNode, string> label, Action<TNode> open)
+        where TNode : class
+    {
+        ArgumentNullException.ThrowIfNull(locations);
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(open);
+        _children.Show(locations, label, open);
+        UpdateVisibility();
+    }
+
     /// <summary>Applies the command and check box captions and the Up text, live once a controller is attached.</summary>
     private void BindCaptions()
     {
@@ -210,6 +251,12 @@ public sealed partial class BrowserLocationBar : UserControl
             catalog => catalog.GetString("Browser.IncludeSubfoldersHelp"));
         BindShared(_includeSubfolders, AutomationProperties.HelpTextProperty,
             catalog => catalog.GetString("Browser.IncludeSubfoldersHelp"));
+        BindShared(_children.View, AutomationProperties.NameProperty,
+            catalog => catalog.GetString("Browser.ChildLocations"));
+        BindShared(_selectFolderContents, ContentControl.ContentProperty,
+            catalog => catalog.GetString("Browser.SelectFolderContents"));
+        BindShared(_selectFolderContents, AutomationProperties.HelpTextProperty,
+            catalog => catalog.GetString("Browser.SelectFolderContentsHelp"));
         ApplyUpText();
     }
 
@@ -300,7 +347,8 @@ public sealed partial class BrowserLocationBar : UserControl
     /// <summary>Shows the bar for a location or a visible check box; at the root without either it takes no space.</summary>
     private void UpdateVisibility()
     {
-        Visibility = _location.Text.Length != 0 || _includeSubfolders.Visibility == Visibility.Visible
+        Visibility = _location.Text.Length != 0 || IncludeSubfoldersVisible || SelectFolderContentsVisible ||
+                     _children.View.Visibility == Visibility.Visible
             ? Visibility.Visible
             : Visibility.Collapsed;
     }
@@ -326,6 +374,9 @@ public sealed partial class BrowserLocationBar : UserControl
     }
 
     private void OnUpClick(object sender, RoutedEventArgs args) => UpRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnSelectFolderContentsClick(object sender, RoutedEventArgs args) =>
+        SelectFolderContentsRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Alt+Up: requests Up and handles the key only while the enabled button is shown.</summary>
     /// <param name="sender">The accelerator.</param>

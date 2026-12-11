@@ -4,6 +4,7 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Documents.Hex;
@@ -91,7 +92,7 @@ internal sealed class HexSearchPanel : UserControl
     private LocalizationController? _localization;
 
     /// <summary>Builds the bar with Text chosen and nothing found; it is named by <see cref="Initialize" />.</summary>
-    public HexSearchPanel()
+    public HexSearchPanel(bool alignBrowserCommands = false)
     {
         var resources = Application.Current.Resources;
         _query.Style = (Style)resources[HexViewThemeRules.SearchBoxStyleKey];
@@ -114,29 +115,47 @@ internal sealed class HexSearchPanel : UserControl
         _matchCase.VerticalContentAlignment = VerticalAlignment.Center;
         _matchCase.FontSize = OptionFontSize;
         _cancel.IsEnabled = false;
-        var field = new StackPanel { Orientation = Orientation.Horizontal };
-        field.Children.Add(_query);
-        field.Children.Add(new Border { Style = (Style)resources[HexViewThemeRules.DividerStyleKey] });
-        field.Children.Add(_findPrevious);
-        field.Children.Add(_findNext);
-        var fieldBorder = new Border
-        {
-            Style = (Style)resources[HexViewThemeRules.SearchFieldBorderStyleKey],
-            Child = field
-        };
-
         // The two choices share this parent and no group name, so they form one group per view.
-        var options = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+        Panel options = alignBrowserCommands
+            ? new ResponsiveCommandPanel()
+            : new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         options.Children.Add(_textMode);
         options.Children.Add(_hexMode);
         options.Children.Add(_matchCase);
-        Content = new Border
+        if (alignBrowserCommands)
         {
-            Style = (Style)resources[HexViewThemeRules.BarBorderStyleKey],
-            Padding = new Thickness(8, 6, 8, 6),
-            CornerRadius = new CornerRadius(4, 4, 0, 0),
-            Child = new HexSearchRow(fieldBorder, _query, _run, _results, _cancel, options, _progress)
-        };
+            var status = new ResponsiveCommandPanel();
+            status.Children.Add(_findPrevious);
+            status.Children.Add(_findNext);
+            status.Children.Add(_results);
+            status.Children.Add(_cancel);
+            status.Children.Add(_progress);
+            var commands = new StackPanel { Spacing = HexCommandColumns.Gap, MinWidth = 0 };
+            commands.Children.Add(HexCommandColumns.Pair(_query, _run));
+            commands.Children.Add(options);
+            commands.Children.Add(status);
+            Content = commands;
+        }
+        else
+        {
+            var field = new StackPanel { Orientation = Orientation.Horizontal };
+            field.Children.Add(_query);
+            field.Children.Add(new Border { Style = (Style)resources[HexViewThemeRules.DividerStyleKey] });
+            field.Children.Add(_findPrevious);
+            field.Children.Add(_findNext);
+            var fieldBorder = new Border
+            {
+                Style = (Style)resources[HexViewThemeRules.SearchFieldBorderStyleKey],
+                Child = field
+            };
+            Content = new Border
+            {
+                Style = (Style)resources[HexViewThemeRules.BarBorderStyleKey],
+                Padding = new Thickness(8, 6, 8, 6),
+                CornerRadius = new CornerRadius(4, 4, 0, 0),
+                Child = new HexSearchRow(fieldBorder, _query, _run, _results, _cancel, options, _progress)
+            };
+        }
         IsTabStop = false;
         _run.Click += (_, _) => SearchRequested?.Invoke(this, EventArgs.Empty);
         _findNext.Click += (_, _) => FindNextRequested?.Invoke(this, EventArgs.Empty);

@@ -56,7 +56,7 @@ public sealed class HexNarrowFitSourceContractTests
             "HexView.cs does not keep a minimap width the user dragged"
         },
         {
-            Toolbar, "\n        SizeChanged += (_, _) => FitOffsetBox();", "\n",
+            Toolbar, "\n            SizeChanged += (_, _) => FitOffsetBox();", "\n",
             "HexToolbar.cs does not fit the offset box when its or Go's width changes"
         },
         {

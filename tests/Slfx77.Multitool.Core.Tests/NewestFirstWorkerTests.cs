@@ -7,6 +7,91 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Verifies bounded visible-work priority and source-safe cancellation and disposal.</summary>
 public sealed class NewestFirstWorkerTests
 {
+    /// <summary>Suspended production keeps its lane busy while a separate lane can make progress.</summary>
+    [Fact]
+    public async Task AsyncProductionHoldsItsLaneUntilTheSourceFinishes()
+    {
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var otherLaneFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var discarded = new ConcurrentQueue<int>();
+        var completed = new ConcurrentQueue<int>();
+        var testToken = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds(10);
+        await using var worker = NewestFirstWorker<int>.CreateAsync(async (item, _) =>
+        {
+            if (item == 1)
+            {
+                entered.SetResult();
+                await release.Task.WaitAsync(testToken);
+            }
+
+            completed.Enqueue(item);
+        }, discard: discarded.Enqueue);
+        await using var otherLane = NewestFirstWorker<int>.CreateAsync((_, _) =>
+        {
+            otherLaneFinished.SetResult();
+            return ValueTask.CompletedTask;
+        });
+
+        Task shutdown;
+        try
+        {
+            Assert.True(worker.Enqueue(1));
+            await entered.Task.WaitAsync(timeout, testToken);
+            Assert.True(worker.Enqueue(2));
+            Assert.True(otherLane.Enqueue(3));
+            await otherLaneFinished.Task.WaitAsync(timeout, testToken);
+            Assert.Equal(1, worker.InFlight);
+            Assert.Equal(1, worker.PendingCount);
+            Assert.Empty(completed);
+            shutdown = worker.DisposeAsync().AsTask();
+            Assert.True(worker.CancellationToken.IsCancellationRequested);
+            Assert.False(shutdown.IsCompleted);
+            Assert.False(worker.Enqueue(4));
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        await shutdown.WaitAsync(timeout, testToken);
+        Assert.Equal([1], completed.ToArray());
+        Assert.Equal([2], discarded.ToArray());
+        Assert.Equal(0, worker.InFlight);
+    }
+
+    /// <summary>Rejects self-disposal even when the producer has suspended and resumed.</summary>
+    [Fact]
+    public async Task AsyncProducerCannotDisposeItsOwnWorkerAfterAwaiting()
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var outcome = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var testToken = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds(10);
+        NewestFirstWorker<int>? worker = null;
+        worker = NewestFirstWorker<int>.CreateAsync(async (_, _) =>
+        {
+            entered.SetResult();
+            await release.Task.WaitAsync(testToken);
+            outcome.SetResult(await Record.ExceptionAsync(() => worker!.DisposeAsync().AsTask()));
+        });
+
+        try
+        {
+            Assert.True(worker.Enqueue(1));
+            await entered.Task.WaitAsync(timeout, testToken);
+            release.SetResult();
+            Assert.IsType<InvalidOperationException>(await outcome.Task.WaitAsync(timeout, testToken));
+        }
+        finally
+        {
+            release.TrySetResult();
+            await worker.DisposeAsync().AsTask().WaitAsync(timeout, testToken);
+        }
+    }
+
     /// <summary>Keeps the newest two waiting tiles and processes them ahead of older visible work.</summary>
     [Fact]
     public async Task WaitingWorkIsBoundedAndNewestVisibleRequestsRunFirst()

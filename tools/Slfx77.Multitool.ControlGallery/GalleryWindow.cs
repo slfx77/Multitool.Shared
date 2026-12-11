@@ -42,6 +42,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly VideoPreview _video;
     private readonly ImageZoomPreview _imageZoom;
     private readonly ThumbnailGalleryPreview _thumbnails;
+    private readonly ActorBrowserPreview _actors;
     private readonly GroupedThumbnailGalleryPreview _audioGroups;
     private readonly MediaRemountPreview _remount;
     private readonly WaveformPreview _waveform;
@@ -92,6 +93,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_imageZoom.View);
         _thumbnails = new ThumbnailGalleryPreview(_localization);
         workspace.Children.Add(_thumbnails.View);
+        _actors = new ActorBrowserPreview(_localization);
+        workspace.Children.Add(_actors.View);
         _audioGroups = new GroupedThumbnailGalleryPreview(_localization);
         workspace.Children.Add(_audioGroups.View);
         _remount = new MediaRemountPreview(_localization);
@@ -134,6 +137,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(thumbnailsItem, ContentControl.ContentProperty, "Gallery.Thumbnails");
         AutomationProperties.SetAutomationId(thumbnailsItem, "Gallery.Thumbnails");
         _shell.ExploreNavigationItem.MenuItems.Add(thumbnailsItem);
+        var actorsItem = new NavigationViewItem { Tag = "actors", Icon = new SymbolIcon(Symbol.People) };
+        _localization.Bind(actorsItem, ContentControl.ContentProperty, "Data.Tab.Actors");
+        AutomationProperties.SetAutomationId(actorsItem, "Gallery.Actors");
+        _shell.ExploreNavigationItem.MenuItems.Add(actorsItem);
         var audioGroupsItem = new NavigationViewItem { Tag = "audioGroups", Icon = new SymbolIcon(Symbol.Audio) };
         _localization.Bind(audioGroupsItem, ContentControl.ContentProperty, "Gallery.AudioGroups");
         AutomationProperties.SetAutomationId(audioGroupsItem, "Gallery.AudioGroups");
@@ -506,6 +513,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _imageZoom.View.Visibility = imageZoom ? Visibility.Visible : Visibility.Collapsed;
         var thumbnails = args.SelectedItem is NavigationViewItem { Tag: "thumbnails" };
         _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
+        var actors = args.SelectedItem is NavigationViewItem { Tag: "actors" };
+        _actors.View.Visibility = actors ? Visibility.Visible : Visibility.Collapsed;
         var audioGroups = args.SelectedItem is NavigationViewItem { Tag: "audioGroups" };
         _audioGroups.View.Visibility = audioGroups ? Visibility.Visible : Visibility.Collapsed;
         var remount = args.SelectedItem is NavigationViewItem { Tag: "remount" };
@@ -514,7 +523,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _waveform.View.Visibility = waveform ? Visibility.Visible : Visibility.Collapsed;
         var panes = args.SelectedItem is NavigationViewItem { Tag: "panes" };
         _panes.View.Visibility = panes ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || audioGroups || remount || waveform || panes
+        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || actors || audioGroups || remount || waveform || panes
             ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -557,6 +566,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativePreview.Dispose();
         _video.Dispose();
         await _thumbnails.DisposeAsync();
+        await _actors.DisposeAsync();
         await _audioGroups.DisposeAsync();
         _remount.Dispose();
         await _waveform.DisposeAsync();

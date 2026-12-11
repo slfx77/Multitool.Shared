@@ -832,6 +832,7 @@
   "Dialogue.Voice.Unsupported": "Unsupported",
   "Dialogue.Voice.OtherSourceOnly": "Other source",
   "Dialogue.Voice.VariantNotFound": "Variant missing",
+  "Dialogue.Browse.Search": "Search dialogue",
   "Dialogue.Browse.Unassigned": "Unassigned topics",
   "Dialogue.Browse.AlsoSaid": "Lines also said",
   "Dialogue.Browse.Detail": "{0} · {1}",

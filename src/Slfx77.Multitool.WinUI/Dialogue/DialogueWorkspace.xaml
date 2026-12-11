@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: 0BSD -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Dialogue.DialogueWorkspace"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing"
+    xmlns:tables="using:Slfx77.Multitool.WinUI.Tables"
+    SizeChanged="OnWorkspaceSizeChanged">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="BrowseWidth" Width="340" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="SpeechGap" Width="0" />
+            <ColumnDefinition x:Name="SpeechWidth" Width="0" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition x:Name="SpeechBelowHeight" Height="0" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.RowSpan="2" Style="{StaticResource MultitoolCardBorderStyle}" Padding="8">
+            <Grid RowSpacing="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBox x:Name="BrowseSearch" TextChanged="OnBrowseSearchChanged"
+                         AutomationProperties.AutomationId="Dialogue.Browse.Search" />
+                <ContentPresenter x:Name="BrowseCommandsHost" Grid.Row="1" />
+                <browsing:AssetTreePane x:Name="Browse" Grid.Row="2" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource MultitoolCardBorderStyle}" Padding="8">
+            <Grid RowSpacing="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ContentPresenter x:Name="ConversationHeaderHost" />
+                <tables:ItemTable x:Name="Lines" Grid.Row="1"
+                                  AutomationProperties.AutomationId="Dialogue.Lines" />
+                <ContentPresenter x:Name="ConversationFooterHost" Grid.Row="2" />
+            </Grid>
+        </Border>
+
+        <Border x:Name="SpeechCard" Grid.Column="4" Visibility="Collapsed"
+                Style="{StaticResource MultitoolCardBorderStyle}" Padding="8">
+            <ContentPresenter x:Name="SpeechHost" />
+        </Border>
+    </Grid>
+</UserControl>

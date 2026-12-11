@@ -130,9 +130,12 @@ internal sealed class ThumbnailGalleryInteraction : IDisposable
     /// <summary>Hides the focused tile's unchecked check when focus leaves; the next GotFocus shows the new one.</summary>
     private void OnTilesLostFocus(object sender, RoutedEventArgs args) => RevealFocusedCheck(null);
 
-    /// <summary>Keeps the selected tile's check shown, as the Windows File Explorer and BMT's Assets gallery do.</summary>
-    private void OnTilesSelectionChanged(object sender, SelectionChangedEventArgs args) =>
-        Move(ref _selected, _gallery.TileOf(_gallery.ItemsView.SelectedItem), ThumbnailCheckReveal.Selection);
+    private void OnTilesSelectionChanged(object sender, SelectionChangedEventArgs args) => RefreshSelectedCheck();
+
+    /// <summary>Applies the consumer's thumbnail check policy to the selected tile.</summary>
+    internal void RefreshSelectedCheck() => Move(ref _selected, _gallery.RevealUncheckedCheckForSelection
+        ? _gallery.TileOf(_gallery.ItemsView.SelectedItem)
+        : null, ThumbnailCheckReveal.Selection);
 
     /// <summary>Initializes a custom list template's check using the same nullable state as built-in templates.</summary>
     /// <param name="checkBox">The realized checkbox whose CheckBoxState binding supplies its display value.</param>

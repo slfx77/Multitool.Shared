@@ -25,6 +25,9 @@ public sealed record RecordNode(string Key, string DisplayName)
     /// <summary>The host's own record data, kept opaque to the view.</summary>
     public object? Data { get; init; }
 
-    /// <summary>Loads children only when requested by the table. Null identifies a leaf.</summary>
+    /// <summary>The complete children when their records are already available for browse and search.</summary>
+    public IReadOnlyList<RecordNode>? KnownChildren { get; init; }
+
+    /// <summary>Loads children on expansion when <see cref="KnownChildren" /> has not been supplied.</summary>
     public Func<CancellationToken, ValueTask<IReadOnlyList<RecordNode>>>? LoadChildrenAsync { get; init; }
 }

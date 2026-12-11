@@ -1008,10 +1008,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
         _columns.ColumnDefinitions.Add(_panelColumn);
         // The shared column splitter style supplies the toolkit grip, keyboard resizing and a localized default name.
-        var splitterStyle = (Style)Resources["MultitoolColumnSplitterStyle"];
+        var splitterStyle = (Style)Resources["ExploreColumnSplitterStyle"];
         _catalogSplitter.Style = splitterStyle;
         _panelSplitter.Style = splitterStyle;
-        _catalogCard.Style = (Style)Resources["MultitoolCardBorderStyle"];
+        _catalogCard.Style = (Style)Resources["ExplorePaneStyle"];
         _catalogCard.Child = _catalog;
         Grid.SetColumn(_catalogSplitter, 1);
         var toolbar = new Grid { ColumnSpacing = 8 };
@@ -1033,6 +1033,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         Grid.SetColumn(viewer, 2);
         AutomationProperties.SetAutomationId(viewer, "World.Viewer");
         Grid.SetColumn(_panelSplitter, 3);
+        var choiceStyle = (Style)Resources["ExploreChoiceStyle"];
+        _settingsItem.Style = choiceStyle;
+        _inspectionItem.Style = choiceStyle;
+        _exportItem.Style = choiceStyle;
         _panelSelector.Items.Add(_settingsItem);
         _panelSelector.Items.Add(_inspectionItem);
         _panelSelector.Items.Add(_exportItem);
@@ -1057,7 +1061,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         panelCommands.Children.Add(_collapsePanelButton);
         panel.Children.Add(panelCommands);
         panel.Children.Add(_panelContent);
-        _panelCard.Style = (Style)Resources["MultitoolCardBorderStyle"];
+        _panelCard.Style = (Style)Resources["ExplorePaneStyle"];
         _panelCard.Padding = new Thickness(8);
         _panelCard.Child = panel;
         _panelStrip.Style = (Style)Resources["MultitoolCardBorderStyle"];

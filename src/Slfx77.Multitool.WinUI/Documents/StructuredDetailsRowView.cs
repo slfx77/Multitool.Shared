@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using WinRT;
+using Slfx77.Multitool.WinUI.Layout;
 
 namespace Slfx77.Multitool.WinUI.Documents;
 
@@ -26,6 +27,7 @@ public sealed partial class StructuredDetailsRowView : UserControl
     private readonly TextBlock _linkText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _text = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly ContentPresenter _workflow = new();
+    private readonly ExplorePropertyRow _property;
     private StructuredDetailsView? _owner;
     private StructuredDetailRow? _row;
 
@@ -37,7 +39,8 @@ public sealed partial class StructuredDetailsRowView : UserControl
         layout.Children.Add(_link);
         layout.Children.Add(_workflow);
         _link.Content = _linkText;
-        Content = layout;
+        _property = new ExplorePropertyRow(string.Empty, layout);
+        Content = _property;
         _link.Click += LinkClicked;
         DataContextChanged += ContextChanged;
         Loaded += OnLoaded;
@@ -53,9 +56,10 @@ public sealed partial class StructuredDetailsRowView : UserControl
         }
 
         var text = row.Owner.Resolve(row.Text, row.SharedText);
+        _property.Label = row.Value is null ? string.Empty : text;
         if (row.Value is { } value)
         {
-            text += ": " + row.Owner.Resolve(value);
+            text = row.Owner.Resolve(value);
         }
 
         var navigable = row.Target is not null;
@@ -91,15 +95,16 @@ public sealed partial class StructuredDetailsRowView : UserControl
         }
 
         AutomationProperties.SetAutomationId(this, id + ".Row");
-        AutomationProperties.SetName(this, text);
+        var accessibleText = row.Value is null ? text : $"{_property.Label}: {text}";
+        AutomationProperties.SetName(this, accessibleText);
         if (row.Owner.UsesPropertyTree)
         {
-            RefreshTreeAutomation(id, text);
+            RefreshTreeAutomation(id, accessibleText);
         }
 
         AutomationProperties.SetAutomationId(_text, navigable || workflow ? "" : id);
         AutomationProperties.SetAutomationId(_link, navigable ? id : "");
-        AutomationProperties.SetName(_link, text);
+        AutomationProperties.SetName(_link, accessibleText);
         AutomationProperties.SetAutomationId(_workflow, workflow ? id : "");
         if (workflow)
         {

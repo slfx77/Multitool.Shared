@@ -43,8 +43,7 @@
                                Style="{StaticResource ExploreColumnSplitterStyle}" />
 
         <!--  Column 2: the gallery card.  -->
-        <Border x:Name="GalleryCard" Grid.Row="0" Grid.Column="2" Style="{StaticResource ExploreCanvasStyle}"
-                Padding="8">
+        <Border x:Name="GalleryCard" Grid.Row="0" Grid.Column="2" Style="{StaticResource ExploreCanvasStyle}">
             <ContentPresenter Content="{x:Bind GalleryContent, Mode=OneWay}"
                               HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Border>

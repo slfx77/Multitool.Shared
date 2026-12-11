@@ -111,6 +111,28 @@ public sealed partial class ApplicationShell : UserControl
     /// <summary>The common navigation control; the host registers implemented destination items and selection handling.</summary>
     public NavigationView Navigation => MainNavigation;
 
+    /// <summary>Mounts the workspace's destinations at rail depth zero and keeps the existing group for local tools.</summary>
+    public void MountExploreNavigation(Controls.ExploreShell workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        var items = workspace.NavigationItems;
+        if (items.Any(item => MainNavigation.MenuItems.Contains(item) || ExploreGroup.MenuItems.Contains(item)))
+            throw new InvalidOperationException("The Explore destinations are already mounted.");
+
+        MainNavigation.PaneTitle = ExploreGroup.Content?.ToString() ?? string.Empty;
+        _localization?.Bind(MainNavigation, NavigationView.PaneTitleProperty, catalog =>
+            SharedStrings.Create(catalog.Culture, _localization.Language.IsPseudoLocalized).GetString("Explore.Title"));
+        MainNavigation.ExpandedModeThresholdWidth = 1101;
+        MainNavigation.CompactModeThresholdWidth = 751;
+        MainNavigation.CompactPaneLength = 54;
+        var index = 0;
+        foreach (var item in items.OrderBy(item => item.Tag is "assets" ? 0 : item.Tag is "data" ? 1 : 2))
+        {
+            MainNavigation.MenuItems.Insert(index++, item);
+        }
+        ExploreGroup.IsExpanded = false;
+    }
+
     /// <summary>Uses the Assets workspace layout thresholds for its registered navigation destinations.</summary>
     public bool UseAssetsNavigationThresholds { get; set; }
 

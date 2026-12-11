@@ -14,8 +14,7 @@ namespace Slfx77.Multitool.WinUI.Controls;
 /// <remarks>
 ///     The shell owns routes, availability and selection; this collaborator applies the in-view registration rules,
 ///     mirrors the shell's state and reports the user's pick. Each item keeps its route's caption key and automation
-///     identity; each bar is named after its parent. Stock SelectorBar look; the final look waits for the owner's
-///     mock-ups. Use on the shell's UI thread.
+///     identity; each bar is named after its parent. Use on the shell's UI thread.
 /// </remarks>
 internal sealed class ExploreRouteSelector
 {
@@ -82,7 +81,7 @@ internal sealed class ExploreRouteSelector
             _bars.Add(route.View, bar);
         }
 
-        var item = new SelectorBarItem { Tag = route.Id };
+        var item = new SelectorBarItem { Tag = route.Id, Style = (Style)Application.Current.Resources["ExploreChoiceStyle"] };
         localization.Bind(item, SelectorBarItem.TextProperty, route.LabelKey!);
         localization.Bind(item, AutomationProperties.NameProperty, route.LabelKey!);
         AutomationProperties.SetAutomationId(item, route.AutomationId);

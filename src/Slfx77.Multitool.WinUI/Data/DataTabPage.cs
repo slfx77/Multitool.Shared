@@ -53,7 +53,12 @@ internal sealed class DataTabPage
     {
         Spec = spec;
         UnfilledText = UnfilledTextOf(spec);
-        Item = new TabViewItem { IsClosable = false, Tag = spec.Key };
+        Item = new TabViewItem
+        {
+            IsClosable = false,
+            Tag = spec.Key,
+            Style = (Style)Application.Current.Resources["ExploreDataTabStyle"]
+        };
         AutomationProperties.SetAutomationId(Item, DataTabKeys.AutomationId(spec.Key));
         _progress.Style = (Style)Application.Current.Resources["MultitoolTabProgressBarStyle"];
         _text.Style = (Style)Application.Current.Resources["MultitoolEmptyTabPlaceholderStyle"];

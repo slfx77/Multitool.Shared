@@ -39,6 +39,12 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
     {
         if (_useLabels) return;
         _useLabels = true;
+        foreach (var button in new[] { _list, _thumbnails })
+        {
+            button.Height = 34;
+            button.Padding = new Thickness(10, 0, 10, 0);
+            button.BorderThickness = new Thickness(1, 1, 1, 2);
+        }
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
             Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/ExploreChoiceResources.xaml"),

@@ -79,6 +79,17 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         _inspectorMinimumWidth = RightColumn.MinWidth;
     }
 
+    /// <summary>Uses the Explore list, document and details proportions before the user resizes any pane.</summary>
+    public static BrowserWorkspace CreateExploreWorkspace() => new()
+    {
+        InitialBrowserWidth = new GridLength(.35, GridUnitType.Star),
+        InitialPreviewWidth = new GridLength(1, GridUnitType.Star),
+        InitialInspectorWidth = new GridLength(.5, GridUnitType.Star),
+        BrowserMinimumWidth = 150,
+        PreviewMinimumWidth = 300,
+        InspectorMinimumWidth = 215
+    };
+
     /// <summary>The optional browser header; null leaves its localized title visible.</summary>
     public object? BrowserHeader
     {

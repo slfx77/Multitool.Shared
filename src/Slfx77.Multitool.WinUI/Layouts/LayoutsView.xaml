@@ -10,7 +10,7 @@
 
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="320" MinWidth="240" />
+      <ColumnDefinition Width="0.35*" MinWidth="190" />
       <ColumnDefinition Width="8" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
@@ -20,7 +20,7 @@
 
     <!--  Left: what the source offers.  -->
     <Border Grid.Column="0"
-            Style="{StaticResource ExplorePaneStyle}" Padding="8"
+            Style="{StaticResource ExplorePaneStyle}"
             AutomationProperties.AutomationId="Layouts.ListPanel">
       <Grid>
         <Grid.RowDefinitions>
@@ -28,7 +28,7 @@
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBox x:Name="SearchBox" Grid.Row="0" Margin="0,0,0,4"
+        <TextBox x:Name="SearchBox" Grid.Row="0" Margin="0,0,0,10"
                  AutomationProperties.AutomationId="Layouts.Search"
                  TextChanged="SearchBox_TextChanged" />
 
@@ -51,7 +51,7 @@
 
     <!--  Right: the chosen entry's page.  -->
     <Border Grid.Column="2"
-            Style="{StaticResource ExploreCanvasStyle}" Padding="12"
+            Style="{StaticResource ExploreCanvasStyle}"
             AutomationProperties.AutomationId="Layouts.PagePanel">
       <Grid RowSpacing="8">
         <Grid.RowDefinitions>
@@ -62,7 +62,7 @@
 
         <StackPanel Grid.Row="0">
           <TextBlock x:Name="TitleText"
-                     Style="{StaticResource SubtitleTextBlockStyle}"
+                     Style="{StaticResource ExploreSectionHeadingStyle}"
                      AutomationProperties.HeadingLevel="Level2"
                      AutomationProperties.AutomationId="Layouts.Title"
                      TextWrapping="Wrap" />

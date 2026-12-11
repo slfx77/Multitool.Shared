@@ -81,6 +81,7 @@ public sealed partial class DataTabHost : UserControl
         AutomationProperties.SetAutomationId(_tabs, "Data.Tabs");
         DataText.BindShared(null, _tabs, AutomationProperties.NameProperty, "Data.Tabs");
         _tabs.SelectionChanged += OnTabsSelectionChanged;
+        _tabs.TabStripHeader = new Border { Width = 16 };
         Content = _tabs;
     }
 

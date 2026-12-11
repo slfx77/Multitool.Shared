@@ -135,7 +135,7 @@ internal sealed class RecordRowFactory
     /// <returns>The top and bottom padding.</returns>
     private static (double Top, double Bottom) RowPadding(int depth)
     {
-        return depth == 0 ? (3, 2) : (1, 1);
+        return depth == 0 ? (6, 6) : (3, 3);
     }
 
     /// <summary>Draws a section's heading band: its title as a level 3 heading and, when given, its count at the end.</summary>

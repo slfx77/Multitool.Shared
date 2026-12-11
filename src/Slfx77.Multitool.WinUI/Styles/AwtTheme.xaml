@@ -7,9 +7,15 @@
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml" />
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/DataStyles.xaml" />
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/HexViewStyles.xaml" />
+        <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/ExploreNavigation.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="ExploreAccentBrush" Color="#71D2FF" />
+            <SolidColorBrush x:Key="ExploreMutedBrush" Color="#BABABA" />
+            <SolidColorBrush x:Key="ExploreHeaderBrush" Color="#222222" />
+            <SolidColorBrush x:Key="ExploreButtonBrush" Color="#343434" />
+            <SolidColorBrush x:Key="ExploreActiveBrush" Color="#424242" />
             <SolidColorBrush x:Key="ExploreRailBrush" Color="#1C1C1C" />
             <SolidColorBrush x:Key="ExplorePaneBrush" Color="#292929" />
             <SolidColorBrush x:Key="ExploreCanvasBrush" Color="#202020" />
@@ -22,6 +28,11 @@
             <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="ExploreAccentBrush" Color="#006A9E" />
+            <SolidColorBrush x:Key="ExploreMutedBrush" Color="#545454" />
+            <SolidColorBrush x:Key="ExploreHeaderBrush" Color="#F3F3F3" />
+            <SolidColorBrush x:Key="ExploreButtonBrush" Color="#F9F9F9" />
+            <SolidColorBrush x:Key="ExploreActiveBrush" Color="#DDECF4" />
             <SolidColorBrush x:Key="ExploreRailBrush" Color="#F3F3F3" />
             <SolidColorBrush x:Key="ExplorePaneBrush" Color="#F9F9F9" />
             <SolidColorBrush x:Key="ExploreCanvasBrush" Color="#FFFFFF" />
@@ -34,6 +45,11 @@
             <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="ExploreAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ExploreMutedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ExploreHeaderBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreButtonBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreActiveBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExploreRailBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExplorePaneBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExploreCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -47,20 +63,41 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <Style x:Key="ExplorePageHeadingStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
-        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontSize" Value="32" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="ExploreSectionHeadingStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
-        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontSize" Value="19" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="ExplorePaneStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource ExplorePaneBrush}" />
-        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Padding" Value="14,14,14,12" />
     </Style>
     <Style x:Key="ExploreCanvasStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource ExploreCanvasBrush}" />
         <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style x:Key="ExploreMastheadStyle" TargetType="Border">
+        <Setter Property="Padding" Value="22,15" />
+        <Setter Property="MinHeight" Value="90" />
+        <Setter Property="Background" Value="{ThemeResource ExploreHeaderBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ExploreDividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style x:Key="ExploreMetadataStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource ExploreMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="ExplorePropertyStyle" TargetType="Grid">
+        <Setter Property="MinHeight" Value="33" />
+        <Setter Property="Padding" Value="0,6" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ExploreDividerBrush}" />
+    </Style>
+    <Style x:Key="ExplorePropertyLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource ExploreMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="ExploreStageStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource ExploreStageBrush}" />
@@ -100,13 +137,15 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="MultitoolColumnHeaderGridStyle" TargetType="Grid">
-        <Setter Property="Margin" Value="0,0,0,4" />
-        <Setter Property="Padding" Value="8,4" />
-        <Setter Property="Background" Value="{ThemeResource SystemControlBackgroundListLowBrush}" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Background" Value="{ThemeResource ExplorePaneBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ExploreDividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <!-- A column caption that is not a sort button; matches the sortable caption's weight and alignment. -->
     <Style x:Key="MultitoolColumnHeaderTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -173,11 +212,14 @@
     </Style>
     <!-- A text cell in a table row; centred so rows that hold a check or button stay aligned. -->
     <Style x:Key="MultitoolTableCellTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style x:Key="MultitoolListItemRowGridStyle" TargetType="Grid">
-        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="MinHeight" Value="33" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ExploreDividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style x:Key="MultitoolSelectButtonsPanelStyle" TargetType="StackPanel">
         <Setter Property="VerticalAlignment" Value="Bottom" />

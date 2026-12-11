@@ -69,7 +69,7 @@ public sealed class NativeScenePreview : UserControl
     /// <summary>Creates the retained native layout without opening a source or allocating a graphics device.</summary>
     public NativeScenePreview()
     {
-        var layout = new Grid();
+        var layout = new Grid { RowSpacing = 4 };
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

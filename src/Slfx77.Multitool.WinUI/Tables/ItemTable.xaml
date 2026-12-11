@@ -7,17 +7,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing">
-    <!--  The table's look is BMT's Assets Details list: its header strip (BMT App/Styles/TabStyles.xaml:30-53 with the
-          header's own Margin, AssetBrowserTab.xaml:230), its sort buttons and 10-DIP chevron glyph (:231-320,
-          TabStyles.xaml:56-62), and its rows (:331-376): 8,4 padding, 32 DIPs high, the name cell in the normal text
-          colour and every other cell in the secondary colour, numbers right-aligned, a 32-DIP check box. The table
-          builds header and rows from these resources in code; the owner's mock-ups replace them.  -->
+    <!-- Details, records and file lists share row heights, typography and divider contrast.
+          The outer margin follows the gallery's item container so headers line up with their cells. -->
     <UserControl.Resources>
-        <Style x:Key="ItemTableHeaderGridStyle" TargetType="Grid">
-            <Setter Property="Margin" Value="10,0,10,4" />
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="Background" Value="{ThemeResource SystemControlBackgroundListLowBrush}" />
-            <Setter Property="CornerRadius" Value="4" />
+        <Style x:Key="ItemTableHeaderGridStyle" TargetType="Grid"
+               BasedOn="{StaticResource MultitoolColumnHeaderGridStyle}">
+            <Setter Property="Margin" Value="10,0" />
         </Style>
         <Style x:Key="ItemTableSortButtonStyle" TargetType="Button">
             <Setter Property="Margin" Value="0,0,4,0" />
@@ -43,7 +38,7 @@
             <Setter Property="FontSize" Value="10" />
             <Setter Property="Visibility" Value="Collapsed" />
         </Style>
-        <Style x:Key="ItemTableNameCellTextStyle" TargetType="TextBlock">
+        <Style x:Key="ItemTableNameCellTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MultitoolTableCellTextStyle}">
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -127,7 +122,7 @@
               never repeats its column list. The row is left-aligned because the table gives it the header's finite
               width, as the gallery's other tables do.  -->
         <DataTemplate x:Key="ItemTableRowTemplate">
-            <Grid Padding="8,4" MinHeight="32" HorizontalAlignment="Left"
+            <Grid Style="{StaticResource MultitoolListItemRowGridStyle}" Padding="8,6" HorizontalAlignment="Left"
                   DataContextChanged="OnRowDataContextChanged" Loaded="OnRowLoaded" Unloaded="OnRowUnloaded" />
         </DataTemplate>
         <!--  One row in Thumbnail mode: the row's tile drawn with the gallery's own tile template (its look, hover

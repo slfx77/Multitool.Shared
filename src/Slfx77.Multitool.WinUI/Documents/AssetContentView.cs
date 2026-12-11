@@ -27,6 +27,7 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     private const int PageBytes = 4096;
     private readonly PresentationActivity _activity;
     private readonly Button _cancel = new() { MinWidth = 0 };
+    private readonly StackPanel _commands = new() { Spacing = 6 };
 
     private readonly TextBox _content = new()
     {
@@ -89,18 +90,17 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         var search = Row(_searchInput, _searchMode, _find, _cancel);
         search.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
         search.ColumnDefinitions[3].Width = GridLength.Auto;
-        var commands = new StackPanel { Spacing = 6 };
-        commands.Children.Add(selectors);
-        commands.Children.Add(navigation);
-        commands.Children.Add(search);
-        commands.Children.Add(_range);
+        _commands.Children.Add(selectors);
+        _commands.Children.Add(navigation);
+        _commands.Children.Add(search);
+        _commands.Children.Add(_range);
         var layout = new Grid { RowSpacing = 8, Margin = new Thickness(8) };
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(_content, 1);
         Grid.SetRow(_status, 2);
-        layout.Children.Add(commands);
+        layout.Children.Add(_commands);
         layout.Children.Add(_content);
         layout.Children.Add(_status);
         ScrollViewer.SetHorizontalScrollBarVisibility(_content, ScrollBarVisibility.Auto);
@@ -177,7 +177,14 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     /// <param name="localization">The borrowed retained localization controller.</param>
     /// <param name="automationPrefix">The stable consumer-specific automation namespace.</param>
     /// <exception cref="InvalidOperationException">A different window already owns this control.</exception>
-    public void Initialize(LocalizationController localization, string automationPrefix = "AssetContent")
+    public void Initialize(LocalizationController localization, string automationPrefix = "AssetContent") =>
+        Initialize(localization, automationPrefix, alignCommands: false);
+
+    /// <summary>Initializes the same content commands, optionally arranging them in two aligned columns.</summary>
+    /// <param name="localization">The borrowed retained localization controller.</param>
+    /// <param name="automationPrefix">The stable consumer-specific automation namespace.</param>
+    /// <param name="alignCommands">Whether paging, offset and search use equal-width paired rows.</param>
+    public void Initialize(LocalizationController localization, string automationPrefix, bool alignCommands)
     {
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
@@ -190,6 +197,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
             }
 
             return;
+        }
+
+        if (alignCommands)
+        {
+            ArrangeAlignedCommands();
         }
 
         _localization = localization;
@@ -798,6 +810,31 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     private void Status(string key, params object?[] arguments)
     {
         Bind(_status, TextBlock.TextProperty, key, arguments);
+    }
+
+    private void ArrangeAlignedCommands()
+    {
+        foreach (var row in _commands.Children.OfType<Grid>())
+        {
+            row.Children.Clear();
+        }
+        _commands.Children.Clear();
+
+        _commands.Children.Add(AlignedRow(_viewMode, _encoding));
+        _commands.Children.Add(AlignedRow(_previous, _next));
+        _commands.Children.Add(AlignedRow(_offsetInput, _go));
+        _commands.Children.Add(AlignedRow(_searchInput, _find));
+        _commands.Children.Add(AlignedRow(_searchMode, _cancel));
+        _commands.Children.Add(_range);
+    }
+
+    private static Grid AlignedRow(FrameworkElement left, FrameworkElement right)
+    {
+        left.MinWidth = right.MinWidth = 0;
+        left.HorizontalAlignment = right.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var row = Row(left, right);
+        row.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        return row;
     }
 
     /// <summary>Builds a compact row with flexible final content and consistent spacing.</summary>

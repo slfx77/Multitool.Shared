@@ -68,12 +68,12 @@ public sealed class HexView : UserControl, IAsyncDisposable
     private readonly HexSourceRetirement _retired;
     private readonly HexRowsPresenter _rows = new();
     private readonly HexScrollBar _scroll = new();
-    private readonly HexSearchPanel _search = new();
+    private readonly HexSearchPanel _search;
     private readonly HexSearchRunner _searchRunner;
     private readonly GridSplitter _splitter = new();
     private readonly HexTextPresenter _text = new();
     private readonly HexViewTheme _theme;
-    private readonly HexToolbar _toolbar = new();
+    private readonly HexToolbar _toolbar;
     private bool _active = true;
     private long _binding;
     private Task? _disposal;
@@ -93,9 +93,17 @@ public sealed class HexView : UserControl, IAsyncDisposable
     private Task _transition = Task.CompletedTask;
 
     /// <summary>Builds the view and its parts; call <see cref="Initialize" /> before giving it a source.</summary>
-    public HexView()
+    public HexView() : this(alignBrowserCommands: false)
+    {
+    }
+
+    /// <summary>Creates a hex view with the same commands in two aligned columns when hosted in Assets.</summary>
+    /// <param name="alignBrowserCommands">Use the asset browser's paired paging, offset and search rows.</param>
+    public HexView(bool alignBrowserCommands)
     {
         var resources = Application.Current.Resources;
+        _toolbar = new HexToolbar(alignBrowserCommands);
+        _search = new HexSearchPanel(alignBrowserCommands);
         _theme = new HexViewTheme(this);
         _retired = new HexSourceRetirement(ReportFailure);
         _renderer = new HexPageRenderer(_navigator, _rows, _text, _position, _theme, OnRenderStateChanged,
@@ -111,7 +119,10 @@ public sealed class HexView : UserControl, IAsyncDisposable
         Place(bytes, _rows, 0, 0);
         Place(bytes, _text, 0, 0);
         Place(bytes, _scroll, 0, 1);
-        Place(bytes, _search, 1, 0, 2);
+        if (!alignBrowserCommands)
+        {
+            Place(bytes, _search, 1, 0, 2);
+        }
         Place(bytes, _position, 2, 0, 2);
         _text.Visibility = Visibility.Collapsed;
         _search.Visibility = Visibility.Collapsed;
@@ -134,7 +145,21 @@ public sealed class HexView : UserControl, IAsyncDisposable
         var root = new Grid { RowSpacing = 8 };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Place(root, _toolbar, 0, 0);
+        if (alignBrowserCommands)
+        {
+            var commands = new StackPanel
+            {
+                Spacing = HexCommandColumns.Gap, MinWidth = 0, MaxWidth = HexCommandColumns.MaximumWidth,
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+            commands.Children.Add(_toolbar);
+            commands.Children.Add(_search);
+            Place(root, commands, 0, 0);
+        }
+        else
+        {
+            Place(root, _toolbar, 0, 0);
+        }
         Place(root, body, 1, 0);
         Content = root;
         IsTabStop = true;

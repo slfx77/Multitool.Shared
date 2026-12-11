@@ -19,12 +19,14 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     /// <summary>The number of turns a request must wait before an aging turn serves it ahead of its rank.</summary>
     internal const int AgingPatience = 64;
 
+    private static readonly AsyncLocal<WorkerScope?> CurrentWorker = new();
+
     private readonly CancellationTokenSource _cancellation = new();
     private readonly int _capacity;
     private readonly Action<T>? _discard;
     private readonly Lock _gate = new();
     private readonly LinkedList<(T Request, long Arrival)> _pending = new();
-    private readonly Action<T, CancellationToken> _process;
+    private readonly Func<T, CancellationToken, ValueTask> _process;
     private readonly Func<T, long>? _rank;
     private readonly SemaphoreSlim _signal = new(0, 1);
     private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -55,16 +57,46 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     /// </param>
     public NewestFirstWorker(Action<T, CancellationToken> process, int capacity = 256, Action<T>? discard = null,
         Func<T, long>? rank = null)
+        : this(WrapSynchronous(process), capacity, discard, rank, dedicatedThread: true)
+    {
+    }
+
+    /// <summary>Starts a worker that retains its processing slot until each asynchronous callback finishes.</summary>
+    /// <param name="process">Processes a dequeued request and observes cancellation.</param>
+    /// <param name="capacity">Maximum number of waiting requests.</param>
+    /// <param name="discard">Resets caller state for discarded requests.</param>
+    /// <param name="rank">Optional priority with the same ordering as the synchronous constructor.</param>
+    /// <returns>The running worker.</returns>
+    public static NewestFirstWorker<T> CreateAsync(Func<T, CancellationToken, ValueTask> process, int capacity = 256,
+        Action<T>? discard = null, Func<T, long>? rank = null)
     {
         ArgumentNullException.ThrowIfNull(process);
+        return new NewestFirstWorker<T>(process, capacity, discard, rank, dedicatedThread: false);
+    }
+
+    private NewestFirstWorker(Func<T, CancellationToken, ValueTask> process, int capacity, Action<T>? discard,
+        Func<T, long>? rank, bool dedicatedThread)
+    {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         _process = process;
         _capacity = capacity;
         _discard = discard;
         _rank = rank;
         CancellationToken = _cancellation.Token;
-        _worker = Task.Factory.StartNew(Run, CancellationToken.None, TaskCreationOptions.LongRunning,
-            TaskScheduler.Default);
+        _worker = dedicatedThread
+            ? Task.Factory.StartNew(() => RunAsync(dedicatedThread: true), CancellationToken.None,
+                TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap()
+            : Task.Run(() => RunAsync(dedicatedThread: false));
+    }
+
+    private static Func<T, CancellationToken, ValueTask> WrapSynchronous(Action<T, CancellationToken> process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+        return (request, token) =>
+        {
+            process(request, token);
+            return ValueTask.CompletedTask;
+        };
     }
 
     /// <summary>The retained token remains readable after shutdown.</summary>
@@ -208,7 +240,8 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     private void ThrowIfSelfDisposal()
     {
         var caller = Environment.CurrentManagedThreadId;
-        if (caller == Volatile.Read(ref _workerThreadId) || caller == Volatile.Read(ref _cancellationThreadId))
+        if (caller == Volatile.Read(ref _workerThreadId) || caller == Volatile.Read(ref _cancellationThreadId) ||
+            CurrentWorker.Value?.Owns(this) == true)
         {
             throw new InvalidOperationException("A worker or cancellation callback cannot dispose its own worker.");
         }
@@ -227,9 +260,19 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     }
 
     /// <summary>Processes the next request of each turn and reports faults without abandoning later requests.</summary>
-    private void Run()
+    private async Task RunAsync(bool dedicatedThread)
     {
-        Volatile.Write(ref _workerThreadId, Environment.CurrentManagedThreadId);
+        WorkerScope? scope = null;
+        if (dedicatedThread)
+        {
+            Volatile.Write(ref _workerThreadId, Environment.CurrentManagedThreadId);
+        }
+        else
+        {
+            scope = new WorkerScope(this);
+            CurrentWorker.Value = scope;
+        }
+
         try
         {
             while (!CancellationToken.IsCancellationRequested)
@@ -243,7 +286,15 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
 
                 if (!found)
                 {
-                    _signal.Wait(CancellationToken);
+                    if (dedicatedThread)
+                    {
+                        _signal.Wait(CancellationToken);
+                    }
+                    else
+                    {
+                        await _signal.WaitAsync(CancellationToken).ConfigureAwait(false);
+                    }
+
                     continue;
                 }
 
@@ -251,7 +302,7 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
                 try
                 {
                     CancellationToken.ThrowIfCancellationRequested();
-                    _process(request, CancellationToken);
+                    await _process(request, CancellationToken).ConfigureAwait(false);
                     Interlocked.Increment(ref _processed);
                 }
                 catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested)
@@ -286,7 +337,20 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
             {
                 Discard(request);
             }
+
+            scope?.Finish();
+            Volatile.Write(ref _workerThreadId, 0);
         }
+    }
+
+    // Keep callback self-disposal detectable across awaits without retaining the worker in child tasks after exit.
+    private sealed class WorkerScope(NewestFirstWorker<T> owner)
+    {
+        private NewestFirstWorker<T>? _owner = owner;
+
+        public bool Owns(NewestFirstWorker<T> worker) => ReferenceEquals(Volatile.Read(ref _owner), worker);
+
+        public void Finish() => Volatile.Write(ref _owner, null);
     }
 
     /// <summary>Removes the request this turn serves, or reports that none is waiting.</summary>

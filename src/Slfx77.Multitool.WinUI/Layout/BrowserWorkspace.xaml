@@ -16,20 +16,20 @@
             <ColumnDefinition x:Name="RightGapColumn" Width="8" />
             <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="260" />
         </Grid.ColumnDefinitions>
-        <layout:CollapsiblePanel x:Name="LeftPanel" Grid.Column="0"
+        <layout:CollapsiblePanel SurfaceStyle="{StaticResource ExplorePaneStyle}" x:Name="LeftPanel" Grid.Column="0"
                                  HeaderContent="{x:Bind BrowserHeader, Mode=OneWay}"
                                  PanelContent="{x:Bind BrowserContent, Mode=OneWay}" />
         <controls:GridSplitter x:Name="LeftSplitter" Grid.Column="1"
-                               Style="{StaticResource MultitoolColumnSplitterStyle}" />
-        <Border x:Name="PreviewCard" Grid.Column="2" Style="{StaticResource MultitoolCardBorderStyle}">
+                               Style="{StaticResource ExploreColumnSplitterStyle}" />
+        <Border x:Name="PreviewCard" Grid.Column="2" Style="{StaticResource ExploreCanvasStyle}">
             <ContentPresenter x:Name="PreviewPresenter" Content="{x:Bind PreviewContent, Mode=OneWay}"
                               HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Border>
-        <layout:CollapsiblePanel x:Name="CenterPanel" Grid.Column="2" Visibility="Collapsed"
+        <layout:CollapsiblePanel SurfaceStyle="{StaticResource ExplorePaneStyle}" x:Name="CenterPanel" Grid.Column="2" Visibility="Collapsed"
                                  HeaderContent="{x:Bind PreviewHeader, Mode=OneWay}" />
         <controls:GridSplitter x:Name="RightSplitter" Grid.Column="3"
-                               Style="{StaticResource MultitoolColumnSplitterStyle}" />
-        <layout:CollapsiblePanel x:Name="RightPanel" Grid.Column="4"
+                               Style="{StaticResource ExploreColumnSplitterStyle}" />
+        <layout:CollapsiblePanel SurfaceStyle="{StaticResource ExplorePaneStyle}" x:Name="RightPanel" Grid.Column="4"
                                  HeaderContent="{x:Bind InspectorHeader, Mode=OneWay}"
                                  PanelContent="{x:Bind InspectorContent, Mode=OneWay}" />
     </Grid>

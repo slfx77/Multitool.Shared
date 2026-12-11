@@ -28,7 +28,7 @@ internal sealed class ThumbnailGalleryTable
     internal double ExtentWidth => _tableExtentWidth;
 
     /// <summary>The gallery's own tile, drawn for a tile and its export check in Thumbnail mode.</summary>
-    internal DataTemplate TileTemplate => (DataTemplate)_gallery.Resources["ThumbnailTemplate"];
+    internal DataTemplate TileTemplate => (DataTemplate)_gallery.Resources[_gallery.UsesPortraitTiles ? "PortraitTemplate" : "ThumbnailTemplate"];
 
     internal void Initialize()
     {
@@ -39,7 +39,7 @@ internal sealed class ThumbnailGalleryTable
     internal void ApplyMode(BrowserViewMode mode)
     {
         _gallery.ItemsView.ItemsPanel = (ItemsPanelTemplate)_gallery.Resources[
-            mode == BrowserViewMode.List ? "ListPanel" : "ThumbnailPanel"];
+            mode == BrowserViewMode.List ? "ListPanel" : _gallery.UsesPortraitTiles ? "PortraitPanel" : "ThumbnailPanel"];
         _gallery.ItemsView.ItemTemplate = mode == BrowserViewMode.List
             ? _listItemTemplate ?? (DataTemplate)_gallery.Resources["ListTemplate"]
             : _thumbnailItemTemplate ?? TileTemplate;

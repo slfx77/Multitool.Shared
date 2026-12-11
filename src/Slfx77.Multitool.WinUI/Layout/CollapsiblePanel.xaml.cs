@@ -25,6 +25,17 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
     private PanelCollapseController? _controller;
     private bool _disposed;
 
+    /// <summary>Styles both surfaces while preserving the collapsed strip's narrow padding.</summary>
+    public Style SurfaceStyle
+    {
+        get => ExpandedCard.Style;
+        set
+        {
+            ExpandedCard.Style = value;
+            CollapsedStrip.Style = value;
+        }
+    }
+
     /// <summary>Creates the native slots and AWE-derived card without acquiring a layout or source owner.</summary>
     public CollapsiblePanel()
     {

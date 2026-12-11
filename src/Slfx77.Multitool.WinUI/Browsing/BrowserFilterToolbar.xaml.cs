@@ -158,6 +158,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <summary>Raised as the sort menu opens, with the menu to fill; its previous entries are still in it.</summary>
     public event EventHandler<MenuFlyout>? SortMenuOpening;
 
+    internal void UseLabeledViews() => ViewSelector.UseLabels();
+
     /// <summary>Connects live search, filter and action captions once for a native list without thumbnail view controls.</summary>
     /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
     /// <exception cref="ArgumentNullException">The localization controller is null.</exception>

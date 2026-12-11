@@ -37,6 +37,13 @@
         <Setter Property="ResizeDirection" Value="Columns" />
         <Setter Property="Orientation" Value="Vertical" />
     </Style>
+    <Style x:Key="ExploreColumnSplitterStyle" TargetType="toolkit:GridSplitter"
+           BasedOn="{StaticResource MultitoolColumnSplitterStyle}">
+        <Setter Property="IsThumbVisible" Value="False" />
+        <Setter Property="Background" Value="{ThemeResource ExplorePaneBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ExploreDividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
     <Style x:Key="MultitoolRowSplitterStyle" TargetType="toolkit:GridSplitter"
            BasedOn="{StaticResource MultitoolSplitterStyle}">
         <Setter Property="layout:SplitterPresentation.NameKey" Value="Layout.Splitter.ResizeRows" />

@@ -50,6 +50,33 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     internal ThumbnailGalleryGroups Groups { get; }
     internal ThumbnailGalleryItems Realization { get; }
     internal ThumbnailGalleryInteraction Interaction { get; }
+    internal bool UsesPortraitTiles { get; private set; }
+
+    internal void UsePortraitTiles()
+    {
+        UsesPortraitTiles = true;
+        ItemsView.Padding = new Thickness(2);
+        Table.ApplyMode(ViewMode);
+    }
+
+    private void OnPortraitPanelLoaded(object sender, RoutedEventArgs args) =>
+        FitPortraitColumns((ItemsWrapGrid)sender);
+
+    private void OnPortraitPanelSizeChanged(object sender, SizeChangedEventArgs args) =>
+        FitPortraitColumns((ItemsWrapGrid)sender);
+
+    private void FitPortraitColumns(ItemsWrapGrid panel)
+    {
+        // Reserve the scrollbar even when it is hidden, so scrolling never reflows a portrait row.
+        var width = Tiles.ActualWidth - Tiles.Padding.Left - Tiles.Padding.Right - 14;
+        if (width < 1) return;
+        var columns = Math.Max(1, Math.Floor(width / 104));
+        var cell = Math.Floor(width / columns);
+        if (panel.ItemWidth == cell) return;
+        panel.ItemWidth = cell;
+        panel.ItemHeight = cell + 40;
+    }
+
     internal ThumbnailGalleryTable Table { get; }
     internal ThumbnailGalleryViewport Viewport { get; }
 

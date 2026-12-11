@@ -335,6 +335,8 @@
   "Browser.ChildLocations": "Folders and containers",
   "Browser.SelectFolderContents": "Select folder and all contents",
   "Browser.SelectFolderContentsHelp": "Add every file here and in all subfolders and nested containers, including filtered files.",
+  "Browser.View.Details": "Details",
+  "Browser.View.ThumbnailsLabel": "Thumbnails",
   "Browser.View.List": "List view",
   "Browser.View.Thumbnails": "Thumbnail view",
   "Browser.Sort": "Sort",

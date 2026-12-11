@@ -10,21 +10,62 @@
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="ExploreRailBrush" Color="#1C1C1C" />
+            <SolidColorBrush x:Key="ExplorePaneBrush" Color="#292929" />
+            <SolidColorBrush x:Key="ExploreCanvasBrush" Color="#202020" />
+            <SolidColorBrush x:Key="ExploreStageBrush" Color="#292B2D" />
+            <SolidColorBrush x:Key="ExploreTileBrush" Color="#313131" />
+            <SolidColorBrush x:Key="ExploreTileWellBrush" Color="#252525" />
+            <SolidColorBrush x:Key="ExploreDividerBrush" Color="#404040" />
             <SolidColorBrush x:Key="CardBackgroundBrush" Color="#80202020" />
             <SolidColorBrush x:Key="CardBorderBrush" Color="#30FFFFFF" />
             <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="ExploreRailBrush" Color="#F3F3F3" />
+            <SolidColorBrush x:Key="ExplorePaneBrush" Color="#F9F9F9" />
+            <SolidColorBrush x:Key="ExploreCanvasBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ExploreStageBrush" Color="#F0F1F2" />
+            <SolidColorBrush x:Key="ExploreTileBrush" Color="#F5F5F5" />
+            <SolidColorBrush x:Key="ExploreTileWellBrush" Color="#ECECEC" />
+            <SolidColorBrush x:Key="ExploreDividerBrush" Color="#D2D2D2" />
             <SolidColorBrush x:Key="CardBackgroundBrush" Color="#40FFFFFF" />
             <SolidColorBrush x:Key="CardBorderBrush" Color="#20000000" />
             <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="ExploreRailBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExplorePaneBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreStageBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreTileBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreTileWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+    <Style x:Key="ExplorePageHeadingStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="ExploreSectionHeadingStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="ExplorePaneStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ExplorePaneBrush}" />
+        <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style x:Key="ExploreCanvasStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ExploreCanvasBrush}" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style x:Key="ExploreStageStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ExploreStageBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
     <Style x:Key="MultitoolCardBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardBorderBrush}" />

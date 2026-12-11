@@ -36,27 +36,27 @@
         </Grid.RowDefinitions>
 
         <!--  Column 0: the tree, inside a Shared collapsible panel that supplies the card and the title.  -->
-        <layout:CollapsiblePanel x:Name="TreePane" Grid.Row="0" Grid.Column="0"
+        <layout:CollapsiblePanel x:Name="TreePane" SurfaceStyle="{StaticResource ExplorePaneStyle}" Grid.Row="0" Grid.Column="0"
                                  PanelContent="{x:Bind TreeContent, Mode=OneWay}" />
 
         <controls:GridSplitter x:Name="TreeSplitter" Grid.Row="0" Grid.Column="1"
-                               Style="{StaticResource MultitoolColumnSplitterStyle}" />
+                               Style="{StaticResource ExploreColumnSplitterStyle}" />
 
         <!--  Column 2: the gallery card.  -->
-        <Border x:Name="GalleryCard" Grid.Row="0" Grid.Column="2" Style="{StaticResource MultitoolCardBorderStyle}"
+        <Border x:Name="GalleryCard" Grid.Row="0" Grid.Column="2" Style="{StaticResource ExploreCanvasStyle}"
                 Padding="8">
             <ContentPresenter Content="{x:Bind GalleryContent, Mode=OneWay}"
                               HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Border>
 
         <controls:GridSplitter x:Name="PreviewSplitter" Grid.Row="0" Grid.Column="3"
-                               Style="{StaticResource MultitoolColumnSplitterStyle}" />
+                               Style="{StaticResource ExploreColumnSplitterStyle}" />
 
         <!--  Column 4: the preview pane. Its heading names the open rail page unless the application supplies
               PreviewHeader. The Preview page sits in the upper row and the other pages in the lower row (BMT's
               AssetBrowserTab.xaml:421-425); one page fills the pane unless the application keeps Preview above the
               open page, as BMT shows the previewed movie above Extraction settings (rows * and 1.15*).  -->
-        <layout:CollapsiblePanel x:Name="PreviewPane" Grid.Row="0" Grid.Column="4">
+        <layout:CollapsiblePanel x:Name="PreviewPane" SurfaceStyle="{StaticResource ExplorePaneStyle}" Grid.Row="0" Grid.Column="4">
             <layout:CollapsiblePanel.HeaderContent>
                 <TextBlock x:Name="PageTitle" Margin="8,4" VerticalAlignment="Center"
                            Style="{StaticResource BodyStrongTextBlockStyle}" />

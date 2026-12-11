@@ -33,6 +33,18 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         Padding = new Thickness(8, 0, 8, 0)
     };
 
+    private bool _useLabels;
+
+    internal void UseLabels()
+    {
+        if (_useLabels) return;
+        _useLabels = true;
+        Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/ExploreChoiceResources.xaml"),
+        });
+    }
+
     private long _choiceRevision;
     private bool _disposed;
     private ThumbnailGallery? _gallery;
@@ -108,6 +120,8 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         foreach (var (button, key) in new[] { (_list, "Browser.View.List"), (_thumbnails, "Browser.View.Thumbnails") })
         {
             var caption = strings.GetString(key);
+            if (_useLabels)
+                button.Content = strings.GetString(button == _list ? "Browser.View.Details" : "Browser.View.ThumbnailsLabel");
             AutomationProperties.SetName(button, caption);
             ToolTipService.SetToolTip(button, caption);
         }
@@ -135,7 +149,13 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
 
         _gallery = gallery;
         _settings = settings;
-        Bind(_list, "Browser.View.List", localization);
+        if (_useLabels)
+        {
+            localization.Bind(_list, ContentControl.ContentProperty, "Browser.View.Details");
+            localization.Bind(_thumbnails, ContentControl.ContentProperty, "Browser.View.ThumbnailsLabel");
+        }
+
+        Bind(_list, _useLabels ? "Browser.View.Details" : "Browser.View.List", localization);
         Bind(_thumbnails, "Browser.View.Thumbnails", localization);
         gallery.ViewModeChanged += OnViewModeChanged;
         RefreshChecks();

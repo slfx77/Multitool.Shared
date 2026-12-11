@@ -50,6 +50,10 @@
         <ItemsPanelTemplate x:Key="ThumbnailPanel">
             <ItemsWrapGrid Orientation="Horizontal" ItemWidth="112" ItemHeight="136" CacheLength="2.0" />
         </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="PortraitPanel">
+            <ItemsWrapGrid Orientation="Horizontal" ItemWidth="134" ItemHeight="174" CacheLength="2.0"
+                           Loaded="OnPortraitPanelLoaded" SizeChanged="OnPortraitPanelSizeChanged" />
+        </ItemsPanelTemplate>
         <!-- ViewMode selects this resource from code when switching to the virtualized list. -->
         <ItemsPanelTemplate x:Key="ListPanel">
             <ItemsStackPanel Orientation="Vertical" CacheLength="2.0" />
@@ -112,6 +116,52 @@
                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                FontSize="10"
                                TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="PortraitTemplate" x:DataType="images:ThumbnailTile">
+            <Grid x:Name="ThumbnailContentRoot" Background="{ThemeResource ExploreTileBrush}" Padding="5" CornerRadius="4" BorderBrush="{ThemeResource ExploreDividerBrush}" BorderThickness="1"
+                  PointerEntered="OnTilePointerEntered" PointerExited="OnTilePointerExited"
+                  PointerCanceled="OnTilePointerExited" PointerCaptureLost="OnTilePointerExited"
+                  AutomationProperties.AutomationId="{x:Bind AutomationKey}"
+                  AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                  AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Background="{ThemeResource ExploreTileWellBrush}" CornerRadius="2">
+                    <FontIcon Glyph="{x:Bind PlaceholderGlyph, Mode=OneWay}" FontSize="24"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                              Visibility="{x:Bind PlaceholderVisibility, Mode=OneWay}" />
+                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
+                    <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
+                              Loaded="OnCheckLoaded" Click="OnCheckClick"
+                              Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
+                              Opacity="{x:Bind CheckOpacity, Mode=OneWay}"
+                              IsHitTestVisible="{x:Bind CheckHitTestVisible, Mode=OneWay}"
+                              GotFocus="OnTileCheckGotFocus" LostFocus="OnTileCheckLostFocus"
+                              Width="32" MinWidth="0" Padding="0" Margin="6,0,0,0"
+                              CornerRadius="{ThemeResource ControlCornerRadius}"
+                              HorizontalAlignment="Left" VerticalAlignment="Top"
+                              AutomationProperties.AutomationId="Gallery.Check"
+                              AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                              AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                              ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}" />
+                    <Border Visibility="{x:Bind BadgeVisibility, Mode=OneWay}"
+                            Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                            CornerRadius="3" Padding="4,0"
+                            MaxWidth="{Binding MaxWidth, ElementName=ThumbnailContentRoot, Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind Badge, Mode=OneWay}"
+                            HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <TextBlock Text="{x:Bind Badge, Mode=OneWay}" FontSize="10"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    </Border>
+                </Grid>
+                <StackPanel Grid.Row="1" Margin="2,3,2,0">
+                    <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Caption, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Grid>
         </DataTemplate>

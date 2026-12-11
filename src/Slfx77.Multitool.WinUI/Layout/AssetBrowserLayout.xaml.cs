@@ -283,7 +283,7 @@ public sealed partial class AssetBrowserLayout : UserControl, IAsyncDisposable
         Rail.Changed += OnRailChanged;
         PreviewPane.CollapsedChanged += OnPreviewPaneCollapsedChanged;
         _clamp = new PanelWidthClamp(Columns, TreeColumn, GalleryColumn, PreviewColumn);
-        _paneStore = new AssetPaneLayoutStore(Columns, TreeColumn, GalleryColumn, PreviewColumn, TreePane,
+        _paneStore = new AssetPaneLayoutStore(Columns, _clamp.AvailableColumnWidth, TreeColumn, GalleryColumn, PreviewColumn, TreePane,
             PreviewPane, settings, layoutId, OnSettingsFailed);
         ShowOpenPage();
         _paneStore.Restore();

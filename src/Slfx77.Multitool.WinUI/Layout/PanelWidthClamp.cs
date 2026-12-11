@@ -106,12 +106,6 @@ public sealed class PanelWidthClamp : IDisposable
             return;
         }
 
-        var root = _grid.XamlRoot;
-        if (root == null || root.Size.Width <= 0)
-        {
-            return;
-        }
-
         // Retained content slots can add several ancestor insets. Use their
         // actual allocation for both layouts instead of assuming a direct parent.
         var available = AvailableColumnWidth();
@@ -180,9 +174,15 @@ public sealed class PanelWidthClamp : IDisposable
     ///     and content padding remain respected even when a child minimum overflows its own slot.
     /// </summary>
     /// <returns>The finite width available for columns, excluding this grid's padding and border.</returns>
-    private double AvailableColumnWidth()
+    internal double AvailableColumnWidth()
     {
-        var right = _grid.XamlRoot.Size.Width;
+        var root = _grid.XamlRoot;
+        if (root is null || root.Size.Width <= 0)
+        {
+            return 0;
+        }
+
+        var right = root.Size.Width;
         for (DependencyObject? current = _grid; current is not null; current = VisualTreeHelper.GetParent(current))
         {
             if (current is not FrameworkElement element || VisualTreeHelper.GetParent(current) is not UIElement parent)

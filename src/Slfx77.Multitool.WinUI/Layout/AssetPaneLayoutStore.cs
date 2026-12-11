@@ -30,6 +30,7 @@ internal sealed class AssetPaneLayoutStore : IAsyncDisposable
 {
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
 
+    private readonly Func<double> _availableColumnWidth;
     private readonly Grid _columns;
     private readonly Action<Exception> _failed;
     private readonly ColumnDefinition _galleryColumn;
@@ -53,6 +54,7 @@ internal sealed class AssetPaneLayoutStore : IAsyncDisposable
 
     /// <summary>Connects the save timer and the panes' and columns' notifications; nothing is read until <see cref="Restore" />.</summary>
     /// <param name="columns">The layout's column grid, whose width the default preview width follows.</param>
+    /// <param name="availableColumnWidth">The visible column allocation used by the pane width clamp.</param>
     /// <param name="treeColumn">The tree column.</param>
     /// <param name="galleryColumn">The gallery column, whose minimum tells a clamped width from a dragged one.</param>
     /// <param name="previewColumn">The preview column.</param>
@@ -61,11 +63,12 @@ internal sealed class AssetPaneLayoutStore : IAsyncDisposable
     /// <param name="settings">The application's workflow store, or null to persist nothing.</param>
     /// <param name="layoutId">The layout's valid identifier, naming its settings.</param>
     /// <param name="failed">Receives each read or write failure on the UI thread.</param>
-    internal AssetPaneLayoutStore(Grid columns, ColumnDefinition treeColumn, ColumnDefinition galleryColumn,
+    internal AssetPaneLayoutStore(Grid columns, Func<double> availableColumnWidth, ColumnDefinition treeColumn, ColumnDefinition galleryColumn,
         ColumnDefinition previewColumn, CollapsiblePanel treePanel, CollapsiblePanel previewPanel,
         WorkflowSettingsStore? settings, string layoutId, Action<Exception> failed)
     {
         _columns = columns;
+        _availableColumnWidth = availableColumnWidth;
         _treeColumn = treeColumn;
         _galleryColumn = galleryColumn;
         _previewColumn = previewColumn;
@@ -232,7 +235,9 @@ internal sealed class AssetPaneLayoutStore : IAsyncDisposable
     /// </summary>
     private void ApplyDefaultPreviewWidth()
     {
-        var columns = _columns.ActualWidth;
+        // A constrained grid can report a width larger than its slot. Using that width here grows
+        // the preview after the clamp shrank it. The open rail sits outside the three pane columns.
+        var columns = _availableColumnWidth() - PanelRail.DefaultWidth;
         if (_layout.PreviewWidthChosen || _previewPanel.IsCollapsed || !double.IsFinite(columns) || columns <= 0)
         {
             return;

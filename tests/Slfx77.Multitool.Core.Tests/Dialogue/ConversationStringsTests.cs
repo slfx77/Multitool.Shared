@@ -27,6 +27,7 @@ public sealed class ConversationStringsTests
         string[] keys =
         [
             .. ConversationLinesText.Keys,
+            "Dialogue.Browse.Search",
             ConversationBrowseTree.UnassignedKey,
             ConversationSpeakerTree.AlsoSaidKey,
             ConversationBrowseSource.DetailKey,

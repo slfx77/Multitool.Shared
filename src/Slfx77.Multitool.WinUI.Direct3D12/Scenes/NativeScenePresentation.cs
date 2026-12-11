@@ -148,6 +148,10 @@ public sealed class NativeScenePresentation
         }
     }
 
+    /// <summary>Whether the first ordinary timed clip repeats when the presentation initially binds it.</summary>
+    /// <remarks>The presenter still starts paused. Independent animation timelines own their own loop policy.</remarks>
+    public bool InitialAnimationLoop { get; init; }
+
     /// <summary>Optionally selects independent clip intervals for this exact document instead of the default first clip.</summary>
     /// <remarks>The presenter samples time zero paused, then the existing native transport owns playback.</remarks>
     /// <exception cref="ArgumentException">The policy refers to another document.</exception>

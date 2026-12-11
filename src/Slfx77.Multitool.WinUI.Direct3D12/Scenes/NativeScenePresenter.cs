@@ -765,7 +765,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             new NativeSceneAnimationClip(index, clip.DurationSeconds)).ToArray();
         var first = clips[0];
         var sampled = first.IntervalEndSeconds is > 0
-            ? _view.SeekPlayback(first.ClipIndex, 0, first.IntervalEndSeconds.Value, false, cancellationToken)
+            ? _view.SeekPlayback(first.ClipIndex, 0, first.IntervalEndSeconds.Value, presentation.InitialAnimationLoop,
+                cancellationToken)
             : _view.Seek(first.ClipIndex, 0, cancellationToken);
         if (!sampled)
         {

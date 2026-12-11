@@ -35,7 +35,7 @@ public sealed partial class ActorBrowserView : UserControl, IAsyncDisposable
     public BrowserFilterToolbar Toolbar { get; } = new();
 
     /// <summary>Receives the actor rows, their optional list template and on-demand portrait provider.</summary>
-    public ThumbnailGallery Gallery { get; } = new();
+    public ThumbnailGallery Gallery { get; } = new() { RevealUncheckedCheckForSelection = false };
 
     /// <summary>Connects localized captions and optional view preferences scoped to this application's actor browser.</summary>
     public Task InitializeAsync(LocalizationController localization, BrowserViewSettings? settings = null)
